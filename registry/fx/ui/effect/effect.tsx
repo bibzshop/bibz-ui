@@ -16,6 +16,7 @@
 import * as React from "react";
 import type { EffectEngine, EffectPattern, EffectSlot } from "@/registry/core/lib/roles";
 import { cn } from "@/registry/core/lib/utils";
+import { watchTheme } from "@/registry/fx/lib/fx-core/liveness";
 import { inked, patternRecipe } from "@/registry/fx/lib/fx-core/pattern";
 import { isRendered, type ResolvedEffect, resolveEffect } from "@/registry/fx/lib/fx-core/resolve";
 import { EFFECT_MASKS, type EffectShape } from "@/registry/fx/lib/fx-core/shapes";
@@ -66,13 +67,6 @@ const ENGINES: Record<PaintingEngine, EngineEntry> = {
     budget: "self",
   },
 };
-
-/**
- * What a re-resolve listens to on <html> and on the nearest themed ancestor:
- * light/dark, style, palette, the Trame override, and inline custom properties
- * (the effect intensity, a preview tile's own `--dither-gain`, the custom hue).
- */
-const OBSERVED = ["class", "style", "data-skin", "data-palette", "data-pattern"] as const;
 
 export interface EffectProps {
   /** The place being decorated. The style decides what paints it. */
@@ -177,20 +171,7 @@ export function Effect({
     };
     read();
 
-    const observer = new MutationObserver(read);
-    const targets = new Set<Element>([document.documentElement]);
-    const scoped = el.parentElement?.closest("[data-skin], [data-palette], [data-pattern]");
-    if (scoped) targets.add(scoped);
-    // A trame override can sit above the nearest themed scope (the lab sets it
-    // on the whole matrix, around cells that each carry a `data-skin`).
-    const forced = el.parentElement?.closest("[data-pattern]");
-    if (forced) targets.add(forced);
-    for (const target of targets)
-      observer.observe(target, {
-        attributes: true,
-        attributeFilter: [...OBSERVED],
-      });
-    return () => observer.disconnect();
+    return watchTheme(read, el);
   }, [slot, engine, gain, pattern]);
 
   const dither = merge(spec.dither, params?.dither);

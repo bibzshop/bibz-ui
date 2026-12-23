@@ -73,7 +73,7 @@ function AuthShell({
             data-slot="auth-shell-main"
             {...effectProps(effect)}
             className={cn(
-              "flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @3xl/auth:border-e @3xl/auth:border-line @6xl/auth:px-16",
+              "flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @6xl/auth:px-16",
               effectClass(effect),
             )}
           >
@@ -107,7 +107,8 @@ function AuthShell({
       <Card
         data-slot="auth-shell-content"
         effect={effect}
-        className="w-full max-w-sm gap-6 px-6 py-7 @md/auth:px-8 @md/auth:py-8"
+        // On a phone the page is the card: no frame, and the fields reach the page's margins.
+        className="w-full max-w-sm gap-6 px-8 py-8 @max-md/auth:border-0 @max-md/auth:bg-transparent! @max-md/auth:bg-none! @max-md/auth:p-0 @max-md/auth:shadow-none! @max-md/auth:backdrop-filter-none!"
       >
         {children}
       </Card>
@@ -130,7 +131,7 @@ function AuthBrand({
   return (
     <Comp
       data-slot="auth-brand"
-      className={cn("flex items-center gap-2.5 text-sm font-semibold tracking-tight", className)}
+      className={cn("flex items-center gap-2.5 type-display text-sm font-heading", className)}
       {...props}
     >
       {children ?? (
@@ -153,7 +154,7 @@ function AuthBrand({
 /* ── heading ───────────────────────────────────────────────────────────── */
 
 function AuthHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="auth-header" className={cn("flex flex-col gap-2", className)} {...props} />;
+  return <div data-slot="auth-header" className={cn("flex flex-col gap-1.5", className)} {...props} />;
 }
 
 /** A small kicker above the title: "Step 2 of 3", "Welcome back". */
@@ -171,7 +172,7 @@ function AuthTitle({ className, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
       data-slot="auth-title"
-      className={cn("type-display text-2xl leading-tight font-semibold tracking-tight", className)}
+      className={cn("type-display text-2xl leading-tight font-heading text-balance", className)}
       {...props}
     />
   );
@@ -264,10 +265,7 @@ function AuthProviderButton({
       {pending ? <Spinner /> : icon}
       {pending ? pendingLabel : children}
       {!pending && lastUsed ? (
-        <Badge
-          variant="secondary"
-          className="pointer-events-none absolute -top-2 end-2 border border-line px-1.5 py-0 text-[0.65rem]"
-        >
+        <Badge variant="secondary" size="sm" className="pointer-events-none absolute -top-2 end-2 border-line">
           {typeof lastUsed === "string" ? lastUsed : "Last used"}
         </Badge>
       ) : null}
@@ -321,7 +319,7 @@ function AuthSubmit({
       {pending || !arrow ? null : (
         <ArrowRight
           aria-hidden
-          className="transition-transform duration-base group-hover/submit:translate-x-0.5 motion-reduced:transition-none"
+          className="transition-[translate] duration-(--nerve-release) ease-(--nerve-ease-release) group-hover/submit:translate-x-0.5 motion-reduced:transition-none"
         />
       )}
     </Button>
@@ -350,7 +348,7 @@ function AuthLink({ className, asChild = false, ...props }: React.ComponentProps
       data-slot="auth-link"
       {...(asChild ? {} : { type: "button" as const })}
       className={cn(
-        "rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+        "cursor-pointer rounded-[min(var(--button-radius),--spacing(1.5))] text-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
       {...props}
@@ -411,9 +409,9 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
       </div>
       <CornerTicks />
       <div className="mt-auto flex flex-col gap-5 p-10 @6xl/auth:p-14">
-        {eyebrow ? <p className="font-mono text-xs tracking-[0.3em] text-primary uppercase">{eyebrow}</p> : null}
+        {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
         {headline ? (
-          <h2 className="type-display max-w-lg text-3xl leading-tight font-semibold text-balance @6xl/auth:text-4xl">
+          <h2 className="type-display max-w-lg text-3xl leading-tight font-heading text-balance @6xl/auth:text-4xl">
             {headline}
           </h2>
         ) : null}
@@ -421,10 +419,10 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
           <p className="max-w-md text-sm leading-relaxed text-pretty text-muted-foreground">{tagline}</p>
         ) : null}
         {meta?.length ? (
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-foreground/15 pt-5 font-mono text-[0.68rem] tracking-[0.18em] text-muted-foreground uppercase">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5 text-xs text-muted-foreground">
             {meta.map((entry) => (
               <li key={entry} className="flex items-center gap-2">
-                <span aria-hidden className="size-1 bg-primary" />
+                <span aria-hidden className="size-1 rounded-pill bg-primary" />
                 {entry}
               </li>
             ))}

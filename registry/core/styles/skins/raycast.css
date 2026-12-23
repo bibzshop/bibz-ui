@@ -1,33 +1,34 @@
 /*
  * @id raycast
  * @name Raycast
- * @description Sleek command-launcher craft — frosted obsidian surfaces, 1px specular top rims, tactile 8px/12px panels and snappy 100ms keyboard motion.
- * @swatch oklch(0.13 0.006 270) oklch(0.2 0.008 270) oklch(0.955 0.004 270)
+ * @description A command launcher: near-black panels, controls cut as keycaps, a white key that glows, one red accent.
+ * @swatch oklch(0.13 0.006 270) oklch(0.955 0.004 270) oklch(0.65 0.225 27)
  * @kind brand
- * @palette rose
+ * @palette signal
  * @icons lucide regular
  * @font-body inter
  * @font-display inter
  * @font-code jetbrains-mono
+ * @nerves slide
  * @texture 0
  *
- * Raycast launcher aesthetic:
+ * Everything here is a key or the panel the keys sit on.
  *
- *  - Dark-first frosted obsidian craft (`backdrop-filter: blur(18px) saturate(165%)`)
- *    with crisp 1px specular top rim highlights that make every command panel
- *    and card feel precision-milled.
- *  - Clean metallic cool-light counterpart with translucent overlays and crisp
- *    silver hairlines.
- *  - Tight tactile 8px controls and 12px command panels built around ultra-snappy
- *    100ms keyboard-first motion.
+ *  - A key has a lit top edge, a crisp stroke inside, and a side 2px deep. Pressed, it goes
+ *    down those 2px and nothing else moves. The main key is white, with a halo.
+ *  - Handles, switches and boxes are small keys too: squared, never round.
+ *  - Panels are near-black, each with a 1px stroke of light; menus are the launcher itself,
+ *    larger corners, a deep shadow, the row under the cursor a plate.
+ *  - Red appears once per view: the line under the open tab, or the first series of a chart.
+ *  - Light is the same keyboard in aluminium.
  */
 [data-skin="raycast"][data-skin] {
   --raycast-shade: oklch(0.14 0.008 270);
 
-  --surface-page: oklch(0.968 0.004 270);
-  --surface-sunken: oklch(0.942 0.005 270);
+  --surface-page: oklch(0.945 0.004 270);
+  --surface-sunken: oklch(0.915 0.005 270);
   --surface-base: color-mix(in oklab, oklch(0.956 0.005 270) 86%, transparent);
-  --surface-raised: oklch(0.994 0.002 270);
+  --surface-raised: oklch(0.982 0.002 270);
   --surface-overlay: color-mix(in oklab, oklch(0.996 0.002 270) 84%, transparent);
   --surface-floating: color-mix(in oklab, oklch(0.996 0.002 270) 88%, transparent);
 
@@ -37,41 +38,42 @@
   --surface-base-shadow: 0 0 0 0 transparent;
   --surface-base-sheen: none;
   --surface-base-backdrop: none;
-  --surface-raised-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.9),
-    0 1px 3px 0 color-mix(in oklab, var(--raycast-shade) 6%, transparent);
+  --surface-raised-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1),
+    inset 0 0 0 1px oklch(1 0 0 / 0.5),
+    0 1px 2px 0 color-mix(in oklab, var(--raycast-shade) 8%, transparent),
+    0 10px 24px -16px color-mix(in oklab, var(--raycast-shade) 18%, transparent);
   --surface-raised-sheen: none;
   --surface-raised-backdrop: none;
-  --surface-overlay-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.85),
-    0 0 0 1px color-mix(in oklab, var(--raycast-shade) 8%, transparent),
-    0 12px 30px -8px color-mix(in oklab, var(--raycast-shade) 16%, transparent);
+  --surface-overlay-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1),
+    0 0 0 1px color-mix(in oklab, var(--raycast-shade) 12%, transparent),
+    0 4px 10px -2px color-mix(in oklab, var(--raycast-shade) 10%, transparent),
+    0 24px 48px -12px color-mix(in oklab, var(--raycast-shade) 30%, transparent);
   --surface-overlay-sheen: none;
   --surface-overlay-backdrop: blur(18px) saturate(165%);
-  --surface-floating-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.9),
-    0 0 0 1px color-mix(in oklab, var(--raycast-shade) 10%, transparent),
-    0 24px 54px -14px color-mix(in oklab, var(--raycast-shade) 24%, transparent);
+  --surface-floating-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1),
+    0 0 0 1px color-mix(in oklab, var(--raycast-shade) 13%, transparent),
+    0 10px 22px -4px color-mix(in oklab, var(--raycast-shade) 12%, transparent),
+    0 44px 90px -20px color-mix(in oklab, var(--raycast-shade) 40%, transparent);
   --surface-floating-sheen: none;
   --surface-floating-backdrop: blur(22px) saturate(170%);
 
   --page-backdrop: none;
   --page-backdrop-size: auto;
   --scrim: oklch(0.12 0.008 270 / 0.34);
-  --scrim-backdrop: blur(4px);
+  --scrim-backdrop: none;
   --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
 
   --text: oklch(0.165 0.008 270);
   --text-muted: oklch(0.45 0.01 270);
-  --text-subtle: oklch(0.57 0.01 270);
+  --text-subtle: oklch(0.505 0.01 270);
 
   --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
   --line: color-mix(in oklab, var(--text) 11%, transparent);
   --line-strong: color-mix(in oklab, var(--text) 22%, transparent);
   --line-control: color-mix(in oklab, var(--text) 16%, transparent);
 
-  --fill-secondary: oklch(0.935 0.006 270);
-  --fill-muted: oklch(0.94 0.005 270);
+  --fill-secondary: oklch(0.925 0.005 270);
+  --fill-muted: oklch(0.925 0.006 270);
   --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
   --fill-hover-text: var(--text);
   --fill-selected: color-mix(in oklab, var(--text) 9%, transparent);
@@ -88,24 +90,25 @@
   --shape-sm: 5px;
   --shape-md: 8px;
   --shape-lg: 10px;
-  --shape-xl: 12px;
-  --shape-2xl: 14px;
+  --shape-xl: 14px;
+  --shape-2xl: 16px;
   --shape-pill: 9999px;
 
-  --card-radius: 12px;
-  --overlay-radius: 12px;
+  --card-radius: 14px;
+  --overlay-radius: 14px;
   --button-radius: 8px;
   --field-radius: 8px;
-  --badge-radius: 6px;
+  --badge-radius: 5px;
   --nav-radius: 8px;
 
-  --control-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.45),
-    0 1px 2px 0 color-mix(in oklab, var(--raycast-shade) 10%, transparent);
-  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--raycast-shade) 18%, transparent);
+  --control-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.9),
+    0 0 0 0.5px color-mix(in oklab, var(--raycast-shade) 14%, transparent),
+    0 2px 0 0 var(--raycast-side),
+    0 4px 6px -2px color-mix(in oklab, var(--raycast-shade) 20%, transparent);
+  --control-shadow-pressed: inset 0 1px 0 0 oklch(1 0 0 / 0.5), 0 0 0 0.5px color-mix(in oklab, var(--raycast-shade) 20%, transparent), 0 0 0 0 var(--raycast-side);
   --control-shadow-quiet: 0 0 0 0 transparent;
   --selected-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 9%, transparent);
-  --badge-shadow: 0 0 0 0 transparent;
+  --badge-shadow: inset 0 -1px 0 0 color-mix(in oklab, var(--raycast-shade) 12%, transparent);
   --field-shadow: 0 1px 1px 0 color-mix(in oklab, var(--raycast-shade) 4%, transparent);
   --rail-shadow: 0 0 0 0 transparent;
   --rail-backdrop: blur(18px) saturate(165%);
@@ -117,66 +120,156 @@
   --type-tracking-display: -0.025em;
   --type-case-display: none;
   --type-weight-display: 600;
+  --raycast-red: oklch(0.6 0.225 25);
+  --raycast-side: color-mix(in oklab, var(--raycast-shade) 24%, oklch(0.94 0.004 270));
+
+  /* ── form ── */
+  --button-weight: 500;
+  --button-tracking: 0em;
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0) 38%);
+  --button-line: transparent;
+  --button-press-y: 2px;
+  --tray-fill: oklch(0.905 0.005 270);
+  --tray-line: color-mix(in oklab, var(--raycast-shade) 8%, transparent);
+  --tray-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--raycast-shade) 10%, transparent);
+  --tray-radius: 10px;
+  --tray-pad: 3px;
+  --mark-fill: oklch(0.995 0.001 270);
+  --mark-sheen: linear-gradient(to bottom, oklch(1 0 0 / 1), oklch(1 0 0 / 0));
+  --mark-line: color-mix(in oklab, var(--raycast-shade) 12%, transparent);
+  --mark-shadow: 0 1px 0 0 var(--raycast-side), 0 2px 4px -1px color-mix(in oklab, var(--raycast-shade) 18%, transparent);
+  --underline-size: 2px;
+  --underline-radius: 0px;
+  --underline-fill: var(--raycast-red);
+  --slider-track: 4px;
+  --slider-track-radius: 2px;
+  --slider-track-fill: color-mix(in oklab, var(--raycast-shade) 16%, transparent);
+  --slider-track-shadow: inset 0 1px 1px 0 color-mix(in oklab, var(--raycast-shade) 14%, transparent);
+  --slider-thumb-w: 14px;
+  --slider-thumb-h: 20px;
+  --slider-thumb-radius: 5px;
+  --slider-thumb-fill: oklch(0.99 0.001 270);
+  --slider-thumb-sheen: linear-gradient(to right, transparent 6px, color-mix(in oklab, var(--raycast-shade) 22%, transparent) 6px 8px, transparent 8px);
+  --slider-thumb-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1),
+    0 0 0 0.5px color-mix(in oklab, var(--raycast-shade) 26%, transparent),
+    0 1.5px 0 0 var(--raycast-side),
+    0 4px 8px -1px color-mix(in oklab, var(--raycast-shade) 24%, transparent);
+  --switch-w: 38px;
+  --switch-h: 22px;
+  --switch-pad: 3px;
+  --switch-radius: 8px;
+  --switch-line: transparent;
+  --switch-fill: color-mix(in oklab, var(--raycast-shade) 18%, transparent);
+  --switch-shadow: inset 0 1px 2px 0 color-mix(in oklab, var(--raycast-shade) 22%, transparent);
+  --switch-thumb-w: 16px;
+  --switch-thumb-h: 16px;
+  --switch-thumb-radius: 5px;
+  --switch-thumb-fill: oklch(0.995 0.001 270);
+  --switch-thumb-fill-on: oklch(0.995 0.001 270);
+  --switch-thumb-shadow: 0 1px 0 0 color-mix(in oklab, var(--raycast-shade) 34%, transparent), 0 2px 4px 0 color-mix(in oklab, var(--raycast-shade) 24%, transparent);
+  --switch-thumb-stretch: 3px;
+  --check-size: 16px;
+  --check-radius: 5px;
+  --check-line: color-mix(in oklab, var(--raycast-shade) 32%, transparent);
+  --check-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.8), 0 1px 0 0 color-mix(in oklab, var(--raycast-shade) 12%, transparent);
+  --progress-size: 6px;
+  --progress-radius: 3px;
+  --progress-shadow: inset 0 1px 1px 0 color-mix(in oklab, var(--raycast-shade) 14%, transparent);
+  --badge-weight: 500;
+  --badge-tracking: 0.005em;
+  --chart-line-width: 2px;
+  --chart-wash: 0.14;
+  --chart-glow: 0px;
+  --chart-bar-radius: 3px;
+  --ink-ceiling: 0.44;
+  --raycast-halo: color-mix(in oklab, var(--primary) 14%, transparent);
 }
 
 /* Dark: signature Raycast frosted obsidian launcher with 1px specular top rim. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="raycast"][data-skin] {
   --raycast-shade: oklch(0.03 0.005 270);
 
-  --surface-page: oklch(0.13 0.006 270);
-  --surface-sunken: oklch(0.105 0.005 270);
+  --surface-page: oklch(0.115 0.004 270);
+  --surface-sunken: oklch(0.085 0.004 270);
   --surface-base: color-mix(in oklab, oklch(0.155 0.007 270) 84%, transparent);
-  --surface-raised: oklch(0.18 0.008 270);
-  --surface-overlay: color-mix(in oklab, oklch(0.21 0.009 270) 82%, transparent);
-  --surface-floating: color-mix(in oklab, oklch(0.205 0.009 270) 86%, transparent);
+  --surface-raised: oklch(0.158 0.005 270);
+  --surface-overlay: color-mix(in oklab, oklch(0.185 0.007 270) 86%, transparent);
+  --surface-floating: color-mix(in oklab, oklch(0.175 0.007 270) 90%, transparent);
 
   --text: oklch(0.96 0.004 270);
   --text-muted: oklch(0.73 0.009 270);
-  --text-subtle: oklch(0.59 0.009 270);
+  --text-subtle: oklch(0.65 0.009 270);
 
   --line-subtle: oklch(1 0 0 / 0.07);
-  --line: oklch(1 0 0 / 0.11);
+  --line: oklch(1 0 0 / 0.09);
   --line-strong: oklch(1 0 0 / 0.22);
   --line-control: oklch(1 0 0 / 0.16);
 
-  --fill-secondary: oklch(1 0 0 / 0.09);
+  --fill-secondary: oklch(0.255 0.007 270);
   --fill-muted: oklch(1 0 0 / 0.06);
   --fill-hover: oklch(1 0 0 / 0.08);
   --fill-hover-text: var(--text);
   --fill-selected: oklch(1 0 0 / 0.12);
   --fill-selected-text: var(--text);
   --fill-thumb: oklch(0.27 0.009 270);
-  --field-fill: oklch(1 0 0 / 0.05);
-  --control-fill-outline: oklch(1 0 0 / 0.06);
-  --control-fill-outline-hover: oklch(1 0 0 / 0.11);
+  --field-fill: oklch(0.105 0.004 270);
+  --control-fill-outline: oklch(0.215 0.006 270);
+  --control-fill-outline-hover: oklch(0.26 0.007 270);
   --fill-destructive: color-mix(in oklab, var(--destructive) 72%, black);
 
   --surface-inverse: oklch(0.96 0.004 270);
   --text-inverse: oklch(0.13 0.006 270);
 
-  --surface-raised-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.09),
-    0 2px 6px 0 oklch(0 0 0 / 0.4);
-  --surface-overlay-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.14),
-    0 0 0 1px oklch(0 0 0 / 0.52),
-    0 16px 38px -8px oklch(0 0 0 / 0.72);
+  --surface-raised-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.1), inset 0 0 0 1px oklch(1 0 0 / 0.035), 0 0 0 1px oklch(0 0 0 / 0.5);
+  --surface-overlay-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.18), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0 0 0 / 0.7), 0 24px 56px -8px oklch(0 0 0 / 0.85);
   --surface-overlay-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.04) 0%, transparent 38%);
-  --surface-floating-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.16),
-    0 0 0 1px oklch(0 0 0 / 0.6),
-    0 28px 64px -14px oklch(0 0 0 / 0.84);
+  --surface-floating-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.2), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0 0 0 / 0.8), 0 44px 96px -16px oklch(0 0 0 / 0.95);
   --surface-floating-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.045) 0%, transparent 38%);
   --scrim: oklch(0 0 0 / 0.62);
 
-  --control-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.15),
-    0 1px 2px 0 oklch(0 0 0 / 0.42);
-  --control-shadow-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.52);
+  --control-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.17),
+    inset 0 0 0 1px oklch(1 0 0 / 0.04),
+    0 0 0 1px oklch(0 0 0 / 0.7),
+    0 2px 0 0.5px var(--raycast-side),
+    0 2px 0 1.5px oklch(1 0 0 / 0.07);
+  --control-shadow-pressed: inset 0 1px 0 0 oklch(1 0 0 / 0.08), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 0 0 1px oklch(0 0 0 / 0.7), 0 0 0 0.5px var(--raycast-side);
   --selected-shadow:
     inset 0 1px 0 0 oklch(1 0 0 / 0.08),
     inset 0 0 0 1px oklch(1 0 0 / 0.08);
-  --field-shadow: 0 0 0 0 transparent;
+  --field-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.6), 0 1px 0 0 oklch(1 0 0 / 0.05);
+  --raycast-red: oklch(0.67 0.215 25);
+  --raycast-side: oklch(0.09 0.004 270);
+  --page-backdrop: radial-gradient(90vmax 34vmax at 50% -14vmax, oklch(1 0 0 / 0.09), transparent);
+  --surface-raised-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.028), transparent 120px);
+  --badge-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.08);
+  --tray-fill: oklch(0.095 0.004 270);
+  --tray-line: oklch(1 0 0 / 0.08);
+  --tray-shadow: inset 0 1px 3px 0 oklch(0 0 0 / 0.7);
+  --mark-fill: oklch(0.255 0.007 270);
+  --mark-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.06), oklch(1 0 0 / 0));
+  --mark-line: oklch(1 0 0 / 0.07);
+  --mark-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.1), 0 1px 0 0 oklch(0 0 0 / 0.9), 0 2px 5px 0 oklch(0 0 0 / 0.6);
+  --slider-track-fill: oklch(1 0 0 / 0.15);
+  --slider-track-shadow: inset 0 1px 1px 0 oklch(0 0 0 / 0.5);
+  --slider-thumb-fill: oklch(0.94 0.003 270);
+  --slider-thumb-sheen: linear-gradient(to right, transparent 6px, oklch(0 0 0 / 0.28) 6px 8px, transparent 8px);
+  --slider-thumb-shadow: inset 0 1px 0 0 oklch(1 0 0 / 1), 0 0 0 1px oklch(0 0 0 / 0.7), 0 2px 0 0 oklch(0.55 0.006 270), 0 0 12px 0 oklch(1 0 0 / 0.16);
+  --switch-fill: oklch(0.095 0.004 270);
+  --switch-line: oklch(1 0 0 / 0.12);
+  --switch-line-width: 1px;
+  --switch-shadow: inset 0 1px 3px 0 oklch(0 0 0 / 0.6);
+  --switch-thumb-fill: oklch(0.5 0.008 270);
+  --switch-thumb-fill-on: oklch(0.14 0.005 270);
+  --switch-thumb-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.24), 0 1px 0 0 oklch(0 0 0 / 0.6), 0 2px 4px 0 oklch(0 0 0 / 0.5);
+  --check-line: oklch(1 0 0 / 0.24);
+  --check-fill: oklch(0.095 0.004 270);
+  --check-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.6);
+  --progress-shadow: inset 0 1px 1px 0 oklch(0 0 0 / 0.5);
+  --chart-wash: 0.2;
+  --chart-glow: 10px;
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0) 55%);
+  --ink-ceiling: 1;
+  --raycast-halo: color-mix(in oklab, var(--primary) 28%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -196,6 +289,44 @@
     --surface-floating-backdrop: none;
     --rail-backdrop: none;
     --scrim-backdrop: none;
+  }
+}
+
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="raycast"]) to ([data-skin]:not([data-skin="raycast"])) {
+    /* A key goes down its own depth: it does not shrink as well. */
+    :scope [data-slot="button"] {
+      --motion-press-scale: 1;
+    }
+    /* The main key: white in dark, black in light, its side in its own tone and a halo round it. */
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="inverse"]) {
+      --button-shadow: var(
+        --tweak-control-shadow,
+        inset 0 1px 0 0 oklch(1 0 0 / 0.4),
+        0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
+        0 2px 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
+        0 0 18px 1px var(--raycast-halo)
+      );
+      --button-shadow-active: var(
+        --tweak-control-shadow,
+        0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
+        0 0 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
+        0 0 26px 4px var(--raycast-halo)
+      );
+    }
+    /* The one red line. */
+    :scope [data-slot="tabs-list"][data-variant="underline"] > [data-slot="tabs-indicator"]::after {
+      background-color: var(--underline-fill);
+    }
+    /* Quiet buttons have no depth to go down. */
+    :scope [data-slot="button"]:is([data-variant="ghost"], [data-variant="link"], [data-variant="soft"]) {
+      --button-press-y: 0px;
+    }
+    /* The launcher's row under the cursor is a plate, not a tint. */
+    :scope :is([data-slot="dropdown-menu-item"], [data-slot="select-item"], [data-slot="context-menu-item"], [data-slot="menubar-item"], [data-slot="command-item"]):is([data-highlighted], :focus, [data-selected="true"]) {
+      box-shadow: var(--selected-shadow);
+    }
   }
 }
 

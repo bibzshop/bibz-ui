@@ -96,21 +96,23 @@ function DiffFileList({
             onClick={() => pick(file.path)}
             className={cn(
               "group flex min-w-0 cursor-default items-center gap-2.5 rounded-(--nav-radius) py-1 pr-2 pl-2 outline-none pointer-coarse:min-h-11",
-              "hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
               "data-selected:bg-selected data-selected:text-selected-foreground",
+              // A style may choose with a strong fill: everything on it then takes the fill's own ink.
+              "data-selected:[&_span]:text-inherit data-selected:[&_[data-slot=diff-status-badge]]:bg-[color-mix(in_oklab,currentColor_12%,transparent)]",
             )}
           >
             <DiffStatusBadge status={file.status} />
             <span className="flex min-w-0 flex-1 items-baseline gap-2" title={file.path}>
               <span
                 className={cn(
-                  "shrink-0 truncate font-medium text-sm",
+                  "min-w-0 truncate font-medium text-sm",
                   file.status === "D" && "text-muted-foreground line-through",
                 )}
               >
                 {name}
               </span>
-              {dir ? <span className="min-w-0 truncate text-muted-foreground text-xs">{dir}</span> : null}
+              {dir ? <span className="min-w-0 shrink-[99] truncate text-muted-foreground text-xs">{dir}</span> : null}
               {file.oldPath ? (
                 <span className="min-w-0 truncate text-info text-xs">← {splitPath(file.oldPath).name}</span>
               ) : null}

@@ -2,8 +2,8 @@
 /**
  * Table tree — a yearly budget as nested rows: departments, their teams, and
  * the teams' line items. Parents add up their children; each row shows the
- * budget, the actual spend, the variance, how much is used (amber at 90 %, red
- * past 100 %) and the monthly spend. Chevrons and an expand-all button open
+ * budget, the actual spend, the variance, how much is used (amber past 100 %, red
+ * past 110 %) and the monthly spend. Chevrons and an expand-all button open
  * the levels; search and filters keep the parents of a matching item;
  * selecting a department selects everything under it.
  *
@@ -14,7 +14,7 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { BadgeCell, DeltaCell, MoneyCell, ProgressCell, SparklineCell } from "@/registry/data/ui/data-cells";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
@@ -110,9 +110,9 @@ const TREE: Record<string, { owner: string; teams: Record<string, { owner: strin
   },
 };
 
-/** Eleven months of spend that add up to `actual`, shaped by a seed. */
+/** Eleven months of spend that add up to `actual`: a slope and a season, shaped by a seed. */
 function months(actual: number, seed: number): number[] {
-  const w = Array.from({ length: 11 }, (_, m) => 1 + ((m * (seed + 3)) % 7) / 10 + (seed % 2 ? m / 30 : 0));
+  const w = Array.from({ length: 11 }, (_, m) => 1 + (seed % 2 ? m / 14 : -m / 40) + Math.sin(m * 0.9 + seed) * 0.16);
   const sum = w.reduce((a, b) => a + b, 0);
   return w.map((x) => Math.round((actual * x) / sum));
 }
@@ -170,8 +170,6 @@ const BUDGET: BudgetLine[] = Object.entries(TREE).map(([dept, d]) =>
 // ── Presentation ────────────────────────────────────────────────────────────
 
 const KIND = {
-  department: { label: "Department", tone: "primary" },
-  team: { label: "Team", tone: "neutral" },
   people: { label: "People", tone: "chart-1" },
   software: { label: "Software", tone: "chart-2" },
   travel: { label: "Travel", tone: "chart-3" },
@@ -207,9 +205,14 @@ const profile = defineGrid<BudgetLine>({
 
 export interface TableTreeProps {
   lines?: BudgetLine[];
-  /** Rows open at mount; default the departments. */
+  /** Rows open at mount; default the departments and the first team. */
   defaultExpanded?: true | Record<string, boolean>;
-  onExport?: () => void;
+  /** Gets the selected line ids, or none for the whole budget. */
+  onExport?: (ids?: string[]) => void;
+  /** The lines are on their way: skeleton rows. */
+  loading?: boolean;
+  /** Dates and numbers. Default `"en-US"`. */
+  locale?: string;
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
   /** Material effect modifier. Default `"inherit"`. */
@@ -221,12 +224,16 @@ export function TableTree({
   lines = BUDGET,
   defaultExpanded,
   onExport,
+  loading = false,
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
 }: TableTreeProps) {
   const open = React.useMemo(
-    () => defaultExpanded ?? Object.fromEntries(lines.map((l) => [l.id, true])),
+    () =>
+      defaultExpanded ??
+      Object.fromEntries([...lines, ...(lines[0]?.children?.slice(0, 1) ?? [])].map((l) => [l.id, true])),
     [defaultExpanded, lines],
   );
   const weight = (l: BudgetLine) =>
@@ -242,23 +249,49 @@ export function TableTree({
       selectable
       enableColumnVisibility
       enableRowColor={false}
+      loading={loading}
+      locale={locale}
+      label="Budget"
       variant={variant}
       effect={effect}
-      className={className}
+      // On a phone the filters and the actions share their lines.
+      className={cn(
+        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents",
+        className,
+      )}
       labels={{ search: "Search lines or owners…" }}
       actions={
-        <Button size="sm" variant="outline" onClick={onExport}>
+        <Button size="sm" variant="outline" onClick={() => onExport?.()}>
           <Download /> Export
         </Button>
       }
+      bulkActions={(ids, clear) => (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            onExport?.(ids);
+            clear();
+          }}
+        >
+          <Download /> Export
+        </Button>
+      )}
       overrides={{
         cell: {
           name: (l) => <span className={`block truncate ${weight(l)}`}>{l.name}</span>,
-          kind: (l) => <BadgeCell value={l.kind} options={KIND} dot={l.kind !== "team"} />,
-          budget: (l) => <MoneyCell value={l.budget} className={weight(l)} />,
-          actual: (l) => <MoneyCell value={l.actual} className={weight(l)} />,
+          kind: (l) =>
+            l.children ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {l.children.length} {l.kind === "department" ? "teams" : "lines"}
+              </span>
+            ) : (
+              <BadgeCell value={l.kind} options={KIND} dot />
+            ),
+          budget: (l) => <MoneyCell value={l.budget} locale={locale} className={weight(l)} />,
+          actual: (l) => <MoneyCell value={l.actual} locale={locale} className={weight(l)} />,
           variance: (l) => <DeltaCell value={l.variance} invert format={(n) => `${n.toFixed(1)}%`} />,
-          used: (l) => <ProgressCell value={l.used} thresholds={{ warning: 90, danger: 100.01 }} />,
+          used: (l) => <ProgressCell value={l.used} thresholds={{ warning: 100.01, danger: 110 }} />,
           monthly: (l) => <SparklineCell values={l.monthly} tone="muted" />,
         },
       }}

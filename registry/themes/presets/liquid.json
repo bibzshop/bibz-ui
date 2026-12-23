@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "modern",
   "texture": 1,
+  "nerves": "liquid",
   "icons": {
     "set": "lucide",
     "stroke": "light",
@@ -30,7 +31,7 @@
     "radius": 26,
     "dark": {
       "page": "#0b1d2c",
-      "surface": "#173a55",
+      "surface": "#143249",
       "text": "#f2f8ff",
       "accent": "#7fdcff",
       "accentText": "#08202f"

@@ -1,30 +1,32 @@
-import { DEFAULT_INTEGRATIONS, Integrations } from "@/registry/blocks/ui/integrations";
+import { DEFAULT_INTEGRATIONS, type IntegrationItem, Integrations } from "@/registry/blocks/ui/integrations";
 
 export const layout = "padded";
 
+const test = async (item: IntegrationItem) => ({ ok: true, detail: `${item.name} answered in 84 ms.` });
+
 export default function IntegrationsDemo() {
   return (
-    <div className="mx-auto w-full max-w-6xl">
-      <Integrations />
+    <div className="mx-auto w-full max-w-5xl">
+      <Integrations onTestConnection={test} />
     </div>
   );
 }
 
 export const variants = {
-  "Configuration drawer open": () => (
-    <div className="mx-auto w-full max-w-6xl">
-      <Integrations defaultSelectedId="postgres-cdc" />
+  "Settings open": () => (
+    <div className="mx-auto w-full max-w-5xl">
+      <Integrations defaultSelectedId="github-actions" onTestConnection={test} />
     </div>
   ),
-  "All healthy": () => (
-    <div className="mx-auto w-full max-w-6xl">
+  "All working": () => (
+    <div className="mx-auto w-full max-w-5xl">
       <Integrations
         defaultItems={DEFAULT_INTEGRATIONS.map((item) => (item.connected ? { ...item, status: "connected" } : item))}
       />
     </div>
   ),
-  "Fresh workspace": () => (
-    <div className="mx-auto w-full max-w-6xl">
+  "Nothing connected": () => (
+    <div className="mx-auto w-full max-w-5xl">
       <Integrations
         defaultItems={DEFAULT_INTEGRATIONS.map((item) => ({
           ...item,
@@ -33,6 +35,11 @@ export const variants = {
           lastSyncAt: undefined,
         }))}
       />
+    </div>
+  ),
+  Loading: () => (
+    <div className="mx-auto w-full max-w-5xl">
+      <Integrations loading />
     </div>
   ),
 };
@@ -52,12 +59,13 @@ export const props = [
   {
     name: "onTestConnection",
     type: "(item) => Promise<{ ok, detail }>",
-    description: "Optional custom async probe for the 'Test connection' button.",
+    description: "Runs behind “Test connection”; no button without it.",
   },
   {
     name: "defaultSelectedId",
     type: "string | null",
     default: "null",
-    description: "Optional integration ID whose configuration panel starts open.",
+    description: "The integration whose settings are open at first.",
   },
+  { name: "loading", type: "boolean", default: "false", description: "Placeholders instead of the catalogue." },
 ];

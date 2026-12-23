@@ -20,6 +20,7 @@ import { Moped as PMoped } from "@phosphor-icons/react/dist/csr/Moped";
 import { DotsThreeVertical as PDotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
 import { Mosque as PMosque } from "@phosphor-icons/react/dist/csr/Mosque";
 import { Mouse as PMouse } from "@phosphor-icons/react/dist/csr/Mouse";
+import { Network as PNetwork } from "@phosphor-icons/react/dist/csr/Network";
 import { Nut as PNut } from "@phosphor-icons/react/dist/csr/Nut";
 import { Octagon as POctagon } from "@phosphor-icons/react/dist/csr/Octagon";
 import { WarningOctagon as PWarningOctagon } from "@phosphor-icons/react/dist/csr/WarningOctagon";
@@ -47,6 +48,7 @@ export const icons: Table = {
   MoreVertical: PDotsThreeVertical,
   Mosque: PMosque,
   Mouse: PMouse,
+  Network: PNetwork,
   Nut: PNut,
   Octagon: POctagon,
   OctagonExclamationPoint: PWarningOctagon,

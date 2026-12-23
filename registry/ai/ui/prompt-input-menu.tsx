@@ -17,6 +17,7 @@ import { useEffect, useRef } from "react";
 
 import { type PromptTone, toneColor } from "@/registry/ai/lib/prompt-mentions";
 import { Kbd } from "@/registry/base/ui/kbd";
+import { Skeleton } from "@/registry/base/ui/skeleton";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -24,7 +25,7 @@ import {
   LoaderCircleIcon,
   SearchIcon,
 } from "@/registry/core/lib/icons";
-import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export interface PromptMenuOption {
   id: string;
@@ -80,7 +81,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="bg-transparent font-semibold text-foreground">{text.slice(at, at + q.length)}</mark>
+      <mark className="bg-transparent font-semibold text-inherit">{text.slice(at, at + q.length)}</mark>
       {text.slice(at + q.length)}
     </>
   );
@@ -107,9 +108,9 @@ export interface PromptInputMenuProps extends Omit<React.ComponentProps<"div">, 
   empty?: React.ReactNode;
   /** A heading above the list (icon and title). */
   heading?: React.ReactNode;
-  /** The heading icon's and the active row's colour. */
+  /** The heading icon's and the row icons' colour. */
   tone?: PromptTone;
-  /** The active row's fill follows the effect (`dot`, `dither` draw it as a trame). */
+  /** Kept for compatibility: the active row wears the style's hover fill. */
   effect?: EffectProp;
   labels?: Partial<PromptMenuLabels>;
   onPick: (index: number) => void;
@@ -126,7 +127,7 @@ function PromptInputMenu({
   empty,
   heading,
   tone = "primary",
-  effect,
+  effect: _effect,
   labels: labelsProp,
   onPick,
   onHover,
@@ -135,7 +136,7 @@ function PromptInputMenu({
   ...props
 }: PromptInputMenuProps) {
   const labels = { ...promptMenuLabels, ...labelsProp };
-  const fx = useActiveEffect(effect);
+  void _effect;
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = list.current?.querySelector<HTMLElement>(`[data-index="${active}"]`);
@@ -145,14 +146,18 @@ function PromptInputMenu({
   return (
     <div
       data-slot="prompt-input-menu"
-      className={cn("flex flex-col overflow-hidden", className)}
+      className={cn(
+        // The tile sits in a row four pixels in from the pane's edge, five from the row's.
+        "flex flex-col overflow-hidden [--tile-radius:min(var(--shape-md),max(var(--shape-sm),calc(var(--overlay-radius)-9px)))]",
+        className,
+      )}
       style={{ "--tone": toneColor(tone), ...style } as React.CSSProperties}
       {...props}
     >
       {heading ? (
         <div
           data-slot="prompt-input-menu-heading"
-          className="flex items-center gap-2 px-3 pt-2.5 pb-1.5 text-muted-foreground text-xs [&_svg]:size-3.5"
+          className="flex items-center gap-2 px-2.5 pt-2.5 pb-1 text-muted-foreground text-xs [&_svg]:size-3.5"
         >
           {heading}
           {searching && options.length > 0 ? (
@@ -166,22 +171,16 @@ function PromptInputMenu({
         role="listbox"
         aria-label={label}
         aria-busy={searching || undefined}
-        className="flex max-h-72 scroll-py-1 flex-col overflow-y-auto overscroll-contain px-1.5 pb-1.5 max-sm:max-h-[min(18rem,40dvh)]"
+        className="flex max-h-72 scroll-py-1 flex-col overflow-y-auto overscroll-contain px-1 pb-1 max-sm:max-h-[min(18rem,40dvh)]"
       >
         {options.length === 0 && searching ? (
           <div role="presentation" aria-label={labels.searching} className="flex flex-col gap-1 py-1">
             {[0, 1, 2].map((row) => (
               <div key={row} className="flex items-center gap-2.5 px-2 py-1.5">
-                <span className="size-7 shrink-0 animate-pulse rounded-(--badge-radius) bg-muted motion-reduced:animate-none" />
+                <Skeleton className="size-7 shrink-0 rounded-(--tile-radius)" />
                 <span className="flex flex-1 flex-col gap-1.5">
-                  <span
-                    className="h-2.5 animate-pulse rounded-full bg-muted motion-reduced:animate-none"
-                    style={{ width: `${62 - row * 14}%` }}
-                  />
-                  <span
-                    className="h-2 animate-pulse rounded-full bg-muted/70 motion-reduced:animate-none"
-                    style={{ width: `${40 + row * 9}%` }}
-                  />
+                  <Skeleton className="h-2.5" style={{ width: `${62 - row * 14}%` }} />
+                  <Skeleton className="h-2" style={{ width: `${40 + row * 9}%` }} />
                 </span>
               </div>
             ))}
@@ -194,7 +193,7 @@ function PromptInputMenu({
             data-slot="prompt-input-menu-empty"
             className="flex flex-col items-center gap-1.5 px-3 py-5 text-center text-muted-foreground text-xs"
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-muted [&_svg]:size-4">
+            <span className="flex size-8 items-center justify-center rounded-md bg-muted [&_svg]:size-4">
               <SearchIcon aria-hidden />
             </span>
             {empty}
@@ -222,23 +221,11 @@ function PromptInputMenu({
                 onClick={() => onPick(index)}
                 style={option.tone ? ({ "--tone": toneColor(option.tone) } as React.CSSProperties) : undefined}
                 className={cn(
-                  "group/option relative isolate flex min-w-0 cursor-default select-none items-center gap-2.5 rounded-(--nav-radius) px-2 py-1.5 text-sm",
-                  "pointer-coarse:min-h-11",
+                  "group/option relative flex min-h-8 min-w-0 cursor-default select-none items-center gap-2.5 rounded-[max(0px,calc(var(--overlay-radius)-4px))] px-1.5 py-1 text-sm",
+                  "data-active:bg-accent data-active:text-accent-foreground pointer-coarse:min-h-11",
                   option.disabled && "cursor-not-allowed opacity-50",
                 )}
               >
-                {isActive ? (
-                  <span
-                    aria-hidden
-                    data-slot="prompt-input-menu-active"
-                    className={cn(
-                      "-z-10 absolute inset-0 rounded-[inherit] bg-[color-mix(in_oklab,var(--tone)_11%,transparent)]",
-                      fx === "dot" || fx === "dither"
-                        ? cn(trameClass(fx), "bg-[color-mix(in_oklab,var(--tone)_26%,transparent)]")
-                        : "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_16%,transparent)]",
-                    )}
-                  />
-                ) : null}
                 {option.render ? (
                   option.render({ active: isActive })
                 ) : (
@@ -246,33 +233,29 @@ function PromptInputMenu({
                     {option.icon !== undefined ? (
                       <span
                         aria-hidden
-                        className="flex size-7 shrink-0 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_13%,transparent)] text-(--tone) [&_svg]:size-3.5"
+                        className="flex size-7 shrink-0 items-center justify-center rounded-(--tile-radius) bg-[color-mix(in_oklab,var(--tone)_11%,transparent)] text-(--tone) [&_svg]:size-3.5"
                       >
                         {option.icon}
                       </span>
                     ) : null}
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span
-                        className={cn(
-                          "min-w-0 truncate text-foreground/90",
-                          option.mono && "font-mono text-[0.8125rem]",
-                        )}
-                      >
+                      <span className={cn("min-w-0 truncate", option.mono && "font-mono text-[0.8125rem]")}>
                         <Highlight text={option.title} query={query} />
                       </span>
                       {option.detail !== undefined ? (
-                        <span className="truncate text-muted-foreground text-xs leading-snug">{option.detail}</span>
+                        <span className="truncate text-muted-foreground text-xs leading-snug group-data-active/option:[color:color-mix(in_oklab,var(--fill-hover-text)_72%,var(--fill-hover))]">
+                          {option.detail}
+                        </span>
                       ) : null}
                     </span>
                     {option.hint !== undefined ? (
-                      <span className="shrink-0 font-mono text-subtle-foreground text-xs">{option.hint}</span>
+                      <span className="shrink-0 font-mono text-subtle-foreground text-xs group-data-active/option:text-inherit">
+                        {option.hint}
+                      </span>
                     ) : null}
                     <CornerDownLeftIcon
                       aria-hidden
-                      className={cn(
-                        "size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-fast pointer-coarse:hidden",
-                        isActive && "opacity-100",
-                      )}
+                      className={cn("size-3.5 shrink-0 opacity-0 pointer-coarse:hidden", isActive && "opacity-60")}
                     />
                   </>
                 )}
@@ -286,7 +269,7 @@ function PromptInputMenu({
               <div
                 id={headingId}
                 role="presentation"
-                className="px-2 pt-1 pb-1 font-medium text-[0.6875rem] text-subtle-foreground uppercase tracking-wide"
+                className="px-1.5 pt-1.5 pb-1 font-medium text-2xs text-subtle-foreground"
               >
                 {section.title}
               </div>
@@ -298,25 +281,25 @@ function PromptInputMenu({
       <div
         aria-hidden
         data-slot="prompt-input-menu-keys"
-        className="flex items-center gap-3 border-line border-t bg-muted/30 px-3 py-1.5 text-subtle-foreground text-xs pointer-coarse:hidden"
+        className="flex h-9 items-center gap-3 border-line border-t px-2.5 text-muted-foreground text-xs pointer-coarse:hidden"
       >
-        <span className="flex items-center gap-1">
-          <Kbd className="h-4 min-w-4 px-0.5">
-            <ArrowUpIcon className="size-2.5" />
+        <span className="flex items-center gap-1.5">
+          <Kbd>
+            <ArrowUpIcon />
           </Kbd>
-          <Kbd className="h-4 min-w-4 px-0.5">
-            <ArrowDownIcon className="size-2.5" />
+          <Kbd>
+            <ArrowDownIcon />
           </Kbd>
           {labels.navigate}
         </span>
-        <span className="flex items-center gap-1">
-          <Kbd className="h-4 min-w-4 px-0.5">
-            <CornerDownLeftIcon className="size-2.5" />
+        <span className="flex items-center gap-1.5">
+          <Kbd>
+            <CornerDownLeftIcon />
           </Kbd>
           {labels.pick}
         </span>
-        <span className="ml-auto flex items-center gap-1">
-          <Kbd className="h-4 px-1">Esc</Kbd>
+        <span className="ml-auto flex items-center gap-1.5">
+          <Kbd>Esc</Kbd>
           {labels.close}
         </span>
       </div>

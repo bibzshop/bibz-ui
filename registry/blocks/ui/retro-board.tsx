@@ -3,13 +3,15 @@
 /**
  * Retro board — a sprint retrospective on a whiteboard: three columns (went
  * well, to improve, actions) of sticky notes, one "add a note" button per
- * column that stacks the note under the others, the team and an export. On the
+ * column that stacks the note under the others, the team and an export. On a
+ * phone the columns become full-width bands, notes two across. On the
  * `whiteboard` family (Excalidraw).
  * Props: `title`, `columns` (id, title, note colours, notes), `team`, `onSceneChange`.
  */
 import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
 
-import { Plus } from "@/registry/core/lib/icons";
+import { Download, Plus } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -37,9 +39,40 @@ export interface RetroColumn {
   notes: readonly string[];
 }
 
-const COLUMN_WIDTH = 260;
-const GAP = 40;
-const NOTE = { width: 220, height: 110, step: 130, top: 80 };
+/** The first scene is drawn once, for the screen it opens on. */
+const opensOnPhone = () => typeof window !== "undefined" && window.innerWidth < 768;
+
+/** Where a column and its notes sit: side by side, or stacked in bands on a phone. */
+interface RetroGeometry {
+  width: number;
+  height: number;
+  note: { width: number; height: number };
+  origin: (column: number) => { x: number; y: number };
+  slot: (row: number) => { x: number; y: number };
+}
+
+function retroGeometry(columns: readonly RetroColumn[], bands: boolean): RetroGeometry {
+  const most = Math.max(...columns.map((c) => c.notes.length + 1));
+  if (bands) {
+    const note = { width: 180, height: 80 };
+    const height = 64 + Math.ceil(most / 2) * (note.height + 12) + 4;
+    return {
+      width: 404,
+      height,
+      note,
+      origin: (column) => ({ x: 0, y: column * (height + 20) }),
+      slot: (row) => ({ x: 16 + (row % 2) * (note.width + 12), y: 60 + Math.floor(row / 2) * (note.height + 12) }),
+    };
+  }
+  const note = { width: 220, height: 110 };
+  return {
+    width: 260,
+    height: Math.max(4, most) * 130 + 80,
+    note,
+    origin: (column) => ({ x: column * 300, y: 0 }),
+    slot: (row) => ({ x: 20, y: 80 + row * 130 }),
+  };
+}
 
 const sampleColumns: readonly RetroColumn[] = [
   {
@@ -59,70 +92,80 @@ const sampleColumns: readonly RetroColumn[] = [
   { id: "actions", title: "Actions", fill: "#a5d8ff", stroke: "#1971c2", notes: ["Review slot\nevery morning"] },
 ];
 
-const columnX = (index: number) => index * (COLUMN_WIDTH + GAP);
-
-function noteAt(column: RetroColumn, index: number, row: number, text: string): ExcalidrawElementSkeleton {
+function noteAt(
+  geometry: RetroGeometry,
+  column: RetroColumn,
+  index: number,
+  row: number,
+  text: string,
+): ExcalidrawElementSkeleton {
+  const origin = geometry.origin(index);
+  const slot = geometry.slot(row);
   return {
     type: "rectangle",
-    x: columnX(index) + (COLUMN_WIDTH - NOTE.width) / 2,
-    y: NOTE.top + row * NOTE.step,
-    width: NOTE.width,
-    height: NOTE.height,
+    x: origin.x + slot.x,
+    y: origin.y + slot.y,
+    ...geometry.note,
     backgroundColor: column.fill,
     strokeColor: column.stroke,
     fillStyle: "solid",
     roundness: { type: 3 },
     customData: { column: column.id },
-    label: { text, fontSize: 18 },
+    // Dark text on every colour: the note's own outline colour is too faint to read.
+    label: { text, fontSize: 18, strokeColor: "#1e1e1e" },
   };
 }
 
-function boardScene(columns: readonly RetroColumn[]): WhiteboardScene {
-  const height = Math.max(4, ...columns.map((c) => c.notes.length + 1)) * NOTE.step + NOTE.top;
+function boardScene(columns: readonly RetroColumn[], geometry: RetroGeometry): WhiteboardScene {
   return {
-    skeleton: columns.flatMap((column, index) => [
-      {
-        type: "rectangle" as const,
-        x: columnX(index),
-        y: 0,
-        width: COLUMN_WIDTH,
-        height,
-        strokeStyle: "dashed" as const,
-        roundness: { type: 3 as const },
-        locked: true,
-      },
-      { type: "text" as const, x: columnX(index) + 20, y: 20, text: column.title, fontSize: 24, locked: true },
-      ...column.notes.map((note, row) => noteAt(column, index, row, note)),
-    ]),
+    skeleton: columns.flatMap((column, index) => {
+      const { x, y } = geometry.origin(index);
+      return [
+        {
+          type: "rectangle" as const,
+          x,
+          y,
+          width: geometry.width,
+          height: geometry.height,
+          strokeStyle: "dashed" as const,
+          roundness: { type: 3 as const },
+          locked: true,
+        },
+        { type: "text" as const, x: x + 20, y: y + 18, text: column.title, fontSize: 24, locked: true },
+        ...column.notes.map((note, row) => noteAt(geometry, column, index, row, note)),
+      ];
+    }),
   };
 }
 
-function AddNoteButtons({ columns }: { columns: readonly RetroColumn[] }) {
+function AddNoteButtons({ columns, geometry }: { columns: readonly RetroColumn[]; geometry: RetroGeometry }) {
   const { api } = useWhiteboard();
   const insert = useWhiteboardInsert();
   return columns.map((column, index) => (
     <WhiteboardToolbarButton
       key={column.id}
       tooltip={`Add to “${column.title}”`}
-      className="w-auto gap-1.5 px-2"
+      className="w-auto gap-1.5 px-2 max-sm:gap-1 max-sm:px-1.5"
       onClick={() => {
         if (!api) return;
         const row = api
           .getSceneElements()
           .filter((el) => el.type === "rectangle" && el.customData?.column === column.id).length;
-        insert([noteAt(column, index, row, "New note")], {
-          at: { x: columnX(index) + COLUMN_WIDTH / 2, y: NOTE.top + row * NOTE.step + NOTE.height / 2 },
+        const origin = geometry.origin(index);
+        const slot = geometry.slot(row);
+        insert([noteAt(geometry, column, index, row, "New note")], {
+          at: { x: origin.x + slot.x + geometry.note.width / 2, y: origin.y + slot.y + geometry.note.height / 2 },
           select: false,
         });
       }}
     >
-      <Plus />
+      <Plus className="max-sm:hidden" />
       <span
         aria-hidden
-        className="size-3 rounded-full border border-line-strong"
+        className="size-3 shrink-0 rounded-pill border border-line-strong"
         style={{ backgroundColor: column.fill }}
       />
-      <span className="text-xs">{column.title}</span>
+      <span className="whitespace-nowrap text-xs">{column.title}</span>
     </WhiteboardToolbarButton>
   ));
 }
@@ -131,7 +174,7 @@ const SAMPLE_TEAM: WhiteboardPresence[] = [
   { id: "sam", name: "Sam Rivera" },
   { id: "noor", name: "Noor Ali" },
   { id: "jonas", name: "Jonas Berg" },
-  { id: "ines", name: "Inès Duval", idle: true },
+  { id: "ines", name: "Inès Duval" },
 ];
 
 export interface RetroBoardProps extends React.ComponentProps<"section"> {
@@ -152,7 +195,8 @@ function RetroBoard({
   className,
   ...props
 }: RetroBoardProps) {
-  const [scene] = React.useState(() => boardScene(columns));
+  const [geometry] = React.useState(() => retroGeometry(columns, opensOnPhone()));
+  const [scene] = React.useState(() => boardScene(columns, geometry));
   return (
     <section
       data-slot="retro-board"
@@ -168,23 +212,28 @@ function RetroBoard({
         onSceneChange={onSceneChange}
         nativeToolbar={false}
         name={title}
-        className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0"
+        className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0 max-sm:h-[36rem] [&_.App-bottom-bar]:hidden [&_.default-sidebar-trigger]:hidden"
       >
         <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
-            <p className="text-xs text-muted-foreground">Retrospective · drag notes to regroup them</p>
+            <h2 className="type-display truncate text-base">{title}</h2>
+            <p className="text-xs text-muted-foreground max-sm:hidden">Retrospective · drag notes to regroup them</p>
           </div>
           <WhiteboardCollaborators collaborators={team} cursors={false} />
-          <WhiteboardExportMenu />
+          <WhiteboardExportMenu>
+            <Button variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+              <Download />
+              <span className="max-sm:sr-only">Export</span>
+            </Button>
+          </WhiteboardExportMenu>
         </header>
         <div className="relative flex-1">
           <WhiteboardCanvas />
           <WhiteboardOverlay position="bottom">
             <WhiteboardToolbar aria-label="Add a note">
               <span className="px-2 text-xs text-muted-foreground max-sm:hidden">Add a note</span>
-              <WhiteboardToolbarSeparator />
-              <AddNoteButtons columns={columns} />
+              <WhiteboardToolbarSeparator className="max-sm:hidden" />
+              <AddNoteButtons columns={columns} geometry={geometry} />
             </WhiteboardToolbar>
           </WhiteboardOverlay>
         </div>

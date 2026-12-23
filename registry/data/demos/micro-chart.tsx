@@ -1,4 +1,6 @@
 import * as React from "react";
+
+import { ThemeScope } from "@/registry/core/lib/theme-provider";
 import {
   DeltaChip,
   Donut,
@@ -8,6 +10,7 @@ import {
   Rings,
   SparkBars,
   Sparkline,
+  sliceColor,
 } from "@/registry/data/ui/micro-chart";
 
 export const layout = "padded";
@@ -47,7 +50,7 @@ export default function MicroChartDemo() {
   const [active, setActive] = React.useState<number | null>(null);
   const shown = active == null ? null : CHANNELS[active];
   return (
-    <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mx-auto grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Tile title="Revenue · 12 weeks">
         <div className="flex items-end justify-between gap-3">
           <span className="text-2xl font-semibold tabular-nums">€81k</span>
@@ -76,7 +79,7 @@ export default function MicroChartDemo() {
             <span className="text-sm font-semibold tabular-nums">
               {shown ? shown.value.toLocaleString("en") : "8,690"}
             </span>
-            <span className="text-[0.6rem] text-muted-foreground">{shown?.label ?? "visits"}</span>
+            <span className="text-2xs text-muted-foreground">{shown?.label ?? "visits"}</span>
           </Donut>
           <ul className="flex flex-col gap-1 text-xs">
             {CHANNELS.map((c, i) => (
@@ -86,7 +89,7 @@ export default function MicroChartDemo() {
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
               >
-                <span className="size-2 rounded-full" style={{ background: `var(--cat-${i + 1})` }} />
+                <span className="size-2 rounded-full" style={{ background: sliceColor(i, CHANNELS.length) }} />
                 {c.label}
               </li>
             ))}
@@ -94,7 +97,7 @@ export default function MicroChartDemo() {
         </div>
       </Tile>
       <Tile title="Goals this week">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Rings
             size={84}
             items={[
@@ -194,7 +197,7 @@ export const variants = {
       {(["primary", "success", "warning", "destructive", "info", "chart-2", "muted"] as const).map((t) => (
         <span key={t} className="flex flex-col items-center gap-1">
           <Sparkline values={REVENUE} tone={t} variant="area" />
-          <span className="text-[0.65rem] text-muted-foreground">{t}</span>
+          <span className="text-2xs text-muted-foreground">{t}</span>
         </span>
       ))}
     </div>
@@ -206,6 +209,21 @@ export const variants = {
           <Meter value={v} thresholds={{ warning: 75, danger: 90 }} label={`CPU ${v}%`} />
           <span className="w-8 text-right text-xs tabular-nums">{v}%</span>
         </div>
+      ))}
+    </div>
+  ),
+  "In the style around them": () => (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      {(["flat", "brutalist", "nothing"] as const).map((skin) => (
+        <ThemeScope key={skin} theme={{ skin, mode: skin === "nothing" ? "dark" : "light" }} className="rounded-lg p-4">
+          <Tile title={`Traffic · ${skin}`}>
+            <div className="flex items-center justify-between gap-4">
+              <Donut data={CHANNELS} size={84} label="Traffic by channel" />
+              <Sparkline values={REVENUE} variant="area" labels={WEEKS} format={euro} className="h-14 min-w-0 flex-1" />
+            </div>
+            <Sparkline values={SIGNUPS} variant="bars" labels={DAYS} className="h-10 w-full" />
+          </Tile>
+        </ThemeScope>
       ))}
     </div>
   ),

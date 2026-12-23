@@ -15,6 +15,17 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar";
 import * as React from "react";
 
+import {
+  menuChevron,
+  menuIndicator,
+  menuLabel,
+  menuRow,
+  menuRowDestructive,
+  menuSeparator,
+  menuShortcut,
+  menuSurface,
+} from "@/registry/base/lib/overlay";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/registry/core/lib/icons";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -178,6 +189,7 @@ function Menubar({
   value: _value,
   defaultValue: _defaultValue,
   onValueChange: _onValueChange,
+  children,
   ...props
 }: Omit<React.ComponentProps<"div">, "dir" | "defaultValue"> & {
   loop?: boolean;
@@ -196,12 +208,20 @@ function Menubar({
       loopFocus={loop}
       {...effectProps(effect)}
       className={cn(
-        "flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
+        "group/menubar relative flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
         effectClass(effect),
         className,
       )}
       {...props}
-    />
+    >
+      <SelectionMark
+        data-slot="menubar-indicator"
+        active='[data-slot="menubar-trigger"][data-state="open"]'
+        follow={false}
+        className="rounded-[max(0px,calc(var(--nav-radius)-4px))] bg-accent"
+      />
+      {children}
+    </MenubarPrimitive>
   );
 }
 
@@ -275,7 +295,7 @@ function MenubarTrigger({
       data-slot="menubar-trigger"
       nativeButton={nativeButton}
       className={cn(
-        "flex items-center rounded-sm px-2 py-1 text-sm font-medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
+        "relative flex h-full cursor-default items-center rounded-[max(0px,calc(var(--nav-radius)-4px))] px-2.5 text-sm font-medium outline-hidden select-none transition-colors duration-fast hover:bg-accent/60 focus-visible:bg-accent focus-visible:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground group-data-indicator/menubar:data-[state=open]:bg-transparent disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       render={renderPart("button", { asChild, children }, openState)}
@@ -293,7 +313,7 @@ function MenubarContent({
   align = "start",
   sideOffset = 8,
   alignOffset = -4,
-  collisionPadding = 0,
+  collisionPadding = 8,
   avoidCollisions = true,
   sticky,
   hideWhenDetached: _hideWhenDetached,
@@ -332,7 +352,8 @@ function MenubarContent({
           onKeyDownCapture={trapTab}
           {...effectProps(effect)}
           className={cn(
-            "z-50 min-w-[12rem] origin-(--radix-menubar-content-transform-origin) overflow-hidden rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+            menuSurface,
+            "min-w-48 max-h-(--radix-menubar-content-available-height) origin-(--radix-menubar-content-transform-origin)",
             effectClass(effect),
             className,
           )}
@@ -383,10 +404,7 @@ function MenubarItem({
         onClickCapture?.(event);
         select?.(event);
       }}
-      className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!",
-        className,
-      )}
+      className={cn(menuRow, menuRowDestructive, className)}
       render={renderPart("div", { asChild, children })}
       {...props}
     >
@@ -428,14 +446,11 @@ function MenubarCheckboxItem({
         onClickCapture?.(event);
         select?.(event);
       }}
-      className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-xs py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className={cn(menuRow, "pl-8", className)}
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className={menuIndicator}>
         <MenuPrimitive.CheckboxItemIndicator render={renderPart("span", {}, checkedState)}>
           <CheckIcon className="size-4" />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -489,14 +504,11 @@ function MenubarRadioItem({
         onClickCapture?.(event);
         select?.(event);
       }}
-      className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-xs py-1.5 pr-2 pl-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className={cn(menuRow, "pl-8", className)}
       render={renderPart("div", {}, checkedState)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className={menuIndicator}>
         <MenuPrimitive.RadioItemIndicator render={renderPart("span", {}, checkedState)}>
           <CircleIcon className="size-2 fill-current" />
         </MenuPrimitive.RadioItemIndicator>
@@ -514,34 +526,15 @@ function MenubarLabel({
 }: React.ComponentProps<"div"> & {
   inset?: boolean;
 }) {
-  return (
-    <div
-      data-slot="menubar-label"
-      data-inset={inset}
-      className={cn("px-2 py-1.5 text-sm font-medium data-[inset]:pl-8", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="menubar-label" data-inset={inset} className={cn(menuLabel, className)} {...props} />;
 }
 
 function MenubarSeparator({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <MenuPrimitive.Separator
-      data-slot="menubar-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
+  return <MenuPrimitive.Separator data-slot="menubar-separator" className={cn(menuSeparator, className)} {...props} />;
 }
 
 function MenubarShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="menubar-shortcut"
-      className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
-      {...props}
-    />
-  );
+  return <span data-slot="menubar-shortcut" className={cn(menuShortcut, className)} {...props} />;
 }
 
 function MenubarSub({
@@ -582,15 +575,12 @@ function MenubarSubTrigger({
       disabled={disabled}
       ref={label.ref}
       label={label.label}
-      className={cn(
-        "flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-[inset]:pl-8 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground",
-        className,
-      )}
+      className={cn(menuRow, className)}
       render={renderPart("div", {}, openState)}
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto h-4 w-4" />
+      <ChevronRightIcon className={menuChevron} />
     </MenuPrimitive.SubmenuTrigger>
   );
 }
@@ -599,8 +589,8 @@ function MenubarSubContent({
   className,
   style,
   sideOffset = 0,
-  alignOffset = 0,
-  collisionPadding = 0,
+  alignOffset = -5,
+  collisionPadding = 8,
   avoidCollisions = true,
   sticky,
   hideWhenDetached: _hideWhenDetached,
@@ -632,7 +622,8 @@ function MenubarSubContent({
           onKeyDownCapture={trapTab}
           {...effectProps(effect)}
           className={cn(
-            "z-50 min-w-[8rem] origin-(--radix-menubar-content-transform-origin) overflow-hidden rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+            menuSurface,
+            "max-h-(--radix-menubar-content-available-height) origin-(--radix-menubar-content-transform-origin)",
             effectClass(effect),
             className,
           )}

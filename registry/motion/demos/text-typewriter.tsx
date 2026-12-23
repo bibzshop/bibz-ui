@@ -1,24 +1,30 @@
+import { Button } from "@/registry/base/ui/button";
+import { ArrowUp } from "@/registry/core/lib/icons";
 import { TextTypewriter } from "@/registry/motion/ui/text-typewriter";
 
 import { Replay } from "./shared/replay";
 
 export default function TextTypewriterDemo() {
   return (
-    <div className="flex max-w-xl flex-col items-center gap-4 text-center">
-      <h2 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-        Build{" "}
+    <div className="flex w-full max-w-xl flex-col gap-8 rounded-(--card-radius) bg-surface-raised p-5 shadow-(--card-shadow) ring-1 ring-line sm:p-6">
+      <p className="min-h-[2lh] text-2xl text-balance sm:text-3xl">
         <TextTypewriter
-          className="text-primary"
-          words={["dashboards", "landing pages", "design systems", "anything"]}
+          words={[
+            "Summarise this week’s support tickets",
+            "Find me a table for six on Friday",
+            "Why did the build fail?",
+          ]}
         />
-      </h2>
-      <p className="text-pretty text-muted-foreground">Copy a component, keep your style. No lock-in.</p>
+      </p>
+      <Button size="icon" aria-label="Send" className="self-end">
+        <ArrowUp />
+      </Button>
     </div>
   );
 }
 
 export const variants = {
-  "Once, no loop": () => (
+  "Once, in a terminal": () => (
     <Replay>
       <TextTypewriter
         as="p"
@@ -28,20 +34,12 @@ export const variants = {
       />
     </Replay>
   ),
-  "Without caret": () => (
-    <TextTypewriter
-      className="text-2xl text-foreground"
-      caret={false}
-      words={["Fast.", "Quiet.", "Yours."]}
-      hold={900}
-    />
-  ),
 };
 
 export const props = [
   { name: "words", type: "string | string[]", description: "One line, or lines to cycle." },
-  { name: "speed", type: "number", default: "55", description: "ms per typed character." },
-  { name: "deleteSpeed", type: "number", default: "28", description: "ms per deleted character." },
+  { name: "speed", type: "number", default: "45", description: "ms per typed character." },
+  { name: "deleteSpeed", type: "number", default: "20", description: "ms per deleted character." },
   { name: "hold", type: "number", default: "1600", description: "ms a line stays." },
   { name: "loop", type: "boolean", default: "true", description: "Cycle forever (with several lines)." },
   { name: "caret", type: "boolean", default: "true" },

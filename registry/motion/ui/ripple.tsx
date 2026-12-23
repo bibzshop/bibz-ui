@@ -3,7 +3,8 @@ import type * as React from "react";
 /**
  * Ripple — a wave that spreads from where a surface is pressed (pointer, or
  * the centre for Enter/Space), in the current text colour. Wrap a button or
- * a card; under reduced motion the wave only fades.
+ * a card. It stays while the press is held and leaves with it; under reduced
+ * motion it only fades.
  *
  * Props: `opacity` (of the wave at its start), `duration` (ms), `asChild`
  * (put the ripple on the child itself; it needs to be able to hold an
@@ -38,21 +39,47 @@ export function Ripple({ opacity = 0.22, duration, asChild = false, className, .
           height: `${reach * 2}px`,
         });
         el.append(dot);
-        const d = duration ?? ctx.roles.duration.slower * 2;
+        const d = duration ?? ctx.roles.duration.slower * 1.4;
+        // An inked or a still style has no wave: the whole surface answers.
+        const still = ctx.reduced || ctx.roles.nerve.character === "still";
+        dot.style.opacity = `${opacity}`;
         ctx.run(() =>
-          ctx
-            .timeline({ onComplete: () => dot.remove() }, { reduced: "keep" })
-            .add(dot, { scale: [ctx.reduced ? 1 : 0, 1], duration: d, ease: ctx.roles.ease.enter }, 0)
-            .add(dot, { opacity: [opacity, 0], duration: d, ease: "out(2)" }, 0),
+          ctx.animate(
+            dot,
+            { scale: [still ? 1 : 0.12, 1], duration: d, ease: ctx.roles.nerve.fade },
+            { reduced: "keep" },
+          ),
         );
+        const born = performance.now();
+        let left = false;
+        return () => {
+          if (left) return;
+          left = true;
+          // A quick tap still shows its wave; a held press keeps it until the finger lifts.
+          const wait = Math.max(0, d * 0.3 - (performance.now() - born));
+          ctx.run(() =>
+            ctx.animate(
+              dot,
+              { opacity: [opacity, 0], delay: wait, duration: d * 0.6, ease: "out(2)", onComplete: () => dot.remove() },
+              { reduced: "keep" },
+            ),
+          );
+        };
       };
       const onDown = (e: PointerEvent) => {
         const r = el.getBoundingClientRect();
-        wave(e.clientX - r.left, e.clientY - r.top);
+        const leave = wave(e.clientX - r.left, e.clientY - r.top);
+        const gone = new AbortController();
+        const lift = () => {
+          gone.abort();
+          leave();
+        };
+        for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, lift, { signal: gone.signal });
+        el.addEventListener("pointerleave", lift, { signal: gone.signal });
       };
       const onKey = (e: KeyboardEvent) => {
         if (e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
-        wave(el.offsetWidth / 2, el.offsetHeight / 2);
+        wave(el.offsetWidth / 2, el.offsetHeight / 2)();
       };
       el.addEventListener("pointerdown", onDown);
       el.addEventListener("keydown", onKey);

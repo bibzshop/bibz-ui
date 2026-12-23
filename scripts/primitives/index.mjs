@@ -122,29 +122,42 @@ const walk = (dir) =>
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
   );
 
-/**
- * The `core` files that differ on a library from the default library: those whose
- * code differs (a twin on either side) and those importing one (`render-part` imports
- * `slot`). The rest of core (theme, icons, utils) is shared by every library, so one
- * theme context serves them all. Paths are relative to `registry/core`, without
- * extension (`lib/slot`); empty for the default itself.
- */
-export function coreOn(id) {
-  const core = join(ROOT, "registry/core");
-  const files = walk(core).filter((f) => /\.tsx?$/.test(f) && !twinLibrary(f));
-  const key = (f) => relative(core, f).replace(/\.tsx?$/, "");
-  const imports = new Map(
-    files.map((f) => [
-      key(f),
-      [...readFileSync(f, "utf8").matchAll(/from\s+["']@\/registry\/core\/([^"']+)["']/g)].map((m) => m[1]),
-    ]),
+const REGISTRY = join(ROOT, "registry");
+const stem = (f) => relative(REGISTRY, f).replace(/\.tsx?$/, "");
+let graph;
+/** Every shipped source (no demo, no test) with the library files it imports, as `<family>/<path>` without extension. */
+function importGraph() {
+  if (graph) return graph;
+  const files = walk(REGISTRY).filter(
+    (f) => /\.tsx?$/.test(f) && !twinLibrary(f) && !/\.test\.tsx?$/.test(f) && !/\/demos\//.test(f),
   );
-  const on = new Set(files.filter((f) => resolveFile(f, id) !== resolveFile(f, DEFAULT_PRIMITIVES)).map(key));
+  const known = new Set(files.map(stem));
+  const real = (k) => (known.has(k) ? k : known.has(`${k}/index`) ? `${k}/index` : undefined);
+  const importsOf = (f) =>
+    [...readFileSync(f, "utf8").matchAll(/["'](@\/registry\/|\.{1,2}\/)([^"']+)["']/g)]
+      .map(([, start, rest]) => real(start === "@/registry/" ? rest : join(dirname(stem(f)), start, rest)))
+      .filter(Boolean);
+  graph = new Map(files.map((f) => [stem(f), { file: f, imports: importsOf(f) }]));
+  return graph;
+}
+
+/**
+ * The files that differ on a library from the default library: those with a twin
+ * on either side, and those that reach one through their imports. The others (half of
+ * the library) are the same code on every primitive library, so the package ships
+ * them once, and one theme context, icon store or effect serves them all. Paths are
+ * `<family>/<path>` without extension (`base/ui/dialog`); empty for the default itself.
+ */
+export function treeOn(id) {
+  const sources = importGraph();
+  const on = new Set(
+    [...sources].filter(([, s]) => resolveFile(s.file, id) !== resolveFile(s.file, DEFAULT_PRIMITIVES)).map(([k]) => k),
+  );
   for (let grew = true; grew; ) {
     grew = false;
-    for (const [file, deps] of imports)
-      if (!on.has(file) && deps.some((d) => on.has(d))) {
-        on.add(file);
+    for (const [key, { imports }] of sources)
+      if (!on.has(key) && imports.some((d) => on.has(d))) {
+        on.add(key);
         grew = true;
       }
   }

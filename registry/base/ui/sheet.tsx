@@ -3,15 +3,36 @@
 import { Dialog as SheetPrimitive } from "radix-ui";
 /**
  * Sheet — a dialog that slides in from an edge.
- * Parts: Sheet, Trigger, Content (`side`), Header, Footer, Title, Description, Close.
+ * Parts: Sheet, Trigger, Content (`side`), Header, Body (scrolls between the two), Footer, Title, Description, Close.
  */
-import type * as React from "react";
+import * as React from "react";
+import {
+  ContainerContext,
+  containedEdge,
+  ModalBody,
+  modalClose,
+  modalScrim,
+  sheetPanel,
+  sheetSide,
+  useReturnFocus,
+} from "@/registry/base/lib/overlay";
 import { XIcon } from "@/registry/core/lib/icons";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({
+  container,
+  modal = container === undefined,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root> & {
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
+}) {
+  return (
+    <ContainerContext.Provider value={container}>
+      <SheetPrimitive.Root data-slot="sheet" modal={modal} {...props} />
+    </ContainerContext.Provider>
+  );
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -23,20 +44,23 @@ function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Clo
 }
 
 function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
+  const container = React.useContext(ContainerContext);
+  return <SheetPrimitive.Portal data-slot="sheet-portal" container={container} {...props} />;
 }
 
 function SheetOverlay({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
-  return (
-    <SheetPrimitive.Overlay
-      data-slot="sheet-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
-        className,
-      )}
-      {...props}
-    />
-  );
+  // Radix draws no scrim around a panel that is not modal; one kept in a container still wants it.
+  if (React.useContext(ContainerContext))
+    return (
+      <div
+        data-slot="sheet-overlay"
+        data-state="open"
+        data-contained=""
+        className={cn(modalScrim, "absolute", className)}
+        {...props}
+      />
+    );
+  return <SheetPrimitive.Overlay data-slot="sheet-overlay" className={cn(modalScrim, className)} {...props} />;
 }
 
 function SheetContent({
@@ -45,6 +69,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   effect,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
@@ -52,32 +77,34 @@ function SheetContent({
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
+  const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-side={side}
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-surface-floating shadow-floating surface-floating transition ease-emphasized data-[state=closed]:animate-out data-[state=closed]:duration-slow data-[state=closed]:ease-exit data-[state=open]:animate-in data-[state=open]:duration-slower data-[state=open]:ease-emphasized",
-          side === "right" &&
-            "inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
-          side === "left" &&
-            "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
-          side === "top" &&
-            "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-          side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+          sheetPanel,
+          sheetSide[side],
+          side === "bottom" && "rounded-t-(--overlay-radius)",
+          side === "top" && "rounded-b-(--overlay-radius)",
+          (side === "left" || side === "right") && "w-[calc(100%-3rem)]",
+          contained && containedEdge,
           effectClass(effect),
           className,
         )}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         {...props}
       >
+        {focus.focusOrigin}
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-3 right-3 grid size-7 cursor-pointer place-items-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">
-            <XIcon className="size-4" />
+          <SheetPrimitive.Close className={cn(modalClose, "top-[1.0625rem] right-3.5")}>
+            <XIcon />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
         )}
@@ -87,18 +114,24 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />;
+  return <div data-slot="sheet-header" className={cn("flex shrink-0 flex-col gap-1 p-5", className)} {...props} />;
+}
+
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return <ModalBody data-slot="sheet-body" className={cn("px-5 py-1", className)} {...props} />;
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />;
+  return (
+    <div data-slot="sheet-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-5", className)} {...props} />
+  );
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("type-display font-heading text-foreground", className)}
+      className={cn("type-display pr-8 text-base leading-snug font-heading text-balance text-foreground", className)}
       {...props}
     />
   );
@@ -108,10 +141,20 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}
     />
   );
 }
 
-export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger };
+export {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+};

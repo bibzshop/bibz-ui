@@ -99,7 +99,7 @@ export function ImageCompare({
   const isVertical = orientation === "vertical";
 
   const resolvedBeforeLabel = beforeLabel === undefined ? (ditherCompare ? "Original" : "Before") : beforeLabel;
-  const resolvedAfterLabel = afterLabel === undefined ? (ditherCompare ? "Bayer Dither" : "After") : afterLabel;
+  const resolvedAfterLabel = afterLabel === undefined ? (ditherCompare ? "Dithered" : "After") : afterLabel;
 
   const commitPos = React.useCallback(
     (next: number) => {
@@ -190,8 +190,9 @@ export function ImageCompare({
       }}
       style={{ aspectRatio, ...style }}
       className={cn(
-        "relative isolate w-full touch-none select-none overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken shadow-(--card-shadow)",
-        isVertical ? "cursor-ns-resize" : "cursor-ew-resize",
+        "relative isolate w-full select-none overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken surface-sunken shadow-(--card-shadow)",
+        // The other axis still scrolls the page under a finger.
+        isVertical ? "touch-pan-x cursor-ns-resize" : "touch-pan-y cursor-ew-resize",
         effectClass(resolvedEffect),
         isGlass && "p-1.5",
         className,
@@ -245,7 +246,7 @@ export function ImageCompare({
               y: duckBefore && !m.reduced ? -4 : 0,
             }}
             transition={m.transition.fast}
-            className="fx-glass pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs"
+            className="fx-glass pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-2xs font-medium text-foreground"
           >
             {resolvedBeforeLabel}
           </motion.span>
@@ -260,7 +261,7 @@ export function ImageCompare({
             }}
             transition={m.transition.fast}
             className={cn(
-              "fx-glass pointer-events-none absolute z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-[11px] font-medium text-foreground shadow-xs",
+              "fx-glass pointer-events-none absolute z-20 inline-flex items-center rounded-pill border border-line px-2.5 py-1 text-2xs font-medium text-foreground",
               isVertical ? "bottom-3 left-3" : "top-3 right-3",
             )}
           >
@@ -282,12 +283,11 @@ export function ImageCompare({
           data-slot="image-compare-divider"
           style={isVertical ? { top: `${pos}%` } : { left: `${pos}%` }}
           className={cn(
-            "absolute z-30 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "group/divider absolute z-30 outline-none",
             isVertical
-              ? "inset-x-0 h-px -translate-y-1/2 bg-foreground/85"
-              : "inset-y-0 w-px -translate-x-1/2 bg-foreground/85",
-            (dragging || isAfterglow) &&
-              "bg-primary shadow-[0_0_16px_1px_color-mix(in_oklab,var(--primary)_72%,transparent)]",
+              ? "inset-x-0 h-0.5 -translate-y-1/2 bg-background shadow-[0_0_0_1px_var(--line-strong)] dark:bg-foreground dark:shadow-[0_0_0_1px_var(--background)]"
+              : "inset-y-0 w-0.5 -translate-x-1/2 bg-background shadow-[0_0_0_1px_var(--line-strong)] dark:bg-foreground dark:shadow-[0_0_0_1px_var(--background)]",
+            isAfterglow && "bg-primary shadow-[0_0_16px_1px_color-mix(in_oklab,var(--primary)_72%,transparent)]",
           )}
         >
           {/* Tactile spring-scaled grip pill */}
@@ -298,9 +298,8 @@ export function ImageCompare({
             }}
             transition={m.spring.snappy}
             className={cn(
-              "fx-glass absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill border border-line-strong text-foreground shadow-floating",
+              "absolute top-1/2 left-1/2 flex cursor-[inherit] bg-popover -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill border border-line-strong text-foreground shadow-floating group-focus-visible/divider:ring-[3px] group-focus-visible/divider:ring-ring/60",
               isVertical ? "h-7 w-11" : "h-11 w-7",
-              dragging && "border-primary text-primary ring-2 ring-primary/30",
             )}
           >
             {isVertical ? (
@@ -315,7 +314,7 @@ export function ImageCompare({
             <span
               aria-hidden="true"
               className={cn(
-                "fx-glass pointer-events-none absolute rounded-pill border border-line px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-foreground shadow-xs",
+                "fx-glass pointer-events-none absolute rounded-pill border border-line px-2 py-0.5 text-2xs font-medium tabular-nums text-foreground",
                 isVertical ? "right-3 -top-7" : "bottom-3 left-1/2 -translate-x-1/2",
               )}
             >

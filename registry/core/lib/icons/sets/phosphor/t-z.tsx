@@ -11,7 +11,6 @@ import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/cs
 import { Thermometer as PThermometer } from "@phosphor-icons/react/dist/csr/Thermometer";
 import { Ticket as PTicket } from "@phosphor-icons/react/dist/csr/Ticket";
 import { Timer as PTimer } from "@phosphor-icons/react/dist/csr/Timer";
-import { ToggleLeft as PToggleLeft } from "@phosphor-icons/react/dist/csr/ToggleLeft";
 import { ToggleRight as PToggleRight } from "@phosphor-icons/react/dist/csr/ToggleRight";
 import { Toilet as PToilet } from "@phosphor-icons/react/dist/csr/Toilet";
 import { Toolbox as PToolbox } from "@phosphor-icons/react/dist/csr/Toolbox";
@@ -24,7 +23,6 @@ import { TreePalm as PTreePalm } from "@phosphor-icons/react/dist/csr/TreePalm";
 import { Triangle as PTriangle } from "@phosphor-icons/react/dist/csr/Triangle";
 import { TriangleDashed as PTriangleDashed } from "@phosphor-icons/react/dist/csr/TriangleDashed";
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
-import { Truck as PTruck } from "@phosphor-icons/react/dist/csr/Truck";
 import { Television as PTelevision } from "@phosphor-icons/react/dist/csr/Television";
 import { Umbrella as PUmbrella } from "@phosphor-icons/react/dist/csr/Umbrella";
 import { Plugs as PPlugs } from "@phosphor-icons/react/dist/csr/Plugs";
@@ -55,13 +53,13 @@ import { WebcamSlash as PWebcamSlash } from "@phosphor-icons/react/dist/csr/Webc
 import { WifiHigh as PWifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { WifiLow as PWifiLow } from "@phosphor-icons/react/dist/csr/WifiLow";
 import { Wine as PWine } from "@phosphor-icons/react/dist/csr/Wine";
+import { XCircle as PXCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 
 export const icons: Table = {
   Tablet: PDeviceTablet,
   TennisBall: PTennisBall,
   Tent: PTent,
   TerminalSquare: PTerminalWindow,
-  TestTube: PTestTube,
   TestTubeDiagonal: PTestTube,
   TextQuote: PQuotes,
   TextSearch: PListMagnifyingGlass,
@@ -69,7 +67,6 @@ export const icons: Table = {
   Thermometer: PThermometer,
   Ticket: PTicket,
   Timer: PTimer,
-  ToggleLeft: PToggleLeft,
   ToggleRight: PToggleRight,
   Toilet: PToilet,
   Toolbox: PToolbox,
@@ -82,7 +79,6 @@ export const icons: Table = {
   Triangle: PTriangle,
   TriangleDashed: PTriangleDashed,
   TriangleExclamationPoint: PWarning,
-  Truck: PTruck,
   Tv: PTelevision,
   TvMinimal: PTelevision,
   Umbrella: PUmbrella,
@@ -90,7 +86,6 @@ export const icons: Table = {
   UploadCloud: PCloudArrowUp,
   Usb: PUsb,
   User2: PUser,
-  UserRound: PUser,
   UserRoundCheck: PUserCheck,
   UserRoundMinus: PUserMinus,
   UserRoundPlus: PUserPlus,
@@ -118,4 +113,5 @@ export const icons: Table = {
   WifiHigh: PWifiHigh,
   WifiLow: PWifiLow,
   Wine: PWine,
+  XCircle: PXCircle,
 };

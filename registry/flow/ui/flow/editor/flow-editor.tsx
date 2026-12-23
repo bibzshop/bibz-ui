@@ -224,6 +224,9 @@ export type FlowEditorCanvasProps = FlowProps & {
   acyclic?: boolean;
 };
 
+/** The bars sit on the canvas's edges: the first view leaves them their room. */
+const EDITOR_FIT: FlowProps["fitViewOptions"] = { padding: { top: "76px", bottom: "68px", x: "32px" } };
+
 function FlowEditorCanvas({
   nodeTypes,
   edgeTypes,
@@ -235,6 +238,7 @@ function FlowEditorCanvas({
   menu = true,
   acyclic = false,
   className,
+  fitViewOptions = EDITOR_FIT,
   ...props
 }: FlowEditorCanvasProps) {
   const { kinds } = useFlowKinds();
@@ -255,6 +259,7 @@ function FlowEditorCanvas({
       onDragOver={onDragOver ?? drop.onDragOver}
       onDrop={onDrop ?? drop.onDrop}
       deleteKeyCode={deleteKeyCode}
+      fitViewOptions={fitViewOptions}
       className={cn("min-w-0 flex-1", className)}
       {...props}
     />

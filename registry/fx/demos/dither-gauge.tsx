@@ -1,58 +1,49 @@
 import { useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { Minus, Plus } from "@/registry/core/lib/icons";
 import { DitherGauge } from "@/registry/fx/ui/dither-gauge";
 
-const quotas = [
-  { label: "Monthly budget", detail: "$2,140 of $5,000", value: 0.42 },
-  { label: "Storage", detail: "81 GB of 100 GB", value: 0.81 },
-];
+const BUDGET = 5000;
 
 export default function DitherGaugeDemo() {
-  const [value, setValue] = useState(0.42);
+  const [spent, setSpent] = useState(2150);
+  const change = (by: number) => setSpent((v) => Math.min(BUDGET, Math.max(0, v + by)));
   return (
-    <div className="flex w-full max-w-sm flex-col gap-5 rounded-(--card-radius) border border-line bg-surface-raised p-5">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="font-medium text-foreground">Monthly budget</span>
-          <span className="font-mono text-muted-foreground tabular-nums">{Math.round(value * 100)}%</span>
+    <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-raised p-6 shadow-(--card-shadow)">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-muted-foreground">Spent in October</p>
+          <p className="mt-1 text-4xl tabular-nums type-display">${spent.toLocaleString("en-US")}</p>
         </div>
-        <DitherGauge value={value} label="Monthly budget" />
-        <div className="flex gap-2 pt-1">
-          <Button size="sm" variant="outline" onClick={() => setValue((v) => Math.max(0, v - 0.15))}>
-            −15%
+        <div className="flex gap-1.5">
+          <Button size="icon-sm" variant="outline" aria-label="Spend $700 less" onClick={() => change(-700)}>
+            <Minus />
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setValue((v) => Math.min(1, v + 0.15))}>
-            +15%
+          <Button size="icon-sm" variant="outline" aria-label="Spend $700 more" onClick={() => change(700)}>
+            <Plus />
           </Button>
         </div>
       </div>
-      {quotas.slice(1).map((q) => (
-        <div key={q.label} className="flex flex-col gap-2 border-t border-line pt-4">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium text-foreground">{q.label}</span>
-            <span className="text-muted-foreground tabular-nums">{q.detail}</span>
-          </div>
-          <DitherGauge value={q.value} label={q.label} />
-        </div>
-      ))}
+      <DitherGauge value={spent / BUDGET} label="Monthly budget" className="mt-8" />
+      <p className="mt-3 text-sm text-muted-foreground tabular-nums">
+        ${(BUDGET - spent).toLocaleString("en-US")} left of ${BUDGET.toLocaleString("en-US")}
+      </p>
     </div>
   );
 }
 
+export const layout = "center";
+
 export const variants = {
-  Levels: () => (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+  "From empty to full": () => (
+    <div className="flex w-full max-w-md flex-col gap-5">
       {[0.08, 0.35, 0.7, 1].map((v) => (
-        <DitherGauge key={v} value={v} label={`${v * 100}%`} frozen />
+        <DitherGauge key={v} value={v} label={`${Math.round(v * 100)}%`} frozen />
       ))}
     </div>
   ),
-  Solid: () => (
-    <div className="w-full max-w-sm">
-      <DitherGauge value={0.6} label="Solid" dither={false} frozen />
-    </div>
-  ),
+  "Solid dots": () => <DitherGauge value={0.6} label="Solid" dither={false} frozen className="max-w-md" />,
 };
 
 export const props = [

@@ -38,8 +38,6 @@ import {
   Bell,
   CreditCard,
   Download,
-  Fingerprint,
-  KeyRound,
   Laptop,
   Monitor,
   Moon,
@@ -90,7 +88,7 @@ const PROFILE: SettingsProfile = {
   name: "Camille Durand",
   email: "camille@halden.io",
   bio: "Product lead on the planning team. Ask me about roadmaps and release notes.",
-  language: "en-GB",
+  language: "en-US",
   timeZone: "Europe/Paris",
 };
 
@@ -108,9 +106,9 @@ const SESSIONS: SettingsSession[] = [
 ];
 
 const INVOICES: SettingsInvoice[] = [
-  { id: "INV-2026-012", date: "1 Dec 2026", amount: "€96.00", status: "due" },
-  { id: "INV-2026-011", date: "1 Nov 2026", amount: "€96.00", status: "paid" },
-  { id: "INV-2026-010", date: "1 Oct 2026", amount: "€84.00", status: "paid" },
+  { id: "INV-2026-012", date: "December 1, 2026", amount: "€96.00", status: "due" },
+  { id: "INV-2026-011", date: "November 1, 2026", amount: "€96.00", status: "paid" },
+  { id: "INV-2026-010", date: "October 1, 2026", amount: "€84.00", status: "paid" },
 ];
 
 const TIME_ZONES = [
@@ -123,10 +121,10 @@ const TIME_ZONES = [
 ];
 
 const NOTIFICATION_EVENTS = [
-  { id: "mentions", label: "Mentions and replies", hint: "Someone mentions you or answers your comment." },
-  { id: "assigned", label: "Assigned to you", hint: "A task or a review lands on your plate." },
-  { id: "digest", label: "Weekly summary", hint: "What moved in your projects, every Monday." },
-  { id: "product", label: "Product news", hint: "New features, at most once a month." },
+  { id: "mentions", label: "Mentions and replies", hint: "Someone writes to you by name." },
+  { id: "assigned", label: "Assigned to you", hint: "A task or a review is yours." },
+  { id: "digest", label: "Weekly summary", hint: "Every Monday." },
+  { id: "product", label: "Product news", hint: "At most once a month." },
 ] as const;
 
 type Channel = "email" | "push";
@@ -138,7 +136,7 @@ const SECTIONS: SettingsSectionLink[] = [
   { id: "appearance", label: "Appearance", icon: Palette, group: "Account" },
   { id: "notifications", label: "Notifications", icon: Bell, group: "Account" },
   { id: "security", label: "Security", icon: Shield, group: "Account" },
-  { id: "billing", label: "Billing", icon: CreditCard, group: "Workspace", badge: "1" },
+  { id: "billing", label: "Billing", icon: CreditCard, group: "Workspace" },
 ];
 
 export type SettingsPageSection = "profile" | "appearance" | "notifications" | "security" | "billing";
@@ -232,9 +230,9 @@ function ProfilePanel({
 
   return (
     <>
-      <SettingsHeader title="Profile" description="How you appear to your teammates across Fieldnote." />
+      <SettingsHeader title="Profile" />
       <SettingsSection title="Identity">
-        <SettingsRow label="Photo" hint="A square image of at least 256 × 256 px. PNG or JPG.">
+        <SettingsRow label="Photo" hint="PNG or JPG, at least 256 px wide.">
           <Avatar size="lg">
             <AvatarFallback>{initials(draft.name)}</AvatarFallback>
           </Avatar>
@@ -246,33 +244,17 @@ function ProfilePanel({
           </Button>
         </SettingsRow>
         <SettingsRow label="Full name" htmlFor={`${id}-name`}>
-          <Input id={`${id}-name`} value={draft.name} onChange={set("name")} className="w-72 max-w-full" />
+          <Input id={`${id}-name`} value={draft.name} onChange={set("name")} className="w-72" />
         </SettingsRow>
-        <SettingsRow
-          label="Email"
-          hint="Used to sign in and for notifications."
-          htmlFor={`${id}-email`}
-          badge={<Badge variant="secondary">Verified</Badge>}
-        >
-          <Input
-            id={`${id}-email`}
-            type="email"
-            value={draft.email}
-            onChange={set("email")}
-            className="w-72 max-w-full"
-          />
+        <SettingsRow label="Email" htmlFor={`${id}-email`} badge={<Badge variant="secondary">Verified</Badge>}>
+          <Input id={`${id}-email`} type="email" value={draft.email} onChange={set("email")} className="w-72" />
         </SettingsRow>
-        <SettingsRow
-          label="Bio"
-          hint="A line or two on your profile card."
-          htmlFor={`${id}-bio`}
-          orientation="vertical"
-        >
+        <SettingsRow label="Bio" htmlFor={`${id}-bio`} orientation="vertical">
           <Textarea id={`${id}-bio`} value={draft.bio} onChange={set("bio")} maxLength={160} />
         </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection title="Region" note="Dates, numbers and reminders follow these settings.">
+      <SettingsSection title="Region">
         <SettingsRow label="Language" htmlFor={`${id}-language`}>
           <Select value={draft.language} onValueChange={(language) => setDraft((d) => ({ ...d, language }))}>
             <SelectTrigger id={`${id}-language`} className="w-56">
@@ -288,30 +270,24 @@ function ProfilePanel({
           </Select>
         </SettingsRow>
         <SettingsRow label="Time zone">
-          <div className="w-56">
-            <Combobox
-              label="Time zone"
-              options={TIME_ZONES}
-              value={draft.timeZone}
-              clearable={false}
-              onValueChange={(tz) => tz && setDraft((d) => ({ ...d, timeZone: tz }))}
-            />
-          </div>
+          <Combobox
+            label="Time zone"
+            options={TIME_ZONES}
+            value={draft.timeZone}
+            clearable={false}
+            onValueChange={(tz) => tz && setDraft((d) => ({ ...d, timeZone: tz }))}
+            className="w-56"
+          />
         </SettingsRow>
       </SettingsSection>
 
       <SettingsDangerZone description="These actions can’t be undone.">
-        <SettingsRow label="Export your data" hint="A ZIP of your pages, comments and files, emailed within an hour.">
+        <SettingsRow label="Export your data" hint="A ZIP by email, within an hour.">
           <Button variant="outline" size="sm">
-            <Download aria-hidden />
             Request export
           </Button>
         </SettingsRow>
-        <SettingsRow
-          label="Delete account"
-          hint="Your pages stay in the workspace; your profile, drafts and sessions are removed."
-          className="border-destructive/20"
-        >
+        <SettingsRow label="Delete account" hint="Your pages stay in the workspace." className="border-destructive/20">
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm">
@@ -361,9 +337,9 @@ function AppearancePanel({ onThemeChange }: { onThemeChange?: (mode: "light" | "
   const [sidebar, setSidebar] = React.useState(true);
   return (
     <>
-      <SettingsHeader title="Appearance" description="Only on this device; your teammates keep their own." />
+      <SettingsHeader title="Appearance" description="Only on this device." />
       <SettingsSection title="Theme">
-        <SettingsRow label="Mode" hint="System follows your device’s light or dark setting.">
+        <SettingsRow label="Mode">
           <SegmentedControl
             label="Mode"
             size="md"
@@ -379,7 +355,7 @@ function AppearancePanel({ onThemeChange }: { onThemeChange?: (mode: "light" | "
             ]}
           />
         </SettingsRow>
-        <SettingsRow label="Density" hint="Compact fits more rows in lists and tables.">
+        <SettingsRow label="Density" hint="Compact fits more rows.">
           <SegmentedControl
             label="Density"
             size="md"
@@ -392,8 +368,8 @@ function AppearancePanel({ onThemeChange }: { onThemeChange?: (mode: "light" | "
           />
         </SettingsRow>
       </SettingsSection>
-      <SettingsSection title="Behaviour">
-        <SettingsRow label="Reduce motion" hint="Replaces slides and zooms with fades." htmlFor="appearance-motion">
+      <SettingsSection title="Behavior">
+        <SettingsRow label="Reduce motion" hint="Fades instead of slides and zooms." htmlFor="appearance-motion">
           <Switch id="appearance-motion" checked={reduceMotion} onCheckedChange={setReduceMotion} />
         </SettingsRow>
         <SettingsRow
@@ -420,7 +396,7 @@ function NotificationsPanel() {
     setMatrix((m) => ({ ...m, [event]: { ...(m[event] ?? { email: false, push: false }), [channel]: on } }));
   return (
     <>
-      <SettingsHeader title="Notifications" description="Choose what reaches you, and where." />
+      <SettingsHeader title="Notifications" />
       <SettingsSection
         title="Activity"
         actions={
@@ -432,12 +408,14 @@ function NotificationsPanel() {
       >
         {NOTIFICATION_EVENTS.map((event) => (
           <SettingsRow key={event.id} label={event.label} hint={event.hint}>
-            <div className="flex gap-6">
+            <div className="flex items-center gap-3 @md/settings:gap-6">
+              <span className="text-xs text-muted-foreground @md/settings:hidden">Email</span>
               <Switch
                 aria-label={`${event.label} by email`}
                 checked={matrix[event.id]?.email ?? false}
                 onCheckedChange={toggle(event.id, "email")}
               />
+              <span className="ms-3 text-xs text-muted-foreground @md/settings:hidden">Push</span>
               <Switch
                 aria-label={`${event.label} as a push notification`}
                 checked={matrix[event.id]?.push ?? false}
@@ -447,12 +425,8 @@ function NotificationsPanel() {
           </SettingsRow>
         ))}
       </SettingsSection>
-      <SettingsSection title="Quiet hours" note="Urgent mentions from your manager still come through.">
-        <SettingsRow
-          label="Pause push notifications at night"
-          hint="From 20:00 to 08:00 in your time zone."
-          htmlFor="notif-quiet"
-        >
+      <SettingsSection title="Quiet hours">
+        <SettingsRow label="Pause push notifications at night" hint="From 8 PM to 8 AM." htmlFor="notif-quiet">
           <Switch id="notif-quiet" checked={quiet} onCheckedChange={setQuiet} />
         </SettingsRow>
       </SettingsSection>
@@ -475,32 +449,28 @@ function SecurityPanel({
   };
   return (
     <>
-      <SettingsHeader title="Security" description="Keep your account yours." />
+      <SettingsHeader title="Security" />
       <SettingsSection title="Sign-in">
         <SettingsRow label="Password" hint="Last changed 4 months ago.">
           <Button variant="outline" size="sm">
-            <KeyRound aria-hidden />
-            Change password
+            Change
           </Button>
         </SettingsRow>
         <SettingsRow
           label="Two-step verification"
-          hint="A code from your authenticator app after your password."
+          hint="A code from your phone after the password."
           htmlFor="security-2fa"
-          badge={twoStep ? <Badge>On</Badge> : <Badge variant="outline">Off</Badge>}
         >
           <Switch id="security-2fa" checked={twoStep} onCheckedChange={setTwoStep} />
         </SettingsRow>
-        <SettingsRow label="Passkeys" hint="MacBook Pro Touch ID · added 3 Sep 2026.">
+        <SettingsRow label="Passkeys" hint="MacBook Pro, added September 3.">
           <Button variant="outline" size="sm">
-            <Fingerprint aria-hidden />
-            Add a passkey
+            Add
           </Button>
         </SettingsRow>
       </SettingsSection>
       <SettingsSection
-        title="Active sessions"
-        description="Devices signed in to your account."
+        title="Signed in on"
         actions={
           sessions.some((s) => !s.current) ? (
             <Button
@@ -527,7 +497,7 @@ function SecurityPanel({
                 </span>
               }
               badge={s.current ? <Badge variant="secondary">This device</Badge> : null}
-              hint={`${s.place} · ${s.lastSeen}`}
+              hint={`${s.place}, ${s.lastSeen.toLowerCase()}`}
             >
               {s.current ? null : (
                 <Button variant="outline" size="sm" onClick={() => revoke(s.id)}>
@@ -547,7 +517,7 @@ function BillingPanel({ invoices }: { invoices: SettingsInvoice[] }) {
     <>
       <SettingsHeader
         title="Billing"
-        description="Halden workspace · billed monthly in euros."
+        description="Halden workspace"
         actions={
           <Button variant="outline" size="sm">
             Compare plans
@@ -555,17 +525,13 @@ function BillingPanel({ invoices }: { invoices: SettingsInvoice[] }) {
         }
       />
       <SettingsSection title="Plan">
-        <SettingsRow
-          label={<span className="text-base">Team</span>}
-          badge={<Badge>Current plan</Badge>}
-          hint="€12 per seat per month · renews on 1 January 2027."
-        >
-          <Button size="sm">Upgrade to Business</Button>
+        <SettingsRow label="Team" hint="€12 a seat, renews on January 1.">
+          <Button size="sm">Upgrade</Button>
         </SettingsRow>
-        <SettingsRow label="Seats" hint="8 of 10 seats used." orientation="vertical">
+        <SettingsRow label="Seats" hint="8 of 10 used" orientation="vertical">
           <Progress value={80} aria-label="Seats used" />
         </SettingsRow>
-        <SettingsRow label="Storage" hint="31.4 GB of 100 GB." orientation="vertical">
+        <SettingsRow label="Storage" hint="31.4 of 100 GB" orientation="vertical">
           <Progress value={31} aria-label="Storage used" />
         </SettingsRow>
       </SettingsSection>
@@ -577,7 +543,7 @@ function BillingPanel({ invoices }: { invoices: SettingsInvoice[] }) {
               Visa ending in 4242
             </span>
           }
-          hint="Expires 08/2028 · billing email finance@halden.io"
+          hint="Expires 08/28"
         >
           <Button variant="outline" size="sm">
             Update
@@ -588,19 +554,11 @@ function BillingPanel({ invoices }: { invoices: SettingsInvoice[] }) {
         {invoices.map((inv) => (
           <SettingsRow
             key={inv.id}
-            label={<span className="font-mono text-xs">{inv.id}</span>}
-            hint={`${inv.date} · ${inv.amount}`}
-            badge={
-              inv.status === "due" ? (
-                <Badge variant="outline" className="border-warning/50 text-warning-ink">
-                  Due 15 Dec
-                </Badge>
-              ) : (
-                <Badge variant="secondary">Paid</Badge>
-              )
-            }
+            label={inv.date}
+            hint={`${inv.amount}, ${inv.id}`}
+            badge={inv.status === "due" ? <Badge variant="warning">Due</Badge> : null}
           >
-            <Button variant="ghost" size="sm" aria-label={`Download ${inv.id}`}>
+            <Button variant="ghost" size="sm" aria-label={`PDF, ${inv.id}`}>
               <Download aria-hidden />
               PDF
             </Button>

@@ -58,10 +58,9 @@ function AccordionItem({ className, effect: effectProp, ...props }: AccordionIte
       data-slot="accordion-item"
       {...(ctx.variant === "separated" || effectProp ? { "data-fx-surface": "", ...effectProps(effect) } : {})}
       className={cn(
-        "border-b border-line transition-[border-color,box-shadow,background-color] duration-fast ease-standard last:border-b-0",
-        ctx.variant === "bordered" && "px-4",
+        "border-b border-line last:border-b-0",
         ctx.variant === "separated" &&
-          "rounded-(--card-radius) border border-line bg-card px-4 shadow-(--card-shadow) surface-card last:border-b",
+          "rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card last:border-b",
         effectClass(effect),
         className,
       )}
@@ -76,13 +75,16 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-[color,box-shadow] duration-fast ease-standard outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-[color,background-color] duration-fast ease-standard outline-none hover:[&>svg]:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          // Framed, the whole row is the target: its ground reaches the frame, its ring stays inside.
+          "group-data-[variant=bordered]/accordion:rounded-none group-data-[variant=bordered]/accordion:px-4 group-data-[variant=bordered]/accordion:ring-inset group-data-[variant=bordered]/accordion:hover:bg-accent/50",
+          "group-data-[variant=separated]/accordion:rounded-[inherit] group-data-[variant=separated]/accordion:px-4",
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-base ease-standard motion-reduced:transition-none" />
+        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-[rotate,color] duration-(--nerve-release) ease-(--nerve-ease-release) motion-reduced:transition-none" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
@@ -92,10 +94,17 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      className="overflow-hidden text-sm leading-relaxed text-pretty text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduced:animate-none!"
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div
+        className={cn(
+          "animate-enter pt-0 pb-4 group-data-[variant=bordered]/accordion:px-4 group-data-[variant=separated]/accordion:px-4",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </AccordionPrimitive.Content>
   );
 }

@@ -1,9 +1,11 @@
 /**
  * Graph — a network graph on Sigma.js (WebGL) and graphology, dressed in the
- * active style: nodes wear the categorical roles (`--cat-1…8`, then
- * `--cat-other`), edges and labels the text and line roles, the hover halo
- * the overlay surface; every colour is re-read when the mode, the style or
- * the palette changes. Client-only and lazy: until WebGL is up (and for good
+ * active style: up to five categories wear its series (`--chart-1…5`), more
+ * the categorical roles (`--cat-1…8`, then `--cat-other`); links and labels
+ * the text and line roles, at the weight of the style's lines, the hover halo
+ * the overlay surface; all of it is re-read when the mode, the style or the
+ * palette changes, on the page or on the `ThemeScope` around the graph. The
+ * highlight fades in and out on the canvas, without a React render per frame. Client-only and lazy: until WebGL is up (and for good
  * in a test DOM or without WebGL) it draws a static SVG of the same graph.
  *
  * Main props: `graph` (a graphology instance) or `nodes` + `edges`;
@@ -41,6 +43,7 @@ import {
 } from "@/registry/graph/ui/graph/graph-model";
 import { GraphStatic } from "@/registry/graph/ui/graph/graph-static";
 import {
+  categoryInk,
   FALLBACK_THEME,
   type GraphTheme,
   readGraphTheme,
@@ -51,8 +54,9 @@ export * from "@/registry/graph/ui/graph/graph-model";
 
 /* ── context ─────────────────────────────────────────────────────────────── */
 
-type NodeState = { isSelected: boolean; mappedSize: number };
-type EdgeState = { isFocused: boolean };
+/** `dim` and `lift` go from 0 to 1 as the highlight fades: how far a mark steps back, how far it comes forward. */
+type NodeState = { isSelected: boolean; mappedSize: number; dim: number; lift: number };
+type EdgeState = { isFocused: boolean; dim: number; lift: number };
 type StageState = { focused: boolean };
 
 export type GraphRenderer = Sigma<Attributes, Attributes, Attributes, NodeState, EdgeState, StageState>;
@@ -71,7 +75,7 @@ export interface GraphLayoutHandle {
 
 export interface GraphHover {
   node: string;
-  /** Node centre, px from the graph's top-left corner. */
+  /** Node centre when it was entered, px from the graph's top-left corner (`GraphTooltip` follows the camera by itself). */
   x: number;
   y: number;
 }
@@ -92,6 +96,11 @@ export interface GraphContextValue {
   select: (node: string | null) => void;
   hover: GraphHover | null;
   setHover: (hover: GraphHover | null) => void;
+  /** Categories brought forward while the rest steps back (the legend's hovered row). */
+  spotlight: readonly string[] | null;
+  setSpotlight: (categories: readonly string[] | null) => void;
+  /** True while a `GraphTooltip` names the hovered node: the canvas then leaves its label out. */
+  named: React.RefObject<boolean>;
   /** Moves the camera onto a node. */
   focus: (node: string) => void;
   sizes: ReadonlyMap<string, number>;
@@ -152,6 +161,17 @@ function useLive(ref: React.RefObject<Element | null>): boolean {
   }, [ref]);
   return visible && !hidden;
 }
+
+/** Past this many marks to fade, the highlight is set at once: a frame must stay a frame. */
+const FADE_LIMIT = 4000;
+
+/** A thin ring in the canvas's own colour inside the node's edge: it parts it from the links and from its neighbours. */
+const RING_GLSL = `
+vec4 layer_ring(vec4 v_ringColor) {
+  float width = context.pixelToUV * 1.25;
+  return vec4(v_ringColor.rgb, v_ringColor.a * smoothstep(-width - context.aaWidth, -width, context.sdf));
+}
+`;
 
 /** Keeps the previous arrays while their content is the same, so an inline `nodes={data.map(…)}` does not rebuild the graph. */
 function useSameContent<T>(value: T): T {
@@ -299,7 +319,7 @@ function Graph({
     (value: unknown) =>
       value === undefined || value === null || value === ""
         ? "var(--text-subtle)"
-        : `var(${categorySlot(slotOf.get(String(value)) ?? 8)})`,
+        : `var(${categorySlot(slotOf.get(String(value)) ?? 8, slotOf.size)})`,
     [slotOf],
   );
 
@@ -324,6 +344,8 @@ function Graph({
     [onSelectedChange],
   );
   const [hover, setHover] = React.useState<GraphHover | null>(null);
+  const [spotlight, setSpotlight] = React.useState<readonly string[] | null>(null);
+  const named = React.useRef(false);
   const [layout, setLayout] = React.useState<GraphLayoutHandle | null>(null);
 
   /* the renderer */
@@ -332,7 +354,9 @@ function Graph({
   const renderer = rendererState?.getGraph() === graph ? rendererState : null;
   const [theme, setTheme] = React.useState<GraphTheme>(FALLBACK_THEME);
   // The styles are given once; their functions read this, so a theme change is only a refresh.
-  const env = React.useRef({ theme, slotOf, colorBy, labels, directed, edgeSizeOf });
+  // `scale`: sizes are px on a full canvas; on a small one the dots shrink with the drawing, or they cover it.
+  // `crowd`: the highlight holds more names than can be read at once. `ink`: the colour its links take.
+  const env = React.useRef({ theme, slotOf, colorBy, labels, directed, edgeSizeOf, crowd: false, ink: "", scale: 1 });
   Object.assign(env.current, { theme, slotOf, colorBy, labels, directed, edgeSizeOf });
 
   React.useEffect(() => {
@@ -349,32 +373,52 @@ function Graph({
     let instance: GraphRenderer | null = null;
     let cancelled = false;
     (async () => {
-      const [{ default: SigmaClass }, { extremityArrow, layerPlain, pathLine }] = await Promise.all([
-        import("sigma"),
-        import("sigma/rendering"),
-      ]);
+      const [{ default: SigmaClass }, { extremityArrow, layerFill, layerPlain, pathLine, sdfCircle }] =
+        await Promise.all([import("sigma"), import("sigma/rendering")]);
       if (cancelled) return;
       const e = env.current;
       const colorOfNode = (a: Attributes) => {
         const value = a[e.colorBy];
-        if (value === undefined || value === null || value === "") return e.theme.node;
-        const slot = e.slotOf.get(String(value)) ?? 8;
-        return slot < 8 ? (e.theme.categories[slot] ?? e.theme.other) : e.theme.other;
+        const none = value === undefined || value === null || value === "";
+        return categoryInk(e.theme, none ? -1 : (e.slotOf.get(String(value)) ?? 8), e.slotOf.size);
       };
       try {
         instance = new SigmaClass<Attributes, Attributes, Attributes, NodeState, EdgeState, StageState>(
           graph,
           container,
           {
-            customNodeState: { isSelected: false, mappedSize: 6 },
-            customEdgeState: { isFocused: false },
+            customNodeState: { isSelected: false, mappedSize: 6, dim: 0, lift: 0 },
+            customEdgeState: { isFocused: false, dim: 0, lift: 0 },
             customGraphState: { focused: false },
-            primitives: { edges: { paths: [pathLine()], extremities: [extremityArrow()], layers: [layerPlain()] } },
+            primitives: {
+              nodes: {
+                shapes: [sdfCircle()],
+                variables: { ringColor: { type: "color", default: "rgba(0,0,0,0)" } },
+                layers: [
+                  layerFill(),
+                  {
+                    name: "ring",
+                    uniforms: [],
+                    attributes: [
+                      {
+                        name: "ringColor",
+                        size: 4,
+                        type: WebGL2RenderingContext.UNSIGNED_BYTE,
+                        normalized: true,
+                        source: "ringColor",
+                      },
+                    ],
+                    glsl: RING_GLSL,
+                  },
+                ],
+              },
+              edges: { paths: [pathLine()], extremities: [extremityArrow()], layers: [layerPlain()] },
+            },
             settings: {
               itemSizesReference: "screen",
               stagePadding: 32,
-              labelDensity: 0.5,
-              labelGridCellSize: 110,
+              labelDensity: 0.4,
+              labelGridCellSize: 150,
               labelRenderedSizeThreshold: 7,
               minCameraRatio: 0.03,
               maxCameraRatio: 4,
@@ -384,35 +428,42 @@ function Graph({
               nodes: {
                 x: { attribute: "x" },
                 y: { attribute: "y" },
-                size: (_a, s) => s.mappedSize * (s.isHovered ? 1.2 : 1),
+                // The ring is drawn inside the shape, so the shape makes room for it.
+                size: (_a, s) => s.mappedSize * e.scale * (1 + 0.2 * s.lift) + 1.25,
                 color: (a) => colorOfNode(a),
-                opacity: (_a, s, g) => (g.focused && !s.isHighlighted ? 0.14 : 1),
+                // A variable of our own layer: sigma's types only follow it through a wider generic.
+                ...({ ringColor: () => e.theme.ground } as object),
+                opacity: (_a, s) => 1 - 0.84 * s.dim,
                 visibility: (_a, s) => (s.isHidden ? "hidden" : "visible"),
                 depth: (_a, s) => (s.isHovered || s.isSelected || s.isHighlighted ? "topNodes" : "nodes"),
                 label: (a) => (a.label === undefined ? "" : String(a.label)),
                 labelColor: (_a, s, g) => (g.focused && !s.isHighlighted ? e.theme.labelMuted : e.theme.label),
-                labelFont: () => e.theme.font,
+                labelFont: () => `500 ${e.theme.font}`,
                 labelSize: 12,
+                labelBackgroundColor: () => e.theme.labelPlate,
+                labelBackgroundPadding: 2,
                 labelVisibility: (_a, s, g) => {
+                  if (s.isHovered && named.current) return "hidden";
                   if (s.isHovered || s.isSelected) return "visible";
                   if (e.labels === "none") return "hidden";
-                  if (g.focused) return s.isHighlighted ? "auto" : "hidden";
+                  if (g.focused) return s.isHighlighted ? (e.crowd ? "auto" : "visible") : "hidden";
                   return e.labels === "all" ? "visible" : "auto";
                 },
                 backdropVisibility: (_a, s) => (s.isHovered || s.isSelected ? "visible" : "hidden"),
                 backdropColor: () => e.theme.halo,
                 backdropShadowColor: () => e.theme.haloShadow,
-                backdropShadowBlur: 10,
-                backdropPadding: 4,
+                backdropShadowBlur: 6,
+                backdropPadding: 3,
+                backdropArea: (_a, s) => (s.isHovered && named.current ? "node" : "both"),
                 backdropBorderColor: (_a, s) => (s.isSelected ? e.theme.accent : e.theme.haloBorder),
                 backdropBorderWidth: (_a, s) => (s.isSelected ? 2 : 1),
                 backdropCornerRadius: () => e.theme.radius,
                 cursor: "pointer",
               },
               edges: {
-                size: (a, s) => e.edgeSizeOf(a) * (s.isFocused ? 1.6 : 1),
-                color: (_a, s) => (s.isFocused ? e.theme.edgeActive : e.theme.edge),
-                opacity: (_a, s, g) => (g.focused && !s.isFocused ? 0.06 : 1),
+                size: (a, s) => e.edgeSizeOf(a) * e.theme.weight * (1 + 0.6 * s.lift),
+                color: (_a, s) => (s.isFocused ? e.ink || e.theme.edgeActive : e.theme.edge),
+                opacity: (_a, s) => 1 - 0.92 * s.dim,
                 visibility: (_a, s) => (s.isHidden ? "hidden" : "visible"),
                 depth: (_a, s) => (s.isFocused ? "topEdges" : "edges"),
                 head: () => (e.directed ? "arrow" : "none"),
@@ -424,6 +475,16 @@ function Graph({
         instance = null;
         return;
       }
+      const created = instance;
+      const measure = () => {
+        const { width, height } = created.getDimensions();
+        const scale = Math.min(1, Math.max(0.55, Math.min(width, height) / 480));
+        if (Math.abs(scale - e.scale) < 0.02) return;
+        e.scale = scale;
+        created.refresh({ schedule: true });
+      };
+      measure();
+      instance.on("resize", measure);
       instance.on("webglContextLost", () => setRenderer(null));
       setRenderer(instance);
     })();
@@ -455,23 +516,79 @@ function Graph({
     renderer.refresh({ skipIndexation: true });
   }, [renderer, graph, hidden, colorBy, version]);
 
-  const focusNode = hover?.node ?? selected;
+  // The hovered node first, then the legend's row, then the selection.
+  const focusNode = hover?.node ?? (spotlight ? null : selected);
+  const spotlightKey = !hover && spotlight ? spotlight.join("\u0000") : null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` — new nodes need their focus state.
   React.useEffect(() => {
     if (!renderer) return;
+    const members = spotlightKey === null ? null : new Set(spotlightKey.split("\u0000"));
+    const centre = focusNode && graph.hasNode(focusNode) ? focusNode : null;
     const near =
-      focusNode && highlight === "neighbors" && graph.hasNode(focusNode)
-        ? new Set([focusNode, ...graph.neighbors(focusNode)])
-        : null;
+      highlight !== "neighbors"
+        ? null
+        : members
+          ? new Set(graph.filterNodes((_, a) => members.has(String(a[colorBy] ?? ""))))
+          : centre
+            ? new Set([centre, ...graph.neighbors(centre)])
+            : null;
+    env.current.crowd = (near?.size ?? 0) > 6;
+    env.current.ink = "";
+    if (centre) {
+      const value = graph.getNodeAttribute(centre, colorBy);
+      const none = value === undefined || value === null || value === "";
+      env.current.ink = categoryInk(theme, none ? -1 : (slotOf.get(String(value)) ?? 8), slotOf.size);
+    }
+    renderer.setGraphState({ focused: !!near });
+
+    // What changes, from where it is now: a pointer crossing the graph turns the fade round, it never restarts it.
+    type Fade = { key: string; edge: boolean; dim: [number, number]; lift: [number, number] };
+    const fades: Fade[] = [];
     graph.forEachNode((node) => {
-      renderer.setNodeState(node, { isHighlighted: !!near?.has(node), isSelected: node === selected });
+      const state = renderer.getNodeState(node);
+      const lit = !!near?.has(node);
+      const dim = near && !lit ? 1 : 0;
+      const lift = node === centre ? 1 : 0;
+      renderer.setNodeState(node, { isHighlighted: lit, isSelected: node === selected });
+      if (state.dim !== dim || state.lift !== lift)
+        fades.push({ key: node, edge: false, dim: [state.dim, dim], lift: [state.lift, lift] });
     });
     graph.forEachEdge((edge, _a, source, target) => {
-      renderer.setEdgeState(edge, { isFocused: !!focusNode && (source === focusNode || target === focusNode) });
+      const state = renderer.getEdgeState(edge);
+      const lit = members
+        ? !!near?.has(source) && near.has(target)
+        : !!centre && (source === centre || target === centre);
+      const dim = near && !lit ? 1 : 0;
+      const lift = lit && !members ? 1 : 0;
+      renderer.setEdgeState(edge, { isFocused: lit && !members });
+      if (state.dim !== dim || state.lift !== lift)
+        fades.push({ key: edge, edge: true, dim: [state.dim, dim], lift: [state.lift, lift] });
     });
-    renderer.setGraphState({ focused: !!near });
-    renderer.refresh({ skipIndexation: true });
-  }, [renderer, graph, focusNode, selected, highlight, version]);
+    const set = (t: number) => {
+      for (const { key, edge, dim, lift } of fades) {
+        const state = { dim: dim[0] + (dim[1] - dim[0]) * t, lift: lift[0] + (lift[1] - lift[0]) * t };
+        if (edge) {
+          if (graph.hasEdge(key)) renderer.setEdgeState(key, state);
+        } else if (graph.hasNode(key)) renderer.setNodeState(key, state);
+      }
+    };
+    // Coming forward answers the pointer; settling back can take its time.
+    const time =
+      motion.reduced || fades.length > FADE_LIMIT ? 0 : (near ? motion.duration.fast : motion.duration.base) * 1000;
+    if (!time) {
+      set(1);
+      return;
+    }
+    let frame = 0;
+    const from = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - from) / time));
+      set(1 - (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [renderer, graph, focusNode, spotlightKey, selected, highlight, colorBy, slotOf, theme, version, motion.reduced]);
 
   // A new theme, label mode or slot order: the styles' functions read `env`, so every item is re-evaluated
   // (a state-only refresh keeps the colours it already computed).
@@ -504,23 +621,6 @@ function Graph({
     };
   }, [renderer, graph, select]);
 
-  // Keep the hover anchor on its node while the camera moves.
-  const hoveredNode = hover?.node;
-  React.useEffect(() => {
-    if (!renderer || !hoveredNode) return;
-    const camera = renderer.getCamera();
-    const update = () => {
-      if (!graph.hasNode(hoveredNode)) return;
-      const a = graph.getNodeAttributes(hoveredNode);
-      const p = renderer.graphToViewport({ x: a.x as number, y: a.y as number });
-      setHover((h) => (h && h.node === hoveredNode ? { node: hoveredNode, x: p.x, y: p.y } : h));
-    };
-    camera.on("updated", update);
-    return () => {
-      camera.off("updated", update);
-    };
-  }, [renderer, graph, hoveredNode]);
-
   const duration = motion.reduced ? 0 : Math.round(motion.duration.slow * 1000);
   const focus = React.useCallback(
     (node: string) => {
@@ -547,6 +647,9 @@ function Graph({
       select,
       hover,
       setHover,
+      spotlight,
+      setSpotlight,
+      named,
       focus,
       sizes,
       version,
@@ -567,6 +670,7 @@ function Graph({
       selected,
       select,
       hover,
+      spotlight,
       focus,
       sizes,
       version,
@@ -613,7 +717,9 @@ const graphPanelVariants = cva("absolute z-10 m-3 text-sm animate-enter", {
       bottom: "bottom-0 left-1/2 -translate-x-1/2",
     },
     variant: {
-      floating: "rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay",
+      // The corner of a bar 40px tall at most, and its keys nested inside it.
+      floating:
+        "rounded-[min(var(--overlay-radius),1.375rem)] border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay [--button-radius:max(0px,calc(min(var(--overlay-radius),1.375rem)-5px))]",
       raised: "rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card",
       plain: "",
     },

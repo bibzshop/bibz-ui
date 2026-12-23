@@ -4,6 +4,7 @@ import { Package as PPackage } from "@phosphor-icons/react/dist/csr/Package";
 import { PaintBucket as PPaintBucket } from "@phosphor-icons/react/dist/csr/PaintBucket";
 import { PaintRoller as PPaintRoller } from "@phosphor-icons/react/dist/csr/PaintRoller";
 import { PaintBrush as PPaintBrush } from "@phosphor-icons/react/dist/csr/PaintBrush";
+import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/SidebarSimple";
 import { Layout as PLayout } from "@phosphor-icons/react/dist/csr/Layout";
 import { Park as PPark } from "@phosphor-icons/react/dist/csr/Park";
 import { PawPrint as PPawPrint } from "@phosphor-icons/react/dist/csr/PawPrint";
@@ -38,7 +39,6 @@ import { Rabbit as PRabbit } from "@phosphor-icons/react/dist/csr/Rabbit";
 import { Radical as PRadical } from "@phosphor-icons/react/dist/csr/Radical";
 import { CellTower as PCellTower } from "@phosphor-icons/react/dist/csr/CellTower";
 import { Rainbow as PRainbow } from "@phosphor-icons/react/dist/csr/Rainbow";
-import { Receipt as PReceipt } from "@phosphor-icons/react/dist/csr/Receipt";
 import { Rectangle as PRectangle } from "@phosphor-icons/react/dist/csr/Rectangle";
 import { Recycle as PRecycle } from "@phosphor-icons/react/dist/csr/Recycle";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
@@ -56,6 +56,7 @@ export const icons: Table = {
   PaintBucket: PPaintBucket,
   PaintRoller: PPaintRoller,
   PaintbrushVertical: PPaintBrush,
+  PanelLeftClose: PSidebarSimple,
   PanelsTopLeft: PLayout,
   Park: PPark,
   PawPrint: PPawPrint,
@@ -91,7 +92,6 @@ export const icons: Table = {
   Radical: PRadical,
   RadioTower: PCellTower,
   Rainbow: PRainbow,
-  Receipt: PReceipt,
   RectangleHorizontal: PRectangle,
   Recycle: PRecycle,
   RefreshCcw: PArrowClockwise,

@@ -24,6 +24,7 @@ import * as React from "react";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Kbd } from "@/registry/base/ui/kbd";
+import { Picture } from "@/registry/base/ui/picture";
 import { Progress } from "@/registry/base/ui/progress";
 import {
   ArrowLeft,
@@ -37,13 +38,41 @@ import {
   Medal,
   RotateCcw,
   Sparkles,
-  Swords,
   Trophy,
   X,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { type ComponentEffect, cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
 import { DitherImage } from "@/registry/fx/ui/dither-image";
+
+/** The artwork of a card: dithered when `effect` asks for it, else drawn in the page's own render. */
+function DuelArt({ src, alt, dithered }: { src: string; alt: string; dithered: boolean }) {
+  const frame = "pointer-events-none size-full select-none";
+  return dithered ? (
+    <DitherImage
+      src={src}
+      alt={alt}
+      active
+      mode="dot"
+      tone="duotone"
+      cellSize={4}
+      revealOnHover={false}
+      draggable={false}
+      onDragStart={preventNativeDrag}
+      className={cn(frame, "rounded-none border-0")}
+    />
+  ) : (
+    <Picture
+      src={src}
+      alt={alt}
+      radius="none"
+      draggable={false}
+      onDragStart={preventNativeDrag}
+      className={frame}
+      imageClassName="h-full"
+    />
+  );
+}
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -492,7 +521,7 @@ function SwipeStamp({ label, tone, position, opacity, scale }: SwipeStampProps) 
       style={{ opacity, scale }}
       className={cn(
         "pointer-events-none absolute z-30 inline-flex select-none items-center gap-1.5 rounded-lg border-[2.5px] px-3.5 py-1.5 backdrop-blur-md",
-        "font-mono text-sm font-black tracking-[0.18em] uppercase",
+        "tabular-nums text-sm font-black tracking-[0.18em] uppercase",
         toneClass,
         positionClass,
       )}
@@ -637,18 +666,7 @@ export function DuelCard({
           className="pointer-events-none absolute inset-0 select-none bg-muted"
         >
           {item.image ? (
-            <DitherImage
-              src={item.image}
-              alt={item.title}
-              active={isDither}
-              mode="dot"
-              tone="duotone"
-              cellSize={4}
-              revealOnHover={false}
-              draggable={false}
-              onDragStart={preventNativeDrag}
-              className="pointer-events-none h-full w-full select-none rounded-none border-0"
-            />
+            <DuelArt src={item.image} alt={item.title} dithered={isDither} />
           ) : (
             <div
               aria-hidden="true"
@@ -672,7 +690,7 @@ export function DuelCard({
           {item.category ? (
             <span
               className={cn(
-                "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-1 text-[11px] font-medium tracking-wide",
+                "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-1 text-2xs font-medium tracking-wide",
                 isGlass
                   ? "border-inverse-foreground/22 bg-inverse/38 text-inverse-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--text-inverse)_24%,transparent)] dark:border-foreground/20 dark:bg-background/38 dark:text-foreground dark:shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_22%,transparent)]"
                   : "border-inverse-foreground/15 bg-inverse/68 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/70 dark:text-foreground",
@@ -687,13 +705,12 @@ export function DuelCard({
           {item.badge ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-1 font-mono text-[11px] font-medium",
+                "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-1 tabular-nums text-2xs font-medium",
                 isGlass
                   ? "border-inverse-foreground/22 bg-inverse/38 text-inverse-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--text-inverse)_24%,transparent)] dark:border-foreground/20 dark:bg-background/38 dark:text-foreground"
                   : "border-inverse-foreground/15 bg-inverse/68 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/70 dark:text-foreground",
               )}
             >
-              <Sparkles className="size-3 text-primary" />
               {item.badge}
             </span>
           ) : null}
@@ -709,11 +726,11 @@ export function DuelCard({
           )}
         >
           <div className="space-y-1">
-            <h3 className="font-display text-xl leading-tight font-semibold tracking-display text-inverse-foreground sm:text-2xl dark:text-foreground">
+            <h3 className="type-display text-2xl leading-tight font-heading text-balance text-inverse-foreground dark:text-foreground">
               {item.title}
             </h3>
             {item.subtitle ? (
-              <p className="line-clamp-2 text-xs leading-relaxed text-inverse-foreground/80 sm:text-sm dark:text-foreground/80">
+              <p className="line-clamp-2 text-xs leading-relaxed text-inverse-foreground sm:text-sm dark:text-foreground">
                 {item.subtitle}
               </p>
             ) : null}
@@ -726,21 +743,9 @@ export function DuelCard({
 
           {posterPills.length > 0 || shortcutHint ? (
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {posterPills.slice(0, 2).map((pill) => (
-                  <span
-                    key={pill}
-                    className={cn(
-                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 font-mono text-[11px]",
-                      isGlass
-                        ? "border-inverse-foreground/18 bg-inverse-foreground/12 text-inverse-foreground/95 dark:border-foreground/18 dark:bg-foreground/10 dark:text-foreground/95"
-                        : "border-inverse-foreground/15 bg-inverse-foreground/10 text-inverse-foreground/90 dark:border-foreground/15 dark:bg-foreground/10 dark:text-foreground/90",
-                    )}
-                  >
-                    {pill}
-                  </span>
-                ))}
-              </div>
+              <p className="text-xs text-inverse-foreground/80 tabular-nums dark:text-foreground/80">
+                {posterPills.slice(0, 2).join(", ")}
+              </p>
 
               {shortcutHint ? (
                 <Kbd className="border-inverse-foreground/20 bg-inverse-foreground/12 text-inverse-foreground dark:border-foreground/20 dark:bg-foreground/12 dark:text-foreground">
@@ -779,18 +784,7 @@ export function DuelCard({
                 onDragStart={preventNativeDrag}
                 className="pointer-events-none relative size-16 shrink-0 select-none overflow-hidden rounded-(--button-radius) border border-line bg-muted sm:size-20"
               >
-                <DitherImage
-                  src={item.image}
-                  alt={item.title}
-                  active={isDither}
-                  mode="dot"
-                  tone="duotone"
-                  cellSize={3}
-                  revealOnHover={false}
-                  draggable={false}
-                  onDragStart={preventNativeDrag}
-                  className="pointer-events-none h-full w-full select-none rounded-none border-0"
-                />
+                <DuelArt src={item.image} alt={item.title} dithered={isDither} />
               </div>
             ) : null}
 
@@ -799,7 +793,7 @@ export function DuelCard({
                 {item.category ? (
                   <span
                     className={cn(
-                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 text-[10px] font-medium tracking-wide",
+                      "inline-flex items-center rounded-(--badge-radius) border px-2 py-0.5 text-2xs font-medium tracking-wide",
                       isGlass
                         ? "border-foreground/15 bg-surface-overlay/70 surface-overlay text-foreground backdrop-blur-md"
                         : "border-line bg-muted/60 text-muted-foreground",
@@ -809,18 +803,16 @@ export function DuelCard({
                   </span>
                 ) : null}
                 {item.badge ? (
-                  <span className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-2 py-0.5 tabular-nums text-2xs font-medium text-primary">
                     {item.badge}
                   </span>
                 ) : null}
                 {item.meta ? (
-                  <span className="ml-auto font-mono text-[10px] text-muted-foreground">{item.meta}</span>
+                  <span className="ml-auto tabular-nums text-2xs text-muted-foreground">{item.meta}</span>
                 ) : null}
               </div>
 
-              <h3 className="truncate text-sm font-semibold tracking-tight text-card-foreground sm:text-base">
-                {item.title}
-              </h3>
+              <h3 className="type-display truncate text-base font-heading text-card-foreground">{item.title}</h3>
 
               {item.subtitle ? (
                 <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.subtitle}</p>
@@ -834,10 +826,10 @@ export function DuelCard({
           {(item.stats && item.stats.length > 0) || onSelect ? (
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-2.5">
               {item.stats && item.stats.length > 0 ? (
-                <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums text-2xs">
                   {item.stats.slice(0, 3).map((stat) => (
                     <div key={stat.label} className="inline-flex items-baseline gap-1.5">
-                      <dt className="text-[10px] tracking-wider text-muted-foreground uppercase">{stat.label}</dt>
+                      <dt className="text-2xs text-muted-foreground">{stat.label}</dt>
                       <dd className="font-semibold text-card-foreground">{stat.value}</dd>
                     </div>
                   ))}
@@ -877,18 +869,7 @@ export function DuelCard({
           onDragStart={preventNativeDrag}
           className="pointer-events-none relative aspect-[4/3] w-full shrink-0 select-none overflow-hidden border-b border-line bg-muted"
         >
-          <DitherImage
-            src={item.image}
-            alt={item.title}
-            active={isDither}
-            mode="dot"
-            tone="duotone"
-            cellSize={4}
-            revealOnHover={false}
-            draggable={false}
-            onDragStart={preventNativeDrag}
-            className="pointer-events-none h-full w-full select-none rounded-none border-0"
-          />
+          <DuelArt src={item.image} alt={item.title} dithered={isDither} />
 
           {/* Subtle floating pills over media */}
           {item.category || item.badge ? (
@@ -896,7 +877,7 @@ export function DuelCard({
               {item.category ? (
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+                    "inline-flex items-center rounded-(--badge-radius) border px-2.5 py-0.5 text-2xs font-medium tracking-wide",
                     isGlass
                       ? "border-inverse-foreground/22 bg-inverse/42 text-inverse-foreground backdrop-blur-xl dark:border-foreground/20 dark:bg-background/42 dark:text-foreground"
                       : "border-inverse-foreground/15 bg-inverse/72 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/75 dark:text-foreground",
@@ -911,13 +892,12 @@ export function DuelCard({
               {item.badge ? (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                    "inline-flex items-center gap-1 rounded-(--badge-radius) border px-2.5 py-0.5 tabular-nums text-2xs font-medium",
                     isGlass
                       ? "border-inverse-foreground/22 bg-inverse/42 text-inverse-foreground backdrop-blur-xl dark:border-foreground/20 dark:bg-background/42 dark:text-foreground"
                       : "border-inverse-foreground/15 bg-inverse/72 text-inverse-foreground backdrop-blur-md dark:border-foreground/15 dark:bg-background/75 dark:text-foreground",
                   )}
                 >
-                  <Sparkles className="size-3 text-primary" />
                   {item.badge}
                 </span>
               ) : null}
@@ -928,7 +908,7 @@ export function DuelCard({
         <div className="flex items-center justify-between gap-2 border-b border-line bg-muted/35 px-4 py-3">
           <div className="flex items-center gap-2">
             {item.category ? <Badge variant="secondary">{item.category}</Badge> : null}
-            {item.meta ? <span className="font-mono text-xs text-muted-foreground">{item.meta}</span> : null}
+            {item.meta ? <span className="tabular-nums text-xs text-muted-foreground">{item.meta}</span> : null}
           </div>
           {item.badge ? <Badge variant="outline">{item.badge}</Badge> : null}
         </div>
@@ -938,9 +918,9 @@ export function DuelCard({
       <div className="relative z-10 flex flex-1 flex-col gap-3.5 bg-card surface-card p-4 sm:p-5">
         <div className="space-y-1">
           {item.meta && item.image ? (
-            <p className="font-mono text-[11px] tracking-wide text-muted-foreground">{item.meta}</p>
+            <p className="tabular-nums text-2xs tracking-wide text-muted-foreground">{item.meta}</p>
           ) : null}
-          <h3 className="font-display text-base font-semibold tracking-tight text-card-foreground sm:text-lg">
+          <h3 className="type-display text-lg leading-tight font-heading text-balance text-card-foreground">
             {item.title}
           </h3>
           {item.subtitle ? (
@@ -955,10 +935,8 @@ export function DuelCard({
           <dl className="mt-auto grid grid-cols-3 divide-x divide-line border-t border-line pt-3">
             {item.stats.slice(0, 3).map((stat, idx) => (
               <div key={stat.label} className={cn("flex flex-col gap-0.5", idx > 0 && "pl-3", idx < 2 && "pr-2")}>
-                <dt className="truncate font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                  {stat.label}
-                </dt>
-                <dd className="truncate font-mono text-xs font-semibold text-card-foreground">{stat.value}</dd>
+                <dt className="truncate tabular-nums text-2xs text-muted-foreground">{stat.label}</dt>
+                <dd className="truncate tabular-nums text-xs font-semibold text-card-foreground">{stat.value}</dd>
               </div>
             ))}
           </dl>
@@ -1113,7 +1091,7 @@ function VersusCardSlot({ item, side, onDragXChange, opposingDragX, reduced, onP
     if (!el || reduced) return;
     const onTouchMove = (event: TouchEvent) => {
       const g = gestureRef.current;
-      if (!g || g.pointerType !== "touch") return;
+      if (g?.pointerType !== "touch") return;
       if (g.axis === "horizontal") {
         if (event.cancelable) event.preventDefault();
         return;
@@ -1277,7 +1255,7 @@ function VersusMedallion({ leftDragX, rightDragX, resolvedEffect, reduced }: Ver
         data-slot="duel-vs-medallion"
         style={reduced ? undefined : { scale: medallionScale, x: medallionShiftX }}
         className={cn(
-          "relative flex size-11 items-center justify-center rounded-full border font-mono text-xs font-black tracking-widest shadow-overlay",
+          "relative flex size-11 items-center justify-center rounded-pill border type-display text-sm font-heading shadow-overlay",
           isGlass
             ? "border-foreground/18 bg-surface-overlay/72 surface-overlay text-foreground backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_20%,transparent),var(--surface-overlay-shadow)]"
             : "border-line bg-card surface-card text-foreground",
@@ -1287,7 +1265,7 @@ function VersusMedallion({ leftDragX, rightDragX, resolvedEffect, reduced }: Ver
         <motion.div
           style={reduced ? { opacity: 0 } : { opacity: activeRingOpacity }}
           className={cn(
-            "pointer-events-none absolute inset-0 rounded-full border border-primary/80",
+            "pointer-events-none absolute inset-0 rounded-pill border border-primary/80",
             isAfterglow
               ? "shadow-[0_0_24px_-2px_color-mix(in_oklab,var(--primary)_72%,transparent)]"
               : "shadow-[0_0_14px_-4px_color-mix(in_oklab,var(--primary)_45%,transparent)]",
@@ -1580,7 +1558,7 @@ function StackTopCard({ item, onPullChange, reduced, lastAction, onPick, onPass,
     if (!el || reduced) return;
     const onTouchMove = (event: TouchEvent) => {
       const g = gestureRef.current;
-      if (!g || g.pointerType !== "touch") return;
+      if (g?.pointerType !== "touch") return;
       if (g.mode === "dragging") {
         if (event.cancelable) event.preventDefault();
         return;
@@ -1844,139 +1822,77 @@ export function DuelDeck({ completeFallback, className, ...props }: DuelDeckProp
 // ── DuelControls (Refined Floating Circular Action Dock) ─────────────────────
 
 export interface DuelControlsProps extends React.ComponentProps<"div"> {
-  /** Show the minimalist keyboard shortcut hints below the circular dock. Default `true`. */
+  /** Show the keys in the buttons. Default `true`. */
   readonly showShortcuts?: boolean;
 }
 
 export function DuelControls({ showShortcuts = true, className, ...props }: DuelControlsProps) {
-  const { layout, isComplete, canUndo, resolvedEffect, choose, undo } = useDuel();
-  const m = useMotionPreset();
+  const { layout, isComplete, canUndo, choose, undo } = useDuel();
 
   if (isComplete) return null;
 
   const isStack = layout === "stack";
-  const isGlass = resolvedEffect === "glass";
-  const isAfterglow = resolvedEffect === "afterglow";
-
-  const hoverSpring = m.reduced ? undefined : { scale: 1.08, y: -2 };
-  const tapSpring = m.reduced ? undefined : { scale: 0.92 };
+  // The key sits in the button it presses, on a screen that has a keyboard.
+  const hint = (key: string) =>
+    showShortcuts ? (
+      <Kbd aria-hidden className="hidden sm:inline-flex pointer-coarse:hidden">
+        {key}
+      </Kbd>
+    ) : null;
 
   return (
     <div
       data-slot="duel-controls"
       data-layout={layout}
-      className={cn("flex flex-col items-center gap-2.5", className)}
+      className={cn("mx-auto flex w-full max-w-md items-center gap-2", className)}
       {...props}
     >
-      {/* Floating circular action dock — crisp solid `bg-card` by default, frosted glass only under `glass` */}
-      <div
-        data-slot="duel-controls-dock"
-        className={cn(
-          "inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 transition-[border-color,box-shadow] duration-base sm:gap-3 sm:px-4",
-          isGlass
-            ? "border-foreground/15 bg-surface-overlay/65 surface-overlay backdrop-blur-xl shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_18%,transparent),var(--surface-overlay-shadow)]"
-            : "border-line bg-card surface-card shadow-overlay",
-          isAfterglow &&
-            "hover:border-primary/45 hover:shadow-[0_0_24px_-10px_color-mix(in_oklab,var(--primary)_42%,transparent)]",
-        )}
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="min-w-0 flex-1"
+        aria-label={isStack ? "Pass (Left arrow)" : "Pick left card (Left arrow)"}
+        onClick={() => choose("left", "left")}
       >
-        {/* Left action: Pass (stack) or Pick Left (versus) */}
-        <motion.button
-          type="button"
-          aria-label={isStack ? "Pass (Left arrow)" : "Pick left card (Left arrow)"}
-          title={isStack ? "Pass (←)" : "Pick left (←)"}
-          onClick={() => choose("left", "left")}
-          whileHover={hoverSpring}
-          whileTap={tapSpring}
-          transition={m.spring.snappy}
-          className={cn(
-            "inline-flex size-12 cursor-pointer items-center justify-center rounded-full border transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            isStack
-              ? "border-destructive/30 bg-destructive/10 text-destructive hover:border-destructive/50 hover:bg-destructive/18"
-              : "border-primary/30 bg-primary/10 text-primary hover:border-primary/50 hover:bg-primary/18",
-          )}
-        >
-          {isStack ? <X className="size-5" /> : <ArrowLeft className="size-5" />}
-        </motion.button>
-
-        {/* Undo */}
-        <motion.button
-          type="button"
-          aria-label="Undo last choice (Z)"
-          title="Undo (Z)"
-          disabled={!canUndo}
-          onClick={undo}
-          whileHover={canUndo ? hoverSpring : undefined}
-          whileTap={canUndo ? tapSpring : undefined}
-          transition={m.spring.snappy}
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-line bg-background/70 text-muted-foreground transition-colors outline-none hover:border-line-strong hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-35"
-        >
-          <RotateCcw className="size-4" />
-        </motion.button>
-
-        {/* Super (stack) or Tie (versus) */}
-        <motion.button
-          type="button"
-          aria-label={isStack ? "Super pick (Up arrow)" : "Call it a tie (Up arrow)"}
-          title={isStack ? "Super (↑)" : "Tie (↑)"}
-          onClick={() => choose("tie")}
-          whileHover={hoverSpring}
-          whileTap={tapSpring}
-          transition={m.spring.snappy}
-          className={cn(
-            "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            isStack
-              ? "border-info/30 bg-info/10 text-info hover:border-info/50 hover:bg-info/18"
-              : "border-warning/35 bg-warning/12 text-warning-ink hover:border-warning/55 hover:bg-warning/20 dark:text-warning",
-          )}
-        >
-          {isStack ? <Sparkles className="size-5" /> : <Equal className="size-5" />}
-        </motion.button>
-
-        {/* Right action: Pick (stack) or Pick Right (versus) */}
-        <motion.button
-          type="button"
-          aria-label={isStack ? "Pick card (Right arrow)" : "Pick right card (Right arrow)"}
-          title={isStack ? "Pick (→)" : "Pick right (→)"}
-          onClick={() => choose("right", "right")}
-          whileHover={hoverSpring}
-          whileTap={tapSpring}
-          transition={m.spring.snappy}
-          className={cn(
-            "inline-flex size-12 cursor-pointer items-center justify-center rounded-full border transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            isStack
-              ? "border-success/30 bg-success/10 text-success hover:border-success/50 hover:bg-success/18"
-              : "border-primary/30 bg-primary/10 text-primary hover:border-primary/50 hover:bg-primary/18",
-          )}
-        >
-          {isStack ? <Heart className="size-5" /> : <ArrowRight className="size-5" />}
-        </motion.button>
-      </div>
-
-      {/* Crisp minimalist shortcut legend (desktop / fine pointers) */}
-      {showShortcuts ? (
-        <div
-          aria-hidden="true"
-          className="hidden flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground sm:flex pointer-coarse:hidden"
-        >
-          <span className="inline-flex items-center gap-1">
-            <Kbd>←</Kbd>
-            <span>{isStack ? "Pass" : "Left"}</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd>↑</Kbd>
-            <span>{isStack ? "Super" : "Tie"}</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd>→</Kbd>
-            <span>{isStack ? "Pick" : "Right"}</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd>Z</Kbd>
-            <span>Undo</span>
-          </span>
-        </div>
-      ) : null}
+        {isStack ? <X /> : <ArrowLeft />}
+        {isStack ? "Pass" : "Left"}
+        {hint("←")}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label="Undo last choice (Z)"
+        title="Undo (Z)"
+        disabled={!canUndo}
+        onClick={undo}
+      >
+        <RotateCcw />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label={isStack ? "Super pick (Up arrow)" : "Call it a tie (Up arrow)"}
+        title={isStack ? "Super (↑)" : "Tie (↑)"}
+        onClick={() => choose("tie")}
+      >
+        {isStack ? <Sparkles /> : <Equal />}
+      </Button>
+      <Button
+        type="button"
+        variant={isStack ? "default" : "outline"}
+        size="lg"
+        className="min-w-0 flex-1"
+        aria-label={isStack ? "Pick card (Right arrow)" : "Pick right card (Right arrow)"}
+        onClick={() => choose("right", "right")}
+      >
+        {isStack ? <Heart /> : null}
+        {isStack ? "Pick" : "Right"}
+        {isStack ? null : <ArrowRight />}
+        {hint("→")}
+      </Button>
     </div>
   );
 }
@@ -2008,14 +1924,7 @@ export function DuelSummary({
   const podiumIcons = [Crown, Trophy, Medal] as const;
 
   return (
-    <section
-      data-slot="duel-summary"
-      className={cn(
-        "w-full rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground shadow-(--card-shadow) sm:p-6",
-        className,
-      )}
-      {...props}
-    >
+    <section data-slot="duel-summary" className={cn("w-full text-foreground", className)} {...props}>
       <motion.div
         initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -2025,8 +1934,7 @@ export function DuelSummary({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Trophy className="size-4 text-primary" />
-              <h3 className="text-base font-semibold tracking-tight text-card-foreground sm:text-lg">{title}</h3>
+              <h3 className="type-display text-2xl leading-tight font-heading text-card-foreground">{title}</h3>
             </div>
             <p className="text-xs text-muted-foreground">
               Ranked across {votes.length} {votes.length === 1 ? "decision" : "decisions"} by live ELO score.
@@ -2059,7 +1967,7 @@ export function DuelSummary({
                 animate={{ opacity: 1, y: 0 }}
                 transition={m.reduced ? m.transition.fast : { ...m.spring.snappy, delay: m.delay(idx) }}
                 className={cn(
-                  "relative flex flex-col overflow-hidden rounded-(--card-radius) border bg-card surface-card",
+                  "relative flex flex-col overflow-hidden rounded-(--card-radius) border bg-card surface-card shadow-(--card-shadow)",
                   isChampion ? "border-primary/65 ring-1 ring-primary/25" : "border-line",
                   isAfterglow &&
                     isChampion &&
@@ -2068,21 +1976,10 @@ export function DuelSummary({
               >
                 {entry.item.image ? (
                   <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-muted">
-                    <DitherImage
-                      src={entry.item.image}
-                      alt={entry.item.title}
-                      active={isDither}
-                      mode="dot"
-                      tone="duotone"
-                      cellSize={4}
-                      revealOnHover={false}
-                      draggable={false}
-                      onDragStart={preventNativeDrag}
-                      className="pointer-events-none h-full w-full select-none rounded-none border-0"
-                    />
+                    <DuelArt src={entry.item.image} alt={entry.item.title} dithered={isDither} />
                     <span
                       className={cn(
-                        "absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-(--badge-radius) border px-2 py-0.5 font-mono text-[11px] font-bold",
+                        "absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-(--badge-radius) border px-2 py-0.5 tabular-nums text-2xs font-bold",
                         isChampion
                           ? "border-primary/40 bg-primary text-primary-foreground"
                           : isGlass
@@ -2098,17 +1995,19 @@ export function DuelSummary({
                 <div className="flex flex-1 flex-col gap-2 bg-card surface-card p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-card-foreground">{entry.item.title}</p>
+                      <p className="type-display truncate text-base font-heading text-card-foreground">
+                        {entry.item.title}
+                      </p>
                       {entry.item.category ? (
                         <p className="truncate text-xs text-muted-foreground">{entry.item.category}</p>
                       ) : null}
                     </div>
-                    <Badge variant={isChampion ? "default" : "secondary"} className="shrink-0 font-mono">
+                    <Badge variant={isChampion ? "default" : "secondary"} className="shrink-0 tabular-nums">
                       {entry.elo}
                     </Badge>
                   </div>
 
-                  <div className="mt-auto flex items-center gap-3 pt-1 font-mono text-[11px] text-muted-foreground">
+                  <div className="mt-auto flex items-center gap-3 pt-1 tabular-nums text-2xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1 text-success">
                       <Flame className="size-3" />
                       {entry.wins}W
@@ -2124,11 +2023,11 @@ export function DuelSummary({
 
         {/* Remaining standings */}
         {runnerUps.length > 0 ? (
-          <ol className="divide-y divide-line overflow-hidden rounded-(--button-radius) border border-line bg-background/50">
+          <ol className="divide-y divide-line border-y border-line">
             {runnerUps.map((entry, i) => (
-              <li key={entry.item.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
+              <li key={entry.item.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="w-6 shrink-0 font-mono text-xs text-muted-foreground">#{i + 4}</span>
+                  <span className="w-6 shrink-0 tabular-nums text-xs text-muted-foreground">#{i + 4}</span>
                   <span className="truncate font-medium text-foreground">{entry.item.title}</span>
                   {entry.item.category ? (
                     <span className="hidden truncate text-xs text-muted-foreground sm:inline">
@@ -2136,7 +2035,7 @@ export function DuelSummary({
                     </span>
                   ) : null}
                 </div>
-                <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
+                <div className="flex shrink-0 items-center gap-3 tabular-nums text-xs">
                   <span className="text-muted-foreground">
                     {entry.wins}W · {entry.losses}L
                   </span>
@@ -2476,33 +2375,30 @@ export function Duel({
               <div data-slot="duel-header" className="flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex size-7 items-center justify-center rounded-(--button-radius) border border-line bg-card surface-card text-primary">
-                      {layout === "stack" ? <Flame className="size-4" /> : <Swords className="size-4" />}
-                    </span>
                     <div className="flex items-baseline gap-2">
                       {title ? (
-                        <h2 className="text-sm font-semibold tracking-tight text-foreground">{title}</h2>
+                        <h2 className="type-display text-xl font-heading text-foreground">{title}</h2>
                       ) : (
-                        <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                        <h2 className="type-display text-xl font-heading text-foreground">
                           {layout === "stack" ? "Swipe deck" : "Head-to-head duel"}
                         </h2>
                       )}
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="tabular-nums text-xs text-muted-foreground">
                         {isComplete
-                          ? `${totalRounds}/${totalRounds} complete`
-                          : `${layout === "stack" ? "Card" : "Round"} ${Math.min(roundIndex + 1, totalRounds)} / ${totalRounds}`}
+                          ? `All ${totalRounds} done`
+                          : `${layout === "stack" ? "Card" : "Round"} ${Math.min(roundIndex + 1, totalRounds)} of ${totalRounds}`}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {leader && votes.length > 0 ? (
-                      <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+                      <Badge variant="secondary" className="gap-1 tabular-nums text-2xs">
                         <ArrowUp className="size-3 text-success" />
                         {leader.item.title} · {leader.elo}
                       </Badge>
                     ) : (
-                      <span className="font-mono text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {layout === "stack" ? "Drag right to pick · left to pass" : "Drag a card or tap to pick"}
                       </span>
                     )}
@@ -2512,7 +2408,7 @@ export function Duel({
                 <Progress
                   value={progress}
                   aria-label="Duel progress"
-                  className={cn("h-1.5", resolvedEffect === "glass" && "bg-foreground/12")}
+                  className={cn("h-1", resolvedEffect === "glass" && "bg-foreground/12")}
                 />
               </div>
             ) : null}

@@ -1,8 +1,10 @@
 import { useState } from "react";
 
+import { Button } from "@/registry/base/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Duel, type DuelItem, type DuelLayout, type DuelVariant } from "@/registry/blocks/ui/duel";
-import { Columns2, Layers, LayoutGrid, List, RectangleVertical, Sparkles } from "@/registry/core/lib/icons";
+import { Columns2, Layers, LayoutGrid, List, RectangleVertical, SlidersHorizontal } from "@/registry/core/lib/icons";
 import type { EffectProp } from "@/registry/core/lib/utils";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -282,7 +284,7 @@ const COMPACT_ITEMS: readonly DuelItem[] = [
 ];
 
 const LAYOUT_OPTIONS = [
-  { value: "stack", label: "Tinder stack", icon: <Layers className="size-3.5" /> },
+  { value: "stack", label: "Stack", icon: <Layers className="size-3.5" /> },
   { value: "versus", label: "Versus", icon: <Columns2 className="size-3.5" /> },
 ] as const;
 
@@ -309,75 +311,70 @@ export default function DuelDemo() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
-      {/* Interactive showcase toolbar */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-(--card-radius) border border-line bg-card p-2.5 sm:px-3.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <SegmentedControl
-            label="Duel layout"
-            size="sm"
-            value={mode}
-            onValueChange={setMode}
-            options={LAYOUT_OPTIONS}
-          />
-          <SegmentedControl
-            label="Card variant"
-            size="sm"
-            value={variant}
-            onValueChange={setVariant}
-            options={VARIANT_OPTIONS}
-          />
-        </div>
-
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-            <Sparkles className="size-3 text-primary" />
-            Effect
-          </span>
-          <SegmentedControl
-            label="Surface effect"
-            size="sm"
-            value={effect}
-            onValueChange={setEffect}
-            options={EFFECT_OPTIONS}
-          />
-        </div>
+      {/* One quiet row: the layout in view, the look behind a button */}
+      <div className="flex items-center justify-between gap-2">
+        <SegmentedControl label="Layout" size="sm" value={mode} onValueChange={setMode} options={LAYOUT_OPTIONS} />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm">
+              <SlidersHorizontal />
+              Look
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="flex w-auto max-w-[calc(100vw-2rem)] flex-col gap-4 p-4">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs text-muted-foreground">Card</span>
+              <SegmentedControl
+                label="Card"
+                size="sm"
+                value={variant}
+                onValueChange={setVariant}
+                options={VARIANT_OPTIONS}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs text-muted-foreground">Effect</span>
+              <SegmentedControl
+                label="Effect"
+                size="sm"
+                value={effect}
+                onValueChange={setEffect}
+                options={EFFECT_OPTIONS}
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
-      <Duel items={POSTER_ITEMS} layout={mode} variant={variant} effect={effect} title="Design Jury 2026" />
+      <Duel items={POSTER_ITEMS} layout={mode} variant={variant} effect={effect} title="Design jury" />
     </div>
   );
 }
 
 export const variants = {
-  TinderStack: () => (
+  "Swipe deck": () => (
     <div className="mx-auto w-full max-w-xl">
-      <Duel items={POSTER_ITEMS} layout="stack" variant="poster" title="Poster Swipe Deck" />
+      <Duel items={POSTER_ITEMS} layout="stack" variant="poster" title="Poster deck" />
     </div>
   ),
-  DitherArtwork: () => (
+  "Dithered artwork": () => (
     <div className="mx-auto w-full max-w-4xl">
-      <Duel
-        items={POSTER_ITEMS}
-        layout="versus"
-        variant="editorial"
-        effect="dither"
-        title="Bayer Dither Artwork (Clean Card)"
-      />
+      <Duel items={POSTER_ITEMS} layout="versus" variant="editorial" effect="dither" title="Dithered artwork" />
     </div>
   ),
   Glass: () => (
     <div className="mx-auto w-full max-w-3xl">
-      <Duel items={POSTER_ITEMS} layout="versus" variant="poster" effect="glass" title="Frosted Glass Overlays" />
+      <Duel items={POSTER_ITEMS} layout="versus" variant="poster" effect="glass" title="Frosted overlays" />
     </div>
   ),
   Editorial: () => (
     <div className="mx-auto w-full max-w-4xl">
-      <Duel items={POSTER_ITEMS} layout="versus" variant="editorial" title="Editorial Gallery Duel" />
+      <Duel items={POSTER_ITEMS} layout="versus" variant="editorial" title="Editorial gallery" />
     </div>
   ),
   Compact: () => (
     <div className="mx-auto w-full max-w-4xl">
-      <Duel items={COMPACT_ITEMS} layout="versus" variant="compact" title="Fast A/B Prompt Eval" />
+      <Duel items={COMPACT_ITEMS} layout="versus" variant="compact" title="Prompt comparison" />
     </div>
   ),
 };

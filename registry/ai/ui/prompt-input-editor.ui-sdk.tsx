@@ -53,6 +53,7 @@ import {
   toneColor,
 } from "@/registry/ai/lib/prompt-mentions";
 import {
+  promptInputFade,
   usePromptInputAttachments,
   usePromptInputEditorBinding,
   usePromptInputState,
@@ -63,6 +64,7 @@ import {
   type PromptMenuOption,
   promptMenuOptionId,
 } from "@/registry/ai/ui/prompt-input-menu";
+import { floatingMotion, floatingSurface } from "@/registry/base/lib/overlay";
 import {
   AtSignIcon,
   BotIcon,
@@ -147,7 +149,7 @@ const COMMAND_PATTERN = /^[\p{L}\p{N}:_-]*$/u;
 
 // A tinted chip: the tone mixed into the surface, its icon in the tone itself.
 const CHIP_CLASS =
-  "mx-px inline-flex max-w-60 items-center gap-1 rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_13%,transparent)] px-1.5 align-baseline font-medium text-[color-mix(in_oklab,var(--tone)_62%,var(--foreground))] text-[0.8125rem] leading-5 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_20%,transparent)] select-none [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:text-(--tone) [&>span]:truncate";
+  "mx-px inline-flex max-w-60 items-center gap-1 rounded-[min(var(--badge-radius),0.5rem)] bg-[color-mix(in_oklab,var(--tone)_11%,transparent)] px-1.5 align-baseline text-[color-mix(in_oklab,var(--tone)_58%,var(--foreground))] text-[0.8125rem] leading-5 [font-weight:var(--badge-weight)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_18%,transparent)] select-none [&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:text-(--tone) [&>span]:truncate";
 
 // `execCommand` keeps the browser's undo stack. Some engines report failure after editing anyway,
 // so success is read from the DOM: a fallback must not insert a second time.
@@ -279,6 +281,8 @@ function PromptInputEditor({
   const chipCount = useRef(0);
   const lastEmitted = useRef<PromptDraft | undefined>(undefined);
   const composing = useRef(false);
+  /** What the last send took away, in case it fails. */
+  const sent = useRef<PromptDraft | undefined>(undefined);
 
   const [inner, setInner] = useState<PromptDraft>(defaultValue ?? EMPTY_DRAFT);
   const draft = value ?? inner;
@@ -508,11 +512,17 @@ function PromptInputEditor({
         return { text: draftToText(current), mentions: current.mentions };
       },
       clear: () => {
+        sent.current = latest.current.draft;
         root.current?.replaceChildren();
         emit(EMPTY_DRAFT);
       },
+      restore: () => {
+        if (!root.current || !sent.current || latest.current.draft.text !== "") return;
+        renderDraft(root.current, sent.current, (mention) => chipElement(mention));
+        emit(sent.current);
+      },
     });
-  }, [bind, emit]);
+  }, [bind, emit, chipElement]);
 
   // ── The menu ────────────────────────────────────────────────────────────────
   const match = caret === undefined ? undefined : findTriggerMatch(draft.text.slice(0, caret), triggers);
@@ -637,7 +647,8 @@ function PromptInputEditor({
       }
       const form = root.current?.closest("form");
       const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (!form || submit?.disabled) return;
+      // While an answer streams the draft waits, unless the composer queues.
+      if (!form || submit?.disabled || (composer?.busy && !composer.queue)) return;
       form.requestSubmit(submit ?? undefined);
       return;
     }
@@ -694,9 +705,9 @@ function PromptInputEditor({
     <>
       <span
         aria-hidden
-        className="flex size-5 items-center justify-center rounded-(--badge-radius) bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) [&_svg]:size-3"
+        className="flex size-5 items-center justify-center rounded-[min(var(--shape-sm),6px)] bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] text-(--tone) [&_svg]:size-3"
       >
-        {trigger.icon ?? <span className="font-mono font-semibold text-[0.6875rem] leading-none">{trigger.char}</span>}
+        {trigger.icon ?? <span className="font-mono text-2xs leading-none font-semibold">{trigger.char}</span>}
       </span>
       <span className="font-medium text-foreground">{trigger.title ?? trigger.char}</span>
       {query ? <span className="min-w-0 truncate text-subtle-foreground">“{query}”</span> : null}
@@ -724,8 +735,9 @@ function PromptInputEditor({
           data-placeholder={placeholder}
           data-empty={draft.text === "" || undefined}
           className={cn(
-            "max-h-[min(40dvh,15rem)] min-h-12 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-4 pt-3.5 pb-1.5 text-base leading-relaxed outline-none sm:text-[0.9375rem]",
-            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground/80 data-empty:before:content-[attr(data-placeholder)]",
+            "max-h-[min(40dvh,15rem)] min-h-12 w-full cursor-text overflow-y-auto whitespace-pre-wrap break-words px-4 pt-3.5 pb-1.5 text-base leading-relaxed caret-[var(--primary-ink)] outline-none [scrollbar-width:thin] sm:text-[0.9375rem]",
+            promptInputFade,
+            "data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-subtle-foreground data-empty:before:content-[attr(data-placeholder)]",
             disabled && "cursor-not-allowed opacity-50",
           )}
           onInput={read}
@@ -772,6 +784,7 @@ function PromptInputEditor({
             {
               "--tone": toneColor(trigger.tone ?? "primary"),
               "--radix-popper-anchor-width": "var(--anchor-width)",
+              "--radix-popover-content-transform-origin": "var(--transform-origin)",
             } as React.CSSProperties
           }
           render={renderPart("div", {}, () => ({
@@ -779,9 +792,9 @@ function PromptInputEditor({
             "data-slot": "prompt-input-menu-content",
           }))}
           className={cn(
-            "z-50 w-[min(22rem,calc(100vw-1rem))] overflow-hidden rounded-[calc(var(--overlay-radius)+0.25rem)] border border-line bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay outline-hidden",
-            "max-sm:w-(--radix-popper-anchor-width)",
-            "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-fast motion-reduced:data-[state=open]:slide-in-from-bottom-0 data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0",
+            floatingSurface,
+            floatingMotion,
+            "w-[min(22rem,calc(100vw-1rem))] origin-(--radix-popover-content-transform-origin) overflow-hidden max-sm:w-(--radix-popper-anchor-width)",
             fx === "glass" && effectClass("glass"),
             menuClassName,
           )}

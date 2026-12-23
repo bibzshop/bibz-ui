@@ -94,7 +94,7 @@ export default function FlexCarouselDemo() {
             aria-label="Flexibility"
             value={flexibility}
             onChange={(e) => setFlexibility(Number(e.target.value))}
-            className="h-1.5 w-28 cursor-pointer accent-primary"
+            className="h-6 w-28 cursor-pointer accent-primary"
           />
           <span className="w-8 font-mono text-xs text-foreground tabular-nums">{flexibility.toFixed(2)}</span>
           <div className="flex items-center gap-1">
@@ -105,8 +105,8 @@ export default function FlexCarouselDemo() {
                 onClick={() => setFlexibility(p.value)}
                 className={
                   Math.abs(flexibility - p.value) < 0.01
-                    ? "rounded-(--button-radius) bg-primary px-2 py-1 font-mono text-[11px] font-medium text-primary-foreground press"
-                    : "rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-[11px] text-muted-foreground press hover:text-foreground"
+                    ? "rounded-(--button-radius) bg-primary px-2 py-1 font-mono text-2xs font-medium text-primary-foreground press"
+                    : "rounded-(--button-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-2xs text-muted-foreground press hover:text-foreground"
                 }
               >
                 {p.label}

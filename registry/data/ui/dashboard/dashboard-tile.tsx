@@ -1,4 +1,7 @@
 "use client";
+import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
+import { GripVertical, X } from "@/registry/core/lib/icons";
 /**
  * DashboardTile — the parts of one dashboard tile, to compose any content on the grid:
  *
@@ -19,9 +22,6 @@
  * (grip, remove) while the grid is editable. Every part takes `className` and `asChild`.
  */
 import { Slot } from "@/registry/core/lib/slot";
-import * as React from "react";
-import { Button } from "@/registry/base/ui/button";
-import { GripVertical, X } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type DashboardTileVariant = "card" | "elevated" | "inset" | "plain";
@@ -33,6 +33,8 @@ export interface DashboardCellState {
   readonly editing: boolean;
   /** The tile can be moved: the header is the handle and shows a grip. */
   readonly draggable: boolean;
+  /** Arrow keys on the grip: move, or resize with Shift. */
+  readonly onGripKeyDown?: ((e: React.KeyboardEvent) => void) | undefined;
   readonly onRemove?: (() => void) | undefined;
   readonly removeLabel: string;
   readonly moveLabel: string;
@@ -149,10 +151,7 @@ function DashboardTileTitle({
   return (
     <Comp
       data-slot="dashboard-tile-title"
-      className={cn(
-        "type-display col-start-1 row-start-1 m-0 min-w-0 truncate text-sm leading-6 font-medium",
-        className,
-      )}
+      className={cn("type-display col-start-1 row-start-1 m-0 min-w-0 truncate text-sm leading-6", className)}
       {...props}
     />
   );
@@ -200,12 +199,25 @@ function DashboardTileContent({
   ...props
 }: React.ComponentProps<"div"> & { readonly asChild?: boolean; readonly scroll?: boolean }) {
   const Comp = asChild ? Slot : "div";
+  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
+  const [overflows, setOverflows] = React.useState(false);
+  // Reachable by keyboard only while there is something to scroll.
+  React.useEffect(() => {
+    if (!scroll || !node || typeof ResizeObserver === "undefined") return;
+    const read = () => setOverflows(node.scrollHeight > node.clientHeight + 1);
+    const ro = new ResizeObserver(read);
+    ro.observe(node);
+    for (const child of node.children) ro.observe(child);
+    return () => ro.disconnect();
+  }, [scroll, node]);
   return (
     <Comp
+      ref={setNode}
+      tabIndex={scroll && overflows ? 0 : undefined}
       data-slot="dashboard-tile-content"
       data-scroll={scroll ? "" : undefined}
       className={cn(
-        "@container relative flex min-h-0 flex-1 flex-col px-(--tile-px) pb-(--tile-py) first:pt-(--tile-py) focus-visible:outline-none",
+        "@container relative flex min-h-0 flex-1 flex-col px-(--tile-px) pb-(--tile-py) first:pt-(--tile-py) outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         scroll && "dash-scroll overflow-y-auto",
         className,
       )}
@@ -240,13 +252,17 @@ function DashboardTileEditControls({ cell }: { readonly cell: DashboardCellState
       className="col-start-3 row-start-1 -mr-1.5 flex h-6 shrink-0 animate-enter items-center pl-1"
     >
       {cell.draggable ? (
-        <span
-          aria-hidden
+        <button
+          type="button"
+          aria-label={cell.moveLabel}
+          aria-roledescription="draggable"
+          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
           title={cell.moveLabel}
-          className="flex size-6 items-center justify-center text-subtle-foreground"
+          onKeyDown={cell.onGripKeyDown}
+          className="dash-grip flex size-6 cursor-[inherit] items-center justify-center rounded-sm text-subtle-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           <GripVertical className="size-4" />
-        </span>
+        </button>
       ) : null}
       {cell.onRemove ? (
         <Button

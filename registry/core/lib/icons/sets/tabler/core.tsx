@@ -37,6 +37,8 @@ import IconBug from "@tabler/icons-react/icons/IconBug";
 import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
 import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
 import IconCalendarClock from "@tabler/icons-react/icons/IconCalendarClock";
+import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconCalendarPlus from "@tabler/icons-react/icons/IconCalendarPlus";
 import IconCamera from "@tabler/icons-react/icons/IconCamera";
 import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
 import IconCar from "@tabler/icons-react/icons/IconCar";
@@ -177,7 +179,6 @@ import IconMoon from "@tabler/icons-react/icons/IconMoon";
 import IconMountain from "@tabler/icons-react/icons/IconMountain";
 import IconArrowsMove from "@tabler/icons-react/icons/IconArrowsMove";
 import IconMusic from "@tabler/icons-react/icons/IconMusic";
-import IconNetwork from "@tabler/icons-react/icons/IconNetwork";
 import IconNotebook from "@tabler/icons-react/icons/IconNotebook";
 import IconAlertOctagon from "@tabler/icons-react/icons/IconAlertOctagon";
 import IconOrbit from "@tabler/icons-react/icons/IconOrbit";
@@ -185,7 +186,6 @@ import IconPackage from "@tabler/icons-react/icons/IconPackage";
 import IconBrush from "@tabler/icons-react/icons/IconBrush";
 import IconPalette from "@tabler/icons-react/icons/IconPalette";
 import IconLayoutSidebar from "@tabler/icons-react/icons/IconLayoutSidebar";
-import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutSidebarLeftCollapse";
 import IconLayoutSidebarRight from "@tabler/icons-react/icons/IconLayoutSidebarRight";
 import IconPaperclip from "@tabler/icons-react/icons/IconPaperclip";
 import IconConfetti from "@tabler/icons-react/icons/IconConfetti";
@@ -202,6 +202,7 @@ import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPuzzle from "@tabler/icons-react/icons/IconPuzzle";
 import IconQuote from "@tabler/icons-react/icons/IconQuote";
 import IconRadio from "@tabler/icons-react/icons/IconRadio";
+import IconReceipt from "@tabler/icons-react/icons/IconReceipt";
 import IconRectangleVertical from "@tabler/icons-react/icons/IconRectangleVertical";
 import IconArrowForwardUp from "@tabler/icons-react/icons/IconArrowForwardUp";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
@@ -214,12 +215,12 @@ import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconRuler from "@tabler/icons-react/icons/IconRuler";
+import IconSailboat from "@tabler/icons-react/icons/IconSailboat";
 import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconScissors from "@tabler/icons-react/icons/IconScissors";
 import IconSearch from "@tabler/icons-react/icons/IconSearch";
 import IconSearchOff from "@tabler/icons-react/icons/IconSearchOff";
 import IconSend from "@tabler/icons-react/icons/IconSend";
-import IconServer from "@tabler/icons-react/icons/IconServer";
 import IconSettings2 from "@tabler/icons-react/icons/IconSettings2";
 import IconShare from "@tabler/icons-react/icons/IconShare";
 import IconShare2 from "@tabler/icons-react/icons/IconShare2";
@@ -229,6 +230,7 @@ import IconShieldCheck from "@tabler/icons-react/icons/IconShieldCheck";
 import IconShoppingBag from "@tabler/icons-react/icons/IconShoppingBag";
 import IconShoppingCart from "@tabler/icons-react/icons/IconShoppingCart";
 import IconArrowsShuffle from "@tabler/icons-react/icons/IconArrowsShuffle";
+import IconPlayerSkipForward from "@tabler/icons-react/icons/IconPlayerSkipForward";
 import IconSlash from "@tabler/icons-react/icons/IconSlash";
 import IconAdjustmentsHorizontal from "@tabler/icons-react/icons/IconAdjustmentsHorizontal";
 import IconDeviceMobile from "@tabler/icons-react/icons/IconDeviceMobile";
@@ -236,13 +238,13 @@ import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 import IconArrowsSplit from "@tabler/icons-react/icons/IconArrowsSplit";
 import IconSquare from "@tabler/icons-react/icons/IconSquare";
+import IconSquareCheck from "@tabler/icons-react/icons/IconSquareCheck";
 import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
 import IconStar from "@tabler/icons-react/icons/IconStar";
 import IconStrikethrough from "@tabler/icons-react/icons/IconStrikethrough";
 import IconSun from "@tabler/icons-react/icons/IconSun";
 import IconSunMoon from "@tabler/icons-react/icons/IconSunMoon";
-import IconSwords from "@tabler/icons-react/icons/IconSwords";
 import IconTable from "@tabler/icons-react/icons/IconTable";
 import IconTag from "@tabler/icons-react/icons/IconTag";
 import IconTarget from "@tabler/icons-react/icons/IconTarget";
@@ -251,10 +253,12 @@ import IconTerminal from "@tabler/icons-react/icons/IconTerminal";
 import IconAlignJustified from "@tabler/icons-react/icons/IconAlignJustified";
 import IconThumbDown from "@tabler/icons-react/icons/IconThumbDown";
 import IconThumbUp from "@tabler/icons-react/icons/IconThumbUp";
+import IconToggleLeft from "@tabler/icons-react/icons/IconToggleLeft";
 import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import IconTrendingDown from "@tabler/icons-react/icons/IconTrendingDown";
 import IconTrendingUp from "@tabler/icons-react/icons/IconTrendingUp";
 import IconTrophy from "@tabler/icons-react/icons/IconTrophy";
+import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconUnderline from "@tabler/icons-react/icons/IconUnderline";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
 import IconUpload from "@tabler/icons-react/icons/IconUpload";
@@ -263,6 +267,7 @@ import IconUserCheck from "@tabler/icons-react/icons/IconUserCheck";
 import IconUserMinus from "@tabler/icons-react/icons/IconUserMinus";
 import IconUserPlus from "@tabler/icons-react/icons/IconUserPlus";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
+import IconVariable from "@tabler/icons-react/icons/IconVariable";
 import IconVideoPlus from "@tabler/icons-react/icons/IconVideoPlus";
 import IconVolume2 from "@tabler/icons-react/icons/IconVolume2";
 import IconWallet from "@tabler/icons-react/icons/IconWallet";
@@ -317,6 +322,8 @@ export const icons: Table = {
   Building2: IconBuildingBank,
   Calendar: IconCalendar,
   CalendarClock: IconCalendarClock,
+  CalendarDays: IconCalendarEvent,
+  CalendarPlus: IconCalendarPlus,
   Camera: IconCamera,
   Captions: IconTextCaption,
   Car: IconCar,
@@ -433,8 +440,10 @@ export const icons: Table = {
   Library: IconLibrary,
   LifeBuoy: IconLifebuoy,
   Link: IconLink,
+  Link2: IconLink,
   List: IconList,
   ListChecks: IconListCheck,
+  ListFilter: IconFilter,
   ListOrdered: IconListNumbers,
   ListTodo: IconListCheck,
   Loader2: IconLoader2,
@@ -470,7 +479,6 @@ export const icons: Table = {
   Mountain: IconMountain,
   Move: IconArrowsMove,
   Music: IconMusic,
-  Network: IconNetwork,
   Notebook: IconNotebook,
   OctagonAlert: IconAlertOctagon,
   OctagonX: IconAlertOctagon,
@@ -479,7 +487,6 @@ export const icons: Table = {
   Paintbrush: IconBrush,
   Palette: IconPalette,
   PanelLeft: IconLayoutSidebar,
-  PanelLeftClose: IconLayoutSidebarLeftCollapse,
   PanelRight: IconLayoutSidebarRight,
   Paperclip: IconPaperclip,
   PartyPopper: IconConfetti,
@@ -498,6 +505,7 @@ export const icons: Table = {
   Puzzle: IconPuzzle,
   Quote: IconQuote,
   Radio: IconRadio,
+  Receipt: IconReceipt,
   RectangleVertical: IconRectangleVertical,
   Redo2: IconArrowForwardUp,
   RefreshCw: IconRefresh,
@@ -511,13 +519,13 @@ export const icons: Table = {
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
   Ruler: IconRuler,
+  Sailboat: IconSailboat,
   Scan: IconScan,
   ScanSearch: IconScan,
   Scissors: IconScissors,
   Search: IconSearch,
   SearchX: IconSearchOff,
   Send: IconSend,
-  Server: IconServer,
   Settings: IconSettings,
   Settings2: IconSettings2,
   Share: IconShare,
@@ -528,6 +536,7 @@ export const icons: Table = {
   ShoppingBag: IconShoppingBag,
   ShoppingCart: IconShoppingCart,
   Shuffle: IconArrowsShuffle,
+  SkipForward: IconPlayerSkipForward,
   Slash: IconSlash,
   SlidersHorizontal: IconAdjustmentsHorizontal,
   Smartphone: IconDeviceMobile,
@@ -535,6 +544,7 @@ export const icons: Table = {
   Sparkles: IconSparkles,
   Split: IconArrowsSplit,
   Square: IconSquare,
+  SquareCheck: IconSquareCheck,
   SquarePen: IconEdit,
   SquarePlay: IconPlayerPlay,
   SquareTerminal: IconTerminal2,
@@ -542,7 +552,6 @@ export const icons: Table = {
   Strikethrough: IconStrikethrough,
   Sun: IconSun,
   SunMoon: IconSunMoon,
-  Swords: IconSwords,
   Table: IconTable,
   Table2: IconTable,
   Tag: IconTag,
@@ -555,11 +564,13 @@ export const icons: Table = {
   TextAlignStart: IconAlignLeft,
   ThumbsDown: IconThumbDown,
   ThumbsUp: IconThumbUp,
+  ToggleLeft: IconToggleLeft,
   Trash2: IconTrash,
   TrendingDown: IconTrendingDown,
   TrendingUp: IconTrendingUp,
   TriangleAlert: IconAlertTriangle,
   Trophy: IconTrophy,
+  Truck: IconTruck,
   Underline: IconUnderline,
   Undo2: IconArrowBackUp,
   Unlink: IconUnlink,
@@ -568,7 +579,9 @@ export const icons: Table = {
   UserCheck: IconUserCheck,
   UserMinus: IconUserMinus,
   UserPlus: IconUserPlus,
+  UserRound: IconUser,
   Users: IconUsers,
+  Variable: IconVariable,
   Video: IconVideoPlus,
   Volume2: IconVolume2,
   Wallet: IconWallet,
@@ -580,7 +593,6 @@ export const icons: Table = {
   WrapText: IconTextWrap,
   Wrench: IconTool,
   X: IconX,
-  XCircle: IconCircleX,
   Zap: IconBolt,
   ZoomIn: IconZoomIn,
   ZoomOut: IconZoomOut,

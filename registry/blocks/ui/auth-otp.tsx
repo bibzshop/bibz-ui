@@ -18,7 +18,8 @@ import { Field, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/base/ui/input-otp";
 import { Label } from "@/registry/base/ui/label";
-import { ArrowLeft, NotebookPen, ShieldCheck } from "@/registry/core/lib/icons";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
+import { ArrowLeft, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
@@ -35,15 +36,22 @@ import {
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
+const ASIDE = (
+  <AuthScene scene="lighthouse" title="We never ask you for this code.">
+    Not by phone, not in a chat. If somebody does, it isn’t us: close the page and write to security@fieldnote.app.
+  </AuthScene>
+);
+
 const FOOTER = (
   <AuthFooter>
     <span>© 2026 Fieldnote</span>
     <a href="#privacy">Privacy</a>
-    <a href="#help">Can’t get a code?</a>
+    <a href="#help">Help</a>
   </AuthFooter>
 );
 
 export interface AuthOtpLabels {
+  /** A short line above the title; empty by default. */
   step: string;
   title: string;
   description: (destination: string) => string;
@@ -63,11 +71,11 @@ export interface AuthOtpLabels {
 }
 
 export const AUTH_OTP_LABELS: AuthOtpLabels = {
-  step: "One more step",
-  title: "Enter the code",
-  description: (destination) => `We sent a 6-digit code to ${destination}. It’s valid for 10 minutes.`,
+  step: "",
+  title: "Enter your code",
+  description: (destination) => `We sent it to ${destination}. It works for 10 minutes.`,
   backupTitle: "Use a backup code",
-  backupDescription: "Enter one of the ten backup codes you saved when you turned on two-step verification.",
+  backupDescription: "One of the ten you saved when you turned on two-step verification.",
   code: "Verification code",
   backupCode: "Backup code",
   trust: "Trust this device for 30 days",
@@ -76,8 +84,8 @@ export const AUTH_OTP_LABELS: AuthOtpLabels = {
   resend: "Send a new code",
   resendIn: (s) => `Send a new code in 0:${String(s).padStart(2, "0")}`,
   resent: "A new code is on its way.",
-  useBackup: "Lost your device? Use a backup code",
-  useCode: "Use a code from your device instead",
+  useBackup: "Use a backup code",
+  useCode: "Use the code we sent",
   back: "Back to sign in",
 };
 
@@ -118,7 +126,7 @@ export function AuthOtp({
   onBack,
   error,
   brand = BRAND,
-  aside,
+  aside = ASIDE,
   footer = FOOTER,
   labels: labelsProp,
   effect,
@@ -177,20 +185,10 @@ export function AuthOtp({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
-      <div
-        data-slot="auth-otp-icon"
-        {...effectProps(effect)}
-        className={cn(
-          "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
-          effectClass(effect),
-        )}
-      >
-        <ShieldCheck aria-hidden className="size-5" />
-      </div>
       <AuthHeader>
-        <AuthStep>{l.step}</AuthStep>
+        {l.step ? <AuthStep>{l.step}</AuthStep> : null}
         <AuthTitle>{backup ? l.backupTitle : l.title}</AuthTitle>
         <AuthDescription>{backup ? l.backupDescription : l.description(destination)}</AuthDescription>
       </AuthHeader>
@@ -235,26 +233,26 @@ export function AuthOtp({
               aria-invalid={shownError ? true : undefined}
               onChange={setCode}
               onComplete={(value: string) => void verify(value)}
-              containerClassName="justify-between sm:justify-start"
+              containerClassName="w-full justify-between"
             >
-              <InputOTPGroup>
+              <InputOTPGroup className="flex-1">
                 {Array.from({ length: Math.ceil(length / 2) }, (_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i}
                     aria-invalid={shownError ? true : undefined}
-                    className="size-11 text-base"
+                    className="h-12 w-auto flex-1 text-lg"
                   />
                 ))}
               </InputOTPGroup>
               <InputOTPSeparator className="text-muted-foreground" />
-              <InputOTPGroup>
+              <InputOTPGroup className="flex-1">
                 {Array.from({ length: Math.floor(length / 2) }, (_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i + Math.ceil(length / 2)}
                     aria-invalid={shownError ? true : undefined}
-                    className="size-11 text-base"
+                    className="h-12 w-auto flex-1 text-lg"
                   />
                 ))}
               </InputOTPGroup>
@@ -278,9 +276,11 @@ export function AuthOtp({
         </AuthSubmit>
         <div className="flex flex-col items-center gap-2">
           {onResend && !backup ? (
-            <AuthLink disabled={wait > 0} onClick={() => void resend()} className="tabular-nums">
-              {wait > 0 ? l.resendIn(wait) : l.resend}
-            </AuthLink>
+            wait > 0 ? (
+              <span className="text-sm text-muted-foreground tabular-nums">{l.resendIn(wait)}</span>
+            ) : (
+              <AuthLink onClick={() => void resend()}>{l.resend}</AuthLink>
+            )
           ) : null}
           {allowBackup ? (
             <AuthLink

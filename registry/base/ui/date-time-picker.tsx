@@ -1,29 +1,27 @@
 "use client";
 
 /**
- * DateTimePicker — unified Hairline-inspired date, time and timezone picker
- * in one cohesive control. Includes quick relative presets ("In 1 hour",
- * "Tomorrow 09:00", "Next Monday 10:00"), side-by-side animated Calendar and
- * scrollable/steppable time selector, timezone badge, controlled/uncontrolled
- * `Date | undefined`, clear button, and material surface effects (`effect`).
+ * DateTimePicker — a day and a time in one field: the calendar, a typed time over a list of
+ * slots, and quick presets, in one popover.
  *
- * Props: `value` / `defaultValue` / `onValueChange` (`Date | undefined`),
- * `min`, `max`, `locale`, `timezone`, `showTimezone` (default true), `format`
- * (`"24h"` | `"12h"`), `minuteStep` (default 15 for slot list), `presets`,
- * `showPresets` (default true), `clearable` (default true), `placeholder`,
- * `effect` (`ComponentEffect`), `open` / `onOpenChange`, `disabled`, `name`, `id`.
+ * Props: `value` / `defaultValue` / `onValueChange` (`Date | undefined`), `min`, `max` (days
+ * and slots outside are disabled), `locale`, `timezone`, `showTimezone` (default true),
+ * `format` (`"24h"` | `"12h"`), `minuteStep` (minutes between slots, default 30), `presets`,
+ * `showPresets` (default true), `size` (`sm` | `default` | `lg`), `clearable` (default true),
+ * `placeholder`, `nowLabel` / `doneLabel` / `timeLabel`, `effect`, `open` / `onOpenChange`,
+ * `disabled`, `name`, `id`. `dateTimePickerPresets()` gives ready-made presets.
  *
- *   <DateTimePicker value={when} onValueChange={setWhen} effect="glass" />
+ *   <DateTimePicker value={when} onValueChange={setWhen} />
  */
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { type FieldStateProps, fieldButton, fieldFrame, fieldHeight } from "@/registry/base/lib/field-styles";
 import { Button } from "@/registry/base/ui/button";
-import { Calendar } from "@/registry/base/ui/calendar";
+import { Calendar, calendarIntl, focusCalendarDay } from "@/registry/base/ui/calendar";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
-import { CalendarClock, ChevronDown, ChevronUp, Clock, Globe, X } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
+import { TimeColumn, TimeField } from "@/registry/base/ui/time-field";
+import { CalendarClock, Globe, X } from "@/registry/core/lib/icons";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export interface DateTimePreset {
@@ -32,7 +30,7 @@ export interface DateTimePreset {
   value: Date | (() => Date);
 }
 
-export interface DateTimePickerProps {
+export interface DateTimePickerProps extends FieldStateProps {
   value?: Date | undefined;
   defaultValue?: Date | undefined;
   onValueChange?(value: Date | undefined): void;
@@ -41,19 +39,22 @@ export interface DateTimePickerProps {
   locale?: string;
   /** IANA timezone name (defaults to `Intl.DateTimeFormat().resolvedOptions().timeZone`). */
   timezone?: string;
-  /** Show the timezone badge on the trigger and in the popover footer. Default `true`. */
+  /** Show the timezone on the field, where it is wide enough, and in the popover. Default `true`. */
   showTimezone?: boolean;
   /** Clock display format (`"24h"` | `"12h"`). Default `"24h"`. */
   format?: "24h" | "12h";
-  /** Interval in minutes for the quick-pick time slot list. Default `30`. */
+  /** Minutes between two slots of the time list. Default `30`. */
   minuteStep?: number;
-  /** Quick relative presets shown at the top of the popover. */
+  /** Quick choices shown beside the calendar. */
   presets?: readonly DateTimePreset[];
   /** Show default relative presets when `presets` is omitted. Default `true`. */
   showPresets?: boolean;
   placeholder?: string;
   clearable?: boolean;
   clearLabel?: string;
+  timeLabel?: string;
+  nowLabel?: string;
+  doneLabel?: string;
   /** Material surface modifier applied to both the trigger and popover. */
   effect?: ComponentEffect;
   open?: boolean;
@@ -61,8 +62,6 @@ export interface DateTimePickerProps {
   disabled?: boolean;
   id?: string;
   name?: string;
-  "aria-invalid"?: boolean | "true" | "false";
-  "aria-describedby"?: string;
   "aria-labelledby"?: string;
   "aria-label"?: string;
   className?: string;
@@ -154,6 +153,9 @@ function dateTimePickerPresets(reference?: Date): DateTimePreset[] {
   ];
 }
 
+/** `max` given as a bare day covers that whole day. */
+const endOf = (max: Date) => (max.getHours() + max.getMinutes() + max.getSeconds() === 0 ? withTime(max, 23, 59) : max);
+
 function DateTimePicker({
   value: valueProp,
   defaultValue,
@@ -170,6 +172,10 @@ function DateTimePicker({
   placeholder = "Pick date & time",
   clearable = true,
   clearLabel = "Clear",
+  timeLabel = "Time",
+  nowLabel = "Now",
+  doneLabel = "Done",
+  size = "default",
   effect,
   open: openProp,
   onOpenChange,
@@ -182,7 +188,6 @@ function DateTimePicker({
   "aria-label": ariaLabel,
   className,
 }: DateTimePickerProps) {
-  const m = useMotionPreset();
   const [value, setValue] = useControllableState<Date | undefined>({
     value: valueProp,
     defaultValue,
@@ -193,419 +198,216 @@ function DateTimePicker({
     defaultValue: false,
     onChange: onOpenChange,
   });
+  const body = React.useRef<HTMLDivElement>(null);
   const [month, setMonth] = React.useState<Date>(() => value ?? min ?? new Date());
-  const [stepDir, setStepDir] = React.useState<1 | -1>(1);
-  const periodLayoutId = React.useId();
-  const slotsRef = React.useRef<HTMLDivElement | null>(null);
+  const valueId = React.useId();
 
   const timezone = React.useMemo(() => timezoneProp ?? getLocalTimezone(), [timezoneProp]);
-  const shortTz = React.useMemo(
-    () => getShortTimezone(value ?? new Date(2026, 11, 9, 12, 0), timezone, locale),
-    [value, timezone, locale],
-  );
-  const resolvedPresets = React.useMemo(
-    () => (presetsProp !== undefined ? presetsProp : showPresets ? dateTimePickerPresets() : []),
+  const presets = React.useMemo(
+    () => presetsProp ?? (showPresets ? dateTimePickerPresets() : []),
     [presetsProp, showPresets],
   );
-
+  // The label of each slot, and the time it stands for.
   const slots = React.useMemo(() => {
-    const safeStep = Math.max(5, Math.min(60, minuteStep));
-    const list: { hours: number; minutes: number; key: string; label: string }[] = [];
-    for (let total = 0; total < 24 * 60; total += safeStep) {
-      const h = Math.floor(total / 60);
-      const minVal = total % 60;
-      const sample = new Date(2026, 0, 1, h, minVal);
-      list.push({
-        hours: h,
-        minutes: minVal,
-        key: `${pad(h)}:${pad(minVal)}`,
-        label: formatTimePart(sample, format),
-      });
-    }
-    return list;
+    const step = Math.max(5, Math.min(60, minuteStep));
+    return new Map(
+      Array.from({ length: Math.ceil((24 * 60) / step) }, (_, i) => {
+        const hours = Math.floor((i * step) / 60);
+        const minutes = (i * step) % 60;
+        return [formatTimePart(new Date(2026, 0, 1, hours, minutes), format), { hours, minutes }] as const;
+      }),
+    );
   }, [minuteStep, format]);
 
   const setOpen = (next: boolean) => {
     if (next && value) setMonth(value);
     setOpenState(next && !disabled);
   };
-
-  // Auto-scroll active time slot into view inside the popover's time list.
-  React.useEffect(() => {
-    if (!open) return;
-    const container = slotsRef.current;
-    const active = container?.querySelector<HTMLElement>('[data-active="true"]');
-    if (!container || !active) return;
-    const offset = active.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTop += offset - container.clientHeight / 2 + active.clientHeight / 2;
-  }, [open]);
-
-  const activeHours = value ? value.getHours() : 9;
-  const activeMinutes = value ? value.getMinutes() : 0;
-  const isPM = activeHours >= 12;
-  const displayHour = format === "12h" ? pad(activeHours % 12 === 0 ? 12 : activeHours % 12) : pad(activeHours);
-  const displayMinute = pad(activeMinutes);
-
-  const applyTime = (nextHours: number, nextMinutes: number, dir: 1 | -1 = 1) => {
-    setStepDir(dir);
-    const h = ((nextHours % 24) + 24) % 24;
-    const minVal = ((nextMinutes % 60) + 60) % 60;
-    const baseDay = value ?? new Date();
-    const next = withTime(baseDay, h, minVal);
+  const go = (next: Date) => {
     setValue(next);
     setMonth(next);
   };
+  const at = (hours: number, minutes: number) => withTime(value ?? min ?? new Date(), hours, minutes);
+  // To the minute, like the value: with `max={new Date()}`, this very minute is allowed.
+  const minute = (date: Date) => withTime(date, date.getHours(), date.getMinutes()).getTime();
+  const allowed = (date: Date) => !(min && minute(date) < minute(min)) && !(max && minute(date) > minute(endOf(max)));
 
-  const togglePeriod = (target: "AM" | "PM") => {
-    const currentlyPM = activeHours >= 12;
-    if ((target === "PM") === currentlyPM && value) return;
-    const nextH = target === "PM" ? (activeHours % 12) + 12 : activeHours % 12;
-    applyTime(nextH, activeMinutes, target === "PM" ? 1 : -1);
-  };
-
-  const dateLabel = value ? formatDatePart(value, locale) : "";
-  const timeLabel = value ? formatTimePart(value, format) : "";
-  const readoutKey = value ? `${dateLabel}-${timeLabel}` : "__empty__";
-
-  const disabledDays = [...(min ? [{ before: min }] : []), ...(max ? [{ after: max }] : [])];
+  const dateText = value ? formatDatePart(value, locale) : "";
+  const timeText = value ? formatTimePart(value, format) : "";
+  const text = value ? `${dateText}, ${timeText}` : placeholder;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <div
           data-slot="date-time-picker"
+          data-field=""
+          data-size={size}
           data-state={open ? "open" : "closed"}
           {...effectProps(effect)}
           className={cn(
-            "relative flex h-9 w-full min-w-0 items-center rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,border-color,box-shadow]",
-            "has-[button:focus-visible]:border-ring has-[button:focus-visible]:ring-[3px] has-[button:focus-visible]:ring-ring/50",
-            "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
+            fieldFrame,
+            fieldHeight[size],
+            "@container relative flex w-full min-w-0 items-center",
             effectClass(effect),
-            disabled && "opacity-50",
             className,
           )}
         >
           <PopoverTrigger
             id={id}
             data-slot="date-time-picker-trigger"
+            data-field-trigger=""
             disabled={disabled}
             aria-invalid={ariaInvalid}
-            aria-describedby={ariaDescribedby}
+            aria-describedby={[ariaLabel ? undefined : valueId, ariaDescribedby].filter(Boolean).join(" ") || undefined}
             aria-labelledby={ariaLabelledby}
-            aria-label={ariaLabel}
-            className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-(--field-radius) px-3 text-start text-base outline-none disabled:cursor-not-allowed md:text-sm"
+            aria-label={ariaLabel ? `${ariaLabel}, ${text}` : undefined}
+            className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 px-3 text-start outline-none disabled:cursor-not-allowed"
           >
-            <CalendarClock
-              className={cn("size-4 shrink-0 transition-colors", open ? "text-primary" : "text-muted-foreground")}
-              aria-hidden
-            />
-            <span className="relative flex min-w-0 flex-1 items-center overflow-hidden">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={readoutKey}
-                  initial={{ opacity: 0, y: m.reduced ? 0 : 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: m.reduced ? 0 : -6 }}
-                  transition={m.transition.fast}
-                  className={cn("flex min-w-0 items-center gap-1.5 truncate", !value && "text-muted-foreground")}
-                >
-                  {value ? (
-                    <>
-                      <span className="truncate font-medium text-foreground">{dateLabel}</span>
-                      <span aria-hidden className="text-muted-foreground/60">
-                        ·
-                      </span>
-                      <span className="shrink-0 font-mono text-xs text-foreground tabular-nums">{timeLabel}</span>
-                    </>
-                  ) : (
-                    <span className="truncate">{placeholder}</span>
-                  )}
-                </motion.span>
-              </AnimatePresence>
+            <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <span
+              id={valueId}
+              data-slot="date-time-picker-value"
+              className={cn("min-w-0 flex-1 truncate tabular-nums", !value && "text-muted-foreground")}
+            >
+              {text}
             </span>
-
             {showTimezone ? (
               <span
                 data-slot="date-time-picker-timezone"
-                className="hidden shrink-0 items-center gap-1 rounded-(--badge-radius) border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted-foreground sm:inline-flex"
+                className="hidden shrink-0 text-xs text-muted-foreground @xs:inline"
               >
-                {shortTz}
+                {getShortTimezone(value ?? new Date(2026, 11, 9, 12, 0), timezone, locale)}
               </span>
             ) : null}
           </PopoverTrigger>
-
-          <AnimatePresence initial={false}>
-            {clearable && value !== undefined && !disabled ? (
-              <motion.button
-                key="clear"
-                type="button"
-                data-slot="date-time-picker-clear"
-                aria-label={clearLabel}
-                initial={{ opacity: 0, scale: m.reduced ? 1 : 0.75 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: m.reduced ? 1 : 0.75 }}
-                transition={m.transition.fast}
-                onClick={() => setValue(undefined)}
-                className="me-1.5 inline-flex size-6 shrink-0 items-center justify-center rounded-(--button-radius) text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                <X className="size-3.5" aria-hidden />
-              </motion.button>
-            ) : null}
-          </AnimatePresence>
+          {clearable && value !== undefined && !disabled ? (
+            <button
+              type="button"
+              data-slot="date-time-picker-clear"
+              aria-label={clearLabel}
+              onClick={() => setValue(undefined)}
+              className={cn(fieldButton, "me-1.5")}
+            >
+              <X aria-hidden />
+            </button>
+          ) : null}
         </div>
       </PopoverAnchor>
 
       <PopoverContent
         align="start"
-        collisionPadding={8}
+        aria-label={ariaLabel ?? "Choose a date and time"}
+        onOpenAutoFocus={(event) => focusCalendarDay(event, body.current)}
         {...effectProps(effect)}
-        className={cn(
-          "max-h-(--radix-popover-content-available-height) w-auto max-w-[calc(100vw-1rem)] overflow-x-hidden overflow-y-auto p-0",
-          effectClass(effect),
-        )}
+        className={cn("w-auto overflow-x-hidden p-0", effectClass(effect))}
       >
-        <motion.div
-          data-slot="date-time-picker-content"
-          initial={{ opacity: 0, y: m.reduced ? 0 : -4, scale: m.scaleEnter }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={m.transition.enter}
-          className="flex flex-col"
-        >
-          {/* Quick relative presets bar */}
-          {resolvedPresets.length > 0 ? (
+        <div ref={body} data-slot="date-time-picker-content" className="flex flex-col sm:flex-row">
+          {presets.length > 0 ? (
             <div
               data-slot="date-time-picker-presets"
               role="group"
-              aria-label="Quick presets"
-              className="flex flex-wrap items-center gap-1.5 border-b border-border/60 bg-muted/25 px-3 py-2"
+              aria-label="Presets"
+              className="flex gap-1 overflow-x-auto border-b border-line p-2 sm:min-w-36 sm:flex-col sm:gap-0.5 sm:overflow-visible sm:border-e sm:border-b-0"
             >
-              {resolvedPresets.map((preset) => (
-                <button
+              {presets.map((preset) => (
+                <Button
                   key={preset.label}
                   type="button"
-                  onClick={() => {
-                    const next = typeof preset.value === "function" ? preset.value() : preset.value;
-                    setValue(next);
-                    setMonth(next);
-                  }}
-                  className="inline-flex h-6 items-center rounded-(--button-radius) border border-border/70 bg-background/70 px-2 text-[11px] font-medium text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60"
+                  variant="ghost"
+                  size="sm"
+                  className="shrink-0 justify-start text-muted-foreground [font-weight:400] hover:text-foreground"
+                  onClick={() => go(typeof preset.value === "function" ? preset.value() : preset.value)}
                 >
                   {preset.label}
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}
-
-          {/* Side-by-side Calendar + Time Selector */}
-          <div className="flex flex-col sm:flex-row">
-            <Calendar
-              mode="single"
-              selected={value}
-              onSelect={(day) => {
-                if (!day) return;
-                const merged = mergeDateAndTime(day, value);
-                setValue(merged);
-                setMonth(merged);
-              }}
-              month={month}
-              onMonthChange={setMonth}
-              startMonth={min}
-              endMonth={max}
-              disabled={disabledDays}
-              className="bg-transparent p-3"
-              classNames={{
-                today:
-                  "rounded-(--cell-radius) ring-1 ring-primary/40 bg-primary/8 text-foreground data-[selected=true]:ring-0",
-              }}
-            />
-
-            {/* Steppable + scrollable time column */}
-            <div
-              data-slot="date-time-picker-time"
-              className="flex flex-col border-t border-border/60 sm:w-46 sm:border-s sm:border-t-0"
-            >
-              <div className="flex items-center justify-between border-b border-border/50 bg-muted/20 px-3 py-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                  <Clock className="size-3.5" aria-hidden />
-                  <span>Time</span>
-                </span>
-                {format === "12h" ? (
-                  <div
-                    role="radiogroup"
-                    aria-label="AM or PM"
-                    className="inline-flex items-center rounded-(--button-radius) border border-border/70 bg-muted/60 p-0.5"
-                  >
-                    {(["AM", "PM"] as const).map((period) => {
-                      const active = (period === "PM") === isPM;
-                      return (
-                        <button
-                          key={period}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => togglePeriod(period)}
-                          className={cn(
-                            "relative inline-flex h-5 items-center justify-center rounded-[calc(var(--button-radius)-2px)] px-1.5 text-[10px] font-semibold outline-none transition-colors",
-                            active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {active ? (
-                            <motion.span
-                              layoutId={`${periodLayoutId}-dtp-ampm`}
-                              transition={m.spring.snappy}
-                              aria-hidden
-                              className="pointer-events-none absolute inset-0 rounded-[calc(var(--button-radius)-2px)] bg-primary"
-                            />
-                          ) : null}
-                          <span className="relative z-10">{period}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Precision hour / minute steppers */}
-              <div className="flex items-center justify-center gap-1.5 border-b border-border/50 px-3 py-2">
-                <TimeStepColumn
-                  label="Hours"
-                  value={displayHour}
-                  direction={stepDir}
-                  onUp={() => applyTime(activeHours + 1, activeMinutes, 1)}
-                  onDown={() => applyTime(activeHours - 1, activeMinutes, -1)}
-                />
-                <span aria-hidden className="font-mono text-sm font-semibold text-muted-foreground">
-                  :
-                </span>
-                <TimeStepColumn
-                  label="Minutes"
-                  value={displayMinute}
-                  direction={stepDir}
-                  onUp={() => applyTime(activeHours, activeMinutes + 1, 1)}
-                  onDown={() => applyTime(activeHours, activeMinutes - 1, -1)}
-                />
-              </div>
-
-              {/* Scrollable quick slots */}
-              <div
-                ref={slotsRef}
-                role="listbox"
-                aria-label="Time slots"
-                className="flex max-h-44 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5 sm:max-h-48"
-              >
-                {slots.map((slot) => {
-                  const active =
-                    value !== undefined && value.getHours() === slot.hours && value.getMinutes() === slot.minutes;
-                  return (
-                    <button
-                      key={slot.key}
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      data-active={active}
-                      onClick={() => applyTime(slot.hours, slot.minutes)}
-                      className={cn(
-                        "flex h-7 shrink-0 items-center justify-center rounded-(--button-radius) font-mono text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-                        active
-                          ? "bg-primary font-semibold text-primary-foreground shadow-xs"
-                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                      )}
-                    >
-                      {slot.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Footer: timezone badge + Now / Done actions */}
+          <Calendar
+            {...calendarIntl(locale)}
+            mode="single"
+            fixedWeeks
+            selected={value}
+            onSelect={(day) => day && go(mergeDateAndTime(day, value))}
+            month={month}
+            onMonthChange={setMonth}
+            startMonth={min}
+            endMonth={max}
+            disabled={[...(min ? [{ before: min }] : []), ...(max ? [{ after: max }] : [])]}
+            className="mx-auto bg-transparent"
+          />
           <div
-            data-slot="date-time-picker-footer"
-            className="flex items-center justify-between gap-2 border-t border-border/60 bg-muted/25 px-3 py-2"
+            data-slot="date-time-picker-time"
+            className="flex flex-col border-t border-line sm:w-36 sm:border-s sm:border-t-0"
           >
-            {showTimezone ? (
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-                <Globe className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate font-mono">{timezone}</span>
-              </span>
-            ) : (
-              <span />
-            )}
-            <div className="flex shrink-0 items-center gap-1.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => {
-                  const now = new Date();
-                  now.setSeconds(0, 0);
-                  setValue(now);
-                  setMonth(now);
+            <div className="border-b border-line p-2">
+              <TimeField
+                label={timeLabel}
+                picker={false}
+                size="sm"
+                format={format}
+                value={value ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : ""}
+                onChange={(next) => {
+                  // Clearing the time alone means nothing here: the field's own cross clears both.
+                  const [hours, minutes] = next.split(":").map(Number);
+                  if (next && hours !== undefined && minutes !== undefined) go(at(hours, minutes));
                 }}
-              >
-                Now
-              </Button>
-              <Button type="button" size="xs" onClick={() => setOpen(false)}>
-                Done
-              </Button>
+                className="w-full"
+              />
+            </div>
+            <div className="relative min-h-0 flex-1">
+              <TimeColumn
+                label={timeLabel}
+                values={[...slots.keys()]}
+                selected={timeText || undefined}
+                isDisabled={(label) => {
+                  const slot = slots.get(label);
+                  return slot !== undefined && !allowed(at(slot.hours, slot.minutes));
+                }}
+                onPick={(label) => {
+                  const slot = slots.get(label);
+                  if (slot) go(at(slot.hours, slot.minutes));
+                }}
+                className="h-40 sm:absolute sm:inset-0 sm:h-auto"
+              />
             </div>
           </div>
-        </motion.div>
+        </div>
+        <div
+          data-slot="date-time-picker-footer"
+          className="flex items-center justify-between gap-2 border-t border-line p-1.5 ps-3"
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {showTimezone ? (
+              <>
+                <Globe className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{timezone.replaceAll("_", " ")}</span>
+              </>
+            ) : null}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!allowed(new Date())}
+              onClick={() => {
+                const now = new Date();
+                go(withTime(now, now.getHours(), now.getMinutes()));
+              }}
+            >
+              {nowLabel}
+            </Button>
+            <Button type="button" size="sm" onClick={() => setOpen(false)}>
+              {doneLabel}
+            </Button>
+          </div>
+        </div>
       </PopoverContent>
 
-      {name ? <input type="hidden" name={name} value={value ? value.toISOString() : ""} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={value ? value.toISOString() : ""} /> : null}
     </Popover>
-  );
-}
-
-function TimeStepColumn({
-  label,
-  value,
-  direction,
-  onUp,
-  onDown,
-}: {
-  label: string;
-  value: string;
-  direction: 1 | -1;
-  onUp(): void;
-  onDown(): void;
-}) {
-  const m = useMotionPreset();
-  return (
-    <div className="flex flex-col items-center gap-0.5">
-      <button
-        type="button"
-        aria-label={`Increase ${label}`}
-        onClick={onUp}
-        className="inline-flex size-6 items-center justify-center rounded-(--button-radius) text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
-      >
-        <ChevronUp className="size-3.5" aria-hidden />
-      </button>
-      <div className="relative flex h-7 w-10 items-center justify-center overflow-hidden rounded-(--button-radius) border border-border/70 bg-background/70 font-mono text-xs font-semibold tabular-nums">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={value}
-            initial={{ opacity: 0, y: m.reduced ? 0 : direction * 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: m.reduced ? 0 : -direction * 8 }}
-            transition={m.transition.fast}
-            className="block leading-none"
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-      <button
-        type="button"
-        aria-label={`Decrease ${label}`}
-        onClick={onDown}
-        className="inline-flex size-6 items-center justify-center rounded-(--button-radius) text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
-      >
-        <ChevronDown className="size-3.5" aria-hidden />
-      </button>
-    </div>
   );
 }
 

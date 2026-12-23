@@ -21,15 +21,15 @@ export const STATUS_CAPSULE_STATUSES = ["idle", "running", "success", "warning",
 export type StatusCapsuleStatus = (typeof STATUS_CAPSULE_STATUSES)[number];
 
 const statusCapsuleVariants = cva(
-  "relative inline-flex items-center overflow-hidden rounded-pill border font-medium whitespace-nowrap select-none transition-colors duration-base ease-standard",
+  "relative inline-flex max-w-full items-center overflow-hidden rounded-(--badge-radius) border shadow-(--badge-shadow) [font-weight:var(--badge-weight)] whitespace-nowrap select-none transition-colors duration-base ease-standard",
   {
     variants: {
       status: {
         idle: "border-line bg-surface-raised surface-raised text-muted-foreground",
-        running: "border-info/30 bg-info/10 text-info",
-        success: "border-success/30 bg-success/10 text-success",
-        warning: "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning",
-        error: "border-destructive/30 bg-destructive/10 text-destructive",
+        running: "border-(--badge-line) bg-info/12 text-info",
+        success: "border-(--badge-line) bg-success/12 text-success",
+        warning: "border-(--badge-line) bg-warning/15 text-warning",
+        error: "border-(--badge-line) bg-destructive/12 text-destructive",
       },
       size: {
         sm: "h-6 gap-1.5 px-2.5 text-xs",
@@ -58,37 +58,23 @@ export interface StatusCapsuleProps
   effect?: EffectProp;
 }
 
-function StatusGlyph({
-  status,
-  size,
-  reduced,
-}: {
-  status: StatusCapsuleStatus;
-  size: "sm" | "default";
-  reduced: boolean;
-}) {
+function StatusGlyph({ status, size }: { status: StatusCapsuleStatus; size: "sm" | "default" }) {
   const dim = size === "sm" ? "size-3" : "size-3.5";
 
   if (status === "idle") {
     return (
       <span className={cn("relative inline-flex items-center justify-center", dim)}>
-        <span className="size-1.5 rounded-full bg-current opacity-70" />
+        <span className="size-1.5 rounded-full bg-current" />
       </span>
     );
   }
 
   if (status === "running") {
     return (
-      <motion.svg
-        aria-hidden
-        viewBox="0 0 16 16"
-        className={cn("shrink-0", dim)}
-        animate={reduced ? undefined : { rotate: 360 }}
-        transition={reduced ? undefined : { duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
-      >
+      <svg aria-hidden viewBox="0 0 16 16" className={cn("shrink-0 animate-spin motion-reduced:animate-none", dim)}>
         <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.75" className="opacity-25" />
         <path d="M 8 2 A 6 6 0 0 1 14 8" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      </motion.svg>
+      </svg>
     );
   }
 
@@ -168,7 +154,7 @@ function StatusCapsule({
             transition={m.reduced ? { duration: 0.08 } : m.spring.snappy}
             className="inline-flex items-center justify-center"
           >
-            <StatusGlyph status={status} size={size} reduced={m.reduced} />
+            <StatusGlyph status={status} size={size} />
           </motion.span>
         </AnimatePresence>
       </span>
@@ -182,11 +168,13 @@ function StatusCapsule({
             animate={{ opacity: 1, y: 0 }}
             exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={m.transition.fast}
-            className="inline-flex items-center gap-1.5 leading-none"
+            className="inline-flex min-w-0 items-center gap-1.5 leading-4"
           >
-            <span data-slot="status-capsule-label">{label}</span>
+            <span data-slot="status-capsule-label" className="truncate">
+              {label}
+            </span>
             {detail !== undefined && detail !== null ? (
-              <span data-slot="status-capsule-detail" className="opacity-70 tabular-nums">
+              <span data-slot="status-capsule-detail" className="shrink-0 font-normal tabular-nums">
                 {detail}
               </span>
             ) : null}

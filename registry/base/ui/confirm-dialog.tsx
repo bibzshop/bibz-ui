@@ -7,8 +7,8 @@
  * with one `<ConfirmHost />` mounted once near the root.
  *
  * Options (both shapes): `title`, `description`, `tone` (`default` | `danger`),
- * `confirmLabel` (a verb, not "OK"), `cancelLabel`, `icon` (a node, `false` for
- * none), `confirmationText` (the user must type it, e.g. "DELETE"),
+ * `confirmLabel` (a verb, not "OK"), `cancelLabel`, `icon` (a node; a `danger`
+ * confirmation has a warning unless `false`), `confirmationText` (the user must type it, e.g. "DELETE"),
  * `confirmationLabel`. `choose` takes `options: { value, label, description?,
  * tone?, disabled? }[]` and resolves the value, or `null` when cancelled.
  *
@@ -53,7 +53,7 @@ export interface ConfirmOptions {
   /** The verb: a button keeps the name of what it does. */
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Overrides the mark (a warning when `danger`, a question otherwise); `false` for none. */
+  /** The mark beside the title. Default: a warning when `danger`, none otherwise; `false` for none. */
   icon?: React.ReactNode | false;
   /** The user must type this text before confirming (e.g. "DELETE"). */
   confirmationText?: string;
@@ -87,10 +87,9 @@ function ConfirmDialogIcon({
 }: React.ComponentProps<typeof AlertDialogMedia> & { tone?: ConfirmTone }) {
   return (
     <AlertDialogMedia
-      data-slot="confirm-dialog-icon"
       data-tone={tone}
       className={cn(
-        "size-10 rounded-(--badge-radius) *:[svg:not([class*='size-'])]:size-5",
+        "size-10 *:[svg:not([class*='size-'])]:size-5",
         tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
         className,
       )}
@@ -145,6 +144,12 @@ function ConfirmDialogConfirmation({
   );
 }
 
+/** In a container, a dialog shown open from the start does not pull the page's focus to itself. */
+const leaveFocus = (container: HTMLElement | null | undefined) =>
+  container === undefined
+    ? undefined
+    : (event: Event) => document.activeElement === document.body && event.preventDefault();
+
 /* ── declarative ──────────────────────────────────────────────────────── */
 
 export interface ConfirmDialogProps extends ConfirmOptions {
@@ -156,6 +161,8 @@ export interface ConfirmDialogProps extends ConfirmOptions {
   onCancel?(): void;
   /** A trigger (one element), opened on click. */
   children?: React.ReactNode;
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
   className?: string;
 }
 
@@ -174,6 +181,7 @@ function ConfirmDialog({
   onConfirm,
   onCancel,
   children,
+  container,
   className,
 }: ConfirmDialogProps) {
   const [open, setOpen] = useControllableState({ value: openProp, defaultValue: defaultOpen, onChange: onOpenChange });
@@ -201,6 +209,7 @@ function ConfirmDialog({
 
   return (
     <AlertDialog
+      container={container}
       open={open}
       onOpenChange={(next) => {
         if (busy) return;
@@ -209,10 +218,17 @@ function ConfirmDialog({
       }}
     >
       {children ? <AlertDialogTrigger asChild>{children}</AlertDialogTrigger> : null}
-      <AlertDialogContent data-slot="confirm-dialog" data-tone={tone} className={cn("sm:max-w-md", className)}>
+      <AlertDialogContent
+        data-slot="confirm-dialog"
+        data-tone={tone}
+        onOpenAutoFocus={leaveFocus(container)}
+        className={cn("sm:max-w-md", className)}
+      >
         <AlertDialogHeader>
-          {icon === false ? null : <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>}
-          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {icon === false || (icon === undefined && tone === "default") ? null : (
+            <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>
+          )}
+          <AlertDialogTitle className={cn(!description && "sm:self-center")}>{title}</AlertDialogTitle>
           <AlertDialogDescription className={cn(!description && "sr-only")}>
             {description ?? title}
           </AlertDialogDescription>
@@ -253,6 +269,7 @@ export interface ChoiceDialogProps<V extends string = string> extends ChoiceOpti
   onChoose?(value: V): void;
   onCancel?(): void;
   children?: React.ReactNode;
+  container?: HTMLElement | null;
   className?: string;
 }
 
@@ -268,12 +285,17 @@ function ChoiceDialogOption({
     <Button
       type="button"
       data-slot="choice-dialog-option"
-      variant={tone === "danger" ? "destructive" : "outline"}
-      className={cn("h-auto w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left whitespace-normal", className)}
+      variant="outline"
+      // The answers weigh the same; a destructive one says so in its colour, not by being the loudest.
+      className={cn(
+        "h-auto min-h-11 w-full flex-col items-start justify-center gap-0.5 px-4 py-2.5 text-left whitespace-normal",
+        tone === "danger" && "text-destructive hover:bg-destructive/10 hover:text-destructive",
+        className,
+      )}
       {...props}
     >
       <span className="font-medium">{children}</span>
-      {description ? <span className="text-xs font-normal opacity-75">{description}</span> : null}
+      {description ? <span className={"text-xs font-normal text-muted-foreground"}>{description}</span> : null}
     </Button>
   );
 }
@@ -291,6 +313,7 @@ function ChoiceDialog<V extends string = string>({
   onChoose,
   onCancel,
   children,
+  container,
   className,
 }: ChoiceDialogProps<V>) {
   const [open, setOpen] = useControllableState({ value: openProp, defaultValue: defaultOpen, onChange: onOpenChange });
@@ -298,6 +321,7 @@ function ChoiceDialog<V extends string = string>({
   const firstEnabled = options.findIndex((o) => !o.disabled);
   return (
     <AlertDialog
+      container={container}
       open={open}
       onOpenChange={(next) => {
         if (!next) onCancel?.();
@@ -305,9 +329,14 @@ function ChoiceDialog<V extends string = string>({
       }}
     >
       {children ? <AlertDialogTrigger asChild>{children}</AlertDialogTrigger> : null}
-      <AlertDialogContent data-slot="choice-dialog" data-tone={tone} className={cn("sm:max-w-md", className)}>
+      <AlertDialogContent
+        data-slot="choice-dialog"
+        data-tone={tone}
+        onOpenAutoFocus={leaveFocus(container)}
+        className={cn("sm:max-w-md", className)}
+      >
         <AlertDialogHeader>
-          {icon === false ? null : <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>}
+          {icon ? <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon> : null}
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription className={cn(!description && "sr-only")}>
             {description ?? title}

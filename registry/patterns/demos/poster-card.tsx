@@ -1,3 +1,4 @@
+import { LAKE } from "@/registry/base/demos/shared/photos";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Bookmark, Play, Plus, Star } from "@/registry/core/lib/icons";
@@ -21,7 +22,7 @@ function art(a: string, b: string, shape: string) {
 const FILMS = [
   {
     title: "The Long Orbit",
-    meta: "2024 · Sci-fi · 2h 11",
+    meta: "2024 · Sci-fi",
     rating: "8.4",
     poster: art(
       "#1b2a4a",
@@ -31,7 +32,7 @@ const FILMS = [
   },
   {
     title: "Salt & Paper",
-    meta: "2023 · Drama · 1h 48",
+    meta: "2023 · Drama",
     rating: "7.9",
     poster: art(
       "#f1e4cf",
@@ -41,7 +42,7 @@ const FILMS = [
   },
   {
     title: "Nightshift Radio",
-    meta: "2025 · Thriller · 1h 37",
+    meta: "2025 · Thriller",
     rating: "7.2",
     poster: art(
       "#0e1418",
@@ -50,8 +51,8 @@ const FILMS = [
     ),
   },
   {
-    title: "Les Heures Claires",
-    meta: "2022 · Comedy · 1h 29",
+    title: "The Bright Hours",
+    meta: "2022 · Comedy",
     rating: "6.8",
     poster: art(
       "#f7c948",
@@ -61,18 +62,15 @@ const FILMS = [
   },
 ];
 
-export const layout = "padded";
-
 export default function PosterCardDemo() {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="grid w-full max-w-3xl grid-cols-2 gap-4 text-left sm:grid-cols-4">
       {FILMS.map((film) => (
         <PosterCard key={film.title} asChild>
           <a href={`#${film.title}`}>
-            <PosterCardMedia>
-              <img src={film.poster} alt="" />
+            <PosterCardMedia src={film.poster}>
               <PosterCardCorner>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="bg-popover text-popover-foreground">
                   <Star /> {film.rating}
                 </Badge>
               </PosterCardCorner>
@@ -93,13 +91,12 @@ const film = FILMS[0]!;
 export const variants = {
   "Overlay with actions": () => (
     <PosterCard className="w-48">
-      <PosterCardMedia>
-        <img src={film.poster} alt={film.title} />
+      <PosterCardMedia src={film.poster} alt={film.title}>
         <PosterCardCorner side="top-start">
           <Badge>New</Badge>
         </PosterCardCorner>
         <PosterCardOverlay>
-          <div className="text-sm font-medium">{film.title}</div>
+          <div className="type-display text-sm font-heading">{film.title}</div>
           <div className="flex gap-1.5">
             <Button size="sm" className="flex-1">
               <Play /> Play
@@ -114,16 +111,15 @@ export const variants = {
   ),
   "Landscape, title always shown": () => (
     <PosterCard className="w-full max-w-80">
-      <PosterCardMedia ratio={16 / 9}>
-        <img src={FILMS[2]!.poster} alt="" />
+      <PosterCardMedia ratio={16 / 9} src={LAKE}>
         <PosterCardCorner>
           <Button size="icon-sm" variant="secondary" aria-label="Bookmark">
             <Bookmark />
           </Button>
         </PosterCardCorner>
         <PosterCardOverlay always>
-          <div className="text-base font-semibold">{FILMS[2]!.title}</div>
-          <div className="text-xs opacity-80">{FILMS[2]!.meta}</div>
+          <div className="type-display text-base font-heading">The Lake House</div>
+          <div className="text-xs text-muted-foreground">2026 · Documentary</div>
         </PosterCardOverlay>
       </PosterCardMedia>
     </PosterCard>
@@ -147,6 +143,12 @@ export const props = [
     type: "boolean",
     default: "false",
     description: "Render the child (a link) as the card.",
+  },
+  {
+    name: "PosterCardMedia src, alt, tone, reveal",
+    type: "string, string, PictureTone, boolean",
+    default: "reveal: true",
+    description: "An image drawn in the page's render, itself again under the pointer. Or pass any child instead.",
   },
   {
     name: "PosterCardMedia ratio",

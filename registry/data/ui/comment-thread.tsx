@@ -363,7 +363,7 @@ function Comment({
     >
       <Avatar size="sm" className="mt-0.5">
         {c.author.src && <AvatarImage src={c.author.src} alt="" />}
-        <AvatarFallback className="bg-secondary text-[0.6rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.6rem]">
+        <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
           {initials(c.author.name)}
         </AvatarFallback>
       </Avatar>
@@ -499,7 +499,7 @@ function CommentThread({
   const me = currentUser ? (
     <Avatar size="sm" className="mt-1">
       {currentUser.src && <AvatarImage src={currentUser.src} alt="" />}
-      <AvatarFallback className="bg-secondary text-[0.6rem] font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-[0.6rem]">
+      <AvatarFallback className="bg-secondary text-2xs font-medium text-secondary-foreground group-data-[size=sm]/avatar:text-2xs">
         {initials(currentUser.name)}
       </AvatarFallback>
     </Avatar>

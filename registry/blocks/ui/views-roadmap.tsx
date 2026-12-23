@@ -6,15 +6,36 @@
  * `DataView` tab bar, search, faceted filters, sorting, and detail sheet.
  *
  * Moving a card in Kanban, editing inline in Table, or rescheduling on
- * Calendar updates the same shared task state across every view.
+ * Calendar updates the same shared task state across every view. The calendar
+ * needs `big-calendar.css` (see the big-calendar item).
  *
  *   <ViewsRoadmap tasks={items} onTasksChange={save} />
  */
 import { addDays, format, startOfWeek } from "date-fns";
 import * as React from "react";
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 
-import { Button } from "@/registry/base/ui/button";
-import { Calendar, ChartGantt, Kanban as KanbanIcon, Table2 } from "@/registry/core/lib/icons";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "@/registry/base/ui/description-list";
+import { Progress } from "@/registry/base/ui/progress";
+import { ToggleChip } from "@/registry/base/ui/toggle-chip";
+import { personInitials, personTone } from "@/registry/blocks/lib/person-tone";
+import { PriorityMark } from "@/registry/blocks/lib/priority-mark";
+import {
+  Calendar,
+  ChartGantt,
+  Circle,
+  CircleCheck,
+  CircleDashed,
+  CircleDot,
+  Eye,
+  Kanban as KanbanIcon,
+  Table2,
+} from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DragAndDropCalendar } from "@/registry/data/ui/big-calendar/big-calendar";
 import { DataTable } from "@/registry/data/ui/data-table/data-table";
@@ -62,21 +83,26 @@ const STATUS_META: Record<RoadmapStatus, { label: string; color: "grey" | "sky" 
   done: { label: "Done", color: "green" },
 };
 
-const AREA_META: Record<
-  RoadmapTaskArea,
-  { label: string; token: string; color: "violet" | "blue" | "amber" | "green" }
-> = {
-  platform: { label: "Platform", token: "var(--cat-1)", color: "blue" },
-  design: { label: "Design", token: "var(--cat-7)", color: "violet" },
-  ai: { label: "AI", token: "var(--cat-3)", color: "amber" },
-  growth: { label: "Growth", token: "var(--cat-2)", color: "green" },
+const STATUS_ICON: Record<RoadmapStatus, React.ReactNode> = {
+  backlog: <CircleDashed className="text-subtle-foreground" />,
+  todo: <Circle className="text-info" />,
+  "in-progress": <CircleDot className="text-warning" />,
+  review: <Eye className="text-primary" />,
+  done: <CircleCheck className="text-success" />,
 };
 
-const PRIORITY_META: Record<RoadmapPriority, { label: string; color: "red" | "amber" | "blue" | "grey" }> = {
-  urgent: { label: "Urgent", color: "red" },
-  high: { label: "High", color: "amber" },
-  medium: { label: "Medium", color: "blue" },
-  low: { label: "Low", color: "grey" },
+const AREA_META: Record<RoadmapTaskArea, { label: string; token: string }> = {
+  platform: { label: "Platform", token: "var(--cat-1)" },
+  design: { label: "Design", token: "var(--cat-7)" },
+  ai: { label: "AI", token: "var(--cat-3)" },
+  growth: { label: "Growth", token: "var(--cat-2)" },
+};
+
+const PRIORITY_LABEL: Record<RoadmapPriority, string> = {
+  urgent: "Urgent",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
 };
 
 const STATUS_ORDER: readonly RoadmapStatus[] = ["backlog", "todo", "in-progress", "review", "done"];
@@ -92,8 +118,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t1",
       key: "UI-201",
-      title: "WebGL2 spatial morph shader",
-      summary: "Single zero-dep shader morphing continuously between Constellation sheet and Fibonacci sphere.",
+      title: "Dark mode for the web app",
+      summary: "Every screen follows the system setting, with a switch in Appearance.",
       area: "design",
       status: "in-progress",
       priority: "urgent",
@@ -104,8 +130,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t2",
       key: "UI-204",
-      title: "Multi-view DataView orchestrator",
-      summary: "Notion-style view tabs sharing filters, search, sorting, selection and detail drawer.",
+      title: "Saved views on lists",
+      summary: "Filters, sort and layout kept under a name, for one person or the team.",
       area: "platform",
       status: "review",
       priority: "high",
@@ -116,8 +142,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t3",
       key: "AI-118",
-      title: "Streaming tool-call citations",
-      summary: "Render live source chips inline as retrieval results stream into the composer.",
+      title: "Sources in AI answers",
+      summary: "Each answer links the pages it was written from.",
       area: "ai",
       status: "in-progress",
       priority: "high",
@@ -128,8 +154,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t4",
       key: "UI-209",
-      title: "SandAway Canvas2D grain engine",
-      summary: "Pixel-sampled sand disintegration and reformation for images and arbitrary DOM cards.",
+      title: "New icon set",
+      summary: "One stroke width, two sizes, names shared with the design files.",
       area: "design",
       status: "done",
       priority: "medium",
@@ -140,8 +166,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t5",
       key: "PLT-88",
-      title: "Zero-downtime registry CDN cache",
-      summary: "Edge-cache built shadcn JSON payloads with immutable version hashes.",
+      title: "EU data region",
+      summary: "Workspaces choose where their files and backups live.",
       area: "platform",
       status: "todo",
       priority: "high",
@@ -152,8 +178,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t6",
       key: "GRW-41",
-      title: "Interactive template showcase",
-      summary: "Side-by-side Notion-style workspace combos with live theme & effect switcher.",
+      title: "Template gallery",
+      summary: "Twenty starting points, previewed before they are added.",
       area: "growth",
       status: "todo",
       priority: "medium",
@@ -164,8 +190,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t7",
       key: "AI-122",
-      title: "Keyboard command palette actions",
-      summary: "Jump between views, toggle filters, and trigger AI summaries from Cmd+K.",
+      title: "Meeting summaries",
+      summary: "A recap with decisions and owners, posted after each call.",
       area: "ai",
       status: "backlog",
       priority: "low",
@@ -176,8 +202,8 @@ function seedTasks(): RoadmapTask[] {
     {
       id: "t8",
       key: "PLT-93",
-      title: "Server-side cursor pagination hook",
-      summary: "Abort-safe fetcher adapter shared between DataTable and DataView.",
+      title: "Faster search",
+      summary: "First results under 200 ms on workspaces of a million pages.",
       area: "platform",
       status: "done",
       priority: "medium",
@@ -189,7 +215,7 @@ function seedTasks(): RoadmapTask[] {
       id: "t9",
       key: "GRW-47",
       title: "Self-serve team preset export",
-      summary: "Export active palette, skin, icons and typography as a shareable registry item.",
+      summary: "A team copies its settings to a new workspace in one click.",
       area: "growth",
       status: "review",
       priority: "medium",
@@ -225,7 +251,6 @@ const TABLE_PROFILE = defineGrid<RoadmapTask>({
       options: (Object.keys(AREA_META) as RoadmapTaskArea[]).map((value) => ({
         value,
         label: AREA_META[value].label,
-        color: AREA_META[value].color,
       })),
     },
     priority: {
@@ -233,18 +258,82 @@ const TABLE_PROFILE = defineGrid<RoadmapTask>({
       label: "Priority",
       width: 108,
       sort: true,
-      options: (Object.keys(PRIORITY_META) as RoadmapPriority[]).map((value) => ({
+      options: (Object.keys(PRIORITY_LABEL) as RoadmapPriority[]).map((value) => ({
         value,
-        label: PRIORITY_META[value].label,
-        color: PRIORITY_META[value].color,
+        label: PRIORITY_LABEL[value],
       })),
     },
-    owner: { type: "text", label: "Owner", width: 128, sort: true },
-    progress: { type: "number", label: "Progress", width: 96, unit: "%", sort: true },
+    owner: { type: "text", label: "Owner", width: 148, sort: true },
+    progress: { type: "number", label: "Progress", width: 128, align: "left", unit: "%", sort: true },
   },
   ops: { update: true },
   pageSize: 10,
 });
+
+/** The area's colour is the same dot in the table, on a card, and the bar of the Gantt and the calendar. */
+function Area({ area }: { area: RoadmapTaskArea }) {
+  return (
+    <span className="inline-flex min-w-0 items-center align-middle gap-1.5">
+      <span aria-hidden className="size-2 shrink-0 rounded-pill" style={{ background: AREA_META[area].token }} />
+      <span className="truncate">{AREA_META[area].label}</span>
+    </span>
+  );
+}
+
+function Owner({ name, withName = true }: { name: string; withName?: boolean }) {
+  return (
+    <span className="inline-flex min-w-0 items-center align-middle gap-2" title={withName ? undefined : name}>
+      <Avatar size="xs">
+        <AvatarFallback className={personTone(name)}>{personInitials(name)}</AvatarFallback>
+      </Avatar>
+      <span className={withName ? "truncate" : "sr-only"}>{name}</span>
+    </span>
+  );
+}
+
+function Done({ value, className }: { value: number; className?: string }) {
+  return (
+    <span className={cn("flex items-center gap-2", className)}>
+      <Progress
+        size="sm"
+        value={value}
+        tone={value === 100 ? "success" : "default"}
+        aria-label="Progress"
+        className="min-w-0 flex-1"
+      />
+      <span className="w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{value}%</span>
+    </span>
+  );
+}
+
+const TABLE_CELLS = {
+  cell: {
+    area: (t: RoadmapTask) => <Area area={t.area} />,
+    priority: (t: RoadmapTask) => <PriorityMark priority={t.priority} withLabel />,
+    owner: (t: RoadmapTask) => <Owner name={t.owner} />,
+    progress: (t: RoadmapTask) => <Done value={t.progress} />,
+  },
+};
+
+/** One card, on the board and in the hand. */
+function TaskCard({ task }: { task: RoadmapTask }) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground">
+        <PriorityMark priority={task.priority} />
+        <span className="font-mono">{task.key}</span>
+        <span className="ml-auto flex">
+          <Owner name={task.owner} withName={false} />
+        </span>
+      </div>
+      <p className="m-0 text-sm leading-snug font-medium text-foreground">{task.title}</p>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <Area area={task.area} />
+        {task.progress > 0 && task.progress < 100 && <Done value={task.progress} className="ml-auto w-24" />}
+      </div>
+    </div>
+  );
+}
 
 export interface ViewsRoadmapProps {
   tasks?: RoadmapTask[];
@@ -259,21 +348,22 @@ export interface ViewsRoadmapProps {
 export function ViewsRoadmap({
   tasks: initialTasks,
   title = "Product roadmap",
-  description = "Switch seamlessly between Table, Kanban, Gantt, and Calendar over one live dataset.",
+  description,
   defaultView = "table",
   effect = "inherit",
   onTasksChange,
   className,
 }: ViewsRoadmapProps) {
   const [tasks, setTasks] = React.useState<RoadmapTask[]>(() => initialTasks ?? seedTasks());
+  const latest = React.useRef(tasks);
 
   const commit = React.useCallback(
     (updater: (prev: RoadmapTask[]) => RoadmapTask[]) => {
-      setTasks((prev) => {
-        const next = updater(prev);
-        onTasksChange?.(next);
-        return next;
-      });
+      // Computed outside the state updater, so onTasksChange runs once (StrictMode calls updaters twice).
+      const next = updater(latest.current);
+      latest.current = next;
+      setTasks(next);
+      onTasksChange?.(next);
     },
     [onTasksChange],
   );
@@ -298,6 +388,10 @@ export function ViewsRoadmap({
             data={[...ctx.items]}
             getRowId={(r) => r.id}
             searchable={false}
+            enableRowColor={false}
+            label="Roadmap"
+            overrides={TABLE_CELLS}
+            locale="en-US"
             pagination={ctx.items.length > 10}
             effect={ctx.effect}
             onRowClick={(row) => ctx.openDetail(row)}
@@ -356,7 +450,7 @@ export function ViewsRoadmap({
                   const colItems = boardValue[status] ?? [];
                   return (
                     <KanbanColumn key={status} id={status} label={STATUS_META[status].label}>
-                      <KanbanColumnHeader title={STATUS_META[status].label} />
+                      <KanbanColumnHeader title={STATUS_META[status].label} icon={STATUS_ICON[status]} />
                       <KanbanColumnContent empty="No tasks">
                         {colItems.map((task) => (
                           <KanbanCard
@@ -365,21 +459,7 @@ export function ViewsRoadmap({
                             onClick={() => ctx.openDetail(task)}
                             className="cursor-pointer"
                           >
-                            <div className="flex flex-col gap-2">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[10px] text-muted-foreground">{task.key}</span>
-                                <span
-                                  className="size-2 rounded-full"
-                                  style={{ background: AREA_META[task.area].token }}
-                                  title={AREA_META[task.area].label}
-                                />
-                              </div>
-                              <p className="text-xs font-medium leading-snug text-foreground">{task.title}</p>
-                              <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                                <span className="truncate">{task.owner}</span>
-                                <span className="font-mono tabular-nums">{task.progress}%</span>
-                              </div>
-                            </div>
+                            <TaskCard task={task} />
                           </KanbanCard>
                         ))}
                       </KanbanColumnContent>
@@ -389,9 +469,8 @@ export function ViewsRoadmap({
               </KanbanBoard>
               <KanbanOverlay<RoadmapTask>>
                 {(task) => (
-                  <div className="rounded-(--card-radius) border border-primary/40 bg-surface-raised surface-raised p-3 shadow-lg">
-                    <span className="font-mono text-[10px] text-muted-foreground">{task.key}</span>
-                    <p className="mt-1 text-xs font-medium text-foreground">{task.title}</p>
+                  <div className="rounded-(--card-radius) border border-line bg-card surface-card p-3">
+                    <TaskCard task={task} />
                   </div>
                 )}
               </KanbanOverlay>
@@ -415,7 +494,7 @@ export function ViewsRoadmap({
           }));
           const events: GanttEvent[] = ctx.items.map((t) => ({
             id: t.id,
-            title: `${t.key} · ${t.title}`,
+            title: t.title,
             start: t.start,
             end: t.end,
             allDay: true,
@@ -465,14 +544,14 @@ export function ViewsRoadmap({
           <div
             {...effectProps(ctx.effect)}
             className={cn(
-              "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-2 shadow-(--card-shadow)",
+              "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
               effectClass(ctx.effect),
             )}
           >
             <DragAndDropCalendar<RoadmapTask>
               events={[...ctx.items]}
               defaultView="month"
-              views={["month", "week", "day"]}
+              views={["month", "week", "agenda"]}
               resizable
               effect={ctx.effect}
               onSelectEvent={(e) => ctx.openDetail(e)}
@@ -483,7 +562,7 @@ export function ViewsRoadmap({
                 updateTask(event.id, { start: new Date(start), end: new Date(end) })
               }
               getEventColor={(e) => AREA_META[e.area].token}
-              style={{ height: 520 }}
+              style={{ height: 660 }}
             />
           </div>
         ),
@@ -502,7 +581,7 @@ export function ViewsRoadmap({
       getRowId={(t) => t.id}
       views={views}
       defaultView={defaultView}
-      searchPlaceholder="Filter initiatives, keys, owners..."
+      searchPlaceholder="Search the roadmap…"
       searchBy={(t) => `${t.key} ${t.title} ${t.owner} ${t.area} ${t.summary}`}
       facets={[
         {
@@ -521,9 +600,9 @@ export function ViewsRoadmap({
           id: "priority",
           label: "Priority",
           getValue: (t) => t.priority,
-          options: (Object.keys(PRIORITY_META) as RoadmapPriority[]).map((v) => ({
+          options: (Object.keys(PRIORITY_LABEL) as RoadmapPriority[]).map((v) => ({
             value: v,
-            label: PRIORITY_META[v].label,
+            label: PRIORITY_LABEL[v],
           })),
         },
       ]}
@@ -532,47 +611,58 @@ export function ViewsRoadmap({
         { id: "start-asc", label: "Start date", compare: (a, b) => a.start.getTime() - b.start.getTime() },
         { id: "title-asc", label: "Title (A → Z)", compare: (a, b) => a.title.localeCompare(b.title) },
       ]}
-      getDetailTitle={(t) => `${t.key} — ${t.title}`}
+      getDetailTitle={(t) => t.title}
       renderDetail={(task) => (
-        <div className="flex flex-col gap-4 text-sm">
-          <p className="text-muted-foreground">{task.summary}</p>
-          <div className="grid grid-cols-2 gap-3 rounded-(--card-radius) border border-line bg-surface-sunken/50 surface-sunken p-3 text-xs">
-            <div>
-              <span className="text-muted-foreground">Area</span>
-              <p className="mt-0.5 font-medium text-foreground">{AREA_META[task.area].label}</p>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Owner</span>
-              <p className="mt-0.5 font-medium text-foreground">{task.owner}</p>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Window</span>
-              <p className="mt-0.5 font-mono text-foreground">
+        <div className="flex flex-col gap-6 text-sm">
+          <p className="m-0 text-pretty text-muted-foreground">{task.summary}</p>
+          <fieldset className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0">
+            <legend className="mb-2 p-0 text-xs text-muted-foreground">Status</legend>
+            {STATUS_ORDER.map((s) => (
+              <ToggleChip
+                key={s}
+                pressed={task.status === s}
+                onClick={() => updateTask(task.id, { status: s, progress: s === "done" ? 100 : task.progress })}
+              >
+                {STATUS_META[s].label}
+              </ToggleChip>
+            ))}
+          </fieldset>
+          <DescriptionList>
+            <DescriptionItem>
+              <DescriptionTerm>Key</DescriptionTerm>
+              <DescriptionDetails className="tabular-nums">{task.key}</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Area</DescriptionTerm>
+              <DescriptionDetails>
+                <Area area={task.area} />
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Priority</DescriptionTerm>
+              <DescriptionDetails>
+                <PriorityMark priority={task.priority} withLabel />
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Owner</DescriptionTerm>
+              <DescriptionDetails>
+                <Owner name={task.owner} />
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Dates</DescriptionTerm>
+              <DescriptionDetails className="tabular-nums">
                 {format(task.start, "MMM d")} – {format(task.end, "MMM d")}
-              </p>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Progress</span>
-              <p className="mt-0.5 font-mono text-foreground">{task.progress}%</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Move status</span>
-            <div className="flex flex-wrap gap-1.5">
-              {STATUS_ORDER.map((s) => (
-                <Button
-                  key={s}
-                  size="sm"
-                  variant={task.status === s ? "default" : "outline"}
-                  className="h-7 text-xs"
-                  onClick={() => updateTask(task.id, { status: s, progress: s === "done" ? 100 : task.progress })}
-                >
-                  {STATUS_META[s].label}
-                </Button>
-              ))}
-            </div>
-          </div>
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Progress</DescriptionTerm>
+              <DescriptionDetails>
+                <Done value={task.progress} />
+              </DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
         </div>
       )}
       className={className}

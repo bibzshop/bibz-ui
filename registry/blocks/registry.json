@@ -2,11 +2,40 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "items": [
     {
+      "name": "person-tone",
+      "type": "registry:lib",
+      "title": "Person tone",
+      "description": "The tint and the initials of a face without a photo: the same name always wears the same chart colour.",
+      "registryDependencies": [],
+      "files": [{ "path": "lib/person-tone.ts", "type": "registry:lib", "target": "@lib/person-tone.ts" }],
+      "categories": ["blocks"],
+      "meta": { "internal": true }
+    },
+    {
+      "name": "priority-mark",
+      "type": "registry:lib",
+      "title": "Priority mark",
+      "description": "How much a task presses, as signal bars on a ghost scale; urgent leaves it, in colour.",
+      "registryDependencies": ["@bibz/icons"],
+      "files": [{ "path": "lib/priority-mark.tsx", "type": "registry:lib", "target": "@lib/priority-mark.tsx" }],
+      "categories": ["blocks"],
+      "meta": { "internal": true }
+    },
+    {
       "name": "kanban-issues",
       "type": "registry:block",
       "title": "Kanban issues",
       "description": "An issue tracker board: workflow columns, cards with key, priority, labels and assignee avatars.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/badge", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/priority-mark",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-issues.tsx",
@@ -25,7 +54,14 @@
       "type": "registry:block",
       "title": "Kanban CRM",
       "description": "A sales pipeline: deals by stage with amounts, a total per column, a weighted forecast, won deals locked.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-crm.tsx",
@@ -44,7 +80,14 @@
       "type": "registry:block",
       "title": "Kanban swimlanes",
       "description": "A sprint board with one folding swimlane per epic, column headers on top and progress per epic.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-swimlanes.tsx",
@@ -63,7 +106,14 @@
       "type": "registry:block",
       "title": "Users table",
       "description": "Workspace members: avatar and email, role and status filters, inline role edit, bulk suspend, invite and remove.",
-      "registryDependencies": ["@bibz/data-table", "@bibz/avatar", "@bibz/button", "@bibz/icons"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/data-table",
+        "@bibz/person-tone",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/table-users.tsx",
@@ -81,8 +131,14 @@
       "name": "table-invoices",
       "type": "registry:block",
       "title": "Invoices table",
-      "description": "Invoices in server mode with a fake async API: status tabs and filter, amounts, totals by status.",
-      "registryDependencies": ["@bibz/data-table", "@bibz/utils"],
+      "description": "Invoices in server mode with a fake async API: status tabs that carry their totals, amounts, search, sort and pages.",
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/data-table",
+        "@bibz/selection-mark",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/table-invoices.tsx",
@@ -101,7 +157,7 @@
       "type": "registry:block",
       "title": "Virtual table",
       "description": "10,000 request logs in one table: virtual rows under a sticky header, search, sort, filter and selection.",
-      "registryDependencies": ["@bibz/data-table"],
+      "registryDependencies": ["@bibz/badge", "@bibz/button", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/table-virtual.tsx",
@@ -120,7 +176,7 @@
       "type": "registry:block",
       "title": "Rich table",
       "description": "Marketing campaigns with rich cells (progress, sparkline, delta, avatars, tags, money), faceted filters, saved views and a bulk bar.",
-      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "registryDependencies": ["@bibz/button", "@bibz/data-cells", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/table-rich.tsx",
@@ -139,7 +195,7 @@
       "type": "registry:block",
       "title": "Tree table",
       "description": "A yearly budget as nested rows (department, team, line) with totals, variance, burn bars and monthly sparklines.",
-      "registryDependencies": ["@bibz/data-table", "@bibz/data-cells", "@bibz/button", "@bibz/icons"],
+      "registryDependencies": ["@bibz/button", "@bibz/data-cells", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/table-tree.tsx",
@@ -159,7 +215,7 @@
       "title": "Gantt roadmap",
       "description": "A product roadmap over four quarters: areas, initiatives with progress, launch milestones, a legend.",
       "dependencies": ["date-fns@4.4.0"],
-      "registryDependencies": ["@bibz/gantt"],
+      "registryDependencies": ["@bibz/gantt", "@bibz/utils"],
       "files": [
         {
           "path": "ui/gantt-roadmap.tsx",
@@ -177,9 +233,9 @@
       "name": "calendar-planning",
       "type": "registry:block",
       "title": "Calendar planning",
-      "description": "A team's week on the big calendar: colour per person, show or hide people, drag, resize and draw blocks.",
+      "description": "A team's week on the big calendar: colour per person, show or hide people, drag, resize and draw blocks; an agenda on a phone.",
       "dependencies": ["date-fns@4.4.0"],
-      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox"],
+      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox", "@bibz/progress", "@bibz/utils"],
       "files": [
         {
           "path": "ui/calendar-planning.tsx",
@@ -200,7 +256,7 @@
       "title": "Analytics dashboard",
       "description": "A web analytics overview on the dashboard grid: stats with trends, traffic, a channel chart, top pages, goals.",
       "dependencies": ["recharts@3.11.3"],
-      "registryDependencies": ["@bibz/dashboard", "@bibz/chart", "@bibz/button", "@bibz/icons"],
+      "registryDependencies": ["@bibz/button", "@bibz/chart", "@bibz/dashboard", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/dashboard-analytics.tsx",
@@ -219,16 +275,18 @@
       "name": "auth-login",
       "type": "registry:block",
       "title": "Login",
-      "description": "A sign-in screen: email and password or magic link, OAuth and passkey buttons, errors, “check your inbox”.",
+      "description": "Sign-in screen: email and password or a link by email, two providers, a passkey, field errors, a server error and a check-your-inbox state.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/label",
         "@bibz/password-input",
-        "@bibz/icons"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -247,16 +305,18 @@
       "name": "auth-signup",
       "type": "registry:block",
       "title": "Sign up",
-      "description": "A sign-up screen: name, email, password with strength and checklist, terms, OAuth and passkey, errors, “confirm your email”.",
+      "description": "Sign-up screen: two providers, name, email and password with rules that show when you type, terms, a server error, then confirm-your-email.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/label",
         "@bibz/password-input",
-        "@bibz/icons"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -277,13 +337,15 @@
       "title": "OTP verification",
       "description": "The verification step: a 6-digit code in boxes, resend with countdown, backup code, trust this device, wrong-code error.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/input-otp",
         "@bibz/label",
-        "@bibz/icons"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -304,12 +366,14 @@
       "title": "Forgot password",
       "description": "Ask for a reset link then “check your inbox”, and the link's page: a new password with strength and confirmation.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/password-input",
-        "@bibz/icons"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -330,7 +394,6 @@
       "title": "Settings page",
       "description": "Account settings: profile with save bar and danger zone, appearance, notification matrix, security and sessions, billing and invoices.",
       "registryDependencies": [
-        "@bibz/settings",
         "@bibz/alert-dialog",
         "@bibz/avatar",
         "@bibz/badge",
@@ -340,9 +403,11 @@
         "@bibz/progress",
         "@bibz/segmented-control",
         "@bibz/select",
+        "@bibz/settings",
         "@bibz/switch",
         "@bibz/textarea",
-        "@bibz/icons"
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -361,26 +426,25 @@
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "An application frame: sidebar with workspace switcher and user menu, top bar with breadcrumb, ⌘K search, notifications, theme toggle, a home page.",
+      "description": "Application frame: sidebar with workspaces, navigation and projects, a top bar with search on Cmd+K and notifications, and a home page that opens on what is due today.",
       "registryDependencies": [
         "@bibz/activity-feed",
         "@bibz/avatar",
-        "@bibz/badge",
         "@bibz/breadcrumb",
         "@bibz/button",
         "@bibz/card",
         "@bibz/checkbox",
         "@bibz/command",
-        "@bibz/search-input",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/notification-center",
+        "@bibz/picture",
+        "@bibz/scenes",
         "@bibz/separator",
         "@bibz/sidebar",
-        "@bibz/stat-card",
-        "@bibz/tooltip",
-        "@bibz/notification-center",
         "@bibz/user-menu",
-        "@bibz/workspace-switcher",
-        "@bibz/icons",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/workspace-switcher"
       ],
       "files": [
         {
@@ -399,19 +463,21 @@
       "name": "onboarding",
       "type": "registry:block",
       "title": "Onboarding",
-      "description": "A multi-step welcome flow: progress, back, next and skip, a choice step with cards, a form step, invites with tags-input, a done summary.",
+      "description": "Welcome flow in five screens with a live preview of the workspace: a hello, a choice, the workspace, invitations and a summary, with back, skip and step dots.",
       "registryDependencies": [
+        "@bibz/auth-scene",
+        "@bibz/avatar-group",
         "@bibz/button",
+        "@bibz/choice-cards",
         "@bibz/copy-button",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/input-group",
         "@bibz/kbd",
-        "@bibz/progress",
-        "@bibz/radio-group",
         "@bibz/select",
+        "@bibz/selection-mark",
         "@bibz/tags-input",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -431,15 +497,16 @@
       "name": "error-pages",
       "type": "registry:block",
       "title": "Error pages",
-      "description": "404 with search, 500 with an error id, offline, maintenance and no access, on empty, with a dither variant.",
+      "description": "Full pages for 404 with a search, 500 with a reference to copy, offline, maintenance and private pages, as an icon, a dithered look or a landscape.",
       "registryDependencies": [
-        "@bibz/badge",
         "@bibz/button",
         "@bibz/copy-button",
-        "@bibz/empty",
-        "@bibz/search-input",
         "@bibz/dither-empty-state",
+        "@bibz/empty",
         "@bibz/icons",
+        "@bibz/picture",
+        "@bibz/scenes",
+        "@bibz/search-input",
         "@bibz/utils"
       ],
       "files": [
@@ -459,15 +526,16 @@
       "name": "pricing",
       "type": "registry:block",
       "title": "Pricing",
-      "description": "A pricing page: monthly / yearly switch, plans with one highlighted and their features, a comparison table, an FAQ accordion.",
+      "description": "Pricing page: monthly or yearly, plans side by side in one frame with one put forward, a full comparison on demand and common questions.",
       "registryDependencies": [
         "@bibz/accordion",
         "@bibz/badge",
         "@bibz/button",
-        "@bibz/card",
+        "@bibz/collapsible",
+        "@bibz/icons",
+        "@bibz/number-roll",
         "@bibz/segmented-control",
         "@bibz/table",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -487,19 +555,18 @@
       "name": "chatbot",
       "type": "registry:block",
       "title": "Chatbot",
-      "description": "Drop-in AI chatbot workspace with session sidebar, model selector, context gauge, message scroller, tools, approvals, sources, code and voice dictation.",
+      "description": "Chat with an agent: past chats, a thread with quiet reasoning, tools and a plan, a permission card, sources, model choice, and streamed answers through one function.",
       "registryDependencies": [
         "@bibz/actions",
         "@bibz/ai-types",
+        "@bibz/alert",
         "@bibz/approval-card",
-        "@bibz/avatar",
-        "@bibz/badge",
         "@bibz/button",
         "@bibz/citations",
         "@bibz/code-block",
         "@bibz/context-gauge",
         "@bibz/effect-surface",
-        "@bibz/icons",
+        "@bibz/icon-button",
         "@bibz/message",
         "@bibz/message-scroller",
         "@bibz/model-selector",
@@ -509,12 +576,13 @@
         "@bibz/reasoning",
         "@bibz/search-input",
         "@bibz/separator",
+        "@bibz/shimmer",
         "@bibz/sources",
         "@bibz/status-mark",
         "@bibz/suggestion",
         "@bibz/tool",
-        "@bibz/utils",
-        "@bibz/voice-pill"
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -525,7 +593,7 @@
       ],
       "categories": ["blocks", "ai", "chat"],
       "meta": {
-        "tags": ["chatbot", "ai-workspace", "sessions", "tools", "approvals", "voice"],
+        "tags": ["chatbot", "ai-workspace", "sessions", "tools", "approvals"],
         "useCases": ["drop-in ai assistant workspace", "full chatgpt-style application block"]
       }
     },
@@ -533,22 +601,20 @@
       "name": "page-shell",
       "type": "registry:block",
       "title": "Page shell",
-      "description": "Reusable page layout with PageHeader, optional EffectSurface banner, search and filter toolbar, responsive main and aside rail, and empty state.",
+      "description": "Layout of an inner page: path, title with one action, tabs, search and filter, content, an optional rail and announcement, with empty and loading states.",
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/breadcrumb",
         "@bibz/button",
-        "@bibz/card",
         "@bibz/effect-surface",
         "@bibz/empty",
-        "@bibz/icons",
         "@bibz/page-header",
         "@bibz/search-input",
-        "@bibz/segmented-control",
         "@bibz/select",
-        "@bibz/separator",
+        "@bibz/skeleton",
         "@bibz/status-mark",
         "@bibz/tabs",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -568,23 +634,21 @@
       "name": "dashboard-shell",
       "type": "registry:block",
       "title": "Dashboard shell",
-      "description": "Analytics dashboard shell with collapsible sidebar, period picker, live Default/Dot/Dither chart mode switch, KPI tickers, Recharts, Sankey flow and uptime bars.",
+      "description": "Dashboard with a sidebar: a line of figures, the chosen one drawn large against the period before, a view of revenue sources and one of uptime.",
       "dependencies": ["recharts@3.11.3"],
       "registryDependencies": [
-        "@bibz/badge",
-        "@bibz/button",
-        "@bibz/card",
         "@bibz/chart",
+        "@bibz/icon-button",
         "@bibz/icons",
         "@bibz/number-ticker",
         "@bibz/sankey-chart",
-        "@bibz/segmented-control",
         "@bibz/select",
+        "@bibz/selection-mark",
         "@bibz/separator",
         "@bibz/sidebar",
+        "@bibz/skeleton",
         "@bibz/stat-card",
         "@bibz/status-bars",
-        "@bibz/tabs",
         "@bibz/utils"
       ],
       "files": [
@@ -596,25 +660,26 @@
       ],
       "categories": ["blocks", "shells", "dashboard"],
       "meta": {
-        "tags": ["dashboard-shell", "analytics", "kpi", "charts", "sidebar", "overview"],
-        "useCases": ["complete analytics dashboard page", "kpi and chart overview screen"]
+        "tags": ["dashboard", "analytics", "kpi", "metrics", "chart", "sidebar", "sankey", "uptime"],
+        "useCases": ["product or revenue dashboard with a period picker", "click a figure to see its curve"]
       }
     },
     {
       "name": "changelog-timeline",
       "type": "registry:block",
       "title": "Changelog timeline",
-      "description": "Versioned release notes timeline with sticky version scrubber, category filter pills, release highlights, expandable technical notes and motion transitions.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Release notes to read: version and date stay beside the text, changes grouped by kind open on their detail, with filters, search and upgrade notes.",
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
         "@bibz/collapsible",
         "@bibz/empty",
+        "@bibz/search-input",
+        "@bibz/skeleton",
+        "@bibz/toggle-chip",
         "@bibz/icons",
         "@bibz/motion",
-        "@bibz/search-input",
-        "@bibz/separator",
         "@bibz/utils"
       ],
       "files": [
@@ -626,28 +691,28 @@
       ],
       "categories": ["blocks", "product", "changelog"],
       "meta": {
-        "tags": ["changelog", "releases", "whats-new", "timeline", "updates"],
-        "useCases": ["product changelog and release notes", "filterable version history"]
+        "tags": ["changelog", "release-notes", "versions", "timeline", "whats-new"],
+        "useCases": ["public changelog page", "what's new page of a product"]
       }
     },
     {
       "name": "team-members",
       "type": "registry:block",
       "title": "Team members",
-      "description": "Workspace team roster with DotMeter seat allocation, members and invites tabs, role filter, inline role switcher, validated invite form and resend/revoke actions.",
+      "description": "Team page: members and invitations, roles, seats used, invite by email, suspend or remove behind a confirmation, with loading and error states.",
       "registryDependencies": [
         "@bibz/avatar",
         "@bibz/badge",
         "@bibz/button",
-        "@bibz/card",
-        "@bibz/dot-meter",
+        "@bibz/confirm-dialog",
         "@bibz/dropdown-menu",
-        "@bibz/empty",
-        "@bibz/icons",
         "@bibz/input",
+        "@bibz/meter",
+        "@bibz/panel",
         "@bibz/search-input",
+        "@bibz/segmented-control",
         "@bibz/select",
-        "@bibz/tabs",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -667,18 +732,22 @@
       "name": "env-editor",
       "type": "registry:block",
       "title": "Env editor",
-      "description": "Scoped .env and secrets manager: Production/Preview/Development filters, DitherVeil secret masking, key validation, bulk .env paste and export.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Environment variables per environment: values hidden behind a dither veil, add or edit in a dialog, paste a whole .env file, copy or download.",
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
-        "@bibz/copy-button",
         "@bibz/dialog",
         "@bibz/dither-veil",
+        "@bibz/dropdown-menu",
+        "@bibz/field",
         "@bibz/input",
+        "@bibz/panel",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
+        "@bibz/switch",
         "@bibz/textarea",
+        "@bibz/toggle-chip",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/utils"
       ],
       "files": [
@@ -698,16 +767,20 @@
       "name": "api-keys",
       "type": "registry:block",
       "title": "API keys",
-      "description": "API credentials manager: scoped key minting with reveal-once DitherVeil banner and CopyButton, status filters, last-used readouts and two-step revoke.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "API keys: a list that opens on each key's details, creation with a name, scopes and an expiry, the secret shown once behind a dither veil, revoke behind a confirmation.",
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
         "@bibz/checkbox",
-        "@bibz/copy-button",
+        "@bibz/confirm-dialog",
         "@bibz/dialog",
         "@bibz/dither-veil",
+        "@bibz/field",
         "@bibz/input",
+        "@bibz/panel",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
         "@bibz/select",
         "@bibz/icons",
         "@bibz/motion",
@@ -730,19 +803,19 @@
       "name": "ip-allowlist",
       "type": "registry:block",
       "title": "IP allowlist",
-      "description": "IPv4 and IPv6 CIDR firewall manager: live subnet host-count parser, wildcard exposure warning gate, bulk paste, current-IP shortcut and rule toggles.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Addresses allowed to connect: add one or paste many in one dialog, plain-word size of each range, a warning when anyone can get in, on and off per row.",
       "registryDependencies": [
+        "@bibz/alert",
         "@bibz/badge",
         "@bibz/button",
         "@bibz/checkbox",
+        "@bibz/confirm-dialog",
         "@bibz/copy-button",
         "@bibz/dialog",
-        "@bibz/input",
+        "@bibz/panel",
         "@bibz/switch",
         "@bibz/textarea",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/utils"
       ],
       "files": [
@@ -762,17 +835,16 @@
       "name": "job-queue",
       "type": "registry:block",
       "title": "Job queue",
-      "description": "Background worker queue monitor grouped by attention priority with live StatusMark glyphs, retry/approve/cancel actions and JsonInspector drawers.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Background jobs with what needs you first: filters, one action per row, and progress, attempts and error in the details.",
       "registryDependencies": [
-        "@bibz/badge",
         "@bibz/button",
-        "@bibz/input",
         "@bibz/json-inspector",
+        "@bibz/panel",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
         "@bibz/select",
         "@bibz/status-mark",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/utils"
       ],
       "files": [
@@ -792,18 +864,23 @@
       "name": "csv-import",
       "type": "registry:block",
       "title": "CSV import",
-      "description": "4-step RFC-4180 CSV importer: drop or paste with sample loader, auto column matching, validation preview with skip toggle and Stamp summary.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "CSV import in three steps: choose or paste the file, check where columns go, fix wrong cells in place, then import with a wait, a failure and a result.",
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
+        "@bibz/alert",
         "@bibz/badge",
         "@bibz/button",
+        "@bibz/input",
+        "@bibz/motion",
+        "@bibz/panel",
         "@bibz/progress",
+        "@bibz/segmented-control",
         "@bibz/select",
+        "@bibz/spinner",
         "@bibz/stamp",
-        "@bibz/switch",
+        "@bibz/table",
         "@bibz/textarea",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/utils"
       ],
       "files": [
@@ -816,24 +893,30 @@
       "categories": ["blocks", "data", "import"],
       "meta": {
         "tags": ["csv", "import", "wizard", "mapping", "validation", "bulk-upload"],
-        "useCases": ["multi-step csv data importer", "column mapping and validation flow"]
+        "useCases": ["import people or products from a csv file", "match csv columns to fields and fix wrong cells"]
       }
     },
     {
       "name": "integrations",
       "type": "registry:block",
       "title": "Integrations",
-      "description": "Third-party integrations hub: category tabs, search, live StatusCapsule health, connect switches and inline config drawer with DitherVeil secrets.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Connected tools in one list with their state, then the ones to add; the settings of each open in a sheet with a connection test and its signing secret.",
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
+        "@bibz/card",
+        "@bibz/confirm-dialog",
         "@bibz/dither-veil",
-        "@bibz/input",
-        "@bibz/status-capsule",
-        "@bibz/switch",
+        "@bibz/empty",
+        "@bibz/field",
         "@bibz/icons",
-        "@bibz/motion",
+        "@bibz/input",
+        "@bibz/search-input",
+        "@bibz/sheet",
+        "@bibz/skeleton",
+        "@bibz/spinner",
+        "@bibz/switch",
+        "@bibz/toggle-chip",
         "@bibz/utils"
       ],
       "files": [
@@ -853,8 +936,8 @@
       "name": "duel",
       "type": "registry:block",
       "title": "Duel",
-      "description": "Tinder-style swipe comparison block with versus and 3-card stack physics, slanted drag stamps, ELO podium summary, and glass/dither/afterglow effects.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "Swipe or head-to-head comparison with physical cards, drag stamps, undo, keyboard and an ELO podium; dither, glass and afterglow effects.",
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
@@ -862,6 +945,7 @@
         "@bibz/icons",
         "@bibz/kbd",
         "@bibz/motion",
+        "@bibz/picture",
         "@bibz/progress",
         "@bibz/utils"
       ],
@@ -882,16 +966,22 @@
       "name": "views-roadmap",
       "type": "registry:block",
       "title": "Roadmap views",
-      "description": "Notion-style project database combining DataTable, Kanban, Gantt and BigCalendar behind one DataView tab switcher with shared filters and live synced state.",
+      "description": "One project list as a table, a kanban, a Gantt and a calendar: shared search, filters and sort, one detail sheet, edits seen in every view.",
       "dependencies": ["date-fns@4.4.0"],
       "registryDependencies": [
+        "@bibz/avatar",
         "@bibz/big-calendar",
-        "@bibz/button",
         "@bibz/data-table",
         "@bibz/data-view",
+        "@bibz/description-list",
         "@bibz/gantt",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/priority-mark",
+        "@bibz/progress",
+        "@bibz/toggle-chip",
         "@bibz/icons",
-        "@bibz/kanban"
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -904,13 +994,14 @@
       "meta": {
         "tags": ["roadmap", "multi-view", "notion", "table", "kanban", "gantt", "calendar"],
         "useCases": ["multi-view project tracker", "synced table, board, gantt and calendar"]
-      }
+      },
+      "docs": "Add `@import \"./styles/bibz/big-calendar.css\";` to your main CSS (from the big-calendar item)."
     },
     {
       "name": "views-catalog",
       "type": "registry:block",
       "title": "Catalog views",
-      "description": "Notion-style media explorer aggregating Constellation ↔ Sphere, Bento, Accordion Gallery, Flex Carousel, Masonry and DataTable with SandAway archiving.",
+      "description": "One media collection seen as a constellation, bento, accordion, carousel, masonry or table, with shared search, filters, details and an animated archive.",
       "registryDependencies": [
         "@bibz/accordion-gallery",
         "@bibz/badge",
@@ -919,9 +1010,11 @@
         "@bibz/data-table",
         "@bibz/data-view",
         "@bibz/flex-carousel",
-        "@bibz/icons",
         "@bibz/media-grid",
-        "@bibz/sand-away"
+        "@bibz/sand-away",
+        "@bibz/use-mobile",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -940,14 +1033,16 @@
       "name": "flow-org-chart",
       "type": "registry:block",
       "title": "Flow org chart",
-      "description": "A company org chart as a tree: person cards with role and team, foldable reports, Dagre or ELK tree.",
+      "description": "A company org chart as a tree: person cards tinted by team, first levels open, reports folding under their manager.",
       "registryDependencies": [
+        "@bibz/avatar",
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
-        "@bibz/avatar",
+        "@bibz/person-tone",
+        "@bibz/use-mobile",
         "@bibz/icons",
         "@bibz/utils"
       ],
@@ -987,15 +1082,16 @@
       "name": "flow-state-machine",
       "type": "registry:block",
       "title": "Flow state machine",
-      "description": "An order state machine you can drive: states with entry actions, event-labelled transitions, the current state lit.",
+      "description": "An order state machine you can drive: event-labelled transitions, the current state lit, its entry action and the events it accepts in a panel.",
       "registryDependencies": [
+        "@bibz/button",
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
-        "@bibz/button",
         "@bibz/icons",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1014,10 +1110,10 @@
       "description": "Column-level warehouse lineage, sources to dashboards, layers as ELK sub-flows; click a table to trace it.",
       "registryDependencies": [
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
         "@bibz/flow-nodes",
         "@bibz/icons",
         "@bibz/utils"
@@ -1038,11 +1134,12 @@
       "description": "An incident triage tree: questions, labelled answers and severity outcomes; click a node to light its path.",
       "registryDependencies": [
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
         "@bibz/icons",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1061,10 +1158,10 @@
       "description": "Monorepo packages and their imports with cycles flagged; select one to see dependencies and dependents.",
       "registryDependencies": [
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
         "@bibz/icons",
         "@bibz/utils"
       ],
@@ -1083,12 +1180,13 @@
       "title": "Flow CI pipeline",
       "description": "A CI/CD run: jobs grouped by stage with status and duration, needs as edges, a replay and a manual approval.",
       "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
-        "@bibz/button",
         "@bibz/flow-nodes",
         "@bibz/icons",
         "@bibz/utils"
@@ -1109,10 +1207,10 @@
       "description": "A cross-team process in swimlanes: the engine orders the steps, each snaps into its actor's lane.",
       "registryDependencies": [
         "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/flow-handle",
-        "@bibz/flow-edge",
         "@bibz/icons",
         "@bibz/utils"
       ],
@@ -1131,12 +1229,12 @@
       "title": "Flow agent builder",
       "description": "An AI agent workflow editor: a triage agent routing to a refund agent with its model and tools, approval, docs search; test run streams answers.",
       "registryDependencies": [
-        "@bibz/flow",
-        "@bibz/flow-editor",
-        "@bibz/flow-node-kinds",
-        "@bibz/flow-edge",
         "@bibz/badge",
         "@bibz/button",
+        "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-editor",
+        "@bibz/flow-node-kinds",
         "@bibz/icons",
         "@bibz/utils"
       ],
@@ -1179,15 +1277,15 @@
       "name": "flow-etl-pipeline",
       "type": "registry:block",
       "title": "Flow ETL pipeline",
-      "description": "A nightly ETL job to edit and run: sources, join, validity check with quarantine, batching, warehouse; stages light up and steps report row counts.",
+      "description": "A nightly ETL job to edit and run: sources, join, validity check with quarantine, warehouse; stages light up and steps report row counts.",
       "registryDependencies": [
-        "@bibz/flow",
-        "@bibz/flow-editor",
-        "@bibz/flow-node-kinds",
-        "@bibz/flow-edge",
-        "@bibz/flow-node",
-        "@bibz/flow-nodes",
         "@bibz/badge",
+        "@bibz/flow",
+        "@bibz/flow-edge",
+        "@bibz/flow-editor",
+        "@bibz/flow-node",
+        "@bibz/flow-node-kinds",
+        "@bibz/flow-nodes",
         "@bibz/icons",
         "@bibz/utils"
       ],
@@ -1204,7 +1302,7 @@
       "name": "document-page",
       "type": "registry:block",
       "title": "Document page",
-      "description": "Notion-like page: breadcrumb, icon, editable title, authors and tags, block editor body, live heading outline and autosave status.",
+      "description": "Page to write in: breadcrumb, cover, icon, editable title, authors and tags, block editor body, a live outline that marks the section being read, and autosave status.",
       "registryDependencies": [
         "@bibz/avatar",
         "@bibz/badge",
@@ -1212,7 +1310,10 @@
         "@bibz/button",
         "@bibz/editor-mention",
         "@bibz/icons",
+        "@bibz/picture",
         "@bibz/rich-text-editor",
+        "@bibz/scenes",
+        "@bibz/selection-mark",
         "@bibz/utils"
       ],
       "files": [
@@ -1236,8 +1337,11 @@
         "@bibz/editor-code-block",
         "@bibz/editor-composer",
         "@bibz/editor-mention",
-        "@bibz/icons",
+        "@bibz/person-tone",
+        "@bibz/popover",
+        "@bibz/relative-time",
         "@bibz/rich-text-viewer",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -1281,12 +1385,14 @@
       "description": "Whiteboard brainstorm: a topic, sticky notes around it, sketch tools and one button per note colour, the people on the board, export.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
-        "@bibz/icons",
-        "@bibz/utils",
+        "@bibz/button",
+        "@bibz/use-mobile",
         "@bibz/whiteboard",
         "@bibz/whiteboard-collaborators",
         "@bibz/whiteboard-export-menu",
-        "@bibz/whiteboard-toolbar"
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1301,15 +1407,19 @@
       "name": "wireframe-sketch",
       "type": "registry:block",
       "title": "Wireframe sketch",
-      "description": "Page wireframe on a whiteboard: desktop frame with nav, hero, CTA and cards, a UI kit to drop blocks, a Sketchy/Clean switch, export.",
+      "description": "Page wireframe on a whiteboard: desktop or phone frame, a UI kit beside the canvas to drop blocks, drawing tools, a Sketchy/Clean switch, export.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
-        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/popover",
         "@bibz/toggle-group",
-        "@bibz/utils",
+        "@bibz/use-mobile",
         "@bibz/whiteboard",
         "@bibz/whiteboard-export-menu",
-        "@bibz/whiteboard-library"
+        "@bibz/whiteboard-library",
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1327,12 +1437,13 @@
       "description": "Sprint retrospective on a whiteboard: went well, to improve and actions columns of sticky notes, add-a-note per column, team, export.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
-        "@bibz/icons",
-        "@bibz/utils",
+        "@bibz/button",
         "@bibz/whiteboard",
         "@bibz/whiteboard-collaborators",
         "@bibz/whiteboard-export-menu",
-        "@bibz/whiteboard-toolbar"
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1356,6 +1467,7 @@
         "@bibz/graph-node-details",
         "@bibz/graph-search",
         "@bibz/graph-tooltip",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1381,6 +1493,7 @@
         "@bibz/graph-node-details",
         "@bibz/graph-search",
         "@bibz/graph-tooltip",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1396,7 +1509,7 @@
       "name": "graph-service-map",
       "type": "registry:block",
       "title": "Service dependency map",
-      "description": "Directed map of about 120 services in five tiers: traffic-weighted calls, dependents-sized nodes, owner, status and latency details.",
+      "description": "Directed map of 70 services in five tiers: traffic-weighted calls, dependents-sized nodes, owner, status and latency details.",
       "registryDependencies": [
         "@bibz/graph",
         "@bibz/graph-controls",
@@ -1405,6 +1518,7 @@
         "@bibz/graph-node-details",
         "@bibz/graph-search",
         "@bibz/graph-tooltip",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1420,7 +1534,7 @@
       "name": "graph-citations",
       "type": "registry:block",
       "title": "Citation graph",
-      "description": "About 320 papers citing earlier ones, sized by citations, with field filter, title search, paper details and minimap.",
+      "description": "180 papers citing earlier ones, sized by citations, with field filter, title search, paper details and minimap.",
       "registryDependencies": [
         "@bibz/graph",
         "@bibz/graph-controls",
@@ -1430,6 +1544,7 @@
         "@bibz/graph-node-details",
         "@bibz/graph-search",
         "@bibz/graph-tooltip",
+        "@bibz/use-mobile",
         "@bibz/utils"
       ],
       "files": [
@@ -1440,6 +1555,275 @@
         }
       ],
       "categories": ["blocks", "data", "graph"]
+    },
+    {
+      "name": "landing-hero",
+      "type": "registry:block",
+      "title": "Landing hero",
+      "description": "The top of a marketing page: navigation, a full-width headline, two calls to action, a landscape drawn in the page's render and the product as a notebook page.",
+      "registryDependencies": ["@bibz/button", "@bibz/dropdown-menu", "@bibz/icons", "@bibz/picture", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/landing-hero.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/landing-hero.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "landing"],
+      "meta": {
+        "tags": ["landing", "hero", "marketing", "headline", "navigation", "cta"],
+        "useCases": ["first screen of a marketing site", "product landing page header with navigation"]
+      }
+    },
+    {
+      "name": "landing-features",
+      "type": "registry:block",
+      "title": "Landing features",
+      "description": "A feature tour: a list of claims, each with a live piece of the product beside it, and a ledger of the smaller facts.",
+      "registryDependencies": ["@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/landing-features.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/landing-features.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "landing"],
+      "meta": {
+        "tags": ["landing", "features", "tour", "marketing", "product", "showcase"],
+        "useCases": ["features section of a landing page", "explain what a product does with live examples"]
+      }
+    },
+    {
+      "name": "landing-footer",
+      "type": "registry:block",
+      "title": "Landing footer",
+      "description": "The end of a marketing page: a last call to action, link columns, a newsletter field with its states, system status and an oversized wordmark.",
+      "registryDependencies": [
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/picture",
+        "@bibz/spinner",
+        "@bibz/status-indicator",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/landing-footer.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/landing-footer.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "landing"],
+      "meta": {
+        "tags": ["landing", "footer", "newsletter", "cta", "sitemap", "marketing"],
+        "useCases": ["website footer with links and newsletter", "closing section of a landing page"]
+      }
+    },
+    {
+      "name": "inbox",
+      "type": "registry:block",
+      "title": "Inbox",
+      "description": "Three-pane mail: folders, message list and conversation with a reply field; one pane at a time on a phone, driven by the keyboard.",
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/dropdown-menu",
+        "@bibz/empty",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/kbd",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
+        "@bibz/skeleton",
+        "@bibz/swipe-actions",
+        "@bibz/tooltip",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/inbox.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/inbox.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "mail"],
+      "meta": {
+        "tags": ["inbox", "mail", "email", "messages", "three-pane", "triage", "conversation"],
+        "useCases": ["email client", "support or shared inbox", "message triage with keyboard shortcuts"]
+      }
+    },
+    {
+      "name": "file-manager",
+      "type": "registry:block",
+      "title": "File manager",
+      "description": "Folders and files as a grid or a list, with breadcrumb, search, sort, multiple selection, drag and drop upload and a preview sheet.",
+      "registryDependencies": [
+        "@bibz/action-bar",
+        "@bibz/breadcrumb",
+        "@bibz/button",
+        "@bibz/checkbox",
+        "@bibz/description-list",
+        "@bibz/dropdown-menu",
+        "@bibz/empty",
+        "@bibz/file-upload",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/progress",
+        "@bibz/relative-time",
+        "@bibz/search-input",
+        "@bibz/segmented-control",
+        "@bibz/sheet",
+        "@bibz/skeleton",
+        "@bibz/table",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/file-manager.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/file-manager.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "files"],
+      "meta": {
+        "tags": ["files", "folders", "drive", "upload", "grid", "list", "selection", "preview"],
+        "useCases": ["cloud drive or asset library", "browse, upload and organise files"]
+      }
+    },
+    {
+      "name": "billing",
+      "type": "registry:block",
+      "title": "Billing",
+      "description": "The billing page of a workspace: plan, usage against the period, the next invoice line by line, payment method and past invoices.",
+      "registryDependencies": [
+        "@bibz/alert",
+        "@bibz/badge",
+        "@bibz/button",
+        "@bibz/empty",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/pace-bar",
+        "@bibz/skeleton",
+        "@bibz/table",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/billing.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/billing.tsx"
+        }
+      ],
+      "categories": ["blocks", "product", "billing"],
+      "meta": {
+        "tags": ["billing", "subscription", "usage", "invoices", "payment", "plan", "seats"],
+        "useCases": ["workspace billing settings", "subscription usage and invoices page"]
+      }
+    },
+    {
+      "name": "command-center",
+      "type": "registry:block",
+      "title": "Command center",
+      "description": "The home of an agent app: what needs you, the runs in progress, what finished, and a prompt at the bottom.",
+      "registryDependencies": [
+        "@bibz/action-loader",
+        "@bibz/agent-avatar",
+        "@bibz/agent-mascot",
+        "@bibz/button",
+        "@bibz/collapsible",
+        "@bibz/dropdown-menu",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/prompt-input",
+        "@bibz/relative-time",
+        "@bibz/run",
+        "@bibz/skeleton",
+        "@bibz/suggestion",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/command-center.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/command-center.tsx"
+        }
+      ],
+      "categories": ["blocks", "ai", "agents"],
+      "meta": {
+        "tags": ["agents", "home", "runs", "approvals", "prompt", "dashboard", "mission-control"],
+        "useCases": ["home screen of an ai agent app", "monitor and approve running agents"]
+      }
+    },
+    {
+      "name": "panel",
+      "type": "registry:lib",
+      "title": "Panel",
+      "description": "The frame the admin blocks share: a title with one action, filters, and rows that open on their details, with loading, error and empty states.",
+      "dependencies": ["motion@15.0.3"],
+      "registryDependencies": [
+        "@bibz/alert",
+        "@bibz/button",
+        "@bibz/collapsible",
+        "@bibz/empty",
+        "@bibz/skeleton",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/utils"
+      ],
+      "files": [
+        {
+          "path": "ui/panel.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/panel.tsx"
+        }
+      ],
+      "categories": ["blocks", "ops"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "scenes",
+      "type": "registry:lib",
+      "title": "Scenes",
+      "description": "Six landscapes drawn as SVG, for the screens that need a picture before you have your own.",
+      "files": [
+        {
+          "path": "lib/scenes.ts",
+          "type": "registry:lib",
+          "target": "@lib/scenes.ts"
+        }
+      ],
+      "categories": ["blocks"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "auth-scene",
+      "type": "registry:lib",
+      "title": "Auth scene",
+      "description": "The visual side of the sign-in screens: a picture in the page's render, with a short note on it.",
+      "registryDependencies": ["@bibz/card", "@bibz/picture", "@bibz/scenes", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/auth-scene.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-scene.tsx"
+        }
+      ],
+      "categories": ["blocks"],
+      "meta": {
+        "internal": true
+      }
     }
   ]
 }

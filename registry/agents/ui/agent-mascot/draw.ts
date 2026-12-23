@@ -153,8 +153,9 @@ function drawDots(ctx: BotContext, image: BotImage, o: DrawOptions): void {
     const c = botTintColor(o.palette, t, shift.warn, shift.alarm);
     const at = (cls: number) => buckets[t * CLASS_COUNT + cls] ?? [];
     fill(at(CLASS_BLOOM), bloomR, botCss(c, DOT.alphaBloom), "round");
-    fill(at(CLASS_LOW), glowR, botCss(c, t === T.SMOKE ? DOT.alphaLowSmoke : DOT.alphaLow));
-    for (let b = 0; b < 3; b++) fill(at(CLASS_MID + b), glowR, botCss(c, DOT.alphaMid[b] ?? 1));
+    fill(at(CLASS_LOW), glowR, botCss(c, small ? DOT.alphaLowSmall : t === T.SMOKE ? DOT.alphaLowSmoke : DOT.alphaLow));
+    for (let b = 0; b < 3; b++)
+      fill(at(CLASS_MID + b), glowR, botCss(c, (small ? DOT.alphaMidSmall : DOT.alphaMid)[b] ?? 1));
     fill(at(CLASS_LIT), litR, botCss(c));
   }
 }

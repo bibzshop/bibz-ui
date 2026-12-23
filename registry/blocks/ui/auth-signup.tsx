@@ -2,7 +2,7 @@
 /**
  * Auth signup — a finished sign-up screen on the `auth-shell` pattern: name,
  * work email, password with the library's strength meter and requirement
- * checklist, terms consent, OAuth buttons and a passkey option, field errors
+ * checklist (shown once the field is used), terms consent, OAuth buttons and a passkey option, field errors
  * and a server error ("this email already has an account"), then a "confirm
  * your email" state. Adapted from Myne's `register-form.tsx`; presentational:
  * every action is a callback that may return an error message.
@@ -25,11 +25,11 @@ import {
   PasswordStrength,
   passwordRequirements,
 } from "@/registry/base/ui/password-input";
-import { Fingerprint, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
+import { Fingerprint, GitBranch, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
-  AuthAside,
   AuthBrand,
   AuthDescription,
   AuthDivider,
@@ -53,7 +53,7 @@ function Monogram({ letter }: { letter: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-[0.6rem] font-bold text-background"
+      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-2xs font-bold text-background"
     >
       {letter}
     </span>
@@ -62,18 +62,15 @@ function Monogram({ letter }: { letter: string }) {
 
 const PROVIDERS: AuthProviderOption[] = [
   { id: "google", label: "Google", icon: <Monogram letter="G" /> },
-  { id: "github", label: "GitHub", icon: <Monogram letter="H" /> },
+  { id: "github", label: "GitHub", icon: <GitBranch aria-hidden /> },
 ];
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
 const ASIDE = (
-  <AuthAside
-    eyebrow="Free for 14 days"
-    headline="Start a workspace your team will actually read."
-    tagline="Invite up to 10 people on the trial. No card needed; export everything at any time."
-    meta={["No card required", "Cancel anytime", "Import from Docs"]}
-  />
+  <AuthScene scene="balloon" title="You leave with everything.">
+    Import from Docs or Markdown today, export the same way whenever you like. Up to ten people during the trial.
+  </AuthScene>
 );
 
 const FOOTER = (
@@ -94,6 +91,7 @@ export interface AuthSignupValues {
 }
 
 export interface AuthSignupLabels {
+  /** A short line above the title; empty by default. */
   step: string;
   title: string;
   description: string;
@@ -119,9 +117,9 @@ export interface AuthSignupLabels {
 }
 
 export const AUTH_SIGNUP_LABELS: AuthSignupLabels = {
-  step: "14-day free trial",
+  step: "",
   title: "Create your account",
-  description: "Set up Fieldnote for you and your team in under a minute.",
+  description: "Free for 14 days, no card needed.",
   name: "Full name",
   email: "Work email",
   password: "Password",
@@ -133,7 +131,7 @@ export const AUTH_SIGNUP_LABELS: AuthSignupLabels = {
   submit: "Create account",
   submitting: "Creating your account…",
   passkey: "Sign up with a passkey",
-  divider: "or with your email",
+  divider: "or",
   haveAccount: "Already have an account?",
   signIn: "Sign in",
   sentTitle: "Confirm your email",
@@ -154,7 +152,7 @@ export interface AuthSignupProps {
   layout?: "centered" | "split";
   providers?: AuthProviderOption[];
   onProvider?: (id: string) => Outcome;
-  /** The passkey button calls this; `null` hides it. */
+  /** Adds a passkey button that calls this. */
   onPasskey?: (() => Outcome) | null;
   onSubmit?: (values: AuthSignupValues) => Outcome;
   onSignIn?: () => void;
@@ -179,7 +177,7 @@ export function AuthSignup({
   layout = "centered",
   providers = PROVIDERS,
   onProvider,
-  onPasskey = () => {},
+  onPasskey = null,
   onSubmit,
   onSignIn,
   onEnterCode,
@@ -201,6 +199,8 @@ export function AuthSignup({
     email: defaultValues?.email ?? "",
     password: defaultValues?.password ?? "",
   });
+  // The rules only show once the field is used: before that they are noise.
+  const [passwordUsed, setPasswordUsed] = React.useState(Boolean(defaultValues?.password));
   const [terms, setTerms] = React.useState(false);
   const [errors, setErrors] = React.useState<Partial<Record<keyof AuthSignupValues | "terms", string>>>({});
   const [formError, setFormError] = React.useState<string | undefined>(undefined);
@@ -248,13 +248,13 @@ export function AuthSignup({
         aside={aside}
         footer={footer}
         data-effect={scopedEffect}
-        className={className}
+        className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
       >
         <div
           data-slot="auth-signup-sent"
           {...effectProps(effect)}
           className={cn(
-            "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+            "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised",
             effectClass(effect),
           )}
         >
@@ -279,6 +279,7 @@ export function AuthSignup({
   }
 
   const shownError = formError ?? error;
+  const showRules = passwordUsed || Boolean(errors.password);
 
   return (
     <AuthShell
@@ -287,10 +288,10 @@ export function AuthSignup({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       <AuthHeader>
-        <AuthStep>{l.step}</AuthStep>
+        {l.step ? <AuthStep>{l.step}</AuthStep> : null}
         <AuthTitle>{l.title}</AuthTitle>
         <AuthDescription>{l.description}</AuthDescription>
       </AuthHeader>
@@ -371,16 +372,16 @@ export function AuthSignup({
               autoComplete="new-password"
               value={values.password}
               aria-invalid={errors.password ? true : undefined}
-              aria-describedby={`${id}-password-rules`}
+              aria-describedby={showRules ? `${id}-password-rules` : undefined}
+              onFocus={() => setPasswordUsed(true)}
               onChange={set("password")}
             />
-            <PasswordStrength value={values.password} minLength={minLength} />
-            <PasswordRequirements
-              id={`${id}-password-rules`}
-              value={values.password}
-              requirements={rules}
-              className="sm:grid-cols-2"
-            />
+            {showRules ? (
+              <div className="animate-in space-y-2 duration-base fade-in motion-reduce:animate-none">
+                <PasswordStrength value={values.password} minLength={minLength} />
+                <PasswordRequirements id={`${id}-password-rules`} value={values.password} requirements={rules} />
+              </div>
+            ) : null}
             {errors.password ? <FieldError>{errors.password}</FieldError> : null}
           </Field>
           <Field data-invalid={errors.terms ? true : undefined}>

@@ -21,8 +21,8 @@ describe("toMotionRoles", () => {
   it("converts the defaults to milliseconds, px and Anime.js easings", () => {
     const roles = toMotionRoles(createMotionPreset());
     expect(roles.duration).toEqual({ instant: 100, fast: 150, base: 200, slow: 300, slower: 450 });
-    expect(roles.stagger).toBe(50);
-    expect(roles.distance).toBe(8);
+    expect(roles.stagger).toBe(40);
+    expect(roles.distance).toBe(6);
     expect(typeof roles.ease.enter).toBe("function");
     expect(roles.reduced).toBe(false);
   });

@@ -9,6 +9,8 @@
  */
 import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { Progress } from "@/registry/base/ui/progress";
+import { personInitials, personTone } from "@/registry/blocks/lib/person-tone";
 import { Circle, CircleCheck, CircleDot } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
@@ -70,26 +72,24 @@ const STORIES: KanbanValue<Story> = {
 
 // ── Presentation ────────────────────────────────────────────────────────────
 
-const COLUMNS: Record<string, { title: string; icon: React.ReactNode; line: string }> = {
-  todo: { title: "To do", icon: <Circle className="text-info" />, line: "border-info" },
-  doing: { title: "In progress", icon: <CircleDot className="text-warning" />, line: "border-warning" },
-  done: { title: "Done", icon: <CircleCheck className="text-success" />, line: "border-success" },
+const COLUMNS: Record<string, { title: string; icon: React.ReactNode }> = {
+  todo: { title: "To do", icon: <Circle className="text-info" /> },
+  doing: { title: "In progress", icon: <CircleDot className="text-warning" /> },
+  done: { title: "Done", icon: <CircleCheck className="text-success" /> },
 };
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("");
 
 function StoryTile({ story }: { story: Story }) {
   return (
-    <div className="flex items-start gap-2">
-      <p className="m-0 min-w-0 flex-1 font-medium leading-snug">{story.title}</p>
-      <span className="flex shrink-0 items-center gap-1.5">
-        <span className="rounded-sm bg-muted px-1 font-mono text-[11px] text-muted-foreground">{story.points}</span>
-        <Avatar className="size-6" title={story.assignee}>
-          <AvatarFallback className="text-[10px]">{initials(story.assignee)}</AvatarFallback>
+    <div className="flex items-center gap-3">
+      <p className="m-0 min-w-0 flex-1 leading-snug font-medium">{story.title}</p>
+      <span className="flex shrink-0 items-center gap-2">
+        <span className="text-xs text-muted-foreground tabular-nums" title={`${story.points} points`}>
+          {story.points}
+          <span aria-hidden> pt</span>
+          <span className="sr-only"> points</span>
+        </span>
+        <Avatar size="sm" title={story.assignee}>
+          <AvatarFallback className={personTone(story.assignee)}>{personInitials(story.assignee)}</AvatarFallback>
         </Avatar>
       </span>
     </div>
@@ -123,7 +123,18 @@ export function KanbanSwimlanes({
       .flat()
       .filter((s) => s.epic === epic);
     const done = (value.done ?? []).filter((s) => s.epic === epic);
-    return `${done.length}/${all.length} done`;
+    return (
+      <span className="flex items-center gap-2.5">
+        <Progress
+          size="sm"
+          tone={all.length > 0 && done.length === all.length ? "success" : "default"}
+          value={all.length ? (done.length / all.length) * 100 : 0}
+          aria-label="Stories done"
+          className="w-20"
+        />
+        {done.length} of {all.length}
+      </span>
+    );
   };
   return (
     <Kanban
@@ -145,7 +156,6 @@ export function KanbanSwimlanes({
               column={c}
               title={title(c)}
               icon={COLUMNS[c]?.icon}
-              lineClassName={COLUMNS[c]?.line}
               className="rounded-(--card-radius) border border-line bg-surface-sunken/60 surface-sunken"
             />
           ))}
@@ -154,6 +164,8 @@ export function KanbanSwimlanes({
           <KanbanLane
             key={epic.id}
             id={epic.id}
+            // Stacked on a phone, the cells take the whole width.
+            className="min-w-0"
             title={epic.title}
             meta={progress(epic.id)}
             collapsed={folded.has(epic.id)}
@@ -167,7 +179,7 @@ export function KanbanSwimlanes({
             }
           >
             {columns.map((c) => (
-              <KanbanColumn key={c} id={c} label={title(c)}>
+              <KanbanColumn key={c} id={c} label={title(c)} className="w-full">
                 <KanbanColumnContent empty="—">
                   {(value[c] ?? [])
                     .filter((s) => s.epic === epic.id)

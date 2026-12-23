@@ -5,58 +5,42 @@ import { Replay } from "./shared/replay";
 export default function TextRevealDemo() {
   return (
     <Replay>
-      <div className="flex max-w-xl flex-col items-center gap-4 text-center">
-        <TextReveal
-          as="span"
-          by="words"
-          effect="fade"
-          className="text-xs font-medium uppercase tracking-[0.2em] text-primary"
-        >
-          Now in public beta
+      <div className="flex w-full max-w-3xl flex-col items-center gap-5 text-center">
+        <TextReveal as="h2" by="chars" className="text-5xl text-balance type-display sm:text-7xl">
+          The quiet part of Friday
         </TextReveal>
-        <TextReveal
-          as="h2"
-          by="chars"
-          delay={200}
-          className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl"
-        >
-          Motion that follows the style
-        </TextReveal>
-        <TextReveal as="p" by="words" effect="blur" delay={900} className="text-pretty text-base text-muted-foreground">
-          One animation preset drives every component. Switch the look and the whole page changes tempo.
+        <TextReveal as="p" by="words" effect="blur" delay={420} className="text-lg text-pretty text-muted-foreground">
+          Reviews, checks and release notes, done by the time you are back from lunch.
         </TextReveal>
       </div>
     </Replay>
   );
 }
 
-const line = "Every style sets its own tempo";
-
 export const variants = {
   Effects: () => (
-    <Replay className="grid w-full gap-4 text-2xl font-medium text-foreground">
-      <TextReveal effect="rise">{`Rise — ${line}`}</TextReveal>
-      <TextReveal effect="blur">{`Blur — ${line}`}</TextReveal>
-      <TextReveal effect="clip" by="chars">{`Clip — ${line}`}</TextReveal>
-      <TextReveal effect="fade">{`Fade — ${line}`}</TextReveal>
-    </Replay>
-  ),
-  Lines: () => (
     <Replay>
-      <TextReveal as="p" by="lines" effect="clip" className="max-w-md text-lg leading-relaxed text-muted-foreground">
-        Split by lines, the text is measured once it is laid out, so each visual line slides out of its own clip,
-        whatever the width of the column.
-      </TextReveal>
+      <dl className="grid w-full max-w-2xl grid-cols-[auto_1fr] items-baseline gap-x-8 gap-y-5">
+        {(["rise", "blur", "clip", "fade"] as const).map((effect, i) => (
+          <div key={effect} className="contents">
+            <dt className="text-sm text-muted-foreground">{effect}</dt>
+            <dd className="text-3xl type-display">
+              <TextReveal effect={effect} by={effect === "clip" ? "chars" : "words"} delay={i * 160}>
+                Back by Friday evening
+              </TextReveal>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Replay>
   ),
-  "On view": () => (
-    <div className="h-64 w-full overflow-auto rounded-(--card-radius) border border-line p-6">
-      <p className="h-72 text-muted-foreground">Scroll down…</p>
-      <TextReveal trigger="view" once={false} effect="blur" className="text-3xl font-semibold text-foreground">
-        Plays each time it enters
+  "Line by line": () => (
+    <Replay>
+      <TextReveal as="p" by="lines" effect="clip" className="max-w-xl text-2xl leading-snug text-pretty">
+        The train leaves Stockholm at ten past six, when the platforms are already dark. Nobody hurries. Everyone who
+        takes it has nineteen hours to fill and knows it.
       </TextReveal>
-      <div className="h-32" />
-    </div>
+    </Replay>
   ),
 };
 
@@ -72,6 +56,6 @@ export const props = [
     type: "number",
     description: "ms between pieces. Default: the style's stagger, scaled per split.",
   },
-  { name: "duration", type: "number", description: "ms per piece. Default: the style's slower duration × 1.8." },
+  { name: "duration", type: "number", description: "ms per piece. Default: the pace of the style." },
   { name: "as", type: "React.ElementType", default: '"span"' },
 ];

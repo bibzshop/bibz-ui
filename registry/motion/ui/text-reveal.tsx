@@ -1,18 +1,28 @@
 "use client";
 /**
  * TextReveal — text that arrives piece by piece: chars, words or lines, each
- * rising, unblurring, sliding out of a clip or fading in, staggered.
+ * rising (in the way of the style: springing, stepping, written on), unblurring,
+ * sliding out of a clip or fading in, staggered.
  *
  * Props: `children` (the text), `by`, `effect`, `trigger` ("mount" | "view"),
  * `once`, `delay`, `stagger` and `duration` in ms (defaults from the style's
  * motion roles), `as` (the element, default `span`).
  * The real text stays in the accessibility tree; the split copy is hidden.
  */
-import { splitText } from "animejs";
+import { type AnimationParams, splitText } from "animejs";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
-import { type AnimeContext, type Trigger, useAnime } from "@/registry/motion/lib/anime";
+import {
+  type AnimeContext,
+  cascade,
+  entrance,
+  graphemes,
+  type MotionRoles,
+  settled,
+  type Trigger,
+  useAnime,
+} from "@/registry/motion/lib/anime";
 
 export type TextRevealEffect = "rise" | "blur" | "clip" | "fade";
 
@@ -28,18 +38,21 @@ export interface TextRevealProps extends Omit<React.HTMLAttributes<HTMLElement>,
   duration?: number;
 }
 
-const GAP = { chars: 0.5, words: 1.6, lines: 3 } as const;
+/** Gap between units, in steps of the style's stagger. */
+const GAP = { chars: 0.4, words: 0.9, lines: 1.8 } as const;
 
-function keyframes(effect: TextRevealEffect, distance: number): Record<string, (number | string)[]> {
+function keyframes(effect: TextRevealEffect, roles: MotionRoles): AnimationParams {
+  const fade = { opacity: { from: 0, to: 1, ease: roles.nerve.fade } };
   switch (effect) {
     case "clip":
-      return { translateY: ["110%", "0%"] };
+      // The clip cuts at the line: past it, an overshoot would show the feet of the letters.
+      return { translateY: { from: "110%", to: "0%", ease: roles.nerve.fade } };
     case "blur":
-      return { opacity: [0, 1], filter: ["blur(10px)", "blur(0px)"], translateY: [distance, 0] };
+      return { ...fade, filter: ["blur(6px)", "blur(0px)"], translateY: [roles.distance, 0] };
     case "fade":
-      return { opacity: [0, 1] };
+      return fade;
     default:
-      return { opacity: [0, 1], translateY: [distance * 3, 0], rotate: [4, 0] };
+      return entrance(roles, { px: roles.distance * 1.5 });
   }
 }
 
@@ -59,15 +72,18 @@ export function TextReveal({
   const ref = useAnime<HTMLElement>(
     (ctx: AnimeContext<HTMLElement>) => {
       const { roles } = ctx;
-      const params = {
-        ...keyframes(effect, roles.distance),
-        duration: duration ?? roles.duration.slower * 1.8,
-        ease: roles.ease.enter,
-        delay: ctx.stagger(stagger ?? roles.stagger * GAP[by], { start: delay }),
+      const params = (count: number) => ({
+        duration: duration ?? roles.nerve.enter,
+        ease: roles.nerve.ease,
+        ...keyframes(effect, roles),
+        delay: ctx.stagger(stagger ?? cascade(roles.stagger * GAP[by], count), { start: delay }),
         autoplay: false,
-      };
+      });
       if (by !== "lines") {
-        ctx.start(ctx.animate(ctx.root.querySelectorAll("[data-unit]"), params), trigger, { once });
+        const units = ctx.root.querySelectorAll("[data-unit]");
+        // Blurred letters side by side are as many layers: at rest none is left.
+        const tween = ctx.animate(units, { ...params(units.length), onComplete: () => settled(units) });
+        ctx.start(tween, trigger, { once });
         return;
       }
       const target = ctx.root.querySelector<HTMLElement>("[data-lines]");
@@ -82,7 +98,7 @@ export function TextReveal({
       split.addEffect(({ lines }: { lines: HTMLElement[] }) => {
         if (played) return;
         played = true;
-        ctx.start(ctx.animate(lines, params), trigger, { once });
+        ctx.start(ctx.animate(lines, params(lines.length)), trigger, { once });
       });
       return () => split.revert();
     },
@@ -118,7 +134,7 @@ export function TextReveal({
             if (by === "words") return unit(word, i);
             return (
               <span key={i} className="inline-block whitespace-nowrap">
-                {Array.from(word).map((ch, j) => unit(ch, j))}
+                {graphemes(word).map((ch, j) => unit(ch, j))}
               </span>
             );
           })}

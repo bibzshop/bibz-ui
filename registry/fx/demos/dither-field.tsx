@@ -1,18 +1,20 @@
-import { DitherField } from "@/registry/fx/ui/dither-field/dither-field";
+import { DitherField, type DitherFieldProps } from "@/registry/fx/ui/dither-field/dither-field";
 
-function Label({ children }: { children: string }) {
-  return <span className="absolute top-3 left-3 font-mono text-xs">{children}</span>;
+function Plate(field: DitherFieldProps) {
+  return (
+    <div className="relative h-56 overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+      <DitherField className="absolute inset-0" {...field} />
+    </div>
+  );
 }
 
 export default function DitherFieldDemo() {
   return (
-    <div className="relative h-full">
-      <DitherField mode="embers" cell={6} className="absolute inset-0" />
-      <div className="absolute inset-x-0 top-0 p-8">
-        <h3 className="text-2xl font-semibold type-display">Embers</h3>
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          A procedural field on the GPU, quantised by Bayer 8×8 into dots that grow and warm with the level.
-        </p>
+    <div className="relative flex h-full min-h-[inherit] flex-col items-center overflow-hidden p-6 pt-[14%] text-center">
+      <DitherField mode="embers" cell={7} className="absolute inset-x-0 bottom-0 h-3/5" />
+      <div className="relative max-w-lg">
+        <h3 className="text-4xl text-balance type-display sm:text-5xl">Good evening, Noor</h3>
+        <p className="mt-4 text-muted-foreground">Three builds finished while you were away.</p>
       </div>
     </div>
   );
@@ -21,36 +23,10 @@ export default function DitherFieldDemo() {
 export const layout = "fullscreen";
 
 export const variants = {
-  Noise: () => (
-    <div className="relative h-48">
-      <DitherField mode="noise" pattern="squares" cell={5} className="absolute inset-0" />
-      <Label>noise · squares</Label>
-    </div>
-  ),
-  Scan: () => (
-    <div className="relative h-48">
-      <DitherField mode="scan" cell={6} className="absolute inset-0" />
-      <Label>scan · dots</Label>
-    </div>
-  ),
-  Crosses: () => (
-    <div className="relative h-48">
-      <DitherField mode="embers" pattern="crosses" cell={8} className="absolute inset-0" />
-      <Label>embers · crosses</Label>
-    </div>
-  ),
-  Ascii: () => (
-    <div className="relative h-48">
-      <DitherField mode="noise" pattern="ascii" className="absolute inset-0" />
-      <Label>noise · ascii (canvas 2D)</Label>
-    </div>
-  ),
-  Frozen: () => (
-    <div className="relative h-48">
-      <DitherField mode="embers" frozen={30} gain={1.2} className="absolute inset-0" />
-      <Label>frozen at t=30 s</Label>
-    </div>
-  ),
+  "Embers, in crosses": () => <Plate mode="embers" pattern="crosses" cell={9} />,
+  "Grain, in squares": () => <Plate mode="noise" pattern="squares" cell={5} />,
+  "A scan": () => <Plate mode="scan" cell={7} />,
+  "Embers, held still": () => <Plate mode="embers" frozen={30} cell={6} />,
 };
 
 export const props = [

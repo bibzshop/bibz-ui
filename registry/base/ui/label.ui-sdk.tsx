@@ -28,7 +28,9 @@ function Label({
         if (!event.defaultPrevented && event.detail > 1) event.preventDefault();
       }}
       className={cn(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex items-center gap-2 text-sm leading-5 font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        // A box beside its text sits on the first line, however long the text gets.
+        "has-[>[role=checkbox],>[role=radio],>[role=switch]]:items-start [&>[role=checkbox]]:my-[calc((1.25rem-var(--check-size))/2)] [&>[role=radio]]:my-[calc((1.25rem-var(--check-size))/2)] [&>[role=switch]]:my-[calc((1.25rem-var(--switch-h))/2)]",
         className,
       )}
       {...props}

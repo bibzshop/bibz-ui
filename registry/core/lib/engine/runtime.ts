@@ -4,7 +4,8 @@
  *
  *   - injects the SVG filters (the liquid refraction, the goo that merges drops),
  *   - feeds the pointer to the surfaces (`--mx`/`--my` on the hovered surface,
- *     `--pointer-x`/`--pointer-y` on <html>) for liquid and glow,
+ *     `--pointer-x`/`--pointer-y` on <html>) for liquid and glow, and listens to it
+ *     for those only,
  *   - plays the material's reveal when an overlay opens or closes: it watches
  *     every `*-content` part that animates on `data-state`, finds the trigger
  *     it came from, and grows it out of that trigger (a drop, pixels, ink…).
@@ -14,6 +15,9 @@
  *     mounts or its `data-enter` value changes: its items (the first level
  *     that holds several elements) arrive one after another, in the pose of
  *     the animation preset (`data-entering` + `--enter-i`, see engine.css).
+ *
+ * A theme with no animation, no reveal and no liquid glass costs nothing: the page is not
+ * observed and the pointer is not followed.
  *
  * Nothing here is required: without it, overlays fall back on the animation
  * preset and liquid surfaces on a plain blur.
@@ -126,17 +130,22 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   // size gets its own: a displacement map drawn as two gradients (R across,
   // G down, 128 = still), read three times at slightly different strengths
   // for the prism split. Few sizes are open at once; the oldest is dropped.
+  const MAX_LENSES = 32;
   const lenses = new Map<string, SVGFilterElement>();
-  const lensScales = (): [number, number, number] => {
-    const [, k] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, []];
-    const scale = Number(params.liquidity ?? 60) * 0.7 * k;
-    const spread = (Number(params.chroma ?? 45) / 100) * 14;
+  /** `band` is the lens's real bezel: a small part bends light less, in proportion. */
+  const lensScales = (band: number): [number, number, number] => {
+    const [bezel, k] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, []];
+    const scale = Number(params.liquidity ?? 60) * 0.7 * k * (band / bezel);
+    const spread = (Number(params.chroma ?? 45) / 100) * 14 * (band / bezel);
     return [Math.max(0, scale - spread), scale, scale + spread];
   };
 
+  const bandOf = (w: number, h: number) =>
+    Math.min((BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24])[0], w / 3, h / 3);
+
   function lensMap(w: number, h: number): string {
-    const [b, , profile] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, [255]];
-    const band = Math.min(b, w / 3, h / 3);
+    const [, , profile] = BEZELS[String(params.variant)] ?? BEZELS.organic ?? [24, 1, [255]];
+    const band = bandOf(w, h);
     const stops = (len: number, channel: (v: number) => string) => {
       const at = (px: number) => (px / len).toFixed(4);
       const near = [0, 0.15, 0.4, 0.75].map((t, i) => [at(t * band), profile[i] ?? 128] as const);
@@ -148,7 +157,12 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     return `data:image/svg+xml,${encodeURIComponent(map)}`;
   }
 
+  // Only Chromium runs an SVG filter in `backdrop-filter`, and `CSS.supports` cannot tell:
+  // Safari and Firefox accept the value and paint nothing. There the pane keeps its plain blur.
+  const refracts = /Chrom(e|ium)\//.test(win.navigator.userAgent);
+
   function lens(el: HTMLElement) {
+    if (!refracts) return;
     const w = Math.round(el.offsetWidth);
     const h = Math.round(el.offsetHeight);
     if (!w || !h) return;
@@ -157,7 +171,9 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     if (!filter) {
       filter = doc.createElementNS(SVG_NS, "filter") as SVGFilterElement;
       filter.id = `bibz-lens-${lenses.size}-${Date.now().toString(36)}`;
-      const [r, g, b] = lensScales();
+      const band = bandOf(w, h);
+      filter.dataset.band = String(band);
+      const [r, g, b] = lensScales(band);
       const pass = (k: string, scale: number, keep: string) =>
         `<feDisplacementMap data-k="${k}" in="SourceGraphic" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${k}"/><feColorMatrix in="d${k}" values="${keep}" result="${k}"/>`;
       filter.setAttribute("x", "0");
@@ -169,7 +185,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       filter.innerHTML = `<feImage href="${lensMap(w, h)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>${pass("r", r, "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0")}${pass("g", g, "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0")}${pass("b", b, "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0")}<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>`;
       svg.firstElementChild?.append(filter);
       lenses.set(key, filter);
-      if (lenses.size > 24) {
+      if (lenses.size > MAX_LENSES) {
         const [oldest, f] = lenses.entries().next().value ?? [];
         if (oldest) lenses.delete(oldest);
         f?.remove();
@@ -179,12 +195,22 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     el.setAttribute("data-lens", "");
   }
 
+  /** Quiet buttons are lenses as well: the first few on the page, the others keep a plain blur. */
+  function lensButtons(scope: ParentNode) {
+    if (materialId !== "liquid" || !refracts) return;
+    const found = scope.querySelectorAll<HTMLElement>(
+      `:is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="outline"], [data-variant="secondary"], [data-variant="elevated"], [data-variant="soft"]):not([data-lens], [data-slot="select-trigger"])`,
+    );
+    for (const el of [...found].slice(0, MAX_LENSES / 2)) lens(el);
+  }
+
   function tuneLiquid() {
-    const scales = lensScales();
-    for (const f of lenses.values())
+    for (const f of lenses.values()) {
+      const scales = lensScales(Number(f.dataset.band));
       ["r", "g", "b"].forEach((k, i) => {
         f.querySelector(`[data-k="${k}"]`)?.setAttribute("scale", String(scales[i]));
       });
+    }
     node("goo").setAttribute("stdDeviation", String(6 + Number(params.liquidity ?? 60) / 12));
   }
 
@@ -196,6 +222,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
   const wantsPointer = () =>
     root.style.getPropertyValue("--atmosphere-over").includes("--pointer-x") ||
     root.style.getPropertyValue("--atmosphere-under").includes("--pointer-x");
+  let glow = false;
   const onMove = (e: PointerEvent) => {
     last = e;
     if (frame) return;
@@ -203,14 +230,15 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       frame = 0;
       if (!last) return;
       const { clientX, clientY } = last;
-      const surface = (last.target as Element | null)?.closest?.(SURFACE) as HTMLElement | null;
+      const surface =
+        materialId === "liquid" ? ((last.target as Element | null)?.closest?.(SURFACE) as HTMLElement | null) : null;
       // Read the box before any write, so the frame holds one layout, not two.
       const r = surface?.getBoundingClientRect();
-      if (wantsPointer()) {
+      if (glow) {
         root.style.setProperty("--pointer-x", `${clientX}px`);
         root.style.setProperty("--pointer-y", `${clientY}px`);
       }
-      if (!surface || !r) return;
+      if (!surface || !r || materialId !== "liquid") return;
       surface.style.setProperty("--mx", `${(((clientX - r.left) / r.width) * 100).toFixed(1)}%`);
       surface.style.setProperty("--my", `${(((clientY - r.top) / r.height) * 100).toFixed(1)}%`);
     });
@@ -433,7 +461,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
           { transform: "scale(0.99, 1.012)", offset: 0.82, easing: sway },
           { transform: "none", opacity: 1, borderRadius: radius },
         ].map((k) => ({ ...k, transformOrigin })),
-        { duration: p.duration * 1.9, fill: "both" },
+        { duration: p.duration * 1.6, fill: "both" },
       ).finished;
     },
 
@@ -535,7 +563,8 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     el.setAttribute("data-reveal-active", kind);
     const start = () => {
       const cs = getComputedStyle(el);
-      const duration = Math.max(120, ms(cs.getPropertyValue("--motion-duration-base"), 240) * 1.15);
+      // A menu opens many times a day: whatever the preset's tempo, a reveal stays short.
+      const duration = Math.min(300, Math.max(120, ms(cs.getPropertyValue("--motion-duration-base"), 240)));
       const ease = cs.getPropertyValue("--motion-ease-enter").trim() || "ease-out";
       const to = rectOf(el);
       const from = trigger ? rectOf(trigger) : { x: to.x + to.w / 2, y: to.y, w: 0, h: 0 };
@@ -558,6 +587,7 @@ export function mountEngine(doc: Document = document): EngineRuntime {
     if (!(n instanceof HTMLElement)) return;
     for (const c of n.matches("[data-enter]") ? [n] : n.querySelectorAll<HTMLElement>("[data-enter]"))
       win.requestAnimationFrame(() => cascade(c));
+    if (materialId === "liquid") win.requestAnimationFrame(() => lensButtons(n));
     const found = n.matches(OVERLAY) ? [n] : [...n.querySelectorAll<HTMLElement>(OVERLAY)];
     for (const el of found) if (OPEN_STATES.has(el.dataset.state ?? "")) play(el, true);
   };
@@ -572,14 +602,35 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       }
     }
   });
-  observer.observe(doc.body, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ["data-state", "data-enter"],
-  });
+  let watching = false;
+  let following = false;
+  /** Observe the page and follow the pointer only while the theme on <html> has a use for it. */
+  function wake() {
+    const watch = reveal !== "none" || materialId === "liquid" || root.hasAttribute("data-animation");
+    if (watch !== watching) {
+      watching = watch;
+      if (watch)
+        observer.observe(doc.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["data-state", "data-enter"],
+        });
+      else observer.disconnect();
+    }
+    glow = wantsPointer();
+    const follow = glow || materialId === "liquid";
+    if (follow !== following) {
+      following = follow;
+      if (follow) doc.addEventListener("pointermove", onMove, { passive: true });
+      else doc.removeEventListener("pointermove", onMove);
+    }
+  }
+  // A theme written on <html> without `update` (the exported CSS, a hand-set attribute).
+  const themeObserver = new MutationObserver(wake);
+  themeObserver.observe(root, { attributes: true, attributeFilter: ["data-animation", "data-shade", "data-backdrop"] });
+  wake();
   doc.addEventListener("animationend", onAnimationEnd, true);
-  doc.addEventListener("pointermove", onMove, { passive: true });
   doc.addEventListener("pointerdown", onDown, { capture: true, passive: true });
 
   return {
@@ -590,12 +641,18 @@ export function mountEngine(doc: Document = document): EngineRuntime {
       if (variant !== params.variant) {
         for (const f of lenses.values()) f.remove();
         lenses.clear();
+        for (const el of doc.querySelectorAll<HTMLElement>("[data-lens]")) el.removeAttribute("data-lens");
       }
       reveal = next;
-      if (material.id === "liquid") tuneLiquid();
+      if (material.id === "liquid") {
+        tuneLiquid();
+        lensButtons(doc);
+      }
+      wake();
     },
     destroy() {
       observer.disconnect();
+      themeObserver.disconnect();
       doc.removeEventListener("pointermove", onMove);
       doc.removeEventListener("pointerdown", onDown, { capture: true });
       doc.removeEventListener("animationend", onAnimationEnd, true);

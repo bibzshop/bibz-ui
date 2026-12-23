@@ -39,6 +39,8 @@ export interface EditorAction {
   icon: IconComponent;
   /** Shown in tooltips, e.g. `Mod-B`. */
   shortcut?: string;
+  /** What one types to get it (`#`, `-`), shown at the end of its row in the slash menu. */
+  markdown?: string;
   /** Extra words the slash menu matches. */
   keywords?: string[];
   /** A heading for menus that group their actions. */
@@ -92,6 +94,7 @@ const heading = (level: 1 | 2 | 3, icon: IconComponent): EditorAction => ({
   description: ["Big section title", "Medium section title", "Small section title"][level - 1],
   icon,
   shortcut: `Mod-Alt-${level}`,
+  markdown: "#".repeat(level),
   keywords: [`h${level}`, "title", "heading"],
   group: "Basic blocks",
   isAvailable: (e) => hasExtension(e, "heading"),
@@ -120,6 +123,7 @@ export const blockActions: EditorAction[] = [
     description: "A simple list",
     icon: List,
     shortcut: "Mod-Shift-8",
+    markdown: "-",
     keywords: ["ul", "bullet", "list"],
     group: "Basic blocks",
     isAvailable: (e) => hasExtension(e, "bulletList"),
@@ -132,6 +136,7 @@ export const blockActions: EditorAction[] = [
     description: "A list with numbers",
     icon: ListOrdered,
     shortcut: "Mod-Shift-7",
+    markdown: "1.",
     keywords: ["ol", "numbered", "ordered"],
     group: "Basic blocks",
     isAvailable: (e) => hasExtension(e, "orderedList"),
@@ -144,6 +149,7 @@ export const blockActions: EditorAction[] = [
     description: "Capture a quotation",
     icon: Quote,
     shortcut: "Mod-Shift-B",
+    markdown: ">",
     keywords: ["blockquote", "citation"],
     group: "Basic blocks",
     isAvailable: (e) => hasExtension(e, "blockquote"),
@@ -156,6 +162,7 @@ export const blockActions: EditorAction[] = [
     description: "Code with a monospace face",
     icon: CodeXml,
     shortcut: "Mod-Alt-C",
+    markdown: "```",
     keywords: ["code", "pre", "snippet"],
     group: "Basic blocks",
     isAvailable: (e) => hasExtension(e, "codeBlock"),
@@ -169,6 +176,7 @@ export const dividerAction: EditorAction = {
   label: "Divider",
   description: "A line between sections",
   icon: Minus,
+  markdown: "---",
   keywords: ["hr", "separator", "rule", "line"],
   group: "Basic blocks",
   isAvailable: (e) => hasExtension(e, "horizontalRule"),
@@ -184,8 +192,13 @@ const align = (value: "left" | "center" | "right" | "justify", label: string, ic
   icon,
   group: "Alignment",
   isAvailable: (e) => e.extensionManager.extensions.some((x) => x.name === "textAlign"),
-  isActive: (e) => e.isActive({ textAlign: value }),
-  run: (e) => e.chain().focus().toggleTextAlign(value).run(),
+  // A block that says nothing is on the left.
+  isActive: (e) =>
+    value === "left"
+      ? !["center", "right", "justify"].some((other) => e.isActive({ textAlign: other }))
+      : e.isActive({ textAlign: value }),
+  run: (e) =>
+    value === "left" ? e.chain().focus().unsetTextAlign().run() : e.chain().focus().toggleTextAlign(value).run(),
 });
 
 export const alignActions: EditorAction[] = [

@@ -23,7 +23,7 @@ export default function ScrollAreaDemo() {
       className="h-72 w-64 rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) surface-raised"
     >
       <div className="p-4">
-        <h4 className="mb-3 text-sm leading-none font-semibold">Releases</h4>
+        <h4 className="mb-3 type-display text-sm leading-none font-heading">Releases</h4>
         {releases.map((release, i) => (
           <div key={release.tag}>
             {i > 0 && <Separator className="my-2" />}
@@ -49,7 +49,7 @@ export const variants = {
       <div className="flex gap-3 p-4 pb-5">
         {frames.map((frame, i) => (
           <figure key={frame} className="shrink-0">
-            <div className="grid h-20 w-32 place-items-center rounded-md bg-muted text-2xl font-semibold text-muted-foreground tabular-nums">
+            <div className="grid h-20 w-32 place-items-center rounded-(--button-radius) border border-line-subtle bg-surface-sunken type-display text-2xl font-heading text-muted-foreground tabular-nums">
               {i + 1}
             </div>
             <figcaption className="pt-2 text-xs text-muted-foreground">{frame}</figcaption>

@@ -9,12 +9,12 @@
  *
  *   <FlowAgentBuilder nodes={graph.nodes} edges={graph.edges} execute={callAgent} onPublish={save} />
  */
-import { type ReactFlowJsonObject, useReactFlow } from "@xyflow/react";
+import { type ReactFlowJsonObject, useNodesStore, useReactFlow } from "@xyflow/react";
 import * as React from "react";
 
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
-import { Bot, Play, Rocket, Square } from "@/registry/core/lib/icons";
+import { Bot, Play, Rocket } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { FlowEditor, FlowEditorCanvas, FlowEditorToolbar } from "@/registry/flow/ui/flow/editor/flow-editor";
 import { useFlowEditor } from "@/registry/flow/ui/flow/editor/flow-editor-context";
@@ -46,7 +46,7 @@ const e = (source: string, target: string, sourceHandle?: string, targetHandle?:
 
 const NODES: FlowKindNodeType[] = [
   n("chat", "trigger", 0, 60, { label: "Chat message", params: { source: "event", event: "chat.message" } }),
-  n("triage", "agent", 320, 10, {
+  n("triage", "agent", 290, 10, {
     label: "Triage agent",
     params: {
       prompt: "Read the message and name the intent: refund, question or other.",
@@ -54,29 +54,29 @@ const NODES: FlowKindNodeType[] = [
       maxSteps: 2,
     },
   }),
-  n("sonnet", "model", 250, 300, { label: "Claude Sonnet", params: { provider: "anthropic", model: "claude-sonnet" } }),
-  n("history", "memory", 460, 300, { label: "Conversation", params: { store: "redis", size: 20 } }),
-  n("intent", "switch", 680, 20, {
+  n("sonnet", "model", 210, 300, { label: "Claude Sonnet", params: { provider: "anthropic", model: "claude-sonnet" } }),
+  n("history", "memory", 420, 300, { label: "Conversation", params: { store: "redis", size: 20 } }),
+  n("intent", "switch", 590, 20, {
     label: "Intent",
     params: { field: "{{ $json.intent }}", cases: ["refund", "question"], fallback: true },
   }),
-  n("refunder", "agent", 1040, -360, {
+  n("refunder", "agent", 900, -330, {
     label: "Refund agent",
     params: { prompt: "Check the order, then refund within policy. Explain the decision.", streaming: true },
   }),
-  n("haiku", "model", 760, -100, { label: "Claude Haiku", params: { provider: "anthropic", model: "claude-haiku" } }),
-  n("lookup", "tool", 980, -100, { label: "Look up order", params: { name: "lookup_order" } }),
-  n("refund", "tool", 1200, -100, { label: "Issue refund", params: { name: "issue_refund" } }),
-  n("signoff", "approval", 1400, -360, {
+  n("haiku", "model", 680, -90, { label: "Claude Haiku", params: { provider: "anthropic", model: "claude-haiku" } }),
+  n("lookup", "tool", 890, -90, { label: "Look up order", params: { name: "lookup_order" } }),
+  n("refund", "tool", 1100, -90, { label: "Issue refund", params: { name: "issue_refund" } }),
+  n("signoff", "approval", 1210, -330, {
     label: "Refund over €100",
     params: { approvers: ["finance@acme.dev"], timeout: "4h" },
   }),
-  n("docs", "http", 1040, 170, {
+  n("docs", "http", 900, 90, {
     label: "Search docs",
     params: { method: "POST", url: "https://search.acme.dev/v1/query", auth: "bearer" },
   }),
-  n("human", "subflow", 1040, 420, { label: "Hand to a human", params: { flow: "open-support-ticket", wait: false } }),
-  n("reply", "output", 1780, 40, { label: "Reply", params: { format: "text" } }),
+  n("human", "subflow", 900, 310, { label: "Hand to a human", params: { flow: "open-support-ticket", wait: false } }),
+  n("reply", "output", 1520, 40, { label: "Reply", params: { format: "text" } }),
 ];
 
 const EDGES: FlowEdgeType[] = [
@@ -111,7 +111,7 @@ function Header({
   const [published, setPublished] = React.useState(false);
   const dirty = history.canUndo;
   return (
-    <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
+    <header className="flex items-center gap-3 border-b border-line bg-surface-base surface-base px-4 py-2.5">
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"
@@ -119,15 +119,15 @@ function Header({
         <Bot />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-sm font-medium type-display">{name}</h2>
-        <p className="truncate text-xs text-muted-foreground">Chat agent · 3 agents · 3 tools</p>
+        <h2 className="type-display truncate text-base">{name}</h2>
+        <p className="truncate text-xs text-muted-foreground">Answers refunds and questions</p>
       </div>
       <Badge variant={published && !dirty ? "default" : "outline"} className="max-sm:hidden">
         {published && !dirty ? "Live" : "Draft"}
       </Badge>
-      <Button variant="outline" size="sm" onClick={run.running ? run.stop : run.start}>
-        {run.running ? <Square /> : <Play />}
-        <span className="max-sm:sr-only">{run.running ? "Stop" : "Test run"}</span>
+      <Button variant="outline" size="sm" disabled={run.running} onClick={run.start}>
+        <Play />
+        <span className="max-sm:sr-only">{run.running ? "Running…" : "Test run"}</span>
       </Button>
       <Button
         size="sm"
@@ -142,6 +142,18 @@ function Header({
       </Button>
     </header>
   );
+}
+
+/** The run is started from the header: the panel shows once there is one to follow. */
+function RunPanel() {
+  const { run } = useFlowEditor();
+  return run.outcome === "idle" ? null : <FlowRunPanel position="bottom-center" />;
+}
+
+/** The settings of what is selected; nothing selected, the canvas has the room. */
+function Inspector() {
+  const selected = useNodesStore((s) => s.nodes.some((node) => node.selected));
+  return selected ? <FlowInspector /> : null;
 }
 
 // ── Block ───────────────────────────────────────────────────────────────────
@@ -167,16 +179,19 @@ export function FlowAgentBuilder({
   return (
     <FlowEditor
       execute={execute}
-      className={cn("h-[clamp(30rem,calc(100dvh-6rem),56rem)] flex-col rounded-(--card-radius) border", className)}
+      className={cn(
+        "h-[clamp(30rem,calc(100dvh-6rem),46rem)] flex-col rounded-(--card-radius) border border-line",
+        className,
+      )}
     >
       <Header name={name} onPublish={onPublish} />
       <div className="flex min-h-0 flex-1">
         <FlowPalette categories={["ai", "trigger", "logic", "action", "human", "io"]} compact className="w-56" />
-        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView minimap={{ className: "max-sm:hidden" }}>
+        <FlowEditorCanvas defaultNodes={nodes} defaultEdges={edges} fitView>
           <FlowEditorToolbar />
-          <FlowRunPanel />
+          <RunPanel />
         </FlowEditorCanvas>
-        <FlowInspector />
+        <Inspector />
       </div>
     </FlowEditor>
   );

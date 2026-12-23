@@ -1,6 +1,6 @@
 // What the body wears: nine things round the neck (under the face) and nine on the back, which show
 // behind the body.
-import { FLOOR, type BodyFrame } from "./frame";
+import { type BodyFrame, FLOOR } from "./frame";
 import { maker, P, type Shape, starPts, TAU, wavePts } from "./shape";
 
 /** Neck wear: `back` is a cape's cloth, behind the body. */

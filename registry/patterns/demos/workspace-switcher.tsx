@@ -4,20 +4,29 @@ import { WorkspaceSwitcher } from "@/registry/patterns/ui/workspace-switcher";
 export const layout = "center";
 
 const WORKSPACES = [
-  { id: "halden", name: "Halden", kind: "team" as const, plan: "Team plan · 8 members" },
-  { id: "halden-labs", name: "Halden Labs", kind: "team" as const, plan: "Business · 23 members" },
+  { id: "halden", name: "Halden", kind: "team" as const, plan: "Team, 8 members" },
+  { id: "halden-labs", name: "Halden Labs", kind: "team" as const, plan: "Business, 23 members" },
   { id: "personal", name: "Camille Durand", kind: "personal" as const },
 ];
 
 export default function WorkspaceSwitcherDemo() {
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Open at first sight, but not in a hidden or inert copy of the demo.
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   const [workspaces, setWorkspaces] = React.useState(WORKSPACES);
   const [active, setActive] = React.useState("halden");
   const [invitations, setInvitations] = React.useState([
     { id: "inv-1", name: "Northfield Studio", from: "Yann Lefèvre", role: "editor" },
   ]);
   return (
-    <div className="w-72 rounded-(--card-radius) border border-line bg-sidebar p-2">
+    <div ref={stage} className="h-[400px] w-76 rounded-(--card-radius) border border-line bg-sidebar p-2 text-left">
       <WorkspaceSwitcher
+        open={open}
+        onOpenChange={setOpen}
+        modal={false}
         workspaces={workspaces}
         value={active}
         onValueChange={setActive}
@@ -26,7 +35,7 @@ export default function WorkspaceSwitcherDemo() {
           const inv = invitations.find((i) => i.id === id);
           setInvitations((all) => all.filter((i) => i.id !== id));
           if (accept && inv) {
-            setWorkspaces((all) => [...all, { id, name: inv.name, kind: "team", plan: "Team plan · 5 members" }]);
+            setWorkspaces((all) => [...all, { id, name: inv.name, kind: "team", plan: "Team, 5 members" }]);
             setActive(id);
           }
         }}
@@ -34,7 +43,7 @@ export default function WorkspaceSwitcherDemo() {
           await new Promise((r) => setTimeout(r, 500));
           if (workspaces.some((w) => w.name.toLowerCase() === name.toLowerCase())) return "That name is taken.";
           const id = name.toLowerCase().replace(/\W+/g, "-");
-          setWorkspaces((all) => [...all, { id, name, kind: "team", plan: "Free · 1 member" }]);
+          setWorkspaces((all) => [...all, { id, name, kind: "team", plan: "Free, 1 member" }]);
           setActive(id);
         }}
       />
@@ -68,5 +77,6 @@ export const props = [
     description: "The create dialog; return an error message to keep it open. Hidden when absent.",
   },
   { name: "trigger", type: '"row" | "compact" | ReactElement', default: '"row"' },
+  { name: "modal", type: "boolean", default: "true", description: "`false` leaves the page usable behind the menu." },
   { name: "labels", type: "Partial<WorkspaceSwitcherLabels>" },
 ];

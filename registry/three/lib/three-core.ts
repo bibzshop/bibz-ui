@@ -8,6 +8,7 @@
  */
 import { PMREMGenerator, type Texture, type WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { watchTheme } from "@/registry/fx/lib/fx-core/liveness";
 
 let webgl: boolean | undefined;
 
@@ -39,6 +40,8 @@ export interface SceneTheme {
   measure: string;
   /** Selection and highlight. */
   accent: string;
+  /** What a part casts on the ground. */
+  shade: string;
 }
 
 export const FALLBACK_SCENE_THEME: SceneTheme = {
@@ -50,10 +53,8 @@ export const FALLBACK_SCENE_THEME: SceneTheme = {
   frame: "rgb(161,161,170)",
   measure: "rgb(113,113,122)",
   accent: "rgb(37,99,235)",
+  shade: "rgb(24,24,27)",
 };
-
-/** What the theme engine writes on <html> (or a preview tile) when the look changes. */
-const THEME_ATTRIBUTES = ["class", "style", "data-theme", "data-skin", "data-palette"];
 
 const cache = new Map<string, [number, number, number, number]>();
 let pixel: CanvasRenderingContext2D | null | undefined;
@@ -131,23 +132,19 @@ export function readSceneTheme(host: HTMLElement): SceneTheme {
       frame: "var(--line-strong)",
       measure: "var(--text-muted)",
       accent: "var(--primary)",
+      shade: "var(--shade)",
     },
     "var(--surface-sunken)",
   );
 }
 
-/** Calls `onChange` when the mode, style or palette changes on <html> or on an ancestor of `host`. */
+/** Calls `onChange` when the theme `host` wears changes: <html>'s, or a `ThemeScope`'s around it. */
 export function watchSceneTheme(host: HTMLElement, onChange: () => void): () => void {
-  const root = host.ownerDocument.documentElement;
-  const page = new MutationObserver(onChange);
-  page.observe(root, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
-  const tiles = new MutationObserver(onChange);
-  tiles.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-skin", "data-palette"] });
-  return () => {
-    page.disconnect();
-    tiles.disconnect();
-  };
+  return watchTheme(onChange, host);
 }
+
+/** The studio is built Y up; the 3D items are Z up. For `scene.environmentRotation`. */
+export const STUDIO_ROTATION = [Math.PI / 2, 0, 0] as const;
 
 /** A soft studio light for physical materials, prefiltered once per renderer. Dispose the texture when done. */
 export function createStudioEnvironment(renderer: WebGLRenderer): Texture {

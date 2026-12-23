@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "clay",
   "texture": 1,
+  "nerves": "soft",
   "icons": {
     "set": "phosphor",
     "stroke": "bold",
@@ -31,7 +32,7 @@
       "page": "#f4e4d8",
       "surface": "#f8ece3",
       "text": "#3a2a22",
-      "accent": "#cf4f27",
+      "accent": "#bf431d",
       "accentText": "#fff6ee"
     },
     "dark": {

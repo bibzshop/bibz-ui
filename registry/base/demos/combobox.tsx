@@ -96,6 +96,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "options", type: "{ value, label, disabled? }[]" },
   { name: "value / defaultValue / onValueChange", type: "string | null", description: "null when nothing is chosen." },
   { name: "label", type: "string", description: "Accessible name when no visible label points at the field." },

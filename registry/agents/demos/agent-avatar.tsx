@@ -63,7 +63,7 @@ export const variants = {
   ),
   "State changes": Cycling,
   "Paint styles": () => (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       {(["dots", "dither", "pixel", "morph", "lowpoly", "crt"] as const).map((render) => (
         <AgentAvatar key={render} name={render} look={REVIEWER} size="xl" render={render} animate="never" />
       ))}

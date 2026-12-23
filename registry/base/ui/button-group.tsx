@@ -8,7 +8,7 @@ import { Slot } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch has-[>[data-slot=button-group]]:gap-2 [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "flex w-fit items-stretch [--motion-press-scale:1] has-[>[data-slot=button-group]]:gap-2 [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-(--field-radius) [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
@@ -55,7 +55,7 @@ function ButtonGroupText({
     <Comp
       data-slot="button-group-text"
       className={cn(
-        "flex items-center gap-2 rounded-md border bg-muted px-4 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-2 rounded-(--button-radius) border border-input bg-muted px-3 text-sm text-muted-foreground shadow-(--button-shadow) [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -72,7 +72,12 @@ function ButtonGroupSeparator({
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
-      className={cn("relative m-0! self-stretch bg-input data-[orientation=vertical]:h-auto", className)}
+      className={cn(
+        "relative m-0! self-stretch bg-input data-[orientation=vertical]:h-auto",
+        // Between two filled buttons, a seam of the label's colour, not a grey line.
+        "[[data-variant=default]+&]:bg-[color-mix(in_oklab,var(--primary),var(--primary-foreground)_26%)] [[data-variant=destructive]+&]:bg-[color-mix(in_oklab,var(--fill-destructive),var(--destructive-foreground)_26%)] [[data-variant=inverse]+&]:bg-[color-mix(in_oklab,var(--surface-inverse),var(--text-inverse)_26%)]",
+        className,
+      )}
       {...props}
     />
   );

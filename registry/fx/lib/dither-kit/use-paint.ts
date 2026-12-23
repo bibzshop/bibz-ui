@@ -11,7 +11,7 @@ export function usePaint(
   paint: (canvas: HTMLCanvasElement, colors: PaintColors) => void,
   deps: readonly unknown[],
 ): void {
-  const tick = useThemeTick();
+  const tick = useThemeTick(ref);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `deps` is the caller's list.
   useEffect(() => {
     const canvas = ref.current;

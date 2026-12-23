@@ -47,8 +47,6 @@ const MODELS = [
   { id: "sonnet-5.5", name: "Sonnet 5.5" },
 ];
 
-export const layout = "padded";
-
 export default function AgentLauncherDemo() {
   const [last, setLast] = React.useState<AgentLaunch | null>(null);
   return (

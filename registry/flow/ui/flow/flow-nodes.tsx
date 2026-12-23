@@ -136,7 +136,7 @@ function FlowAnnotationNode({
   ...props
 }: FlowAnnotationNodeProps) {
   const head = kicker ? (
-    <div className="mb-1 flex items-center gap-1.5 font-mono text-[0.6875rem] font-medium tracking-wide text-primary uppercase">
+    <div className="mb-1 flex items-center gap-1.5 font-mono text-2xs font-medium tracking-wide text-(--primary-ink) uppercase">
       <span aria-hidden className="size-1.5 rounded-full bg-primary" />
       {kicker}
     </div>
@@ -250,11 +250,11 @@ function FlowGroupNode({
             {icon}
           </span>
         ) : null}
-        <span className="flex-1 truncate text-[0.6875rem] font-medium tracking-wide text-muted-foreground uppercase select-none type-display">
+        <span className="flex-1 truncate text-2xs tracking-wide text-muted-foreground uppercase select-none type-display">
           {label}
         </span>
         {badge !== undefined ? (
-          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-[0.625rem] text-muted-foreground">
+          <span className="rounded-(--badge-radius) bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
             {badge}
           </span>
         ) : null}
@@ -340,9 +340,7 @@ function FlowDataNode({
                 <FlowHandle id={`${field.id}-in`} type="target" position={Position.Left} {...port} />
               ) : null}
               <span className="truncate font-medium text-foreground select-none">{field.label}</span>
-              {field.type ? (
-                <span className="font-mono text-[0.6875rem] text-muted-foreground">{field.type}</span>
-              ) : null}
+              {field.type ? <span className="font-mono text-2xs text-muted-foreground">{field.type}</span> : null}
               {dir === "both" ? (
                 <FlowHandle id={`${field.id}-out`} type="source" position={Position.Right} {...port} />
               ) : null}

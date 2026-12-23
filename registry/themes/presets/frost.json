@@ -28,7 +28,10 @@
     "backdrop": "aurora",
     "colors": ["#5ad1ff", "#d9602d", "#7c5cff"],
     "targets": {
-      "blocks": { "texture": "noise", "amount": 0.2 }
+      "blocks": {
+        "texture": "noise",
+        "amount": 0.1
+      }
     },
     "glow": 0.4
   }

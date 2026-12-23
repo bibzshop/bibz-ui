@@ -29,7 +29,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { cn } from "@/registry/core/lib/utils";
-import { createStudioEnvironment, hasWebGL2 } from "@/registry/three/lib/three-core";
+import { createStudioEnvironment, hasWebGL2, STUDIO_ROTATION } from "@/registry/three/lib/three-core";
 import {
   applyPrintMaterial,
   createPrintMaterial,
@@ -131,10 +131,13 @@ function makeStage(): Stage {
   const scene = new Scene();
   const env = createStudioEnvironment(renderer);
   scene.environment = env;
-  scene.environmentIntensity = 0.8;
-  scene.add(new HemisphereLight("#ffffff", "#8a8a8a", 0.5));
-  const key = new DirectionalLight("#ffffff", 1.2);
-  key.position.set(-3, -6, 8);
+  scene.environmentIntensity = 0.5;
+  scene.environmentRotation.set(...STUDIO_ROTATION);
+  const sky = new HemisphereLight("#ffffff", "#77777c", 0.4);
+  sky.position.set(0, 0, 1);
+  scene.add(sky);
+  const key = new DirectionalLight("#ffffff", 1.5);
+  key.position.set(-5, -6, 8);
   scene.add(key);
   // A rim from behind: a black or white filament keeps its outline on any page.
   const rim = new DirectionalLight("#ffffff", 1.6);
@@ -164,9 +167,13 @@ function draw(options: RenderSwatchOptions): Promise<string> {
   const material = mesh.material as ReturnType<typeof createPrintMaterial>;
   applyPrintMaterial(material, options.material);
   // Nothing stands behind a swatch to refract: let the page show through instead.
-  if (options.material?.finish === "translucent") {
+  // Lit from inside, as light through the filament would do.
+  const clear = options.material?.finish === "translucent";
+  material.emissive.copy(material.color).multiplyScalar(clear ? 0.35 : 0);
+  if (clear) {
+    material.transmission = 0;
     material.transparent = true;
-    material.opacity = Math.min(material.opacity, 0.62);
+    material.opacity = Math.min(material.opacity, 0.7);
     material.needsUpdate = true;
   }
   renderer.render(scene, camera);

@@ -1,7 +1,7 @@
 /**
  * The semantic roles a style may set — mirrored from `roles.css`, which holds
  * their default values and the aliases that map the shadcn/component tokens
- * onto them. `appearance.spec.ts` keeps the two in step and checks that no style
+ * onto them. `scripts/style-check.mjs` checks that no style
  * declares anything outside {@link THEME_ROLES} ∪ {@link STYLE_COMPONENT_TOKENS}.
  */
 
@@ -11,7 +11,7 @@ export type Elevation = (typeof ELEVATIONS)[number];
 
 /**
  * How a style moves — defaults in `roles.motion.css`, read by the Tailwind
- * motion utilities in globals.css and, parsed, by `theme/motion.ts`.
+ * motion utilities in bibz.css and, parsed, by `lib/motion.ts`.
  */
 export const MOTION_ROLES = [
   "--motion-duration-instant",
@@ -32,6 +32,128 @@ export const MOTION_ROLES = [
   "--motion-stagger",
 ] as const;
 export type MotionRole = (typeof MOTION_ROLES)[number];
+
+/**
+ * How the small parts are built — defaults in `roles.form.css`, which says what each
+ * one is. Read by the controls (button, tray, slider, switch, checkbox, progress,
+ * badge) and by the charts.
+ */
+export const FORM_ROLES = [
+  "--button-px",
+  "--button-weight",
+  "--button-tracking",
+  "--button-case",
+  "--button-sheen",
+  "--button-line",
+  "--button-press-x",
+  "--button-press-y",
+
+  "--tray-fill",
+  "--tray-line",
+  "--tray-shadow",
+  "--tray-radius",
+  "--tray-pad",
+  "--tray-gap",
+  "--mark-fill",
+  "--mark-sheen",
+  "--mark-line",
+  "--mark-shadow",
+  "--mark-radius",
+  "--mark-text",
+  "--underline-size",
+  "--underline-radius",
+  "--underline-fill",
+
+  "--slider-track",
+  "--slider-track-radius",
+  "--slider-track-fill",
+  "--slider-track-line",
+  "--slider-track-line-width",
+  "--slider-track-shadow",
+  "--slider-range-fill",
+  "--slider-range-sheen",
+  "--slider-gap",
+  "--slider-thumb-w",
+  "--slider-thumb-h",
+  "--slider-thumb-radius",
+  "--slider-thumb-fill",
+  "--slider-thumb-sheen",
+  "--slider-thumb-line",
+  "--slider-thumb-line-width",
+  "--slider-thumb-shadow",
+  "--slider-thumb-press",
+
+  "--switch-w",
+  "--switch-h",
+  "--switch-pad",
+  "--switch-radius",
+  "--switch-line",
+  "--switch-line-width",
+  "--switch-fill",
+  "--switch-fill-on",
+  "--switch-sheen",
+  "--switch-shadow",
+  "--switch-thumb-w",
+  "--switch-thumb-h",
+  "--switch-thumb-radius",
+  "--switch-thumb-fill",
+  "--switch-thumb-fill-on",
+  "--switch-thumb-shadow",
+  "--switch-thumb-off",
+  "--switch-thumb-stretch",
+
+  "--check-size",
+  "--check-radius",
+  "--check-line-width",
+  "--check-line",
+  "--check-fill",
+  "--check-shadow",
+  "--check-stroke",
+
+  "--progress-size",
+  "--progress-radius",
+  "--progress-line",
+  "--progress-line-width",
+  "--progress-shadow",
+  "--progress-sheen",
+  "--progress-mask",
+
+  "--badge-weight",
+  "--badge-tracking",
+  "--badge-case",
+  "--badge-line",
+
+  "--chart-line-width",
+  "--chart-line-cap",
+  "--chart-curve",
+  "--chart-wash",
+  "--chart-glow",
+  "--chart-grid",
+  "--chart-bar-radius",
+  "--chart-bar-line",
+] as const;
+export type FormRole = (typeof FORM_ROLES)[number];
+
+/** How the parts work together — set by a personality (`nerves.css`), not by a style. */
+export const NERVE_ROLES = [
+  "--nerve-lead",
+  "--nerve-trail",
+  "--nerve-ease-lead",
+  "--nerve-ease-trail",
+  "--nerve-squash",
+  "--nerve-dip",
+  "--nerve-squash-time",
+  "--nerve-press",
+  "--nerve-release",
+  "--nerve-ease-release",
+  "--nerve-press-light",
+  "--nerve-push",
+  "--nerve-pop-scale",
+  "--nerve-pop-y",
+  "--nerve-pop",
+  "--nerve-pop-out",
+  "--nerve-ease-pop",
+] as const;
 
 /**
  * The places an effect can be painted, named by WHERE they are rather than by
@@ -73,6 +195,21 @@ export const EFFECT_ROLES = [
   ...EFFECT_SLOTS.flatMap((slot) => [`--fx-${slot}`, `--fx-${slot}-gain`]),
 ];
 
+/**
+ * The accent and the status colours as TEXT (`text-primary`, `text-success`…). Derived in
+ * `roles.css` from the fill, clamped between a floor and a ceiling lightness; a style whose
+ * surfaces are unusual moves the clamp, and sets an ink itself only for a one-ink look.
+ */
+export const INK_ROLES = [
+  "--ink-floor",
+  "--ink-ceiling",
+  "--primary-ink",
+  "--destructive-ink",
+  "--success-ink",
+  "--warning-ink",
+  "--info-ink",
+] as const;
+
 export const THEME_ROLES = [
   "--surface-page",
   ...ELEVATIONS.map((level) => `--surface-${level}`),
@@ -81,6 +218,8 @@ export const THEME_ROLES = [
     `--surface-${level}-sheen`,
     `--surface-${level}-backdrop`,
   ]),
+  "--shade",
+  "--accent-seed",
   "--page-backdrop",
   "--page-backdrop-size",
   "--scrim",
@@ -90,6 +229,7 @@ export const THEME_ROLES = [
   "--text",
   "--text-muted",
   "--text-subtle",
+  ...INK_ROLES,
 
   "--line-subtle",
   "--line",
@@ -102,6 +242,7 @@ export const THEME_ROLES = [
   "--fill-hover-text",
   "--fill-selected",
   "--fill-selected-text",
+  "--fill-selected-muted",
   "--fill-thumb",
   "--field-fill",
   "--control-fill-outline",
@@ -131,6 +272,7 @@ export const THEME_ROLES = [
   "--type-case-display",
   "--type-weight-display",
 
+  ...FORM_ROLES,
   ...MOTION_ROLES,
   ...EFFECT_ROLES,
 ] as const;
@@ -187,7 +329,9 @@ export const ALIAS_TOKENS = [
   "--border",
   "--input",
   "--sidebar",
+  "--sidebar-foreground",
   "--sidebar-accent",
+  "--sidebar-accent-foreground",
   "--sidebar-border",
   "--font-sans",
   "--font-serif",

@@ -7,6 +7,8 @@ import type { GridEnumOption } from "../types";
 
 interface EnumTypeProps {
   value: unknown;
+  /** The column's name: what the menu is called. */
+  label: string;
   isEditing: boolean;
   onChange: (val: string) => void;
   options?: readonly GridEnumOption[] | undefined;
@@ -25,7 +27,7 @@ function Dot({ opt }: { opt?: GridEnumOption | undefined }) {
   return <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", gridColorDot(opt?.color ?? "grey"))} />;
 }
 
-export function EnumType({ value, isEditing, onChange, options, onCancel }: EnumTypeProps) {
+export function EnumType({ value, label: name, isEditing, onChange, options, onCancel }: EnumTypeProps) {
   const [selectOpen, setSelectOpen] = React.useState(true);
 
   const raw =
@@ -46,7 +48,10 @@ export function EnumType({ value, isEditing, onChange, options, onCancel }: Enum
           }}
           onValueChange={onChange}
         >
-          <SelectTrigger className="h-auto p-0 border-none bg-transparent shadow-none focus:ring-0 focus-visible:ring-0 hover:bg-transparent inline-flex items-center gap-1 w-auto">
+          <SelectTrigger
+            aria-label={name}
+            className="h-auto p-0 border-none bg-transparent shadow-none focus:ring-0 focus-visible:ring-0 hover:bg-transparent inline-flex items-center gap-1 w-auto"
+          >
             <Badge variant="outline" className={badgeClass(opt, "cursor-pointer")}>
               <Dot opt={opt} />
               {label}

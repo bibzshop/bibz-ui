@@ -8,9 +8,27 @@ export const layout = "padded";
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
+/** Two shapes from the library, and room for the next. */
+const SCENE = {
+  skeleton: [
+    {
+      type: "rectangle" as const,
+      id: "form",
+      x: 10,
+      y: 0,
+      width: 170,
+      height: 80,
+      roundness: { type: 3 as const },
+      label: { text: "Sign up" },
+    },
+    { type: "diamond" as const, id: "check", x: 0, y: 170, width: 190, height: 128, label: { text: "Invited?" } },
+    { type: "arrow" as const, x: 95, y: 80, width: 0, height: 90, start: { id: "form" }, end: { id: "check" } },
+  ],
+};
+
 export default function WhiteboardLibraryDemo() {
   return (
-    <Whiteboard assetPath={ASSETS} className="h-[520px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[520px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="right">
         <WhiteboardLibrary />
@@ -24,7 +42,7 @@ const UI_KIT: WhiteboardLibraryEntry[] = [
     id: "button",
     name: "Button",
     skeleton: [
-      { type: "rectangle", x: 0, y: 0, width: 140, height: 44, roundness: { type: 3 }, label: { text: "Button" } },
+      { type: "rectangle", x: 0, y: 0, width: 140, height: 44, roundness: { type: 3 }, label: { text: "Save" } },
     ],
   },
   {
@@ -32,7 +50,7 @@ const UI_KIT: WhiteboardLibraryEntry[] = [
     name: "Input",
     skeleton: [
       { type: "rectangle", x: 0, y: 0, width: 240, height: 44 },
-      { type: "text", x: 12, y: 12, text: "Placeholder", fontSize: 16, strokeColor: "#868e96" },
+      { type: "text", x: 12, y: 12, text: "name@company.com", fontSize: 16, strokeColor: "#868e96" },
     ],
   },
   {

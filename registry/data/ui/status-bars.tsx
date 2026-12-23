@@ -2,9 +2,9 @@
 /**
  * StatusBars — 90-day (or N-day) service uptime monitor with vertical daily
  * status hairlines that rise on first view, a header that becomes the readout
- * of the hovered day (date, status, uptime rolling in NumberRoll), flat, dot
- * or dither bars (`mode`, following the active effect), an expandable incident log (`StatusBarsIncidents`), and multi-service stack
- * (`StatusBarsGroup`).
+ * of the hovered day (date, status, uptime rolling in NumberRoll), bars drawn in the
+ * page's render (or in `mode`), an expandable incident log (`StatusBarsIncidents`), and a
+ * multi-service stack (`StatusBarsGroup`).
  *
  *   <StatusBarsGroup title="Core platform">
  *     <StatusBars name="API Gateway" days={days} />
@@ -16,15 +16,14 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Clock,
   MinusCircle,
   Wrench,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
-import { effectFill, type FillMode, resolveFillMode } from "@/registry/data/lib/effect-fill";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import { columnMask, type FillMode, useFillMode } from "@/registry/data/lib/effect-fill";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export type ServiceStatus = "operational" | "degraded" | "outage" | "maintenance" | "no-data";
@@ -90,7 +89,7 @@ const STATUS_META: Record<
     color: "var(--color-warning)",
     barClass: "bg-warning",
     dotClass: "bg-warning",
-    textClass: "text-warning-ink dark:text-warning",
+    textClass: "text-warning",
     defaultUptime: 99.1,
     severity: 2,
   },
@@ -116,8 +115,7 @@ const STATUS_META: Record<
 
 function StatusIcon({ status, className }: { status: ServiceStatus; className?: string }) {
   if (status === "operational") return <CheckCircle2 className={cn("size-3.5 text-success", className)} />;
-  if (status === "degraded")
-    return <AlertTriangle className={cn("size-3.5 text-warning-ink dark:text-warning", className)} />;
+  if (status === "degraded") return <AlertTriangle className={cn("size-3.5 text-warning", className)} />;
   if (status === "outage") return <AlertCircle className={cn("size-3.5 text-destructive", className)} />;
   if (status === "maintenance") return <Wrench className={cn("size-3.5 text-info", className)} />;
   return <MinusCircle className={cn("size-3.5 text-muted-foreground", className)} />;
@@ -132,7 +130,8 @@ function formatDayDate(date: string, locale: string): string {
   );
 }
 
-function computeSla(days: readonly StatusDay[]): number {
+/** `null` when no day was measured: an unknown uptime is not 100 %. */
+function computeSla(days: readonly StatusDay[]): number | null {
   let sum = 0;
   let count = 0;
   for (const day of days) {
@@ -142,7 +141,7 @@ function computeSla(days: readonly StatusDay[]): number {
       count += 1;
     }
   }
-  return count > 0 ? sum / count : 100;
+  return count > 0 ? sum / count : null;
 }
 
 /* ── StatusBarsIncidents ───────────────────────────────────────────────── */
@@ -192,13 +191,13 @@ function StatusBarsIncidents({
         className="flex w-full items-center justify-between gap-2 rounded-xs py-0.5 text-left text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="inline-flex items-center gap-1.5 font-medium">
-          {isOpen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+          <ChevronRight className={cn("size-3.5 transition-transform duration-fast", isOpen && "rotate-90")} />
           {title}
-          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-[10px] text-foreground tabular-nums">
+          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-2xs text-foreground tabular-nums">
             {incidents.length}
           </span>
         </span>
-        <span className="text-[11px]">{isOpen ? "Hide details" : "Inspect"}</span>
+        <span className="text-2xs">{isOpen ? "Hide details" : "Inspect"}</span>
       </button>
 
       {isOpen && (
@@ -209,15 +208,15 @@ function StatusBarsIncidents({
               <li
                 key={inc.id}
                 style={{ animationDelay: `${Math.min(i, 6) * 45}ms`, animationFillMode: "backwards" }}
-                className="flex animate-enter flex-col gap-1 rounded-(--radius) bg-surface-sunken surface-sunken px-3 py-2 text-xs shadow-[0_0_0_1px_var(--color-line-subtle)]"
+                className="flex animate-enter flex-col gap-1 rounded-(--shape-md) bg-surface-sunken surface-sunken px-3 py-2 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <span className={cn("size-1.5 shrink-0 rounded-full", meta.dotClass)} />
                     <span className="font-medium text-foreground">{inc.title}</span>
-                    <span className={cn("text-[11px] font-medium", meta.textClass)}>{meta.label}</span>
+                    <span className={cn("text-2xs font-medium", meta.textClass)}>{meta.label}</span>
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="flex items-center gap-2 font-mono text-2xs text-muted-foreground tabular-nums">
                     {inc.duration && (
                       <span className="inline-flex items-center gap-1">
                         <Clock className="size-3" />
@@ -227,7 +226,7 @@ function StatusBarsIncidents({
                     <span>{inc.startedAt}</span>
                   </div>
                 </div>
-                {inc.summary && <p className="text-[11px] leading-relaxed text-muted-foreground">{inc.summary}</p>}
+                {inc.summary && <p className="text-2xs leading-relaxed text-muted-foreground">{inc.summary}</p>}
               </li>
             );
           })}
@@ -250,7 +249,7 @@ export interface StatusBarsProps extends Omit<React.ComponentProps<"div">, "chil
   currentStatus?: ServiceStatus;
   /** Explicit SLA percentage override. Defaults to the computed mean uptime. */
   sla?: number;
-  /** Bar fill: flat, dot matrix or dither screen. Follows the active effect when omitted. */
+  /** Bar fill: flat, or a render's marks. Default: the page's render. */
   mode?: FillMode;
   /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
   effect?: EffectProp;
@@ -272,6 +271,70 @@ export interface StatusBarsProps extends Omit<React.ComponentProps<"div">, "chil
 }
 
 const StatusBarsGroupContext = React.createContext(false);
+
+interface DayBarHandlers {
+  register: (index: number, el: HTMLButtonElement | null) => void;
+  activate: (index: number | null) => void;
+  keyDown: (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => void;
+  select: (index: number) => void;
+}
+
+/** One day. Memoised: pointing at a day renders two bars, the others step back in CSS. */
+const DayBar = React.memo(function DayBar({
+  day,
+  index,
+  locale,
+  active,
+  tabbable,
+  revealed,
+  delay,
+  clickable,
+  handlers,
+}: {
+  day: StatusDay;
+  index: number;
+  locale: string;
+  active: boolean;
+  tabbable: boolean;
+  revealed: boolean;
+  delay: number;
+  clickable: boolean;
+  handlers: DayBarHandlers;
+}) {
+  const meta = STATUS_META[day.status];
+  const uptime = day.uptime ?? meta.defaultUptime;
+  return (
+    <button
+      ref={(el) => handlers.register(index, el)}
+      type="button"
+      tabIndex={tabbable ? 0 : -1}
+      aria-label={`${formatDayDate(day.date, locale)}: ${meta.label}${uptime !== null ? `, ${uptime.toFixed(2)}% uptime` : ""}`}
+      data-slot="status-bars-bar"
+      data-status={day.status}
+      data-active={active ? "true" : undefined}
+      className={cn(
+        "h-full min-w-px flex-1 origin-bottom rounded-[min(var(--chart-bar-radius),2px)] outline-none transition-[transform,opacity] ease-enter motion-reduced:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card",
+        delay > 0 ? "duration-slow" : "duration-fast",
+        !revealed && "scale-y-0",
+        active ? "scale-y-[1.14]" : "group-data-scrub/track:opacity-45",
+        clickable && "cursor-pointer",
+      )}
+      style={{ transitionDelay: `${delay}ms` }}
+      onPointerEnter={() => handlers.activate(index)}
+      onFocus={() => handlers.activate(index)}
+      onBlur={() => handlers.activate(null)}
+      onKeyDown={(e) => handlers.keyDown(e, index)}
+      onClick={() => handlers.select(index)}
+    >
+      {/* The marks are cut in here, so the focus ring around the bar stays whole. */}
+      <span
+        aria-hidden
+        className={cn("block size-full rounded-[inherit]", meta.barClass)}
+        style={{ mask: "var(--bar-mask)" }}
+      />
+    </button>
+  );
+});
 
 function StatusBars({
   name,
@@ -295,7 +358,7 @@ function StatusBars({
   const inGroup = React.useContext(StatusBarsGroupContext);
   const isBare = bare ?? inGroup;
 
-  const mode = resolveFillMode(modeProp, useActiveEffect(effect));
+  const mode = useFillMode(modeProp, effect);
   const { reduced } = useMotionPreset();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const barRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -316,7 +379,7 @@ function StatusBars({
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         setRevealed(true);
-        timer = setTimeout(() => setSettled(true), 1400);
+        timer = setTimeout(() => setSettled(true), 800);
         observer.disconnect();
       },
       { threshold: 0.2 },
@@ -371,6 +434,22 @@ function StatusBars({
     }
   };
 
+  const live = React.useRef({ handleBarKeyDown, onSelectDay, days });
+  React.useLayoutEffect(() => {
+    live.current = { handleBarKeyDown, onSelectDay, days };
+  });
+  const [handlers] = React.useState<DayBarHandlers>(() => ({
+    register: (index, el) => {
+      barRefs.current[index] = el;
+    },
+    activate: setActiveIndex,
+    keyDown: (e, index) => live.current.handleBarKeyDown(e, index),
+    select: (index) => {
+      const day = live.current.days[index];
+      if (day) live.current.onSelectDay?.(day);
+    },
+  }));
+
   const activeDay = activeIndex !== null ? (days[activeIndex] ?? null) : null;
   const shownStatus: ServiceStatus = activeDay?.status ?? resolvedStatus;
   const shownMeta = STATUS_META[shownStatus];
@@ -397,7 +476,7 @@ function StatusBars({
       className={cn(
         "@container flex w-full flex-col gap-3",
         !isBare &&
-          "rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+          "rounded-(--card-radius) border bg-card p-4 text-card-foreground shadow-(--card-shadow) @md:p-5 surface-card",
         className,
       )}
       {...props}
@@ -411,14 +490,14 @@ function StatusBars({
                 {activeDay ? formatDayDate(activeDay.date, locale) : name}
               </span>
             </div>
-            <span className="min-h-4 truncate text-[11.5px] text-muted-foreground">
+            <span className="min-h-4 truncate text-xs text-muted-foreground">
               {activeDay ? dayNote || shownMeta.label : description}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
             <span
               className={cn(
-                "hidden rounded-full px-2 py-0.5 text-[11.5px] font-medium @xs:inline-flex",
+                "hidden rounded-full px-2 py-0.5 text-xs font-medium @xs:inline-flex",
                 shownStatus === "operational" && "bg-success/10",
                 shownStatus === "maintenance" && "bg-info/10",
                 shownStatus === "degraded" && "bg-warning/10",
@@ -433,10 +512,11 @@ function StatusBars({
               {shownUptime !== null ? (
                 <NumberRoll
                   value={shownUptime}
+                  locale={locale}
                   format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
                   suffix="%"
                   from={0}
-                  duration={650}
+                  duration={420}
                 />
               ) : (
                 "—"
@@ -446,62 +526,47 @@ function StatusBars({
         </div>
       )}
 
-      <div className="@container relative touch-pan-y" onMouseLeave={() => setActiveIndex(null)}>
+      <div className="@container relative touch-pan-y" onPointerLeave={() => setActiveIndex(null)}>
         <div
           role="group"
           aria-label={`${name} uptime history (${days.length} days)`}
           data-slot="status-bars-track"
-          className="flex w-full items-stretch gap-px @[26rem]:gap-[2px]"
-          style={{ height: barHeight }}
+          data-scrub={activeIndex !== null || undefined}
+          className="group/track flex w-full items-stretch gap-px @[26rem]:gap-[2px]"
+          style={{ height: barHeight, "--bar-mask": columnMask(mode, days.length > 45) } as React.CSSProperties}
         >
-          {days.map((day, idx) => {
-            const meta = STATUS_META[day.status];
-            const isActive = activeIndex === idx;
-            const uptimeVal = day.uptime ?? meta.defaultUptime;
-            const isRoving = activeIndex === null ? idx === days.length - 1 : activeIndex === idx;
-            const fill =
-              mode === "default" ? undefined : effectFill(meta.color, mode, day.status === "no-data" ? 0.3 : 1);
-
-            return (
-              <button
-                key={`${day.date}-${idx}`}
-                ref={(el) => {
-                  barRefs.current[idx] = el;
-                }}
-                type="button"
-                tabIndex={isRoving ? 0 : -1}
-                aria-label={`${formatDayDate(day.date, locale)}: ${meta.label}${uptimeVal !== null ? `, ${uptimeVal.toFixed(2)}% uptime` : ""}`}
-                data-slot="status-bars-bar"
-                data-status={day.status}
-                data-active={isActive ? "true" : undefined}
-                className={cn(
-                  "h-full min-w-px flex-1 origin-bottom rounded-[2px] outline-none transition-[transform,opacity] duration-slow ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface-raised",
-                  mode === "default" && meta.barClass,
-                  !revealed && "scale-y-0",
-                  revealed && activeIndex !== null && !isActive && "opacity-45",
-                  revealed && isActive && "scale-y-[1.18]",
-                  onSelectDay && "cursor-pointer",
-                )}
-                style={{ ...fill, transitionDelay: settled || reduced ? "0ms" : `${idx * 9}ms` }}
-                onMouseEnter={() => activateBar(idx)}
-                onFocus={() => activateBar(idx)}
-                onBlur={() => setActiveIndex(null)}
-                onKeyDown={(e) => handleBarKeyDown(e, idx)}
-                onClick={() => onSelectDay?.(day)}
-              />
-            );
-          })}
+          {days.length === 0 && (
+            <span className="grid flex-1 place-items-center rounded-(--shape-sm) border border-dashed border-line text-2xs text-muted-foreground">
+              No day recorded yet
+            </span>
+          )}
+          {days.map((day, idx) => (
+            <DayBar
+              key={`${day.date}-${idx}`}
+              day={day}
+              index={idx}
+              locale={locale}
+              active={activeIndex === idx}
+              tabbable={activeIndex === null ? idx === days.length - 1 : activeIndex === idx}
+              revealed={revealed}
+              delay={settled || reduced ? 0 : idx * 3}
+              clickable={!!onSelectDay}
+              handlers={handlers}
+            />
+          ))}
         </div>
       </div>
 
-      {showFooter && (
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+      {showFooter && days.length > 0 && (
+        <div className="flex items-center gap-3 text-2xs text-muted-foreground">
           <span className="shrink-0">{days.length} days ago</span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0 tabular-nums">
             {activeDay
               ? `${formatDayDate(activeDay.date, locale)} · ${shownUptime !== null ? `${shownUptime.toFixed(2)}%` : "—"}`
-              : `${resolvedSla.toFixed(2)}% uptime`}
+              : resolvedSla === null
+                ? "No measure yet"
+                : `${resolvedSla.toFixed(2)}% uptime`}
           </span>
           <span aria-hidden="true" className="h-px flex-1 bg-line-subtle" />
           <span className="shrink-0">Today</span>
@@ -524,6 +589,8 @@ export interface StatusBarsGroupProps extends React.ComponentProps<"div"> {
   status?: ServiceStatus;
   /** Aggregate SLA readout override (0–100). */
   sla?: number;
+  /** Locale of the readout. Default `"en-US"`. */
+  locale?: string;
   /** Hide the top aggregate summary banner. Default false. */
   hideBanner?: boolean;
 }
@@ -540,6 +607,7 @@ function StatusBarsGroup({
   title,
   status = "operational",
   sla,
+  locale = "en-US",
   hideBanner = false,
   className,
   children,
@@ -553,7 +621,7 @@ function StatusBarsGroup({
         data-slot="status-bars-group"
         data-status={status}
         className={cn(
-          "@container flex w-full flex-col overflow-hidden rounded-(--card-radius) bg-surface-raised surface-raised text-card-foreground shadow-[0_0_0_1px_var(--color-line)]",
+          "@container flex w-full flex-col overflow-hidden rounded-(--card-radius) border bg-card text-card-foreground shadow-(--card-shadow) surface-card",
           className,
         )}
         {...props}
@@ -570,8 +638,9 @@ function StatusBarsGroup({
                 <span className="text-[13px] font-medium text-foreground tabular-nums">
                   <NumberRoll
                     value={sla}
+                    locale={locale}
                     format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}
-                    suffix={<span className="ml-1 text-[11.5px] font-normal text-muted-foreground">% SLA</span>}
+                    suffix={<span className="ml-1 text-xs font-normal text-muted-foreground">% SLA</span>}
                     from={0}
                     duration={800}
                   />

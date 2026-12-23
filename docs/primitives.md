@@ -22,7 +22,7 @@ registry/base/ui/dialog.ui-sdk.tsx    UI SDK
 
 `asChild` stays the public composition API in all three libraries, so demos, patterns and blocks never change.
 
-- The 49 files that only used Radix's `Slot` import it from `@/registry/core/lib/slot` (item `slot`), which exports `Slot` and `Slottable`. Its Radix file re-exports Radix's; its twins implement the same contract on Base UI's `useRender` + `mergeProps` and on UI SDK's `mergeProps`. One twin pair instead of 49×2 files.
+- The files that only need Radix's `Slot` import it from `@/registry/core/lib/slot` (item `slot`), which exports `Slot` and `Slottable`. Its Radix file re-exports Radix's; its twins implement the same contract on Base UI's `useRender` + `mergeProps` and on UI SDK's `mergeProps`.
 - A twin wrapping a Base UI or UI SDK part turns `asChild` into that library's `render` prop: `render={children}` when `asChild` is set. Both libraries merge props, handlers, class names and refs into the element, as Radix's `Slot` does.
 
 ### Radix's attributes on every library
@@ -61,7 +61,9 @@ Everything else is unchanged: `@bibz/<name>` follows `@bibzshop/ui`, `@bibz/<nam
 
 ## The package
 
-`@bibzshop/ui/<family>` is the default library (Radix). `@bibzshop/ui/base-ui/<family>` and `@bibzshop/ui/ui-sdk/<family>` are the same families built from the twins (`core` is shared: `@bibzshop/ui/core`, so one `ThemeProvider` serves all three). A follow-the-package item of the Base UI registry re-exports `@bibzshop/ui/base-ui/…`.
+`@bibzshop/ui/<component>` and `@bibzshop/ui/<family>` are the default library (Radix). The same paths under `@bibzshop/ui/base-ui/` and `@bibzshop/ui/ui-sdk/` are the other two; `core` is shared, so one `ThemeProvider` serves all three. `@base-ui/react` and `@ui-sdk/*` are optional peers: an app adds the one it uses.
+
+About half of the files do not change from one library to the next: those that neither have a twin nor import, directly or not, a file that has one. `treeOn(id)` (`scripts/primitives/index.mjs`) computes the others. The package compiles a shared file once, in the default tree, and the other trees re-export it, so an app that meets both paths still holds one copy (one context, one store). A follow-the-package item of the Base UI registry points at `@bibzshop/ui/base-ui/…` for the files that differ and at the default path for the shared ones.
 
 ## The site, the tests, the MCP server, the skill
 
@@ -85,9 +87,10 @@ Added to `base`, in all three libraries: `toolbar` (Radix Toolbar, Base UI Toolb
 What a twin cannot reproduce, also noted in each file's header. Everything else (parts, `data-slot`, classes, `data-state`, keyboard, focus, open and close animations) was compared with Radix in the browser.
 
 - **Twin-only classes.** A few classes are added on top of the verbatim Radix strings, each commented: `data-[state=closed]:fill-mode-forwards` on overlays (the scrim stays mounted until the slower panel leaves), the Base UI drawer's slide and drag classes (vaul injects its own), `has-[:focus-visible]` rings on the slider thumb (focus sits on a hidden range input), `data-disabled:` styles on tabs and accordion triggers (both libraries keep disabled triggers focusable, without native `disabled`).
-- **Focus.** Disabled menu items and select items can take keyboard focus on Base UI and UI SDK (they cannot be chosen). After an outside click, a menu leaves focus where the click landed instead of returning it to the trigger. The Base UI dialog does not select the first input's text. UI SDK's Escape returns focus to the trigger of a hover-opened navigation menu or hover card. The drawers move focus inside and trap it, where vaul leaves it on the trigger.
+- **Focus.** Disabled menu items and select items can take keyboard focus on Base UI and UI SDK (they cannot be chosen). After an outside click, a menu leaves focus where the click landed instead of returning it to the trigger. The Base UI dialog does not select the first input's text. UI SDK's Escape returns focus to the trigger of a hover-opened navigation menu or hover card. The drawers move focus inside and trap it, where vaul leaves it on the trigger. Dialog, sheet, drawer and alert dialog return focus to the element that opened them on the three libraries, even without a Trigger (`base/lib/overlay`).
+- **Contained overlays.** `container` on dialog, sheet, drawer and alert dialog opens them inside a `relative` element, without locking the page. The Radix alert dialog is drawn on Radix's Dialog for this (Radix's AlertDialog is always modal); its role, the focus on Cancel and the refusal of an outside press are kept.
 - **Unmounting.** Closed collapsible content and inactive tab panels are removed instead of kept hidden; hidden scroll-area scrollbars stay mounted, transparent.
 - **Props accepted and ignored.** Slider `inverted` and `dir`; radio group `orientation`/`loop` on Base UI; toggle group `rovingFocus` and `dir`; menubar `value`/`onValueChange`; `hideWhenDetached`, `sticky` and per-side `collisionPadding` on UI SDK; tooltip `skipDelayDuration` and `disableHoverableContent` on UI SDK (it has no provider); drawer `snapPoints`, `handleOnly`, `shouldScaleBackground` (unused in the registry).
 - **Small behaviour gaps.** Tabs with no `defaultValue` select the first tab (Radix selects none). The UI SDK switch toggles on Space only, not Enter. The slider maps a track click over the thumb's travel (25 % of the width gives 23). Base UI's number field does not snap a typed value to the step on blur. On UI SDK, the item-aligned select and the prompt editor's menu can sit a few pixels off on their first open, and two slider thumbs cannot cross.
 - **Transitive Radix.** `cmdk` (behind `command`, `combobox`, `multi-select`, `autocomplete` on Radix) depends on Radix packages itself, so those items bring a few `@radix-ui/*` packages on every library. The Base UI and UI SDK `drawer` twins use their library's drawer, not vaul.
-- **UI SDK is in beta** (pinned exactly, `0.1.0-beta.25`); its twins follow its docs at that version and may need changes when it moves.
+- **UI SDK is in beta** (pinned exactly in `package.json`); its twins follow its docs at that version and may need changes when it moves.

@@ -305,7 +305,7 @@ export function EffectSurface({
       {effect === "dither" ? (
         <Dither
           gain={gain}
-          opacity={opacity ?? (active ? 0.72 : 0.48)}
+          opacity={opacity ?? (active ? 0.36 : 0.26)}
           interactive={interactive}
           shape={shape}
           hue={hue}

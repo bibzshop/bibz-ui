@@ -5,6 +5,7 @@ import { Graph, GraphPanel } from "@/registry/graph/ui/graph/graph";
 import { GraphControls } from "@/registry/graph/ui/graph/graph-controls";
 import { GraphLayout } from "@/registry/graph/ui/graph/graph-layout";
 import { GraphLegend } from "@/registry/graph/ui/graph/graph-legend";
+import { GraphTooltip } from "@/registry/graph/ui/graph/graph-tooltip";
 import { teamNetwork } from "./fixtures";
 
 export const layout = "padded";
@@ -22,6 +23,7 @@ export default function GraphDemo() {
       <GraphPanel position="top-right">
         <GraphLegend title="Teams" />
       </GraphPanel>
+      <GraphTooltip />
       <GraphControls showFullscreen={false} />
     </Graph>
   );
@@ -122,12 +124,13 @@ export const props = [
     name: "colorBy",
     type: "string",
     default: '"category"',
-    description: "Node attribute the colours (`--cat-1…8`, `--cat-other`) and the legend follow.",
+    description:
+      "Node attribute the colours (`--chart-1…5` up to five groups, `--cat-1…8` past them) and the legend follow.",
   },
   {
     name: "categories",
     type: "string[]",
-    description: "Category order; the first eight get their own slot. Default: by node count.",
+    description: "Category order, which is the order of the colours. Default: by node count.",
   },
   {
     name: "nodeSize",

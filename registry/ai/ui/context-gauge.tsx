@@ -82,7 +82,7 @@ const defaultLabels: ContextGaugeLabels = {
 
 const TONE_TEXT: Record<ContextTone, string> = {
   ok: "text-foreground",
-  warning: "text-warning-ink",
+  warning: "text-warning",
   danger: "text-destructive",
 };
 const TONE_FILL: Record<ContextTone, string> = {
@@ -168,7 +168,7 @@ function ContextGauge({
       <Comp
         data-slot="context-gauge"
         data-tone={tone}
-        className={cn("flex min-w-0 flex-col gap-1.5 text-sm", className)}
+        className={cn("flex min-w-0 flex-col gap-2 text-sm", className)}
         {...props}
       >
         {children ?? (
@@ -204,7 +204,7 @@ function ContextGaugeHeader({ className, children, ...props }: React.ComponentPr
 function ContextGaugeValue({ className, ...props }: React.ComponentProps<"span">) {
   const { used, total, labels } = useContextGauge();
   return (
-    <span data-slot="context-gauge-value" className={cn("font-mono tabular-nums", className)} {...props}>
+    <span data-slot="context-gauge-value" className={cn("tabular-nums", className)} {...props}>
       {used === undefined
         ? labels.unknown
         : total
@@ -267,7 +267,7 @@ function ContextGaugeBar({ dither: ditherProp, effect: effectProp, className, ..
       data-slot="context-gauge-bar"
       data-dotted={dotted || undefined}
       className={cn(
-        "flex h-2 w-full overflow-hidden rounded-full bg-muted",
+        "flex h-2 w-full overflow-hidden rounded-(--progress-radius) bg-muted",
         dotted && "h-3 rounded-[2px] bg-foreground/15",
         className,
       )}
@@ -284,7 +284,7 @@ function ContextGaugeBar({ dither: ditherProp, effect: effectProp, className, ..
               key={segment.id}
               data-slot="context-gauge-segment"
               title={`${segment.label}: ${formatTokens(segment.tokens)}`}
-              className="h-full first:rounded-l-full last:rounded-r-full"
+              className="h-full"
               style={{
                 flexGrow: segment.tokens,
                 flexBasis: 0,
@@ -297,7 +297,7 @@ function ContextGaugeBar({ dither: ditherProp, effect: effectProp, className, ..
       ) : (
         <span
           className={cn(
-            "h-full rounded-full transition-[width] duration-base ease-standard motion-reduced:transition-none",
+            "h-full rounded-(--progress-radius) transition-[width] duration-base ease-standard motion-reduced:transition-none",
             TONE_FILL[tone],
           )}
           style={{ width: `${(ratio ?? 0) * 100}%` }}
@@ -376,16 +376,16 @@ function ContextGaugeLegend({ showFree = true, className, ...props }: ContextGau
     <ul
       data-slot="context-gauge-legend"
       className={cn(
-        "grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-x-5 gap-y-1 text-xs tabular-nums",
+        "grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-x-6 gap-y-1.5 pt-1 text-xs tabular-nums",
         className,
       )}
       {...props}
     >
       {shown.map((segment) => (
-        <li key={segment.id} className="flex min-w-0 items-center gap-1.5" title={segment.hint}>
+        <li key={segment.id} className="flex min-w-0 items-center gap-2" title={segment.hint}>
           <span
             aria-hidden
-            className="size-2 shrink-0 rounded-sm"
+            className="size-2 shrink-0 rounded-[2px]"
             style={{ background: segmentColor(segment, segments.indexOf(segment)) }}
           />
           <span className="truncate">{segment.label}</span>
@@ -395,8 +395,8 @@ function ContextGaugeLegend({ showFree = true, className, ...props }: ContextGau
         </li>
       ))}
       {showFree && free !== undefined ? (
-        <li className="flex min-w-0 items-center gap-1.5">
-          <span aria-hidden className="size-2 shrink-0 rounded-sm bg-muted ring-1 ring-line ring-inset" />
+        <li className="flex min-w-0 items-center gap-2">
+          <span aria-hidden className="size-2 shrink-0 rounded-[2px] bg-muted ring-1 ring-line ring-inset" />
           <span className="truncate text-muted-foreground">{labels.free}</span>
           <span className="ml-auto shrink-0 text-subtle-foreground">
             {formatTokens(free)} · {percentOf(free, of)}
@@ -417,13 +417,6 @@ export interface TokenMeterLabels {
 }
 
 const meterLabels: TokenMeterLabels = { input: "In", output: "Out", cached: "Cached", cost: "Cost" };
-
-const METER_DOT: Record<string, string> = {
-  input: "bg-info",
-  output: "bg-chart-2",
-  cached: "bg-success",
-  cost: "bg-warning",
-};
 
 export interface TokenMeterProps extends React.ComponentProps<"dl"> {
   input?: number;
@@ -456,7 +449,7 @@ function TokenMeter({
   return (
     <dl
       data-slot="token-meter"
-      className={cn("m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs", className)}
+      className={cn("m-0 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs", className)}
       {...props}
     >
       {rows.map((row) => (
@@ -467,11 +460,8 @@ function TokenMeter({
           className="flex items-baseline gap-1"
           title={row.exact === undefined ? undefined : row.exact.toLocaleString("en-US")}
         >
-          <dt className="flex items-center gap-1 text-muted-foreground">
-            <span aria-hidden className={cn("size-1.5 rounded-full", METER_DOT[row.id])} />
-            {row.label}
-          </dt>
-          <dd className="m-0 font-medium font-mono tabular-nums">{row.value}</dd>
+          <dt className="text-muted-foreground">{row.label}</dt>
+          <dd className="m-0 font-medium tabular-nums">{row.value}</dd>
         </div>
       ))}
     </dl>

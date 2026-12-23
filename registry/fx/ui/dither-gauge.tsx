@@ -3,7 +3,7 @@
 /**
  * DitherGauge — a meter drawn as a strip of dithered dots: a faint track, the
  * filled part in the accent with a hot dithered leading edge, gliding to a new
- * value. Copied from Maestro (`packages/ui/src/effects/dither-gauge.tsx`).
+ * value.
  *
  *   <DitherGauge value={0.62} label="Monthly budget" />
  *
@@ -11,41 +11,13 @@
  * `valueText`, `dither` (false = solid dots), `frozen`. A static canvas,
  * repainted on theme or size changes; the glide is skipped under reduced motion.
  */
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import { clamp01 } from "@/registry/fx/lib/dither-kit/core";
 import { paintGauge } from "@/registry/fx/lib/dither-kit/static";
 import { motionAllowed } from "@/registry/fx/lib/dither-kit/theme-watch";
 import { ditherTokens as T } from "@/registry/fx/lib/dither-kit/tokens";
 import { useElementWidth, usePaint } from "@/registry/fx/lib/dither-kit/use-paint";
-
-/** The shown value: jumps to the target, or glides over `animateMs` when motion is allowed. */
-function useAnimatedValue(target: number, animate: boolean): number {
-  const [shown, setShown] = useState(target);
-  const from = useRef(target);
-  useEffect(() => {
-    const start = from.current;
-    if (!animate || start === target || document.hidden || !motionAllowed(null)) {
-      from.current = target;
-      setShown(target);
-      return;
-    }
-    let raf = 0;
-    let t0 = 0;
-    const step = (now: number) => {
-      t0 ||= now;
-      const k = clamp01((now - t0) / T.gauge.animateMs);
-      const eased = 1 - (1 - k) ** 3;
-      const v = start + (target - start) * eased;
-      from.current = v;
-      setShown(v);
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, animate]);
-  return shown;
-}
 
 export interface DitherGaugeProps {
   /** 0–1. */
@@ -65,17 +37,44 @@ export interface DitherGaugeProps {
 export function DitherGauge(props: DitherGaugeProps): ReactNode {
   const dither = { enabled: props.dither ?? true };
   const value = clamp01(props.value);
-  const shown = useAnimatedValue(value, !props.frozen);
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const width = useElementWidth(wrap);
+  /** What is on the canvas now, and how to draw another value there. */
+  const shown = useRef(value);
+  const paint = useRef<(v: number) => void>(() => {});
   usePaint(
     canvas,
     (el, colors) => {
-      if (width >= 1) paintGauge(el, width, T.gauge.height, shown, dither.enabled, colors);
+      paint.current = (v) => {
+        if (width >= 1) paintGauge(el, width, T.gauge.height, v, dither.enabled, colors);
+      };
+      paint.current(shown.current);
     },
-    [width, shown, dither.enabled],
+    [width, dither.enabled],
   );
+
+  // The glide draws on the canvas itself: React renders once per value, not once per frame.
+  useEffect(() => {
+    const start = shown.current;
+    if (props.frozen || start === value || document.hidden || !motionAllowed(canvas.current)) {
+      shown.current = value;
+      paint.current(value);
+      return;
+    }
+    let raf = 0;
+    let t0 = 0;
+    const step = (now: number) => {
+      t0 ||= now;
+      const k = clamp01((now - t0) / T.gauge.animateMs);
+      shown.current = start + (value - start) * (1 - (1 - k) ** 3);
+      paint.current(shown.current);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, props.frozen]);
+
   return (
     <div
       ref={wrap}

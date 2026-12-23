@@ -10,8 +10,8 @@ import { FLOOR, personaFrame } from "./anatomy/frame";
 import { faceAccShapes, hatShapes } from "./anatomy/head";
 import { feetShapes, handShapes } from "./anatomy/limbs";
 import type { Anatomy, Shape } from "./anatomy/shape";
-import { shapeBox } from "./geometry";
 import { backShapes, neckShapes } from "./anatomy/wear";
+import { shapeBox } from "./geometry";
 import { PERSONA_PARTS, type PersonaLook, type PersonaSupport } from "./types";
 
 export type { Anatomy, EyeSlot, MouthSlot, Shape, ShapeAnim, ShapeBase, ShapeRole, Tone } from "./anatomy/shape";

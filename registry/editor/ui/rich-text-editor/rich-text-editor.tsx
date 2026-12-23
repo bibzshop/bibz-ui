@@ -2,7 +2,7 @@
 
 import { Highlight } from "@tiptap/extension-highlight";
 import { TextAlign } from "@tiptap/extension-text-align";
-import { CharacterCount, Placeholder, type PlaceholderOptions } from "@tiptap/extensions";
+import { CharacterCount, Placeholder, type PlaceholderOptions, Selection } from "@tiptap/extensions";
 /**
  * Rich text editor — the root of the TipTap editor family: it owns the editor,
  * shares it with every part below it, and keeps the value in sync.
@@ -32,8 +32,8 @@ import {
 } from "@tiptap/react";
 import { StarterKit, type StarterKitOptions } from "@tiptap/starter-kit";
 import * as React from "react";
+import { fieldBlockRadius, fieldSurface } from "@/registry/base/lib/field-styles";
 import { Slot } from "@/registry/core/lib/slot";
-
 import { cn } from "@/registry/core/lib/utils";
 
 export type RichTextFormat = "html" | "json" | "markdown";
@@ -109,7 +109,7 @@ function richTextKit({ extensions = [], starterKit, placeholder, limit }: RichTe
   const kit: Record<string, unknown> = {
     link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
     heading: { levels: [1, 2, 3] },
-    dropcursor: { color: "var(--primary)", width: 2 },
+    dropcursor: { color: "var(--primary)", width: 2, class: "bibz-dropcursor" },
     ...starterKit,
   };
   for (const key of STARTER_KIT_KEYS) if (names.has(key)) kit[key] = false;
@@ -117,6 +117,8 @@ function richTextKit({ extensions = [], starterKit, placeholder, limit }: RichTe
     StarterKit.configure(kit as Partial<StarterKitOptions>),
     Placeholder.configure({ placeholder: placeholder ?? "", showOnlyCurrent: true, includeChildren: false }),
     CharacterCount.configure({ limit }),
+    // Keeps the selected words marked while the focus is in a menu or the link field.
+    Selection.configure({ className: "bibz-selection" }),
     Highlight.configure({ multicolor: false }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Markdown,
@@ -167,8 +169,16 @@ function RichTextEditor({
   asChild,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: RichTextEditorProps) {
+  // The name goes on the text field itself, not on the frame around it.
+  const name: Record<string, string> = ariaLabelledby
+    ? { "aria-labelledby": ariaLabelledby }
+    : { "aria-label": ariaLabel ?? (typeof placeholder === "string" && placeholder ? placeholder : "Text editor") };
+  if (ariaDescribedby) name["aria-describedby"] = ariaDescribedby;
   const emitted = React.useRef<RichTextValue | undefined>(value);
   const onChange = React.useRef(onValueChange);
   onChange.current = onValueChange;
@@ -189,6 +199,8 @@ function RichTextEditor({
       attributes: {
         class: "bibz-prose",
         "data-slot": "rich-text-editor-prose",
+        ...name,
+        "aria-multiline": "true",
         ...(editorOptions?.editorProps?.attributes as Record<string, string> | undefined),
       },
     },
@@ -212,6 +224,12 @@ function RichTextEditor({
 
   React.useEffect(() => {
     if (editor && editor.isEditable !== editable) editor.setEditable(editable);
+    // Read-only text is a document, not a field.
+    const el = editor?.isInitialized ? editor.view.dom : null;
+    if (!el) return;
+    el.setAttribute("role", editable ? "textbox" : "document");
+    if (editable) el.setAttribute("aria-multiline", "true");
+    else el.removeAttribute("aria-multiline");
   }, [editor, editable]);
 
   const ctx = React.useMemo(() => ({ editor, format, variant, limit }), [editor, format, variant, limit]);
@@ -225,7 +243,12 @@ function RichTextEditor({
         className={cn(
           "relative flex min-w-0 flex-col text-foreground",
           variant === "outline" &&
-            "rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+            // The frame answers the text field, not a button of its toolbar.
+            cn(
+              fieldSurface,
+              fieldBlockRadius,
+              "has-[.ProseMirror-focused]:border-ring has-[.ProseMirror-focused]:ring-[3px] has-[.ProseMirror-focused]:ring-ring/50 not-data-editable:hover:border-input",
+            ),
           className,
         )}
         {...props}
@@ -244,7 +267,7 @@ function RichTextEditorContent({ className, ...props }: Omit<React.ComponentProp
       data-slot="rich-text-editor-content"
       className={cn(
         "min-h-24 flex-1 cursor-text py-3 [&_.bibz-prose]:min-h-[inherit] [&_.bibz-prose]:outline-none",
-        variant === "outline" ? "px-4 text-sm" : "px-0 text-base",
+        variant === "outline" ? "px-4 text-base md:text-sm" : "px-0 text-base",
         className,
       )}
       {...props}
@@ -258,8 +281,8 @@ function RichTextEditorFooter({ className, ...props }: React.ComponentProps<"div
     <div
       data-slot="rich-text-editor-footer"
       className={cn(
-        "flex min-h-9 items-center justify-between gap-2 py-1.5 text-xs text-muted-foreground",
-        variant === "outline" ? "border-t border-line-subtle px-3" : "px-0",
+        "flex min-h-10 items-center justify-between gap-3 py-2 text-xs text-muted-foreground",
+        variant === "outline" ? "border-t border-line-subtle px-4" : "px-0",
         className,
       )}
       {...props}
@@ -289,7 +312,10 @@ function RichTextEditorCharacterCount({ mode = "characters", className, ...props
       data-slot="rich-text-editor-character-count"
       data-over={over || undefined}
       aria-live="polite"
-      className={cn("text-xs text-muted-foreground tabular-nums data-over:text-destructive", className)}
+      className={cn(
+        "shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums data-over:text-destructive",
+        className,
+      )}
       {...props}
     >
       {text}

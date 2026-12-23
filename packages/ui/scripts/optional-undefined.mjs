@@ -28,6 +28,7 @@ function walk(node, visit) {
 }
 
 export function patch(code) {
+  if (!code.includes("?:")) return code;
   const ast = parse(code, { sourceType: "module", plugins: [["typescript", { dts: true }], "jsx"] });
   const edits = [];
   walk(ast.program, (node) => {

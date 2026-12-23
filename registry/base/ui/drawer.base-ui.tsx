@@ -2,7 +2,7 @@
 
 /**
  * Drawer — a panel that slides in from an edge and can be dragged away (Vaul).
- * Props: `direction` (top | bottom | left | right). Parts: Drawer, Trigger, Content, Header, Footer, Title, Description, Close.
+ * Props: `direction` (top | bottom | left | right). Parts: Drawer, Trigger, Content, Header, Body (scrolls between the two), Footer, Title, Description, Close.
  *
  * Base UI twin of `drawer.tsx` (docs/primitives.md), on Base UI's Drawer instead of Vaul:
  * same parts, classes and `data-state` / `data-vaul-drawer-direction` attributes, swipe
@@ -11,6 +11,14 @@
  */
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import * as React from "react";
+import {
+  ContainerContext,
+  containedEdge,
+  drawerHandle,
+  drawerPanel,
+  ModalBody,
+  modalScrim,
+} from "@/registry/base/lib/overlay";
 import { openState, renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -29,7 +37,8 @@ function Drawer({
   defaultOpen,
   onOpenChange,
   direction = "bottom",
-  modal = true,
+  container,
+  modal = container === undefined,
   dismissible = true,
   children,
 }: {
@@ -38,26 +47,30 @@ function Drawer({
   onOpenChange?: (open: boolean) => void;
   direction?: Direction;
   modal?: boolean;
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
   /** `false`: only a Close part or the controlled `open` closes it (no Escape, outside press or swipe). */
   dismissible?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <DirectionContext.Provider value={direction}>
-      <DrawerPrimitive.Root
-        open={open}
-        defaultOpen={defaultOpen}
-        modal={modal}
-        swipeDirection={SWIPE[direction]}
-        disablePointerDismissal={!dismissible}
-        onOpenChange={(next, details) => {
-          if (!next && !dismissible && details.reason !== "close-press") return details.cancel();
-          onOpenChange?.(next);
-        }}
-      >
-        {children}
-      </DrawerPrimitive.Root>
-    </DirectionContext.Provider>
+    <ContainerContext.Provider value={container}>
+      <DirectionContext.Provider value={direction}>
+        <DrawerPrimitive.Root
+          open={open}
+          defaultOpen={defaultOpen}
+          modal={modal}
+          swipeDirection={SWIPE[direction]}
+          disablePointerDismissal={!dismissible}
+          onOpenChange={(next, details) => {
+            if (!next && !dismissible && details.reason !== "close-press") return details.cancel();
+            onOpenChange?.(next);
+          }}
+        >
+          {children}
+        </DrawerPrimitive.Root>
+      </DirectionContext.Provider>
+    </ContainerContext.Provider>
   );
 }
 
@@ -82,7 +95,8 @@ function DrawerPortal({
   container?: HTMLElement | null;
   forceMount?: true;
 }) {
-  return <DrawerPrimitive.Portal keepMounted={forceMount} {...props} />;
+  const container = React.useContext(ContainerContext);
+  return <DrawerPrimitive.Portal keepMounted={forceMount} container={container} {...props} />;
 }
 
 function DrawerClose({ asChild, children, ...props }: React.ComponentProps<"button"> & { asChild?: boolean }) {
@@ -99,13 +113,15 @@ function DrawerClose({ asChild, children, ...props }: React.ComponentProps<"butt
 }
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<"div">) {
+  const contained = React.useContext(ContainerContext);
   return (
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
+        modalScrim,
         // The scrim stays mounted until the panel has left: it holds its faded-out end.
         "data-[state=closed]:fill-mode-forwards",
+        contained && "absolute",
         className,
       )}
       render={renderPart("div", {}, openState)}
@@ -124,22 +140,20 @@ function DrawerContent({
   effect?: EffectProp;
 }) {
   const direction = React.useContext(DirectionContext);
+  const contained = React.useContext(ContainerContext);
   return (
     <DrawerPortal>
       <DrawerOverlay />
-      <DrawerPrimitive.Viewport className="fixed inset-0 z-50">
+      <DrawerPrimitive.Viewport className={cn("fixed inset-0 z-50", contained && "absolute")}>
         <DrawerPrimitive.Popup
           data-slot="drawer-content"
           data-fx-surface=""
           {...effectProps(effect)}
           className={cn(
-            "group/drawer-content fixed z-50 flex h-auto flex-col bg-surface-floating shadow-floating surface-floating",
-            "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-(--overlay-radius) data-[vaul-drawer-direction=top]:border-b",
-            "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-(--overlay-radius) data-[vaul-drawer-direction=bottom]:border-t",
-            "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm",
-            "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
+            drawerPanel,
+            contained && containedEdge,
             // Vaul's own stylesheet: the slide in and out, and the drag.
-            "touch-none transition-transform duration-slower ease-[cubic-bezier(0.32,0.72,0,1)] select-none [transform:translate3d(var(--drawer-swipe-movement-x,0),var(--drawer-swipe-movement-y,0),0)] data-swiping:duration-0",
+            "touch-none transition-transform duration-slow ease-[cubic-bezier(0.32,0.72,0,1)] select-none [transform:translate3d(var(--drawer-swipe-movement-x,0),var(--drawer-swipe-movement-y,0),0)] data-swiping:duration-0",
             "data-[vaul-drawer-direction=bottom]:data-starting-style:[transform:translate3d(0,100%,0)] data-[vaul-drawer-direction=bottom]:data-ending-style:[transform:translate3d(0,100%,0)]",
             "data-[vaul-drawer-direction=top]:data-starting-style:[transform:translate3d(0,-100%,0)] data-[vaul-drawer-direction=top]:data-ending-style:[transform:translate3d(0,-100%,0)]",
             "data-[vaul-drawer-direction=left]:data-starting-style:[transform:translate3d(-100%,0,0)] data-[vaul-drawer-direction=left]:data-ending-style:[transform:translate3d(-100%,0,0)]",
@@ -153,7 +167,7 @@ function DrawerContent({
           }))}
           {...props}
         >
-          <div className="mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+          <div aria-hidden className={drawerHandle} />
           {children}
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
@@ -166,7 +180,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left",
+        "flex shrink-0 flex-col gap-1 p-5 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:text-left",
         className,
       )}
       {...props}
@@ -174,15 +188,21 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+  return <ModalBody data-slot="drawer-body" className={cn("px-5 py-1", className)} {...props} />;
+}
+
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />;
+  return (
+    <div data-slot="drawer-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-5", className)} {...props} />
+  );
 }
 
 function DrawerTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("font-semibold text-foreground", className)}
+      className={cn("type-display text-base leading-snug font-heading text-balance text-foreground", className)}
       {...props}
     />
   );
@@ -192,7 +212,7 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}
     />
   );
@@ -200,6 +220,7 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,

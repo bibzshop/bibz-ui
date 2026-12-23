@@ -174,11 +174,13 @@ const FRAGMENT_MAIN = /* glsl */ `
 }
 `;
 
-// A rim of light plus a faint wash: reads on any colour, costs no extra draw.
+// Mixed in, not added: a dark accent on a light part shows as well as the reverse.
 const FRAGMENT_HIGHLIGHT = /* glsl */ `
-#include <emissivemap_fragment>
-float rim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
-totalEmissiveRadiance += uHighlight * uHighlightStrength * (0.18 + 1.1 * rim * rim);
+{
+  float rim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+  outgoingLight = mix(outgoingLight, uHighlight, clamp(uHighlightStrength * (0.08 + 0.7 * rim * rim), 0.0, 1.0));
+}
+#include <opaque_fragment>
 `;
 
 /** Lights a print material up in `color` (the selection, a flagged part); `null` turns it off. */
@@ -211,7 +213,7 @@ function install(material: MeshPhysicalMaterial): PrintUniforms {
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${FRAGMENT_PARS}`)
       .replace("#include <normal_fragment_maps>", FRAGMENT_MAIN)
-      .replace("#include <emissivemap_fragment>", FRAGMENT_HIGHLIGHT);
+      .replace("#include <opaque_fragment>", FRAGMENT_HIGHLIGHT);
   };
   material.customProgramCacheKey = () => "bibz-print-material";
   return uniforms;

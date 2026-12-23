@@ -1,51 +1,87 @@
+import { motion } from "motion/react";
+import { useRef } from "react";
+
+import { DUNES, LAKE } from "@/registry/base/demos/shared/photos";
+import { Pause, SkipBack, SkipForward } from "@/registry/core/lib/icons";
+import { ThemeScope } from "@/registry/core/lib/theme-provider";
 import { LiquidGlass } from "@/registry/fx/ui/liquid-glass";
-import { MeshGradient } from "@/registry/fx/ui/mesh-gradient";
 
-/** Something busy to refract: stripes in the palette and a big word. */
-function Backdrop() {
-  return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden">
-      <MeshGradient opacity={0.9} period={20} />
-      <div
-        className="absolute inset-0 opacity-40"
-        style={{
-          backgroundImage: "repeating-linear-gradient(115deg, var(--foreground) 0 2px, transparent 2px 22px)",
-        }}
-      />
-      <div className="absolute inset-0 flex items-center justify-center text-[clamp(4rem,18vw,9rem)] leading-none font-black tracking-tighter text-foreground/80 select-none type-display">
-        GLASS
-      </div>
-    </div>
-  );
-}
+const ACTIONS = [
+  { label: "Previous", icon: SkipBack },
+  { label: "Pause", icon: Pause },
+  { label: "Next", icon: SkipForward },
+] as const;
 
+/** A lock screen: pick the glass up and slide it over the hour. */
 export default function LiquidGlassDemo() {
+  const room = useRef<HTMLDivElement>(null);
   return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-5 p-4 sm:flex-row sm:gap-6 sm:p-8">
-      <Backdrop />
-      <LiquidGlass radius={28} className="flex h-44 w-full max-w-72 flex-col justify-end p-5">
-        <div className="text-sm font-medium">Liquid glass</div>
-        <div className="text-xs text-muted-foreground">The rim bends what is behind it.</div>
-      </LiquidGlass>
-      <LiquidGlass radius={999} refraction={60} className="size-28 shrink-0 sm:size-36" />
-    </div>
+    <ThemeScope theme={{ mode: "dark" }} className="h-full min-h-[inherit] bg-transparent">
+      <div
+        ref={room}
+        className="relative flex h-full min-h-[inherit] flex-col items-center justify-center gap-6 overflow-hidden"
+      >
+        <img src={LAKE} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+        <div className="relative text-center select-none">
+          <p className="text-lg">Tuesday 14 October</p>
+          <p className="text-[clamp(5rem,22vw,11rem)] leading-none tabular-nums type-display">7:42</p>
+        </div>
+        <motion.div
+          drag
+          dragConstraints={room}
+          dragElastic={0.08}
+          dragTransition={{ power: 0.2, timeConstant: 180 }}
+          whileDrag={{ scale: 1.04 }}
+          className="relative cursor-grab touch-none active:cursor-grabbing"
+        >
+          <LiquidGlass
+            radius={38}
+            refraction={70}
+            bezel={0.42}
+            frost={1}
+            className="flex h-19 items-center gap-1 px-4 select-none"
+          >
+            {ACTIONS.map(({ label, icon: Icon }) => (
+              <button
+                key={label}
+                type="button"
+                aria-label={label}
+                className="flex size-12 items-center justify-center rounded-full press outline-none hover:bg-foreground/15 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon className="size-6 fill-current" />
+              </button>
+            ))}
+          </LiquidGlass>
+        </motion.div>
+      </div>
+    </ThemeScope>
   );
 }
 
 export const layout = "fullscreen";
 
+function Plate({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-(--card-radius)">
+      <img src={DUNES} alt="" className="absolute inset-0 size-full object-cover" />
+      {children}
+    </div>
+  );
+}
+
 export const variants = {
-  "Deep rim": () => (
-    <div className="relative flex h-56 items-center justify-center">
-      <Backdrop />
-      <LiquidGlass radius={24} refraction={80} bezel={0.35} className="h-32 w-56" />
-    </div>
+  "A magnifying drop": () => (
+    <Plate>
+      <LiquidGlass radius={80} refraction={110} bezel={0.5} frost={0} className="size-40" />
+    </Plate>
   ),
-  Frosted: () => (
-    <div className="relative flex h-56 items-center justify-center">
-      <Backdrop />
-      <LiquidGlass radius={16} frost={10} refraction={20} className="h-32 w-56" />
-    </div>
+  "A frosted sheet": () => (
+    <Plate>
+      <LiquidGlass radius={24} refraction={40} frost={9} className="max-w-64 p-5">
+        <p className="text-lg type-display">Wind from the west</p>
+        <p className="mt-1 text-sm">The ridge moves two metres tonight.</p>
+      </LiquidGlass>
+    </Plate>
   ),
 };
 

@@ -10,16 +10,30 @@ export const layout = "padded";
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
+/** The floor plan someone wants out of the board. */
 const SCENE = {
   skeleton: [
-    { type: "ellipse" as const, x: 0, y: 0, width: 160, height: 100, label: { text: "Export me" } },
-    { type: "text" as const, x: 200, y: 36, text: "PNG · SVG · JSON", fontSize: 20 },
+    { type: "rectangle" as const, x: 0, y: 0, width: 420, height: 200, strokeWidth: 4 },
+    {
+      type: "line" as const,
+      x: 250,
+      y: 0,
+      points: [
+        [0, 0],
+        [0, 130],
+      ] as never,
+      strokeWidth: 4,
+    },
+    { type: "text" as const, x: 72, y: 84, text: "Workshop", fontSize: 24 },
+    { type: "text" as const, x: 296, y: 50, text: "Kiln room", fontSize: 20 },
+    { type: "arrow" as const, x: 340, y: 260, width: -60, height: -90, strokeColor: "#1971c2" },
+    { type: "text" as const, x: 350, y: 250, text: "door opens inward", fontSize: 16, strokeColor: "#1971c2" },
   ],
 };
 
 export default function WhiteboardExportMenuDemo() {
   return (
-    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} name="export-demo" className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} name="workshop-plan" className="h-[420px]">
       <WhiteboardCanvas topRight={<WhiteboardExportMenu />} />
     </Whiteboard>
   );
@@ -30,7 +44,7 @@ export const variants = {
     <Whiteboard assetPath={ASSETS} defaultScene={SCENE} className="h-[420px]">
       <WhiteboardCanvas
         topRight={
-          <WhiteboardExportMenu formats={["png", "svg"]} dark fileName="sketch">
+          <WhiteboardExportMenu formats={["png", "svg"]} dark fileName="workshop-plan-dark">
             <Button size="sm">
               <Share />
               Share

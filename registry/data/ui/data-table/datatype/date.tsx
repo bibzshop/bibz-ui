@@ -1,8 +1,11 @@
 import { Input } from "@/registry/base/ui/input";
-import { Blank, INLINE_EDITOR } from "./shared";
+import { useDataTableLocale } from "../labels";
+import { Blank, editorProps } from "./shared";
 
 interface DateTypeProps {
   value: string | number | Date | null | undefined;
+  /** The column's name: what the field is called. */
+  label: string;
   isEditing: boolean;
   onChange: (val: string) => void;
   onSave: () => void;
@@ -10,7 +13,8 @@ interface DateTypeProps {
   dateFormat?: string | ((date: Date) => string) | undefined;
 }
 
-export function DateType({ value, isEditing, onChange, onSave, onCancel, dateFormat }: DateTypeProps) {
+export function DateType({ value, label, isEditing, onChange, onSave, onCancel, dateFormat }: DateTypeProps) {
+  const locale = useDataTableLocale();
   if (isEditing) {
     let dateStr = "";
     if (value) {
@@ -24,17 +28,9 @@ export function DateType({ value, isEditing, onChange, onSave, onCancel, dateFor
     return (
       <Input
         type="date"
-        autoFocus
-        onFocus={(e) => e.target.select()}
+        {...editorProps(label, onSave, onCancel)}
         value={dateStr}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onSave}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onSave();
-          if (e.key === "Escape") onCancel();
-        }}
-        onClick={(e) => e.stopPropagation()}
-        className={INLINE_EDITOR}
       />
     );
   }
@@ -49,14 +45,14 @@ export function DateType({ value, isEditing, onChange, onSave, onCancel, dateFor
   }
 
   // The full instant on hover: the cell shows the day, the title the time.
-  const full = date.toLocaleString(undefined, {
+  const full = date.toLocaleString(locale, {
     dateStyle: "full",
     timeStyle: "short",
   });
   const text =
     typeof dateFormat === "function"
       ? dateFormat(date)
-      : date.toLocaleDateString(undefined, {
+      : date.toLocaleDateString(locale, {
           year: "numeric",
           month: "short",
           day: "numeric",

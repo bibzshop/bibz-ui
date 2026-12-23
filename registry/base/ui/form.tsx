@@ -16,6 +16,7 @@ import {
   useFormState,
 } from "react-hook-form";
 import { Label } from "@/registry/base/ui/label";
+import { CircleAlert } from "@/registry/core/lib/icons";
 import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 
@@ -82,18 +83,10 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
+function FormLabel({ ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   const { error, formItemId } = useFormField();
 
-  return (
-    <Label
-      data-slot="form-label"
-      data-error={!!error}
-      className={cn("data-[error=true]:text-destructive", className)}
-      htmlFor={formItemId}
-      {...props}
-    />
-  );
+  return <Label data-slot="form-label" data-error={!!error} htmlFor={formItemId} {...props} />;
 }
 
 function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
@@ -117,7 +110,7 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-[0.8125rem] leading-5 text-pretty text-muted-foreground", className)}
       {...props}
     />
   );
@@ -132,8 +125,14 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   }
 
   return (
-    <p data-slot="form-message" id={formMessageId} className={cn("text-sm text-destructive", className)} {...props}>
-      {body}
+    <p
+      data-slot="form-message"
+      id={formMessageId}
+      className={cn("flex animate-enter items-start gap-1.5 text-[0.8125rem] leading-5 text-destructive", className)}
+      {...props}
+    >
+      <CircleAlert aria-hidden className="mt-[3px] size-3.5 shrink-0" />
+      <span className="min-w-0">{body}</span>
     </p>
   );
 }

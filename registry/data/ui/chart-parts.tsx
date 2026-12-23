@@ -2,32 +2,42 @@
 /**
  * Chart parts — the hairline shell around a `ChartContainer`, composed in parts:
  *
- * - `ChartCard`: a 1px-ring card that is its own container query (`@md:` grows
- *   the padding and the figure), `ChartCardHeader` for the readout and actions.
+ * - `ChartCard`: a card in the style's own card roles, its own container query (`@md:`
+ *   grows the padding and the figure), `ChartCardHeader` for the readout and actions.
  * - `ChartReadout` (`ChartReadoutLabel`, `ChartReadoutValue`, `ChartDelta`,
  *   `ChartReadoutCompare`): the header that IS the tooltip — wire it to
  *   `ChartScrub` and it reads the hovered point, the figure rolling (NumberRoll).
- * - `ChartSwitch`: a pill radiogroup whose indicator slides to the choice.
+ * - `ChartSwitch`: the segmented control as a radiogroup (measure, period, stacking).
  * - `ChartKey` / `ChartKeyItem`: a legend of line, dashed, dot or bar swatches;
  *   give an item `onPressedChange` and it toggles its series.
  * - `ChartScrub`: a `Tooltip` with no box that reports the active index
  *   (mouse, touch, arrow keys) and draws `ChartCursor`, a hairline that glides.
+ * - `useChartIndex` + `ChartAt`: keep that index out of the component that holds the
+ *   chart, so pointing at it renders the readout and nothing else.
+ * - `ChartEmpty`: stands in for the `ChartContainer` when there is no data; give
+ *   it the same size and the card does not move.
  *
+ *   const at = useChartIndex();
  *   <ChartCard>
  *     <ChartCardHeader>
- *       <ChartReadout>
- *         <ChartReadoutLabel>{index == null ? "Revenue" : `Revenue in ${month}`}</ChartReadoutLabel>
- *         <ChartReadoutValue value={shown} format={{ style: "currency", currency: "EUR" }} />
- *       </ChartReadout>
+ *       <ChartAt index={at}>
+ *         {(i) => (
+ *           <ChartReadout>
+ *             <ChartReadoutLabel>{i == null ? "Revenue" : `Revenue in ${rows[i].month}`}</ChartReadoutLabel>
+ *             <ChartReadoutValue value={i == null ? total : rows[i].revenue} />
+ *           </ChartReadout>
+ *         )}
+ *       </ChartAt>
  *     </ChartCardHeader>
  *     <ChartContainer config={config} reveal="wipe">
- *       <AreaChart data={rows}><ChartScrub onIndexChange={setIndex} />…</AreaChart>
+ *       <AreaChart data={rows}><ChartScrub onIndexChange={at.set} />…</AreaChart>
  *     </ChartContainer>
  *   </ChartCard>
  */
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { ArrowUp, Minus } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -45,9 +55,10 @@ function ChartCard({
   return (
     <div
       data-slot="chart-card"
+      data-fx-surface=""
       {...effectProps(effect)}
       className={cn(
-        "@container/chart-card min-w-0 rounded-(--card-radius) bg-surface-raised surface-raised text-foreground shadow-[0_0_0_1px_var(--color-line)] transition-[border-color,box-shadow] duration-base ease-standard",
+        "@container/chart-card min-w-0 rounded-(--card-radius) border bg-card text-card-foreground shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard surface-card",
         effectClass(effect),
         className,
       )}
@@ -70,6 +81,63 @@ function ChartCardHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-3", className)}
       {...props}
     />
+  );
+}
+
+/* ── index ─────────────────────────────────────────────────────────────── */
+
+export interface ChartIndex {
+  get: () => number | null;
+  set: (index: number | null) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+/** The hovered index, held outside React: only the `ChartAt` that read it render. */
+function useChartIndex(): ChartIndex {
+  const [store] = React.useState<ChartIndex>(() => {
+    let at: number | null = null;
+    const listeners = new Set<() => void>();
+    return {
+      get: () => at,
+      set: (next) => {
+        if (next === at) return;
+        at = next;
+        for (const listener of listeners) listener();
+      },
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+  });
+  return store;
+}
+
+/** The part of a card that follows the hovered index (`null` at rest). */
+function ChartAt({ index, children }: { index: ChartIndex; children: (index: number | null) => React.ReactNode }) {
+  return children(React.useSyncExternalStore(index.subscribe, index.get, () => null));
+}
+
+/* ── empty ─────────────────────────────────────────────────────────────── */
+
+/** The plot without its data: four grid lines and a sentence. Same default ratio as `ChartContainer`. */
+function ChartEmpty({ className, children = "No data for this period", ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="chart-empty"
+      className={cn(
+        "relative grid aspect-video place-items-center text-center text-sm text-muted-foreground",
+        className,
+      )}
+      {...props}
+    >
+      <div aria-hidden className="absolute inset-0 flex flex-col justify-between">
+        {["a", "b", "c", "d"].map((line) => (
+          <span key={line} className="h-px bg-line-subtle last:bg-line" />
+        ))}
+      </div>
+      <div className="relative max-w-xs rounded-(--shape-md) bg-card px-3 py-1 text-pretty">{children}</div>
+    </div>
   );
 }
 
@@ -119,7 +187,7 @@ function ChartReadoutLabel({ className, children, ...props }: React.ComponentPro
     <span
       ref={ref}
       data-slot="chart-readout-label"
-      className={cn("truncate text-[12.5px] leading-tight text-muted-foreground", className)}
+      className={cn("truncate text-[13px] leading-tight text-muted-foreground", className)}
       {...props}
     >
       {children}
@@ -139,7 +207,7 @@ function ChartReadoutFigure({ className, ...props }: React.ComponentProps<"div">
 }
 
 /** The big figure: a `NumberRoll`, 22px growing to 26px in a wide card. */
-function ChartReadoutValue({ className, duration = 700, ...props }: NumberRollProps) {
+function ChartReadoutValue({ className, duration = 420, ...props }: NumberRollProps) {
   return (
     <NumberRoll
       data-slot="chart-readout-value"
@@ -159,7 +227,7 @@ function ChartReadoutCompare({ className, children, ...props }: React.ComponentP
     <span
       ref={ref}
       data-slot="chart-readout-compare"
-      className={cn("text-[12px] leading-tight text-muted-foreground tabular-nums", className)}
+      className={cn("text-xs leading-tight text-muted-foreground tabular-nums", className)}
       {...props}
     >
       {children}
@@ -176,10 +244,12 @@ export interface ChartDeltaProps extends Omit<React.ComponentProps<"span">, "chi
   decimals?: number;
   /** Read aloud; default "Up 12.4%". */
   label?: string;
+  /** Locale of the figure. Default: the browser's. */
+  locale?: string;
 }
 
 /** The change pill: success up, destructive down (or the reverse with `invert`); the arrow turns. */
-function ChartDelta({ value, invert = false, decimals = 1, label, className, ...props }: ChartDeltaProps) {
+function ChartDelta({ value, invert = false, decimals = 1, label, locale, className, ...props }: ChartDeltaProps) {
   const trend = value > 0 ? "up" : value < 0 ? "down" : "flat";
   const good = invert ? value < 0 : value > 0;
   const magnitude = Math.abs(value);
@@ -189,7 +259,7 @@ function ChartDelta({ value, invert = false, decimals = 1, label, className, ...
       data-slot="chart-delta"
       data-trend={trend}
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-[11.5px] leading-none font-medium whitespace-nowrap tabular-nums transition-colors duration-base",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-pill px-1.5 py-0.5 text-xs leading-none font-medium whitespace-nowrap tabular-nums transition-colors duration-base",
         trend === "flat"
           ? "bg-muted text-muted-foreground"
           : good
@@ -213,7 +283,8 @@ function ChartDelta({ value, invert = false, decimals = 1, label, className, ...
       <NumberRoll
         aria-hidden
         value={magnitude}
-        duration={600}
+        locale={locale}
+        duration={420}
         format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
         suffix="%"
       />
@@ -239,8 +310,8 @@ export interface ChartSwitchProps<T extends string = string>
 }
 
 /**
- * A pill radiogroup: arrows move the choice, the indicator slides to it with a
- * slight overshoot. Use it for the measure, the period, the stacking.
+ * The segmented control as a radiogroup: arrows move the choice and the mark travels
+ * to it in the style's nerves. Use it for the measure, the period, the stacking.
  */
 function ChartSwitch<T extends string = string>({
   options,
@@ -251,38 +322,14 @@ function ChartSwitch<T extends string = string>({
   className,
   ...props
 }: ChartSwitchProps<T>) {
-  const { reduced } = useMotionPreset();
   const [inner, setInner] = React.useState<T | undefined>(defaultValue ?? options[0]?.value);
   const value = valueProp ?? inner;
   const listRef = React.useRef<HTMLDivElement>(null);
-  const [box, setBox] = React.useState<{ x: number; w: number } | null>(null);
-  const [ready, setReady] = React.useState(false);
 
   const select = (next: T) => {
     setInner(next);
     if (next !== value) onValueChange?.(next);
   };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the choice and the options move the indicator.
-  React.useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const measure = () => {
-      const el = list.querySelector<HTMLElement>('[data-state="on"]');
-      if (el) setBox({ x: el.offsetLeft, w: el.offsetWidth });
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(list);
-    return () => ro.disconnect();
-  }, [value, options.length]);
-
-  React.useEffect(() => {
-    if (!box || ready) return;
-    const id = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(id);
-  }, [box, ready]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const i = options.findIndex((o) => o.value === value);
@@ -316,27 +363,17 @@ function ChartSwitch<T extends string = string>({
       data-slot="chart-switch"
       onKeyDown={onKeyDown}
       className={cn(
-        "relative inline-flex shrink-0 items-center rounded-pill bg-muted p-0.5",
-        size === "sm" ? "h-7 text-[12px]" : "h-8 text-[13px]",
+        "group/switch relative inline-flex max-w-full shrink-0 items-center gap-(--tray-gap) overflow-x-auto rounded-(--tray-radius) border border-(--tray-line) bg-(--tray-fill) p-(--tray-pad) shadow-(--tray-shadow) [--tray-pad:2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        size === "sm" ? "h-7 text-xs" : "h-8 text-[13px]",
         className,
       )}
       {...props}
     >
-      {box && (
-        <span
-          aria-hidden
-          data-slot="chart-switch-indicator"
-          className="absolute inset-y-0.5 left-0 rounded-pill bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)]"
-          style={{
-            width: box.w,
-            transform: `translateX(${box.x}px)`,
-            transition:
-              ready && !reduced
-                ? `transform ${CHART_TIMING.switch}ms ${CHART_EASE.throw}, width ${CHART_TIMING.switch}ms ${CHART_EASE.throw}`
-                : "none",
-          }}
-        />
-      )}
+      <SelectionMark
+        data-slot="chart-switch-indicator"
+        active='[role="radio"][data-state="on"]'
+        className="rounded-(--mark-radius) border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)"
+      />
       {options.map((option) => {
         const on = option.value === value;
         return (
@@ -349,8 +386,10 @@ function ChartSwitch<T extends string = string>({
             tabIndex={on ? 0 : -1}
             onClick={() => select(option.value)}
             className={cn(
-              "relative z-1 h-full rounded-pill px-2.5 font-medium whitespace-nowrap transition-colors duration-base outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-              on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              "relative z-10 h-full shrink-0 cursor-pointer rounded-(--mark-radius) px-2.5 leading-none font-medium whitespace-nowrap transition-colors duration-fast ease-standard outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              on
+                ? "text-(--mark-text) not-group-data-indicator/switch:bg-(--mark-fill) not-group-data-indicator/switch:shadow-(--mark-shadow)"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {option.label}
@@ -367,7 +406,7 @@ function ChartKey({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="chart-key"
-      className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground", className)}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground", className)}
       {...props}
     />
   );
@@ -397,7 +436,10 @@ function ChartKeyItem({
     swatch === "dot" || swatch === "bar" ? (
       <span
         aria-hidden
-        className={cn("shrink-0", swatch === "dot" ? "size-2 rounded-full" : "h-2.5 w-1.5 rounded-[2px]")}
+        className={cn(
+          "shrink-0",
+          swatch === "dot" ? "size-2 rounded-full" : "h-2.5 w-1.5 rounded-[min(var(--chart-bar-radius),2px)]",
+        )}
         style={{ background: color }}
       />
     ) : (
@@ -409,16 +451,21 @@ function ChartKeyItem({
           y2="1"
           stroke={color}
           strokeWidth={2}
-          strokeLinecap="round"
+          style={{
+            strokeWidth: "min(var(--chart-line-width), 3px)",
+            strokeLinecap: "var(--chart-line-cap)" as "round",
+          }}
           strokeDasharray={swatch === "dashed" ? "3 3" : undefined}
           opacity={swatch === "dashed" ? 0.6 : 1}
         />
       </svg>
     );
   const classes = cn(
-    "inline-flex items-center gap-1.5 whitespace-nowrap transition-opacity duration-base",
-    toggle && "rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-    !pressed && "opacity-45 [&_[aria-hidden]]:grayscale",
+    "inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-fast",
+    toggle &&
+      "relative cursor-pointer rounded-sm outline-none after:absolute after:-inset-x-1.5 after:-inset-y-1 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+    // Off: the words stay readable, the swatch goes out.
+    !pressed && "line-through decoration-line-strong [&>[aria-hidden]]:opacity-30 [&>[aria-hidden]]:grayscale",
     className,
   );
   if (!toggle) {
@@ -453,6 +500,22 @@ interface CursorGeometry {
   x?: number;
   y?: number;
   width?: number;
+  payloadIndex?: number | string | null;
+}
+
+/** Marks the bars under the cursor on the elements themselves: a hover is not a render. */
+function useActiveBars(ref: React.RefObject<SVGElement | null>, index: number | string | null | undefined) {
+  React.useLayoutEffect(() => {
+    const chart = ref.current?.closest('[data-slot="chart"]');
+    if (!chart || index == null) return;
+    if (!chart.hasAttribute("data-scrub")) chart.setAttribute("data-scrub", "");
+    const bars = chart.querySelectorAll(`[data-slot="chart-bar"][data-index="${index}"]`);
+    for (const bar of bars) bar.setAttribute("data-active", "");
+    return () => {
+      for (const bar of bars) bar.removeAttribute("data-active");
+      chart.removeAttribute("data-scrub");
+    };
+  }, [ref, index]);
 }
 
 /**
@@ -461,33 +524,32 @@ interface CursorGeometry {
  */
 function ChartCursor(props: CursorGeometry & { className?: string }) {
   const { reduced } = useMotionPreset();
-  const transition = reduced ? undefined : `transform ${CHART_TIMING.cursor}ms ${CHART_EASE.throw}`;
+  const ref = React.useRef<SVGGElement>(null);
+  const transition = reduced ? undefined : `transform ${CHART_TIMING.cursor}ms ${CHART_EASE.out}`;
   const { points, top = 0, height = 0, x, y, width, className } = props;
-  if (points?.[0]) {
-    return (
-      <g
-        data-slot="chart-cursor"
-        className={className}
-        style={{ transform: `translateX(${points[0].x}px)`, transition }}
-        pointerEvents="none"
-      >
-        <line x1={0} x2={0} y1={top} y2={top + height} className="stroke-line-strong" strokeWidth={1} />
-      </g>
-    );
-  }
-  if (x == null || width == null) return null;
+  useActiveBars(ref, props.payloadIndex);
+  const line = points?.[0];
+  if (!line && (x == null || width == null)) return null;
   return (
-    <rect
+    <g
+      ref={ref}
       data-slot="chart-cursor"
-      x={0}
-      y={y ?? top}
-      width={width}
-      height={props.height ?? height}
-      rx={4}
-      className={cn("fill-foreground/[0.04]", className)}
-      style={{ transform: `translateX(${x}px)`, transition }}
+      className={className}
+      style={{ transform: `translateX(${line ? line.x : x}px)`, transition }}
       pointerEvents="none"
-    />
+    >
+      {line ? (
+        <line x1={0} x2={0} y1={top} y2={top + height} className="stroke-line-strong" strokeWidth={1} />
+      ) : (
+        <rect
+          y={y ?? top}
+          width={width}
+          height={height}
+          className="fill-foreground/[0.05]"
+          style={{ rx: "var(--chart-bar-radius)" } as React.CSSProperties}
+        />
+      )}
+    </g>
   );
 }
 
@@ -532,10 +594,12 @@ function ChartScrub({ onIndexChange, cursor, ...props }: ChartScrubProps) {
 }
 
 export {
+  ChartAt,
   ChartCard,
   ChartCardHeader,
   ChartCursor,
   ChartDelta,
+  ChartEmpty,
   ChartKey,
   ChartKeyItem,
   ChartReadout,
@@ -545,4 +609,5 @@ export {
   ChartReadoutValue,
   ChartScrub,
   ChartSwitch,
+  useChartIndex,
 };

@@ -13,8 +13,8 @@
 import { Emoji, type EmojiItem, EmojiSuggestionPluginKey, gitHubEmojis } from "@tiptap/extension-emoji";
 import * as React from "react";
 
-import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
+import { SearchInput } from "@/registry/base/ui/search-input";
 import { Smile } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
@@ -56,8 +56,8 @@ function EditorEmojiMenu(props: EditorSuggestionMenuProps<EmojiItem>) {
       empty="No emoji"
       renderItem={(e) => (
         <>
-          <span className="text-base leading-none">{e.emoji}</span>
-          <span className="truncate text-sm text-muted-foreground">:{e.shortcodes[0]}:</span>
+          <span className="w-5 shrink-0 text-center text-base leading-none">{e.emoji}</span>
+          <span className="truncate">{(e.shortcodes[0] ?? e.name).replaceAll("_", " ")}</span>
         </>
       )}
     />
@@ -156,14 +156,21 @@ function EditorEmojiPicker({ onSelect, emojis = localEmojis, trigger, className,
         onCloseAutoFocus={(e) => e.preventDefault()}
         {...props}
       >
-        <Input
+        <SearchInput
+          size="sm"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onValueChange={setQuery}
           placeholder="Search emoji"
           aria-label="Search emoji"
-          className="mb-2 h-8"
         />
-        <div role="listbox" aria-label="Emoji" className="grid max-h-56 grid-cols-8 gap-0.5 overflow-y-auto">
+        <p className="px-1 pt-2.5 pb-1 text-xs text-muted-foreground">
+          {query ? `${shown.length === 64 ? "64+" : shown.length} found` : "Frequently used"}
+        </p>
+        <div
+          role="listbox"
+          aria-label="Emoji"
+          className="grid max-h-56 grid-cols-8 gap-0.5 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+        >
           {shown.map((e) => (
             <button
               key={e.name}
@@ -173,12 +180,14 @@ function EditorEmojiPicker({ onSelect, emojis = localEmojis, trigger, className,
               aria-label={e.shortcodes[0] ?? e.name}
               title={`:${e.shortcodes[0]}:`}
               onClick={() => pick(e)}
-              className="flex aspect-square items-center justify-center rounded-sm text-lg leading-none outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="press flex aspect-square cursor-pointer items-center justify-center rounded-[min(var(--button-radius),0.625rem)] text-lg leading-none outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               {e.emoji}
             </button>
           ))}
-          {!shown.length && <p className="col-span-8 py-4 text-center text-sm text-muted-foreground">No emoji</p>}
+          {!shown.length && (
+            <p className="col-span-8 py-5 text-center text-sm text-muted-foreground">No emoji called “{query}”</p>
+          )}
         </div>
       </PopoverContent>
     </Popover>

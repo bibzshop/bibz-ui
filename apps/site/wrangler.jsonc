@@ -13,6 +13,6 @@
     "directory": "./dist",
     "binding": "ASSETS",
     // Exact file paths only: every other path goes through the worker.
-    "html_handling": "none",
-  },
+    "html_handling": "none"
+  }
 }

@@ -151,10 +151,12 @@ export default function StatusBarsDemo() {
 export const variants = {
   DitherBars: () => <StatusBars name="API Gateway" description="Ordered dither" days={API_DAYS} mode="dither" />,
   DotBars: () => <StatusBars name="API Gateway" description="Dot matrix" days={API_DAYS} mode="dot" />,
+  PixelBars: () => <StatusBars name="API Gateway" description="Pixels" days={API_DAYS} mode="pixel" />,
   SingleService: () => <StatusBars name="API Gateway" description="90-day edge availability" days={API_DAYS} />,
   WithOpenIncidents: () => (
     <StatusBars name="Realtime Webhooks" description="Signed event delivery" days={WEBHOOK_DAYS} defaultIncidentsOpen />
   ),
+  NewService: () => <StatusBars name="Edge cache" description="Added today" days={[]} />,
   ThirtyDayCompact: () => (
     <StatusBars name="Search Index" days={API_DAYS.slice(-30)} barHeight={20} showIncidents={false} />
   ),
@@ -183,8 +185,8 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot" | "dither"',
-    default: "active effect",
+    type: '"default" | "dot" | "pixel" | "dither" | "halftone" | "lines"',
+    default: "the page's render",
     description: "Bar fill: flat status colours, dot matrix or ordered dither.",
   },
   {

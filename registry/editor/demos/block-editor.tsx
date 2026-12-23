@@ -6,26 +6,33 @@ import type { MentionUser } from "@/registry/editor/ui/editor-mention";
 export const layout = "padded";
 
 const TEAM: MentionUser[] = [
-  { id: "u1", name: "Ada Lovelace", hint: "Engineering" },
-  { id: "u2", name: "Grace Hopper", hint: "Compilers" },
-  { id: "u3", name: "Alan Turing", hint: "Research" },
+  { id: "u1", name: "Ines Moreau", hint: "Field lead" },
+  { id: "u2", name: "Tomas Reyes", hint: "Hydrology" },
+  { id: "u3", name: "Priya Nair", hint: "Data" },
+  { id: "u4", name: "Jonas Lind", hint: "Logistics" },
 ];
 
-const DOC = `<h1>Q3 planning</h1>
-<p>Owner: <span data-type="mention" data-id="u1" data-label="Ada Lovelace"></span>. Press <code>/</code> for blocks, select text to format, hover a block to drag it.</p>
-<div data-callout="tip"><p>Everything here is a block: try turning this callout into a heading from its grip menu.</p></div>
-<h2>Goals</h2>
+const DOC = `<h1>Glacier survey, week 12</h1>
+<p>Two days of clear weather let us close the upper transect. <span data-type="mention" data-id="u2" data-label="Tomas Reyes"></span> has the new stakes; raw logs are in <code>survey/w12</code>.</p>
+<div data-callout="warning"><p><strong>The north ridge is closed</strong> until the snow bridge at stake 14 has been probed.</p></div>
+<h2>Before Friday</h2>
 <ul data-type="taskList">
-<li data-type="taskItem" data-checked="true"><p>Ship offline drafts</p></li>
-<li data-type="taskItem" data-checked="false"><p>Halve search latency</p></li>
+<li data-type="taskItem" data-checked="true"><p>Recover the two loggers on the lower field</p></li>
+<li data-type="taskItem" data-checked="false"><p>Redrill stakes 9 to 12</p></li>
+<li data-type="taskItem" data-checked="false"><p>Send the melt curve to <span data-type="mention" data-id="u3" data-label="Priya Nair"></span></p></li>
 </ul>
-<h2>Budget</h2>
+<h2>Melt since the last visit</h2>
 <table><tbody>
-<tr><th><p>Team</p></th><th><p>Q2</p></th><th><p>Q3</p></th></tr>
-<tr><td><p>Platform</p></td><td><p>120k</p></td><td><p>140k</p></td></tr>
-<tr><td><p>Growth</p></td><td><p>80k</p></td><td><p>95k</p></td></tr>
+<tr><th><p>Stake</p></th><th><p>Altitude</p></th><th><p>Melt</p></th></tr>
+<tr><td><p>S-04</p></td><td><p>2,410 m</p></td><td><p>38 cm</p></td></tr>
+<tr><td><p>S-09</p></td><td><p>2,655 m</p></td><td><p>21 cm</p></td></tr>
+<tr><td><p>S-14</p></td><td><p>2,890 m</p></td><td><p>9 cm</p></td></tr>
 </tbody></table>
-<pre><code class="language-sql">select team, sum(cost) from budget group by team;</code></pre>`;
+<blockquote><p>The ice is not leaving at the tongue any more, it is leaving everywhere at once.</p></blockquote>
+<pre><code class="language-sql">select stake, sum(melt_cm) as melt
+from readings
+where week = 12
+group by stake;</code></pre>`;
 
 export default function BlockEditorDemo() {
   return <BlockEditor defaultValue={DOC} users={TEAM} className="mx-auto max-w-3xl" />;

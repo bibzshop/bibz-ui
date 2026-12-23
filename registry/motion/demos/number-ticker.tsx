@@ -2,51 +2,43 @@ import { NumberTicker } from "@/registry/motion/ui/number-ticker";
 
 import { Replay } from "./shared/replay";
 
-const stats = [
-  { value: 128400, label: "Requests a day", format: { notation: "compact" } as Intl.NumberFormatOptions },
-  {
-    value: 99.98,
-    label: "Uptime",
-    format: { style: "percent", maximumFractionDigits: 2 } as Intl.NumberFormatOptions,
-    scale: 0.01,
-  },
-  {
-    value: 4210.5,
-    label: "Monthly revenue",
-    format: { style: "currency", currency: "EUR" } as Intl.NumberFormatOptions,
-  },
-];
-
 export default function NumberTickerDemo() {
   return (
     <Replay>
-      <div className="grid w-full max-w-3xl gap-3 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-(--card-radius) border border-line bg-surface-raised p-5">
-            <div className="text-sm text-muted-foreground">{s.label}</div>
-            <NumberTicker
-              value={s.value * (s.scale ?? 1)}
-              format={s.format}
-              className="mt-2 block text-3xl font-semibold tracking-tight text-foreground tabular-nums"
-            />
-          </div>
-        ))}
-      </div>
+      <figure className="text-center">
+        <p className="text-7xl type-display sm:text-9xl">
+          <NumberTicker value={128_430} locale="en-US" />
+        </p>
+        <figcaption className="mt-3 text-muted-foreground">loaves left the ovens this year</figcaption>
+      </figure>
     </Replay>
   );
 }
 
 export const variants = {
-  Locales: () => (
-    <Replay className="grid gap-2 text-2xl text-foreground">
-      <NumberTicker value={1234567.89} locale="en-US" format={{ maximumFractionDigits: 2 }} />
-      <NumberTicker value={1234567.89} locale="fr-FR" format={{ maximumFractionDigits: 2 }} />
-      <NumberTicker value={1234567.89} locale="de-CH" format={{ style: "currency", currency: "CHF" }} />
-    </Replay>
-  ),
-  Countdown: () => (
+  "One figure, three countries": () => (
     <Replay>
-      <NumberTicker from={10} value={0} duration={3000} className="text-6xl font-bold text-foreground" />
+      <dl className="grid grid-cols-[auto_auto] items-baseline gap-x-6 gap-y-3">
+        {(
+          [
+            ["en-US", "USD"],
+            ["fr-FR", "EUR"],
+            ["de-CH", "CHF"],
+          ] as const
+        ).map(([locale, currency], i) => (
+          <div key={locale} className="contents">
+            <dt className="text-sm text-muted-foreground">{locale}</dt>
+            <dd className="text-end text-3xl type-display">
+              <NumberTicker
+                value={1234567.89}
+                delay={i * 120}
+                locale={locale}
+                format={{ style: "currency", currency }}
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Replay>
   ),
 };
@@ -56,7 +48,7 @@ export const props = [
   { name: "from", type: "number", default: "0" },
   { name: "locale", type: "string", description: "BCP 47 tag. Default: the browser's." },
   { name: "format", type: "Intl.NumberFormatOptions", description: "Currency, percent, compact, digits…" },
-  { name: "duration", type: "number", description: "ms. Default: the style's slower duration × 4.5." },
+  { name: "duration", type: "number", description: "ms. Default: the style's slower duration × 2.6." },
   { name: "delay", type: "number", default: "0" },
   { name: "trigger", type: '"view" | "mount"', default: '"view"' },
 ];

@@ -204,6 +204,7 @@ import LucideBetweenHorizontalStart from "lucide-react/icons/between-horizontal-
 import LucideBetweenVerticalEnd from "lucide-react/icons/between-vertical-end";
 import LucideBetweenVerticalStart from "lucide-react/icons/between-vertical-start";
 import LucideBicepsFlexed from "lucide-react/icons/biceps-flexed";
+import LucideBigWave from "lucide-react/icons/big-wave";
 import LucideBinary from "lucide-react/icons/binary";
 import LucideBinoculars from "lucide-react/icons/binoculars";
 import LucideBiohazard from "lucide-react/icons/biohazard";
@@ -474,6 +475,7 @@ import LucideCircleDashed from "lucide-react/icons/circle-dashed";
 import LucideCircleDashedCheck from "lucide-react/icons/circle-dashed-check";
 import LucideCircleDivide from "lucide-react/icons/circle-divide";
 import LucideCircleDollarSign from "lucide-react/icons/circle-dollar-sign";
+import LucideCircleDollarSignOff from "lucide-react/icons/circle-dollar-sign-off";
 import LucideCircleDot from "lucide-react/icons/circle-dot";
 import LucideCircleDotDashed from "lucide-react/icons/circle-dot-dashed";
 import LucideCircleEllipsis from "lucide-react/icons/circle-ellipsis";
@@ -528,12 +530,14 @@ import LucideCircleQuestionMark from "lucide-react/icons/circle-question-mark";
 import LucideCircleSlash from "lucide-react/icons/circle-slash";
 import LucideCircleSlash2 from "lucide-react/icons/circle-slash-2";
 import LucideCircleSmall from "lucide-react/icons/circle-small";
+import LucideCircleSmallOff from "lucide-react/icons/circle-small-off";
 import LucideCircleSpeedLines from "lucide-react/icons/circle-speed-lines";
 import LucideCircleStar from "lucide-react/icons/circle-star";
 import LucideCircleStop from "lucide-react/icons/circle-stop";
 import LucideCircleUser from "lucide-react/icons/circle-user";
 import LucideCircleUserRound from "lucide-react/icons/circle-user-round";
 import LucideCircleX from "lucide-react/icons/circle-x";
+import LucideCirclesSmall from "lucide-react/icons/circles-small";
 import LucideCircuitBoard from "lucide-react/icons/circuit-board";
 import LucideCitrus from "lucide-react/icons/citrus";
 import LucideClapperboard from "lucide-react/icons/clapperboard";
@@ -574,6 +578,7 @@ import LucideClockCheck from "lucide-react/icons/clock-check";
 import LucideClockExclamationPoint from "lucide-react/icons/clock-exclamation-point";
 import LucideClockFading from "lucide-react/icons/clock-fading";
 import LucideClockPlus from "lucide-react/icons/clock-plus";
+import LucideClockX from "lucide-react/icons/clock-x";
 import LucideClosedCaption from "lucide-react/icons/closed-caption";
 import LucideCloud from "lucide-react/icons/cloud";
 import LucideCloudBackup from "lucide-react/icons/cloud-backup";
@@ -721,6 +726,7 @@ import LucideDropletOff from "lucide-react/icons/droplet-off";
 import LucideDroplets from "lucide-react/icons/droplets";
 import LucideDrum from "lucide-react/icons/drum";
 import LucideDrumstick from "lucide-react/icons/drumstick";
+import LucideDuck from "lucide-react/icons/duck";
 import LucideDumbbell from "lucide-react/icons/dumbbell";
 import LucideEar from "lucide-react/icons/ear";
 import LucideEarOff from "lucide-react/icons/ear-off";
@@ -732,6 +738,7 @@ import LucideEclipse from "lucide-react/icons/eclipse";
 import LucideEdit from "lucide-react/icons/square-pen";
 import LucideEdit2 from "lucide-react/icons/pen";
 import LucideEgg from "lucide-react/icons/egg";
+import LucideEggCrack from "lucide-react/icons/egg-crack";
 import LucideEggFried from "lucide-react/icons/egg-fried";
 import LucideEggOff from "lucide-react/icons/egg-off";
 import LucideEighthNote from "lucide-react/icons/eighth-note";
@@ -863,6 +870,7 @@ import LucideFocus from "lucide-react/icons/focus";
 import LucideFolder from "lucide-react/icons/folder";
 import LucideFolderArchive from "lucide-react/icons/folder-archive";
 import LucideFolderBookmark from "lucide-react/icons/folder-bookmark";
+import LucideFolderBox from "lucide-react/icons/folder-box";
 import LucideFolderCheck from "lucide-react/icons/folder-check";
 import LucideFolderClock from "lucide-react/icons/folder-clock";
 import LucideFolderClosed from "lucide-react/icons/folder-closed";
@@ -985,6 +993,7 @@ import LucideHalfNote from "lucide-react/icons/half-note";
 import LucideHam from "lucide-react/icons/ham";
 import LucideHamburger from "lucide-react/icons/hamburger";
 import LucideHammer from "lucide-react/icons/hammer";
+import LucideHammerBallPeen from "lucide-react/icons/hammer-ball-peen";
 import LucideHand from "lucide-react/icons/hand";
 import LucideHandCoins from "lucide-react/icons/hand-coins";
 import LucideHandFist from "lucide-react/icons/hand-fist";
@@ -1045,6 +1054,7 @@ import LucideHouse from "lucide-react/icons/house";
 import LucideHouseArrowLeft from "lucide-react/icons/house-arrow-left";
 import LucideHouseArrowRight from "lucide-react/icons/house-arrow-right";
 import LucideHouseCog from "lucide-react/icons/house-cog";
+import LucideHouseCrackGround from "lucide-react/icons/house-crack-ground";
 import LucideHouseHeart from "lucide-react/icons/house-heart";
 import LucideHousePlug from "lucide-react/icons/house-plug";
 import LucideHousePlus from "lucide-react/icons/house-plus";
@@ -1127,6 +1137,7 @@ import LucideLayoutPanelTop from "lucide-react/icons/layout-panel-top";
 import LucideLayoutTemplate from "lucide-react/icons/layout-template";
 import LucideLeaf from "lucide-react/icons/leaf";
 import LucideLeafyGreen from "lucide-react/icons/leafy-green";
+import LucideLeather from "lucide-react/icons/leather";
 import LucideLectern from "lucide-react/icons/lectern";
 import LucideLens from "lucide-react/icons/lens";
 import LucideLensConcave from "lucide-react/icons/lens-concave";
@@ -1698,6 +1709,7 @@ import LucideShell from "lucide-react/icons/shell";
 import LucideShelvingUnit from "lucide-react/icons/shelving-unit";
 import LucideShield from "lucide-react/icons/shield";
 import LucideShieldAlert from "lucide-react/icons/shield-exclamation-point";
+import LucideShieldArrowRightEnter from "lucide-react/icons/shield-arrow-right-enter";
 import LucideShieldBan from "lucide-react/icons/shield-ban";
 import LucideShieldCheck from "lucide-react/icons/shield-check";
 import LucideShieldCog from "lucide-react/icons/shield-cog";
@@ -1980,6 +1992,7 @@ import LucideTable2 from "lucide-react/icons/table-2";
 import LucideTableCellsMerge from "lucide-react/icons/table-cells-merge";
 import LucideTableCellsSplit from "lucide-react/icons/table-cells-split";
 import LucideTableColumnsSplit from "lucide-react/icons/table-columns-split";
+import LucideTableDictionary from "lucide-react/icons/table-dictionary";
 import LucideTableOfContents from "lucide-react/icons/table-of-contents";
 import LucideTableProperties from "lucide-react/icons/table-properties";
 import LucideTableRowsSplit from "lucide-react/icons/table-rows-split";
@@ -2082,6 +2095,7 @@ import LucideTriangleDashed from "lucide-react/icons/triangle-dashed";
 import LucideTriangleExclamationPoint from "lucide-react/icons/triangle-exclamation-point";
 import LucideTriangleRight from "lucide-react/icons/triangle-right";
 import LucideTrophy from "lucide-react/icons/trophy";
+import LucideTrowel from "lucide-react/icons/trowel";
 import LucideTruck from "lucide-react/icons/truck";
 import LucideTruckElectric from "lucide-react/icons/truck-electric";
 import LucideTubeLotion from "lucide-react/icons/tube-lotion";
@@ -2118,6 +2132,7 @@ import LucideUserLock from "lucide-react/icons/user-lock";
 import LucideUserMinus from "lucide-react/icons/user-minus";
 import LucideUserPen from "lucide-react/icons/user-pen";
 import LucideUserPlus from "lucide-react/icons/user-plus";
+import LucideUserQuestionMark from "lucide-react/icons/user-question-mark";
 import LucideUserRound from "lucide-react/icons/user-round";
 import LucideUserRoundArrowLeft from "lucide-react/icons/user-round-arrow-left";
 import LucideUserRoundCheck from "lucide-react/icons/user-round-check";
@@ -2129,6 +2144,7 @@ import LucideUserRoundKey from "lucide-react/icons/user-round-key";
 import LucideUserRoundMinus from "lucide-react/icons/user-round-minus";
 import LucideUserRoundPen from "lucide-react/icons/user-round-pen";
 import LucideUserRoundPlus from "lucide-react/icons/user-round-plus";
+import LucideUserRoundQuestionMark from "lucide-react/icons/user-round-question-mark";
 import LucideUserRoundSearch from "lucide-react/icons/user-round-search";
 import LucideUserRoundShield from "lucide-react/icons/user-round-shield";
 import LucideUserRoundStar from "lucide-react/icons/user-round-star";
@@ -2164,6 +2180,7 @@ import LucideView from "lucide-react/icons/view";
 import LucideVirus from "lucide-react/icons/virus";
 import LucideVirusOff from "lucide-react/icons/virus-off";
 import LucideVoicemail from "lucide-react/icons/voicemail";
+import LucideVolcano from "lucide-react/icons/volcano";
 import LucideVolleyball from "lucide-react/icons/volleyball";
 import LucideVolume from "lucide-react/icons/volume";
 import LucideVolume1 from "lucide-react/icons/volume-1";
@@ -2178,6 +2195,7 @@ import LucideWallpaper from "lucide-react/icons/wallpaper";
 import LucideWand from "lucide-react/icons/wand";
 import LucideWand2 from "lucide-react/icons/wand-sparkles";
 import LucideWandSparkles from "lucide-react/icons/wand-sparkles";
+import LucideWardrobe from "lucide-react/icons/wardrobe";
 import LucideWarehouse from "lucide-react/icons/warehouse";
 import LucideWarehouseWaves from "lucide-react/icons/warehouse-waves";
 import LucideWashingMachine from "lucide-react/icons/washing-machine";
@@ -2645,6 +2663,8 @@ export const BetweenVerticalStart = /* @__PURE__ */ swappable("BetweenVerticalSt
 export const BetweenVerticalStartIcon = BetweenVerticalStart;
 export const BicepsFlexed = /* @__PURE__ */ swappable("BicepsFlexed", LucideBicepsFlexed);
 export const BicepsFlexedIcon = BicepsFlexed;
+export const BigWave = /* @__PURE__ */ swappable("BigWave", LucideBigWave);
+export const BigWaveIcon = BigWave;
 export const Binary = /* @__PURE__ */ swappable("Binary", LucideBinary);
 export const BinaryIcon = Binary;
 export const Binoculars = /* @__PURE__ */ swappable("Binoculars", LucideBinoculars);
@@ -3185,6 +3205,8 @@ export const CircleDivide = /* @__PURE__ */ swappable("CircleDivide", LucideCirc
 export const CircleDivideIcon = CircleDivide;
 export const CircleDollarSign = /* @__PURE__ */ swappable("CircleDollarSign", LucideCircleDollarSign);
 export const CircleDollarSignIcon = CircleDollarSign;
+export const CircleDollarSignOff = /* @__PURE__ */ swappable("CircleDollarSignOff", LucideCircleDollarSignOff);
+export const CircleDollarSignOffIcon = CircleDollarSignOff;
 export const CircleDot = /* @__PURE__ */ swappable("CircleDot", LucideCircleDot);
 export const CircleDotIcon = CircleDot;
 export const CircleDotDashed = /* @__PURE__ */ swappable("CircleDotDashed", LucideCircleDotDashed);
@@ -3293,6 +3315,8 @@ export const CircleSlash2 = /* @__PURE__ */ swappable("CircleSlash2", LucideCirc
 export const CircleSlash2Icon = CircleSlash2;
 export const CircleSmall = /* @__PURE__ */ swappable("CircleSmall", LucideCircleSmall);
 export const CircleSmallIcon = CircleSmall;
+export const CircleSmallOff = /* @__PURE__ */ swappable("CircleSmallOff", LucideCircleSmallOff);
+export const CircleSmallOffIcon = CircleSmallOff;
 export const CircleSpeedLines = /* @__PURE__ */ swappable("CircleSpeedLines", LucideCircleSpeedLines);
 export const CircleSpeedLinesIcon = CircleSpeedLines;
 export const CircleStar = /* @__PURE__ */ swappable("CircleStar", LucideCircleStar);
@@ -3305,6 +3329,8 @@ export const CircleUserRound = /* @__PURE__ */ swappable("CircleUserRound", Luci
 export const CircleUserRoundIcon = CircleUserRound;
 export const CircleX = /* @__PURE__ */ swappable("CircleX", LucideCircleX);
 export const CircleXIcon = CircleX;
+export const CirclesSmall = /* @__PURE__ */ swappable("CirclesSmall", LucideCirclesSmall);
+export const CirclesSmallIcon = CirclesSmall;
 export const CircuitBoard = /* @__PURE__ */ swappable("CircuitBoard", LucideCircuitBoard);
 export const CircuitBoardIcon = CircuitBoard;
 export const Citrus = /* @__PURE__ */ swappable("Citrus", LucideCitrus);
@@ -3385,6 +3411,8 @@ export const ClockFading = /* @__PURE__ */ swappable("ClockFading", LucideClockF
 export const ClockFadingIcon = ClockFading;
 export const ClockPlus = /* @__PURE__ */ swappable("ClockPlus", LucideClockPlus);
 export const ClockPlusIcon = ClockPlus;
+export const ClockX = /* @__PURE__ */ swappable("ClockX", LucideClockX);
+export const ClockXIcon = ClockX;
 export const ClosedCaption = /* @__PURE__ */ swappable("ClosedCaption", LucideClosedCaption);
 export const ClosedCaptionIcon = ClosedCaption;
 export const Cloud = /* @__PURE__ */ swappable("Cloud", LucideCloud);
@@ -3679,6 +3707,8 @@ export const Drum = /* @__PURE__ */ swappable("Drum", LucideDrum);
 export const DrumIcon = Drum;
 export const Drumstick = /* @__PURE__ */ swappable("Drumstick", LucideDrumstick);
 export const DrumstickIcon = Drumstick;
+export const Duck = /* @__PURE__ */ swappable("Duck", LucideDuck);
+export const DuckIcon = Duck;
 export const Dumbbell = /* @__PURE__ */ swappable("Dumbbell", LucideDumbbell);
 export const DumbbellIcon = Dumbbell;
 export const Ear = /* @__PURE__ */ swappable("Ear", LucideEar);
@@ -3701,6 +3731,8 @@ export const Edit2 = /* @__PURE__ */ swappable("Edit2", LucideEdit2);
 export const Edit2Icon = Edit2;
 export const Egg = /* @__PURE__ */ swappable("Egg", LucideEgg);
 export const EggIcon = Egg;
+export const EggCrack = /* @__PURE__ */ swappable("EggCrack", LucideEggCrack);
+export const EggCrackIcon = EggCrack;
 export const EggFried = /* @__PURE__ */ swappable("EggFried", LucideEggFried);
 export const EggFriedIcon = EggFried;
 export const EggOff = /* @__PURE__ */ swappable("EggOff", LucideEggOff);
@@ -3963,6 +3995,8 @@ export const FolderArchive = /* @__PURE__ */ swappable("FolderArchive", LucideFo
 export const FolderArchiveIcon = FolderArchive;
 export const FolderBookmark = /* @__PURE__ */ swappable("FolderBookmark", LucideFolderBookmark);
 export const FolderBookmarkIcon = FolderBookmark;
+export const FolderBox = /* @__PURE__ */ swappable("FolderBox", LucideFolderBox);
+export const FolderBoxIcon = FolderBox;
 export const FolderCheck = /* @__PURE__ */ swappable("FolderCheck", LucideFolderCheck);
 export const FolderCheckIcon = FolderCheck;
 export const FolderClock = /* @__PURE__ */ swappable("FolderClock", LucideFolderClock);
@@ -4207,6 +4241,8 @@ export const Hamburger = /* @__PURE__ */ swappable("Hamburger", LucideHamburger)
 export const HamburgerIcon = Hamburger;
 export const Hammer = /* @__PURE__ */ swappable("Hammer", LucideHammer);
 export const HammerIcon = Hammer;
+export const HammerBallPeen = /* @__PURE__ */ swappable("HammerBallPeen", LucideHammerBallPeen);
+export const HammerBallPeenIcon = HammerBallPeen;
 export const Hand = /* @__PURE__ */ swappable("Hand", LucideHand);
 export const HandIcon = Hand;
 export const HandCoins = /* @__PURE__ */ swappable("HandCoins", LucideHandCoins);
@@ -4327,6 +4363,8 @@ export const HouseArrowRight = /* @__PURE__ */ swappable("HouseArrowRight", Luci
 export const HouseArrowRightIcon = HouseArrowRight;
 export const HouseCog = /* @__PURE__ */ swappable("HouseCog", LucideHouseCog);
 export const HouseCogIcon = HouseCog;
+export const HouseCrackGround = /* @__PURE__ */ swappable("HouseCrackGround", LucideHouseCrackGround);
+export const HouseCrackGroundIcon = HouseCrackGround;
 export const HouseHeart = /* @__PURE__ */ swappable("HouseHeart", LucideHouseHeart);
 export const HouseHeartIcon = HouseHeart;
 export const HousePlug = /* @__PURE__ */ swappable("HousePlug", LucideHousePlug);
@@ -4491,6 +4529,8 @@ export const Leaf = /* @__PURE__ */ swappable("Leaf", LucideLeaf);
 export const LeafIcon = Leaf;
 export const LeafyGreen = /* @__PURE__ */ swappable("LeafyGreen", LucideLeafyGreen);
 export const LeafyGreenIcon = LeafyGreen;
+export const Leather = /* @__PURE__ */ swappable("Leather", LucideLeather);
+export const LeatherIcon = Leather;
 export const Lectern = /* @__PURE__ */ swappable("Lectern", LucideLectern);
 export const LecternIcon = Lectern;
 export const Lens = /* @__PURE__ */ swappable("Lens", LucideLens);
@@ -5633,6 +5673,8 @@ export const Shield = /* @__PURE__ */ swappable("Shield", LucideShield);
 export const ShieldIcon = Shield;
 export const ShieldAlert = /* @__PURE__ */ swappable("ShieldAlert", LucideShieldAlert);
 export const ShieldAlertIcon = ShieldAlert;
+export const ShieldArrowRightEnter = /* @__PURE__ */ swappable("ShieldArrowRightEnter", LucideShieldArrowRightEnter);
+export const ShieldArrowRightEnterIcon = ShieldArrowRightEnter;
 export const ShieldBan = /* @__PURE__ */ swappable("ShieldBan", LucideShieldBan);
 export const ShieldBanIcon = ShieldBan;
 export const ShieldCheck = /* @__PURE__ */ swappable("ShieldCheck", LucideShieldCheck);
@@ -6197,6 +6239,8 @@ export const TableCellsSplit = /* @__PURE__ */ swappable("TableCellsSplit", Luci
 export const TableCellsSplitIcon = TableCellsSplit;
 export const TableColumnsSplit = /* @__PURE__ */ swappable("TableColumnsSplit", LucideTableColumnsSplit);
 export const TableColumnsSplitIcon = TableColumnsSplit;
+export const TableDictionary = /* @__PURE__ */ swappable("TableDictionary", LucideTableDictionary);
+export const TableDictionaryIcon = TableDictionary;
 export const TableOfContents = /* @__PURE__ */ swappable("TableOfContents", LucideTableOfContents);
 export const TableOfContentsIcon = TableOfContents;
 export const TableProperties = /* @__PURE__ */ swappable("TableProperties", LucideTableProperties);
@@ -6401,6 +6445,8 @@ export const TriangleRight = /* @__PURE__ */ swappable("TriangleRight", LucideTr
 export const TriangleRightIcon = TriangleRight;
 export const Trophy = /* @__PURE__ */ swappable("Trophy", LucideTrophy);
 export const TrophyIcon = Trophy;
+export const Trowel = /* @__PURE__ */ swappable("Trowel", LucideTrowel);
+export const TrowelIcon = Trowel;
 export const Truck = /* @__PURE__ */ swappable("Truck", LucideTruck);
 export const TruckIcon = Truck;
 export const TruckElectric = /* @__PURE__ */ swappable("TruckElectric", LucideTruckElectric);
@@ -6473,6 +6519,8 @@ export const UserPen = /* @__PURE__ */ swappable("UserPen", LucideUserPen);
 export const UserPenIcon = UserPen;
 export const UserPlus = /* @__PURE__ */ swappable("UserPlus", LucideUserPlus);
 export const UserPlusIcon = UserPlus;
+export const UserQuestionMark = /* @__PURE__ */ swappable("UserQuestionMark", LucideUserQuestionMark);
+export const UserQuestionMarkIcon = UserQuestionMark;
 export const UserRound = /* @__PURE__ */ swappable("UserRound", LucideUserRound);
 export const UserRoundIcon = UserRound;
 export const UserRoundArrowLeft = /* @__PURE__ */ swappable("UserRoundArrowLeft", LucideUserRoundArrowLeft);
@@ -6495,6 +6543,8 @@ export const UserRoundPen = /* @__PURE__ */ swappable("UserRoundPen", LucideUser
 export const UserRoundPenIcon = UserRoundPen;
 export const UserRoundPlus = /* @__PURE__ */ swappable("UserRoundPlus", LucideUserRoundPlus);
 export const UserRoundPlusIcon = UserRoundPlus;
+export const UserRoundQuestionMark = /* @__PURE__ */ swappable("UserRoundQuestionMark", LucideUserRoundQuestionMark);
+export const UserRoundQuestionMarkIcon = UserRoundQuestionMark;
 export const UserRoundSearch = /* @__PURE__ */ swappable("UserRoundSearch", LucideUserRoundSearch);
 export const UserRoundSearchIcon = UserRoundSearch;
 export const UserRoundShield = /* @__PURE__ */ swappable("UserRoundShield", LucideUserRoundShield);
@@ -6565,6 +6615,8 @@ export const VirusOff = /* @__PURE__ */ swappable("VirusOff", LucideVirusOff);
 export const VirusOffIcon = VirusOff;
 export const Voicemail = /* @__PURE__ */ swappable("Voicemail", LucideVoicemail);
 export const VoicemailIcon = Voicemail;
+export const Volcano = /* @__PURE__ */ swappable("Volcano", LucideVolcano);
+export const VolcanoIcon = Volcano;
 export const Volleyball = /* @__PURE__ */ swappable("Volleyball", LucideVolleyball);
 export const VolleyballIcon = Volleyball;
 export const Volume = /* @__PURE__ */ swappable("Volume", LucideVolume);
@@ -6593,6 +6645,8 @@ export const Wand2 = /* @__PURE__ */ swappable("Wand2", LucideWand2);
 export const Wand2Icon = Wand2;
 export const WandSparkles = /* @__PURE__ */ swappable("WandSparkles", LucideWandSparkles);
 export const WandSparklesIcon = WandSparkles;
+export const Wardrobe = /* @__PURE__ */ swappable("Wardrobe", LucideWardrobe);
+export const WardrobeIcon = Wardrobe;
 export const Warehouse = /* @__PURE__ */ swappable("Warehouse", LucideWarehouse);
 export const WarehouseIcon = Warehouse;
 export const WarehouseWaves = /* @__PURE__ */ swappable("WarehouseWaves", LucideWarehouseWaves);
@@ -6919,6 +6973,7 @@ export const ICON_NAMES = [
   "BetweenVerticalEnd",
   "BetweenVerticalStart",
   "BicepsFlexed",
+  "BigWave",
   "Binary",
   "Binoculars",
   "Biohazard",
@@ -7189,6 +7244,7 @@ export const ICON_NAMES = [
   "CircleDashedCheck",
   "CircleDivide",
   "CircleDollarSign",
+  "CircleDollarSignOff",
   "CircleDot",
   "CircleDotDashed",
   "CircleEllipsis",
@@ -7243,12 +7299,14 @@ export const ICON_NAMES = [
   "CircleSlash",
   "CircleSlash2",
   "CircleSmall",
+  "CircleSmallOff",
   "CircleSpeedLines",
   "CircleStar",
   "CircleStop",
   "CircleUser",
   "CircleUserRound",
   "CircleX",
+  "CirclesSmall",
   "CircuitBoard",
   "Citrus",
   "Clapperboard",
@@ -7289,6 +7347,7 @@ export const ICON_NAMES = [
   "ClockExclamationPoint",
   "ClockFading",
   "ClockPlus",
+  "ClockX",
   "ClosedCaption",
   "Cloud",
   "CloudBackup",
@@ -7436,6 +7495,7 @@ export const ICON_NAMES = [
   "Droplets",
   "Drum",
   "Drumstick",
+  "Duck",
   "Dumbbell",
   "Ear",
   "EarOff",
@@ -7447,6 +7507,7 @@ export const ICON_NAMES = [
   "Edit",
   "Edit2",
   "Egg",
+  "EggCrack",
   "EggFried",
   "EggOff",
   "EighthNote",
@@ -7578,6 +7639,7 @@ export const ICON_NAMES = [
   "Folder",
   "FolderArchive",
   "FolderBookmark",
+  "FolderBox",
   "FolderCheck",
   "FolderClock",
   "FolderClosed",
@@ -7700,6 +7762,7 @@ export const ICON_NAMES = [
   "Ham",
   "Hamburger",
   "Hammer",
+  "HammerBallPeen",
   "Hand",
   "HandCoins",
   "HandFist",
@@ -7760,6 +7823,7 @@ export const ICON_NAMES = [
   "HouseArrowLeft",
   "HouseArrowRight",
   "HouseCog",
+  "HouseCrackGround",
   "HouseHeart",
   "HousePlug",
   "HousePlus",
@@ -7842,6 +7906,7 @@ export const ICON_NAMES = [
   "LayoutTemplate",
   "Leaf",
   "LeafyGreen",
+  "Leather",
   "Lectern",
   "Lens",
   "LensConcave",
@@ -8413,6 +8478,7 @@ export const ICON_NAMES = [
   "ShelvingUnit",
   "Shield",
   "ShieldAlert",
+  "ShieldArrowRightEnter",
   "ShieldBan",
   "ShieldCheck",
   "ShieldCog",
@@ -8695,6 +8761,7 @@ export const ICON_NAMES = [
   "TableCellsMerge",
   "TableCellsSplit",
   "TableColumnsSplit",
+  "TableDictionary",
   "TableOfContents",
   "TableProperties",
   "TableRowsSplit",
@@ -8797,6 +8864,7 @@ export const ICON_NAMES = [
   "TriangleExclamationPoint",
   "TriangleRight",
   "Trophy",
+  "Trowel",
   "Truck",
   "TruckElectric",
   "TubeLotion",
@@ -8833,6 +8901,7 @@ export const ICON_NAMES = [
   "UserMinus",
   "UserPen",
   "UserPlus",
+  "UserQuestionMark",
   "UserRound",
   "UserRoundArrowLeft",
   "UserRoundCheck",
@@ -8844,6 +8913,7 @@ export const ICON_NAMES = [
   "UserRoundMinus",
   "UserRoundPen",
   "UserRoundPlus",
+  "UserRoundQuestionMark",
   "UserRoundSearch",
   "UserRoundShield",
   "UserRoundStar",
@@ -8879,6 +8949,7 @@ export const ICON_NAMES = [
   "Virus",
   "VirusOff",
   "Voicemail",
+  "Volcano",
   "Volleyball",
   "Volume",
   "Volume1",
@@ -8893,6 +8964,7 @@ export const ICON_NAMES = [
   "Wand",
   "Wand2",
   "WandSparkles",
+  "Wardrobe",
   "Warehouse",
   "WarehouseWaves",
   "WashingMachine",

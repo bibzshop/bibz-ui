@@ -3,37 +3,40 @@ import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { AnimatedIcon, type AnimatedIconState } from "@/registry/motion/ui/animated-icon";
 
-function SubmitButton({ outcome }: { outcome: "success" | "error" }) {
-  const [state, setState] = React.useState<AnimatedIconState>("idle");
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-  const run = () => {
-    setState("loading");
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState(outcome), 1600);
-  };
-  return (
-    <Button variant="outline" onClick={run} disabled={state === "loading"} className="min-w-36">
-      <AnimatedIcon state={state} className="size-5" />
-      {state === "loading" ? "Saving…" : state === "idle" ? "Save" : state === "success" ? "Saved" : "Retry"}
-    </Button>
-  );
-}
+const WORDS: Record<AnimatedIconState, string> = {
+  idle: "Ready when you are",
+  loading: "Sending the contract",
+  success: "Signed by both sides",
+  error: "The other side is offline",
+};
 
 export default function AnimatedIconDemo() {
+  const [state, setState] = React.useState<AnimatedIconState>("loading");
+  const [fails, setFails] = React.useState(false);
+  React.useEffect(() => {
+    if (state !== "loading") return;
+    const id = setTimeout(() => setState(fails ? "error" : "success"), 1500);
+    return () => clearTimeout(id);
+  }, [state, fails]);
+  const send = (next: boolean) => {
+    setFails(next);
+    setState("loading");
+  };
   return (
     <div className="flex flex-col items-center gap-8">
-      <div className="flex items-center gap-8">
-        {(["idle", "loading", "success", "error"] as const).map((s) => (
-          <div key={s} className="flex flex-col items-center gap-2">
-            <AnimatedIcon state={s} className="size-12" />
-            <span className="text-xs text-muted-foreground">{s}</span>
-          </div>
-        ))}
+      <div className="flex flex-col items-center gap-5">
+        <AnimatedIcon state={state} className="size-28" strokeWidth={1.5} />
+        <p className="text-xl type-display" aria-live="polite">
+          {WORDS[state]}
+        </p>
       </div>
-      <div className="flex gap-3">
-        <SubmitButton outcome="success" />
-        <SubmitButton outcome="error" />
+      <div className="flex gap-2">
+        <Button onClick={() => send(false)} disabled={state === "loading"}>
+          Send it again
+        </Button>
+        <Button variant="outline" onClick={() => send(true)} disabled={state === "loading"}>
+          Cut the line
+        </Button>
       </div>
     </div>
   );

@@ -2,9 +2,9 @@
 
 /**
  * QrCode — a QR code drawn as one SVG path (`uqr` computes the module matrix),
- * in the theme's ink: `text-foreground` modules on a `bg-background` plate by
- * default, so it follows every style. Scanners read best dark on light: pass
- * `className` to force that where the code must scan from a dark theme.
+ * in the theme's own pair, always dark on light: in a dark theme the plate is
+ * the text colour and the modules are the page's, because a code that does not
+ * scan is a picture of a code.
  *
  * Props: `value`, `size` (px, default 176), `level` (`L` | `M` | `Q` | `H`;
  * default `M`, `H` when there is a logo), `margin` (quiet zone in modules,
@@ -147,11 +147,15 @@ function QrCode({
           data-fx-surface=""
           {...effectProps(effect)}
           className={cn(
-            "relative overflow-hidden rounded-(--card-radius) bg-background text-foreground",
-            live && "ring-1 ring-line",
+            "relative overflow-hidden rounded-(--card-radius) bg-background text-foreground ring-1 ring-line dark:bg-foreground dark:text-background dark:ring-0",
             effectClass(effect),
           )}
-          style={{ width: size, height: size }}
+          style={{
+            width: size,
+            height: size,
+            // A corner never cuts into the code: it stays within what the quiet zone can give.
+            borderRadius: `min(var(--card-radius), ${Math.round(((size * margin) / box) * 2.5)}px)`,
+          }}
         >
           <svg
             ref={svg}
@@ -178,11 +182,11 @@ function QrCode({
           ) : null}
 
           {live ? (
-            <div aria-hidden data-slot="qr-code-frame" className="pointer-events-none absolute inset-1.5">
-              <span className="absolute top-0 left-0 size-3 rounded-tl-xs border-t-2 border-l-2 border-primary/70" />
-              <span className="absolute top-0 right-0 size-3 rounded-tr-xs border-t-2 border-r-2 border-primary/70" />
-              <span className="absolute bottom-0 left-0 size-3 rounded-bl-xs border-b-2 border-l-2 border-primary/70" />
-              <span className="absolute right-0 bottom-0 size-3 rounded-br-xs border-r-2 border-b-2 border-primary/70" />
+            <div aria-hidden data-slot="qr-code-frame" className="pointer-events-none absolute inset-2.5">
+              <span className="absolute top-0 left-0 size-3 border-t-2 border-l-2 border-current/70" />
+              <span className="absolute top-0 right-0 size-3 border-t-2 border-r-2 border-current/70" />
+              <span className="absolute bottom-0 left-0 size-3 border-b-2 border-l-2 border-current/70" />
+              <span className="absolute right-0 bottom-0 size-3 border-r-2 border-b-2 border-current/70" />
             </div>
           ) : null}
 
@@ -193,9 +197,9 @@ function QrCode({
               initial={{ y: -8 }}
               animate={{ y: size - 4 }}
               transition={{ duration: 2.6, repeat: Number.POSITIVE_INFINITY, repeatType: "reverse", ease: "easeInOut" }}
-              className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-primary/20 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-current/20 to-transparent"
             >
-              <span className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-primary/80 to-transparent" />
+              <span className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-current/80 to-transparent" />
             </motion.div>
           ) : null}
 

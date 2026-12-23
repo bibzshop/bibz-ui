@@ -11,6 +11,17 @@ const STEPS = [
   { id: "ship", name: "Ship and announce", owner: "Marketing" },
 ];
 
+function Row({ step, index }: { step: (typeof STEPS)[number]; index: number }) {
+  return (
+    <>
+      <SortableHandle aria-label={`Move ${step.name}`} className="-ml-1" />
+      <span className="text-xs text-muted-foreground tabular-nums">{index + 1}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{step.name}</span>
+      <span className="text-xs text-muted-foreground">{step.owner}</span>
+    </>
+  );
+}
+
 export default function SortableDemo() {
   const [steps, setSteps] = React.useState(STEPS);
   return (
@@ -21,21 +32,21 @@ export default function SortableDemo() {
             key={step.id}
             id={step.id}
             index={index}
-            className="flex items-center gap-3 rounded-(--card-radius) bg-surface-raised surface-raised shadow-[0_0_0_1px_var(--color-line)] px-3 py-2.5 text-sm data-dragging:opacity-40"
+            className="flex items-center gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised px-3 py-2.5 text-sm data-dragging:border-dashed data-dragging:bg-muted/50 data-dragging:[&>*]:invisible"
           >
-            <SortableHandle />
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">{index + 1}</span>
-            <span className="min-w-0 flex-1 truncate font-medium">{step.name}</span>
-            <span className="text-xs text-muted-foreground">{step.owner}</span>
+            <Row step={step} index={index} />
           </SortableItem>
         ))}
       </SortableList>
       <SortableOverlay>
-        {(id) => (
-          <div className="w-72 max-w-[calc(100vw-2rem)] rounded-(--card-radius) bg-surface-raised surface-raised px-3 py-2 text-sm font-medium shadow-[0_0_0_1px_var(--color-line)] shadow-overlay">
-            {steps.find((s) => s.id === id)?.name}
-          </div>
-        )}
+        {(id) => {
+          const index = steps.findIndex((s) => s.id === id);
+          return (
+            <div className="flex cursor-grabbing items-center gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised px-3 py-2.5 text-sm shadow-overlay">
+              <Row step={steps[index]!} index={index} />
+            </div>
+          );
+        }}
       </SortableOverlay>
     </Sortable>
   );

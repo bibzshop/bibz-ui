@@ -1,38 +1,50 @@
 /*
  * @id amber
  * @name Amber
- * @description Warm amber: Myne's own accent.
- * @swatch oklch(0.666 0.179 58.318) oklch(0.795 0.184 86.047) oklch(0.637 0.237 25.331)
+ * @description Warm amber on petrol blue: Myne's own accent.
+ * @swatch oklch(0.666 0.179 58.318) oklch(0.75 0.165 62) oklch(0.48 0.09 222)
  *
- * ACCENT ONLY, like every palette (see `ocean.css` for the rule and the
- * selector). This was the library's default accent when it was Myne's theme;
- * the default is now neutral, and the Myne style proposes this palette.
+ * ACCENT ONLY: the primary, its label, the focus ring and five chart series. A
+ * palette never sets a surface, a line, a radius or a shadow; those belong to the
+ * style. See `../skins/flat.css` for the selectors.
+ *
+ * A light fill, so its label is dark ink. The charts answer the amber with petrol, coral, green and plum.
+ *
+ * Checked in both modes: the label clears 4.5:1 on the primary, every series clears
+ * 3:1 on a card, and neighbouring series stay apart under deuteranopia and
+ * protanopia. The hue of a series is the same in light and dark; only its step moves.
  */
 [data-palette="amber"][data-palette] {
-  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary: oklch(0.666 0.179 58.318);
   --primary-foreground: oklch(0.2 0.035 58);
-  --ring: oklch(0.6660 0.1790 58.3180);
-  --chart-1: oklch(0.6660 0.1790 58.3180);
-  --chart-2: oklch(0.7050 0.2130 47.6040);
-  --chart-3: oklch(0.7950 0.1840 86.0470);
-  --chart-4: oklch(0.6370 0.2370 25.3310);
-  --chart-5: oklch(0.6560 0.2410 354.3080);
-  --sidebar-primary: oklch(0.2046 0 0);
-  --sidebar-primary-foreground: oklch(0.6660 0.1790 58.3180);
-  --sidebar-ring: oklch(0.6660 0.1790 58.3180);
+  --ring: oklch(0.666 0.179 58.318);
+
+  --chart-1: oklch(0.666 0.179 58.318);
+  --chart-2: oklch(0.48 0.09 222);
+  --chart-3: oklch(0.5 0.2 24);
+  --chart-4: oklch(0.64 0.12 165);
+  --chart-5: oklch(0.44 0.17 335);
+
+  --sidebar-primary: oklch(0.666 0.179 58.318);
+  --sidebar-primary-foreground: oklch(0.2 0.035 58);
+  --sidebar-ring: oklch(0.666 0.179 58.318);
+
+  /* Read by the per-app accent classes. */
   --app-h: 58.318;
 }
 
 :is(.dark, .dark :not([data-light], [data-light] *))[data-palette="amber"][data-palette] {
-  --primary: oklch(0.6660 0.1790 58.3180);
+  --primary: oklch(0.75 0.165 62);
   --primary-foreground: oklch(0.2 0.035 58);
-  --ring: oklch(0.4730 0.1370 46.2010);
-  --chart-1: oklch(0.5550 0.1630 48.9980);
-  --chart-2: oklch(0.5530 0.1950 38.4020);
-  --chart-3: oklch(0.5540 0.1350 66.4420);
-  --chart-4: oklch(0.5050 0.2130 27.5180);
-  --chart-5: oklch(0.5250 0.2230 3.9580);
-  --sidebar-primary: oklch(0.5550 0.1630 48.9980);
-  --sidebar-primary-foreground: oklch(0.9700 0.0010 106.4240);
-  --sidebar-ring: oklch(0.4730 0.1370 46.2010);
+  --ring: oklch(0.666 0.165 58);
+
+  --chart-1: oklch(0.77 0.16 66);
+  --chart-2: oklch(0.62 0.1 225);
+  --chart-3: oklch(0.6 0.18 26);
+  --chart-4: oklch(0.84 0.125 168);
+  --chart-5: oklch(0.68 0.16 338);
+
+  --sidebar-primary: oklch(0.75 0.165 62);
+  --sidebar-primary-foreground: oklch(0.2 0.035 58);
+  --sidebar-ring: oklch(0.666 0.165 58);
 }

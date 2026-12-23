@@ -1,3 +1,6 @@
+import { DUNES, LAKE, PEOPLE, STAIRS } from "@/registry/base/demos/shared/photos";
+import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import {
   Card,
@@ -9,127 +12,161 @@ import {
   CardMedia,
   CardTitle,
 } from "@/registry/base/ui/card";
-import { Input } from "@/registry/base/ui/input";
-import { Label } from "@/registry/base/ui/label";
-import { ArrowRight, Shield, Sparkles, Zap } from "@/registry/core/lib/icons";
+import { ArrowUpRight, Bookmark, Clock, MoreHorizontal, Sailboat, Sun, Users } from "@/registry/core/lib/icons";
 
 export default function CardDemo() {
   return (
     <Card className="w-full max-w-sm">
+      <CardMedia inset src={LAKE} alt="A sailing boat on a lake at first light" ratio={16 / 9} reveal />
       <CardHeader>
-        <CardTitle>Login to your account</CardTitle>
-        <CardDescription>Enter your email below to login.</CardDescription>
+        <CardTitle className="text-lg">Lake Orrin at first light</CardTitle>
+        <CardDescription>Two hours under sail, coffee on board, back before the ferries leave.</CardDescription>
         <CardAction>
-          <Button variant="link">Sign up</Button>
+          <Button variant="ghost" size="icon-sm" aria-label="Save">
+            <Bookmark />
+          </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
-        <div className="grid gap-2">
-          <Label htmlFor="card-email">Email</Label>
-          <Input id="card-email" type="email" placeholder="m@example.com" />
-        </div>
+      <CardContent className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <Clock className="size-4" /> 5:40, daily
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Users className="size-4" /> 6 seats
+        </span>
       </CardContent>
-      <CardFooter>
-        <Button className="w-full">Login</Button>
+      <CardFooter className="justify-between border-t">
+        <p className="text-sm text-muted-foreground">
+          <span className="type-display text-xl text-foreground tabular-nums">€64</span> per person
+        </p>
+        <Button>Book a seat</Button>
       </CardFooter>
     </Card>
   );
 }
 
-const EFFECT_CARDS = [
-  { effect: "glass", title: "Glass", body: "Frosted translucent surface with a 1px top specular rim." },
-  { effect: "afterglow", title: "Afterglow", body: "Clean at rest; illuminates a hairline accent edge on hover." },
-  { effect: "shimmer", title: "Shimmer", body: "Whisper-subtle diagonal specular glint sweeping on hover." },
+const GROUNDS = [
+  { variant: "default", title: "Default", body: "The style's own card: its line, its sheen, its depth." },
+  { variant: "elevated", title: "Elevated", body: "One level up. It casts the shadow of what floats." },
+  { variant: "outline", title: "Outline", body: "A line and nothing else. The page shows through." },
+  { variant: "sunken", title: "Sunken", body: "A well, for a card inside a card or a quiet aside." },
+] as const;
+
+const TRIPS = [
+  { src: LAKE, alt: "A lake at first light", icon: Sailboat, title: "On the water", note: "4 departures" },
+  { src: STAIRS, alt: "A stair in hard sun", icon: Sun, title: "White villages", note: "9 walks" },
+  { src: DUNES, alt: "Dunes at the end of the day", icon: Users, title: "Desert camps", note: "2 places left" },
 ] as const;
 
 export const variants = {
-  "With media": () => (
-    <Card className="w-full max-w-sm">
-      <CardMedia>
-        <div className="aspect-[16/9] bg-[radial-gradient(120%_120%_at_20%_10%,var(--color-primary),transparent_60%),linear-gradient(135deg,var(--color-muted),var(--color-accent))]" />
-      </CardMedia>
-      <CardHeader>
-        <CardTitle>Lisbon in October</CardTitle>
-        <CardDescription>Seven days, three neighbourhoods, one very good pastel de nata.</CardDescription>
-        <CardAction>
-          <Button variant="outline" size="sm">
-            Save
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardFooter className="justify-between text-sm text-muted-foreground">
-        <span>7 days</span>
-        <span className="tabular-nums">from $1,240</span>
-      </CardFooter>
-    </Card>
-  ),
-  Effects: () => (
-    <div className="w-full max-w-3xl rounded-(--card-radius) border border-line bg-surface-sunken/70 p-5">
-      <div className="grid gap-4 sm:grid-cols-3">
-        {EFFECT_CARDS.map((item) => (
-          <Card key={item.effect} effect={item.effect} interactive className="gap-3 py-4">
-            <CardHeader className="px-4">
-              <CardTitle className="text-base">{item.title}</CardTitle>
-              <CardDescription className="text-xs">{item.body}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
+  Grounds: () => (
+    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+      {GROUNDS.map(({ variant, title, body }) => (
+        <Card key={variant} variant={variant} padding="sm">
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{body}</CardDescription>
+          </CardHeader>
+        </Card>
+      ))}
     </div>
   ),
   Interactive: () => (
-    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-3">
-      <Card interactive className="gap-3 py-5">
-        <CardHeader className="px-5">
-          <Sparkles className="size-4 text-primary" />
-          <CardTitle className="text-base">Automations</CardTitle>
-          <CardDescription className="text-xs">Trigger workflows on every push.</CardDescription>
-        </CardHeader>
-        <CardFooter className="px-5 text-xs font-medium text-primary">
-          Configure <ArrowRight className="ml-1 size-3.5" />
-        </CardFooter>
-      </Card>
-      <Card interactive className="gap-3 py-5">
-        <CardHeader className="px-5">
-          <Shield className="size-4 text-primary" />
-          <CardTitle className="text-base">Permissions</CardTitle>
-          <CardDescription className="text-xs">Role-scoped access for every team.</CardDescription>
-        </CardHeader>
-        <CardFooter className="px-5 text-xs font-medium text-primary">
-          Manage <ArrowRight className="ml-1 size-3.5" />
-        </CardFooter>
-      </Card>
-      <Card interactive className="gap-3 py-5">
-        <CardHeader className="px-5">
-          <Zap className="size-4 text-primary" />
-          <CardTitle className="text-base">Edge deploys</CardTitle>
-          <CardDescription className="text-xs">Zero-downtime global rollouts.</CardDescription>
-        </CardHeader>
-        <CardFooter className="px-5 text-xs font-medium text-primary">
-          Inspect <ArrowRight className="ml-1 size-3.5" />
-        </CardFooter>
-      </Card>
+    <div className="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+      {TRIPS.map(({ src, alt, title, note }) => (
+        <Card key={title} asChild interactive padding="sm">
+          <a href="#trip">
+            <CardMedia src={src} alt={alt} ratio={4 / 3} reveal />
+            <CardHeader>
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{note}</CardDescription>
+              <CardAction>
+                <ArrowUpRight className="size-4 text-muted-foreground" />
+              </CardAction>
+            </CardHeader>
+          </a>
+        </Card>
+      ))}
     </div>
+  ),
+  "Nested in a card": () => (
+    <Card className="w-full max-w-md">
+      <CardHeader className="border-b">
+        <CardTitle>Crew for Saturday</CardTitle>
+        <CardDescription>Both have confirmed. Weather is checked at 20:00.</CardDescription>
+        <CardAction>
+          <Button variant="ghost" size="icon-sm" aria-label="More">
+            <MoreHorizontal />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-2">
+        {[
+          { name: "Camille Durand", role: "Skipper", src: PEOPLE.camille },
+          { name: "Idris Bah", role: "Deckhand", src: PEOPLE.idris },
+        ].map((person) => (
+          <Card key={person.name} variant="sunken" padding="sm">
+            <CardContent className="flex items-center gap-3">
+              <Avatar size="lg">
+                <AvatarImage src={person.src} alt="" />
+                <AvatarFallback>{person.name[0]}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{person.name}</p>
+                <p className="text-xs text-muted-foreground">{person.role}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </CardContent>
+      <CardFooter className="justify-between">
+        <Badge variant="success" dot>
+          Ready to sail
+        </Badge>
+        <Button variant="outline" size="sm">
+          Message the crew
+        </Button>
+      </CardFooter>
+    </Card>
   ),
 };
 
 export const props = [
   {
-    name: "effect",
-    type: '"none" | "glass" | "afterglow" | "shimmer"',
-    default: '"none"',
-    description: "Optional glass translucency, hover hairline afterglow, or hover specular shimmer.",
+    name: "variant",
+    type: '"default" | "elevated" | "outline" | "sunken" | "ghost"',
+    default: '"default"',
+    description: "The ground of the card.",
+  },
+  {
+    name: "padding",
+    type: '"none" | "sm" | "md" | "lg"',
+    default: '"md"',
+    description: "The air around and between its parts.",
   },
   {
     name: "interactive",
     type: "boolean",
     default: "false",
-    description: "Adds hover lift, border contrast, and focus-visible ring.",
+    description: "Lifts under the pointer by the style's lift, with a focus ring. Pair it with `asChild` and a link.",
+  },
+  {
+    name: "effect",
+    type: '"none" | "glass" | "afterglow" | "shimmer"',
+    default: '"none"',
+    description: "A material over the card.",
   },
   {
     name: "asChild",
     type: "boolean",
     default: "false",
-    description: "Render the child element (such as a link or article) as the card surface.",
+    description: "Render the child element (a link, an article) as the card.",
+  },
+  { name: "src, alt", type: "string", description: "CardMedia: an image, drawn in the page's render." },
+  {
+    name: "inset",
+    type: "boolean",
+    default: "false",
+    description: "CardMedia: set inside the card, its corners nested in the card's.",
   },
 ];

@@ -1,45 +1,43 @@
 /*
  * @id tonal
  * @name Tonal
- * @description Material-like tonal planes: tone does the separating, the accent comes in solid blocks, zero depth.
- * @swatch oklch(0.948 0.004 58) oklch(1 0 0) oklch(0.66 0.16 58)
+ * @description Expressive tones of the accent: tinted planes instead of borders and shadows, pills that square up when pressed, bar handles, springs.
+ * @swatch oklch(0.975 0.01 155) oklch(0.89 0.05 155) oklch(0.51 0.13 155)
  * @kind aesthetic
+ * @palette forest
+ * @font-body roboto
+ * @font-display roboto
+ * @font-code roboto-mono
+ * @nerves elastic
  *
- * A style sets ROLES (theme/roles.css) — surface, line, fill, shape, depth,
- * type — and only the ones it changes: every `[data-skin]` element already
- * carries the Myne defaults, so anything left out here is the default look,
- * not whatever <html> happens to be wearing. It does not touch `--primary`;
- * that is the palette's job, and the two compose.
+ * Every surface is a tone of the accent. Depth is a step on that scale: a card is a
+ * DEEPER tint than the page, a menu one more, a dialog one more. No shadow and no
+ * outline does that work, so change the palette and the whole room changes colour.
  *
- * `[data-skin="x"][data-skin]` is the same element matched twice, purely to buy
- * specificity (0,2,0) over the role defaults (0,1,0) from any import position.
- * The doubled form also matches a *nested* element carrying the attribute,
- * which is what lets the settings picker render a live preview tile.
- *
- * A value may reference any role (`var(--text)`, `var(--surface-page)`) or a
- * palette token (`var(--primary)`), never a shadcn/component alias — see
- * `ALIAS_TOKENS` in roles.ts.
- *
- * ── The Tonal idea ────────────────────────────────────────────────────────────
- * Material 3's tonal surfaces, set in a Swiss register. Myne itself is already
- * flat *with lines* — square, mono, a hairline around everything — so a flat
- * style that also separated by borders would be the default with corners. This
- * one separates by TONE instead: a tinted grey ground, white planes laid on it,
- * a darker rail; lines drop to near-nothing and only a form control keeps a
- * real outline (it has to read as something you can type into). The accent is
- * never a wash or a glow — it arrives as a solid block: the primary button,
- * the selected row's bar, the hero panel; a secondary control is the accent's
- * tonal container (Material's "tonal button"). Type is Geist Sans, display set
- * tight. There is no shadow, no gradient, no blur anywhere: an overlay detaches
- * with a crisp 1px ring, and a pressed control darkens its own plane with a
- * state layer (an inset fill, not an inset shade) instead of sinking.
+ *  - Shape says state: a button is a pill that squares up while pressed; the chosen piece
+ *    of a connected group is the only round one.
+ *  - A slider is a thick bar cut by a thin handle, with air on both sides; a switch's thumb
+ *    is small while off and grows as it lands.
+ *  - Fields are filled planes with one rule under them.
+ *  - Nothing shines: no sheen, no relief. The spring is where the energy is.
  */
-
-/* ── The original Myne base, restated ─────────────────────────────────────────
-   This style was drawn on Myne's defaults. The library's base is now neutral, so
-   the roles the style leaves alone are spelled out here, unchanged. Its own rules
-   follow and win where they overlap (same specificity, later in the file). */
 [data-skin="tonal"][data-skin] {
+  /* Private: the tones, from the accent below. These are a neutral fallback. */
+  --tonal-98: oklch(0.982 0 0);
+  --tonal-95: oklch(0.95 0 0);
+  --tonal-93: oklch(0.93 0 0);
+  --tonal-91: oklch(0.912 0 0);
+  --tonal-container: oklch(0.885 0 0);
+  --tonal-on: oklch(0.3 0 0);
+  --tonal-ink: oklch(0.21 0 0);
+
+  --surface-page: var(--tonal-98);
+  --surface-sunken: var(--tonal-93);
+  --surface-base: var(--tonal-95);
+  --surface-raised: var(--tonal-95);
+  --surface-overlay: var(--tonal-93);
+  --surface-floating: var(--tonal-93);
+
   --surface-sunken-shadow: 0 0 0 0 transparent;
   --surface-sunken-sheen: none;
   --surface-sunken-backdrop: none;
@@ -49,175 +47,266 @@
   --surface-raised-shadow: 0 0 0 0 transparent;
   --surface-raised-sheen: none;
   --surface-raised-backdrop: none;
+  --surface-overlay-shadow: 0 1px 2px 0 color-mix(in oklab, var(--shade) 12%, transparent), 0 8px 20px -8px color-mix(in oklab, var(--shade) 24%, transparent);
   --surface-overlay-sheen: none;
   --surface-overlay-backdrop: none;
+  --surface-floating-shadow: 0 16px 36px -12px color-mix(in oklab, var(--shade) 28%, transparent);
   --surface-floating-sheen: none;
   --surface-floating-backdrop: none;
   --page-backdrop: none;
   --page-backdrop-size: auto;
-  --scrim: oklch(0 0 0 / 0.5);
+  --scrim: color-mix(in oklab, var(--shade) 42%, transparent);
   --scrim-backdrop: none;
-  --text: oklch(0.2050 0 0);
-  --text-muted: oklch(0.2160 0.0060 56.0430);
-  --text-subtle: oklch(0.5560 0.0100 56.2590);
-  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
-  --fill-selected-text: var(--text);
-  --fill-destructive: var(--destructive);
-  --surface-inverse: var(--text);
-  --text-inverse: var(--surface-page);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --type-weight-display: 600;
-  --fx-ink: auto;
-  --fx-page-gain: 1;
-  --fx-dialog-gain: 1;
-}
-:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
-  --text: oklch(0.9700 0 0);
-  --text-muted: oklch(0.7090 0.0100 56.2590);
-  --text-subtle: oklch(0.5530 0.0130 58.0710);
-  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
-}
-
-[data-skin="tonal"][data-skin] {
-  /* One precise corner rather than a soft family: 6px on controls, 10px on a
-     card, a true capsule only for badges. Sharper than every rounded style,
-     softer than Myne's square. */
-  --shape-sm: 3px;
-  --shape-md: 6px;
-  --shape-lg: 8px;
-  --shape-xl: 10px;
-  --shape-2xl: 14px;
-  --shape-pill: 9999px;
-
-  /* Private: the neutral ground the tonal steps are taken from, and how much
-     of the accent each plane carries. Restated for dark below. */
-  --tonal-ground: oklch(0.948 0 0);
-  --tonal-plane: oklch(1 0 0);
-
-  /* Surfaces — tonal steps, the whole of the separation. The page is a grey
-     pulled 1.5% toward the accent (Material's tinted surface); a card is a pure
-     white plane on it; the rail sits a step BELOW the page so it reads as a
-     margin, not a panel; overlays are the white plane again plus a ring. */
-  --surface-page: color-mix(in oklab, var(--tonal-ground) 98.5%, var(--primary) 1.5%);
-  --surface-sunken: color-mix(in oklab, var(--surface-page), var(--text) 5%);
-  --surface-base: color-mix(in oklab, var(--surface-page), var(--text) 3.5%);
-  --surface-raised: var(--tonal-plane);
-  --surface-overlay: var(--tonal-plane);
-  --surface-floating: var(--tonal-plane);
-
-  /* Depth: none, bar the ring that lets a floating thing detach. An edge, not
-     a blur — and the floating ring is a shade firmer than the overlay's. */
-  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 13%, transparent);
-  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 18%, transparent);
-
-  /* No wash and no falloff: the rail is separated by its tone alone. */
   --rail-sheen: none;
   --rail-shadow: 0 0 0 0 transparent;
 
-  /* Lines — demoted. Planes do the separating, so a card's border and a
-     table's rule are barely there; `strong` stays a real rule for the few
-     places that ask for emphasis; `control` is the one line that must read. */
-  --line-subtle: color-mix(in oklab, var(--text) 5%, transparent);
-  --line: color-mix(in oklab, var(--text) 8%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 32%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 24%, transparent);
+  /* Accent and status colours as text: held a step further, this ground being off the extremes. */
+  --ink-ceiling: 0.455;
+  --text: var(--tonal-ink);
+  --text-muted: color-mix(in oklab, var(--tonal-ink) 74%, var(--tonal-95));
+  --text-subtle: color-mix(in oklab, var(--tonal-ink) 67%, var(--tonal-95));
 
-  /* Fills. `secondary` is the accent's tonal container — a secondary button
-     and a hovered/selected rail row are tinted, not grey. `muted` is a neutral
-     well; `hover` a neutral state layer that works over any plane. */
-  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 84%, var(--primary) 16%);
-  --fill-muted: color-mix(in oklab, var(--surface-page), var(--text) 8%);
-  --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
-  /* MYN-99 primitive roles. Controls are white planes on the tinted ground; a
-     selected row is the accent's tonal container, like a secondary control. */
-  --field-fill: var(--tonal-plane);
-  --fill-thumb: var(--tonal-plane);
-  --control-fill-outline: var(--tonal-plane);
-  --control-fill-outline-hover: color-mix(in oklab, var(--tonal-plane), var(--text) 6%);
-  --fill-selected: var(--fill-secondary);
+  /* A card carries no outline; a table's rule and a control's edge still must read. */
+  --line-subtle: color-mix(in oklab, var(--tonal-on) 8%, transparent);
+  --line: color-mix(in oklab, var(--tonal-on) 13%, transparent);
+  --line-strong: color-mix(in oklab, var(--tonal-on) 55%, transparent);
+  --line-control: color-mix(in oklab, var(--tonal-on) 42%, transparent);
 
-  /* Control states. At rest a button is its plane, nothing more. Pressed, a
-     state layer darkens the plane from inside (a 999px inset spread fills the
-     padding box) — a clear change with no sinking and no lift. A selected nav
-     row gets the accent as a solid 3px bar on its leading edge, over the
-     tonal fill. */
+  --fill-secondary: var(--tonal-container);
+  --fill-muted: var(--tonal-91);
+  --fill-hover: color-mix(in oklab, var(--tonal-on) 9%, transparent);
+  --fill-hover-text: var(--text);
+  --fill-selected: var(--tonal-container);
+  --fill-selected-text: var(--tonal-on);
+  --fill-thumb: var(--tonal-container);
+  --field-fill: color-mix(in oklab, var(--tonal-on) 9%, transparent);
+  --control-fill-outline: transparent;
+  --control-fill-outline-hover: color-mix(in oklab, var(--tonal-on) 9%, transparent);
+  --fill-destructive: var(--destructive);
+  --surface-inverse: var(--tonal-on);
+  --text-inverse: var(--tonal-98);
+
+  --shape-sm: 6px;
+  --shape-md: 12px;
+  --shape-lg: 16px;
+  --shape-xl: 24px;
+  --shape-2xl: 28px;
+  --shape-pill: 9999px;
+  --card-radius: 24px;
+  --overlay-radius: 16px;
+  --button-radius: 20px;
+  --field-radius: 8px;
+  --badge-radius: 8px;
+  --nav-radius: 9999px;
+
+  /* A press is a state layer over the tone: the control neither sinks nor shrinks. */
   --control-shadow: 0 0 0 0 transparent;
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 14%, transparent);
-  --selected-shadow: inset 3px 0 0 0 var(--primary);
-
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--tonal-on) 14%, transparent);
+  --control-shadow-quiet: 0 0 0 0 transparent;
+  --selected-shadow: 0 0 0 0 transparent;
   --badge-shadow: 0 0 0 0 transparent;
+  --field-shadow: inset 0 -1.5px 0 0 color-mix(in oklab, var(--tonal-on) 62%, transparent);
 
-  /* Type — Geist Sans throughout, Geist Mono for code only. Body tracks a hair
-     tight; display goes properly tight, the Swiss poster setting. */
-  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
-  --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
-  --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
-  --type-tracking: -0.006em;
-  --type-tracking-display: -0.035em;
+  --type-body: "Roboto Variable", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Roboto Variable", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --type-code: "Roboto Mono Variable", "Roboto Mono", ui-monospace, monospace;
+  --type-tracking: 0.003em;
+  --type-tracking-display: -0.012em;
   --type-case-display: none;
+  --type-weight-display: 500;
+  --fx-ink: auto;
+  --fx-page-gain: 1;
+  --fx-dialog-gain: 1;
+
+  /* ── form ── */
+  --button-px: 1.25;
+  --button-weight: 550;
+  --button-tracking: 0.004em;
+  --button-sheen: none;
+  --tray-fill: var(--tonal-plane);
+  --tray-radius: 20px;
+  --tray-pad: 0px;
+  --tray-gap: 2px;
+  --mark-fill: var(--tonal-chosen);
+  --mark-shadow: 0 0 0 0 transparent;
+  --mark-radius: 20px;
+  --mark-text: var(--tonal-on);
+  --underline-size: 3px;
+  --underline-radius: 3px 3px 0 0;
+  --underline-fill: var(--primary);
+  --slider-track: 16px;
+  --slider-track-radius: 8px;
+  --slider-track-fill: var(--tonal-container);
+  --slider-gap: 6px;
+  --slider-thumb-w: 4px;
+  --slider-thumb-h: 36px;
+  --slider-thumb-radius: 2px;
+  --slider-thumb-fill: var(--primary);
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+  --switch-w: 48px;
+  --switch-h: 28px;
+  --switch-pad: 3px;
+  --switch-line: var(--tonal-line);
+  --switch-line-width: 2px;
+  --switch-fill: var(--tonal-91);
+  --switch-thumb-w: 22px;
+  --switch-thumb-h: 22px;
+  --switch-thumb-fill: var(--tonal-line);
+  --switch-thumb-shadow: 0 0 0 0 transparent;
+  --switch-thumb-off: 0.7;
+  --switch-thumb-stretch: 0px;
+  --check-size: 18px;
+  --check-radius: 4px;
+  --check-line-width: 2px;
+  --check-line: var(--tonal-line);
+  --check-fill: transparent;
+  --check-shadow: 0 0 0 0 transparent;
+  --check-stroke: 2.25;
+  --progress-size: 8px;
+  --badge-weight: 550;
+  --chart-line-width: 3px;
+  --chart-curve: natural;
+  --chart-wash: 0.2;
+  --chart-bar-radius: 8px;
+  --tonal-line: color-mix(in oklab, var(--tonal-on) 62%, var(--tonal-95));
+  --tonal-plane: color-mix(in oklab, var(--tonal-container) 55%, var(--tonal-91));
+  --tonal-chosen: oklch(0.79 0 0);
 }
 
-/* Dark: the same ladder, climbing instead of falling. The ground is a near-
-   black with the same accent pull; each plane is a lighter step of it (white
-   mixed in, so a dark card is never a grey slab on a black page but the next
-   tone up); the rail sits below the page, the overlay above the card. */
+/* Dark: the scale runs the other way. Each plane up is a lighter tone. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
-  --tonal-ground: oklch(0.16 0 0);
-  --tonal-plane: color-mix(in oklab, var(--surface-page), white 7%);
+  --tonal-98: oklch(0.19 0 0);
+  --tonal-95: oklch(0.238 0 0);
+  --tonal-93: oklch(0.275 0 0);
+  --tonal-91: oklch(0.3 0 0);
+  --tonal-container: oklch(0.38 0 0);
+  --tonal-on: oklch(0.92 0 0);
+  --tonal-ink: oklch(0.94 0 0);
 
-  --surface-page: color-mix(in oklab, var(--tonal-ground) 97.5%, var(--primary) 2.5%);
-  --surface-sunken: color-mix(in oklab, var(--surface-page), black 18%);
-  --surface-base: color-mix(in oklab, var(--surface-page), black 12%);
-  --surface-raised: var(--tonal-plane);
-  --surface-overlay: color-mix(in oklab, var(--surface-page), white 11%);
-  --surface-floating: color-mix(in oklab, var(--surface-page), white 11%);
-
-  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent);
-  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 20%, transparent);
-
-  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
-  --line: color-mix(in oklab, var(--text) 9%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 34%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 22%, transparent);
-
-  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 82%, var(--primary) 18%);
-  --fill-muted: color-mix(in oklab, var(--surface-page), white 9%);
-  --fill-hover: color-mix(in oklab, var(--text) 10%, transparent);
-
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, black 22%, transparent);
+  --surface-sunken: color-mix(in oklab, var(--tonal-98) 80%, black);
+  --surface-floating: var(--tonal-91);
+  --surface-overlay-shadow: 0 8px 20px -6px color-mix(in oklab, var(--shade) 80%, transparent);
+  --surface-floating-shadow: 0 20px 44px -12px color-mix(in oklab, var(--shade) 90%, transparent);
+  --scrim: color-mix(in oklab, var(--shade) 66%, transparent);
+  --text-muted: color-mix(in oklab, var(--tonal-ink) 76%, var(--tonal-95));
+  --text-subtle: color-mix(in oklab, var(--tonal-ink) 66%, var(--tonal-95));
+  --line-control: color-mix(in oklab, var(--tonal-on) 34%, transparent);
+  --surface-inverse: var(--tonal-ink);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 66%, black);
+  --field-shadow: inset 0 -1.5px 0 0 color-mix(in oklab, var(--tonal-on) 55%, transparent);
+  --button-sheen: none;
+  --mark-line: transparent;
+  --mark-shadow: 0 0 0 0 transparent;
+  --slider-track-fill: var(--tonal-container);
+  --switch-fill: var(--tonal-91);
+  --chart-wash: 0.24;
+  --tonal-chosen: oklch(0.5 0 0);
+  --mark-text: var(--tonal-ink);
+  --ink-ceiling: 1;
+  --field-fill: color-mix(in oklab, var(--tonal-on) 8%, transparent);
 }
 
-/* A sidebar row carries its own accent (`.app-accent-scope`, theme/globals.css):
-   the bar and the tonal fill are recomputed against the row's `--primary`, so
-   an app row is marked in its app's colour and a platform row in the
-   palette's. Same values as above. */
-[data-skin="tonal"] .app-accent-scope {
-  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 84%, var(--primary) 16%);
-  --selected-shadow: inset 3px 0 0 0 var(--primary);
-}
-:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"] .app-accent-scope {
-  --fill-secondary: color-mix(in oklab, var(--tonal-plane) 82%, var(--primary) 18%);
+@supports (color: oklch(from red l c h)) {
+  [data-skin="tonal"][data-skin] {
+    --tonal-98: oklch(from var(--accent-seed) 0.982 min(c * 0.06, 0.01) h);
+    --tonal-95: oklch(from var(--accent-seed) 0.95 min(c * 0.15, 0.022) h);
+    --tonal-93: oklch(from var(--accent-seed) 0.93 min(c * 0.19, 0.028) h);
+    --tonal-91: oklch(from var(--accent-seed) 0.912 min(c * 0.22, 0.032) h);
+    --tonal-container: oklch(from var(--accent-seed) 0.885 min(c * 0.48, 0.07) h);
+    --tonal-chosen: oklch(from var(--accent-seed) 0.79 min(c * 0.8, 0.115) h);
+    --tonal-on: oklch(from var(--accent-seed) 0.3 min(c * 0.55, 0.09) h);
+    --tonal-ink: oklch(from var(--accent-seed) 0.21 min(c * 0.16, 0.024) h);
+  }
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="tonal"][data-skin] {
+    --tonal-98: oklch(from var(--accent-seed) 0.19 min(c * 0.1, 0.014) h);
+    --tonal-95: oklch(from var(--accent-seed) 0.238 min(c * 0.13, 0.019) h);
+    --tonal-93: oklch(from var(--accent-seed) 0.275 min(c * 0.15, 0.022) h);
+    --tonal-91: oklch(from var(--accent-seed) 0.3 min(c * 0.17, 0.025) h);
+    --tonal-container: oklch(from var(--accent-seed) 0.38 min(c * 0.45, 0.068) h);
+    --tonal-chosen: oklch(from var(--accent-seed) 0.5 min(c * 0.68, 0.1) h);
+    --tonal-on: oklch(from var(--accent-seed) 0.92 min(c * 0.4, 0.06) h);
+    --tonal-ink: oklch(from var(--accent-seed) 0.94 min(c * 0.07, 0.01) h);
+  }
 }
 
-/* Motion — fast and near-linear, with a clear beat on every state change and
-   nothing spatial: no scale, no lift, no spring, a 3px hop at most. A press is
-   carried by the state layer above, so the control does not shrink either. */
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="tonal"]) to ([data-skin]:not([data-skin="tonal"])) {
+    /* Planes have no outline. */
+    :scope :is([data-slot$="card"], [data-slot][data-field]) {
+      border-color: transparent;
+    }
+    /* A filled field stands on its rule: square at the foot. */
+    :scope [data-slot][data-field] {
+      border-radius: var(--field-radius) var(--field-radius) 0 0;
+    }
+    /* Pressed, a pill squares up; let go, it springs round again. */
+    :scope [data-slot="button"] {
+      transition-property: color, background-color, border-color, box-shadow, border-radius, scale;
+      transition-duration: var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--nerve-release), var(--nerve-release);
+      transition-timing-function: var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-enter), var(--nerve-ease-release);
+    }
+    :scope [data-slot="button"]:active:not(:disabled) {
+      border-radius: calc(var(--button-radius) * 0.45);
+      transition-duration: var(--nerve-press);
+    }
+    /* A connected group: every choice is a plane of its own, square inside, round at the two
+       ends. The planes are drawn under the mark, so the round one is seen all the way. */
+    :scope :is([data-slot="tabs-list"][data-variant="default"], [data-slot="segmented-control"]:not([data-variant="outline"])) {
+      --tray-fill: transparent;
+      isolation: isolate;
+    }
+    :scope [data-slot="segmented-control"]:not([data-variant="outline"]) > button {
+      z-index: auto;
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button)::before {
+      content: "";
+      position: absolute;
+      inset: var(--tonal-inset, 0px);
+      z-index: -1;
+      border-radius: var(--shape-sm);
+      background-color: var(--tonal-plane);
+      transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+    }
+    /* A tab carries a transparent 1px border; its plane covers it, as the mark does. */
+    :scope [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"] {
+      --tonal-inset: -1px;
+    }
+    /* The chosen plane gives way to the mark that has come to rest on it. */
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):is([aria-selected="true"], [aria-pressed="true"])::before {
+      opacity: 0;
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):hover::before {
+      background-color: var(--fill-secondary);
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):nth-child(2)::before {
+      border-start-start-radius: var(--tray-radius);
+      border-end-start-radius: var(--tray-radius);
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):last-child::before {
+      border-start-end-radius: var(--tray-radius);
+      border-end-end-radius: var(--tray-radius);
+    }
+    /* On, a switch has no outline and its thumb carries the accent's container. */
+    :scope [data-slot="switch"][data-state="checked"] {
+      --switch-line: transparent;
+    }
+  }
+}
+
+/* Motion — expressive: colour answers at once, shape follows on a spring. */
 [data-skin="tonal"][data-skin] {
-  --motion-duration-instant: 50ms;
-  --motion-duration-fast: 90ms;
-  --motion-duration-base: 130ms;
-  --motion-duration-slow: 180ms;
-  --motion-duration-slower: 260ms;
-  --motion-ease-standard: cubic-bezier(0.3, 0, 0.5, 1);
-  --motion-ease-enter: cubic-bezier(0.1, 0.3, 0.3, 1);
-  --motion-ease-exit: linear;
-  --motion-ease-emphasized: cubic-bezier(0.3, 0, 0.5, 1);
-  --motion-ease-spring: cubic-bezier(0.1, 0.3, 0.3, 1);
-  --motion-bounce: 0;
-  --motion-distance: 0.1875rem;
-  --motion-scale-enter: 1;
-  --motion-press-scale: 1;
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 110ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-slower: 440ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --motion-ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-distance: 0.5rem;
+  --motion-scale-enter: 0.94;
   --motion-lift: 0px;
   --motion-stagger: 30ms;
 }

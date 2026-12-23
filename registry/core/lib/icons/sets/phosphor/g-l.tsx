@@ -40,9 +40,8 @@ import { SidebarSimple as PSidebarSimple } from "@phosphor-icons/react/dist/csr/
 import { Lectern as PLectern } from "@phosphor-icons/react/dist/csr/Lectern";
 import { TextB as PTextB } from "@phosphor-icons/react/dist/csr/TextB";
 import { Lighthouse as PLighthouse } from "@phosphor-icons/react/dist/csr/Lighthouse";
-import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
-import { FunnelSimple as PFunnelSimple } from "@phosphor-icons/react/dist/csr/FunnelSimple";
+import { LinkSimple as PLinkSimple } from "@phosphor-icons/react/dist/csr/LinkSimple";
 import { ListPlus as PListPlus } from "@phosphor-icons/react/dist/csr/ListPlus";
 import { TreeStructure as PTreeStructure } from "@phosphor-icons/react/dist/csr/TreeStructure";
 import { Spinner as PSpinner } from "@phosphor-icons/react/dist/csr/Spinner";
@@ -95,10 +94,8 @@ export const icons: Table = {
   Lectern: PLectern,
   LetterB: PTextB,
   Lighthouse: PLighthouse,
-  Link2: PLinkSimple,
   LinkBroken: PLinkBreak,
   LinkHorizontal: PLinkSimple,
-  ListFilter: PFunnelSimple,
   ListPlus: PListPlus,
   ListTree: PTreeStructure,
   Loader: PSpinner,

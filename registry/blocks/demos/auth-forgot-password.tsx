@@ -7,19 +7,24 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 export default function AuthForgotPasswordDemo() {
   return (
     <div className="h-svh overflow-y-auto">
-      <AuthForgotPassword onRequest={() => wait(700)} onBack={() => {}} />
+      <AuthForgotPassword layout="split" onRequest={() => wait(700)} onBack={() => {}} />
     </div>
   );
 }
 
 export const variants = {
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthForgotPassword onRequest={() => wait(700)} onBack={() => {}} />
+    </div>
+  ),
   "New password (the link's page)": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthForgotPassword step="reset" onReset={() => wait(700)} onBack={() => {}} />
     </div>
   ),
   "Link expired": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthForgotPassword
         error="This reset link has expired. Enter your email to get a new one."
         defaultEmail="camille@halden.io"

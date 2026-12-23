@@ -12,7 +12,7 @@ import { createDrawable } from "animejs";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
-import { type Trigger, useAnime } from "@/registry/motion/lib/anime";
+import { cascade, type Trigger, useAnime } from "@/registry/motion/lib/anime";
 
 export interface DrawProps extends React.HTMLAttributes<HTMLSpanElement> {
   duration?: number;
@@ -54,14 +54,14 @@ export function Draw({
         });
       };
       const { roles } = ctx;
-      const d = duration ?? roles.duration.slower * 2.5;
+      const d = duration ?? roles.duration.slower * 1.6;
       const tween = ctx.animate(
         createDrawable(shapes),
         {
           draw: loop ? ["0 0", "0 1", "1 1"] : ["0 0", "0 1"],
           duration: loop ? d * 2 : d,
-          delay: ctx.stagger(stagger ?? d * 0.3, { start: delay }),
-          ease: loop ? "inOut(3)" : roles.ease.emphasized,
+          delay: ctx.stagger(stagger ?? cascade(d * 0.2, shapes.length), { start: delay }),
+          ease: loop ? "inOut(3)" : roles.nerve.character === "snap" ? roles.nerve.ease : roles.ease.emphasized,
           loop,
           loopDelay: roles.duration.slower,
           autoplay: false,

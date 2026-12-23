@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "modern",
   "texture": 1,
+  "nerves": "liquid",
   "icons": {
     "set": "lucide",
     "stroke": "light",
@@ -32,7 +33,10 @@
     "backdrop": "aurora",
     "colors": ["#9aa7b8", "#d3dae4", "#5a6576"],
     "targets": {
-      "blocks": { "texture": "noise", "amount": 0.2 }
+      "blocks": {
+        "texture": "noise",
+        "amount": 0.1
+      }
     },
     "vignette": 0.3
   },

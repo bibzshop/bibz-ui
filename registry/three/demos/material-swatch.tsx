@@ -1,40 +1,35 @@
 import { MaterialSwatch, type SwatchShape } from "@/registry/three/ui/material-swatch";
-import type { PrintFinish, PrintMaterialProps } from "@/registry/three/ui/print-material";
+import type { PrintFinish } from "@/registry/three/ui/print-material";
 
-const FILAMENTS: { name: string; brand: string; material: PrintMaterialProps }[] = [
-  ["PLA Basic Orange", "#e8762c", "matte"],
-  ["PLA Basic Blue", "#2c6be8", "matte"],
-  ["PLA Basic Jade", "#1baf7a", "matte"],
-  ["PLA Basic Black", "#1f1f23", "matte"],
-  ["PLA Basic White", "#f2f2ee", "matte"],
-  ["PLA Basic Red", "#d23b3b", "matte"],
-  ["PETG HF Clear", "#d8ecf2", "translucent"],
-  ["PETG HF Smoke", "#5d6670", "translucent"],
-  ["PETG Translucent Teal", "#1aa7a0", "translucent"],
-  ["PLA Silk Gold", "#d4a533", "silk"],
-  ["PLA Silk Copper", "#c06a3a", "silk"],
-  ["PLA Silk Violet", "#7a5cff", "silk"],
-  ["PLA-CF Black", "#2a2a2e", "carbon"],
-  ["PETG-CF Indigo", "#2d3566", "carbon"],
-  ["PLA Metal Iron Grey", "#7c7f86", "metallic"],
-  ["PLA Metal Cobalt", "#3b5bd6", "metallic"],
-  ["PETG Glossy Yellow", "#f2c230", "glossy"],
-  ["PETG Glossy Pink", "#e87ba4", "glossy"],
-].map(([name, color, finish]) => ({
-  name: name as string,
-  brand: (finish as string).replace(/^./, (c) => c.toUpperCase()),
-  material: { color, finish: finish as PrintFinish },
-}));
+const FILAMENTS: [name: string, color: string, finish: PrintFinish][] = [
+  ["Oat", "#e4d9c3", "matte"],
+  ["Copper", "#c8693a", "silk"],
+  ["Cherry", "#c4262e", "glossy"],
+  ["Coral", "#f0705a", "matte"],
+  ["Gold", "#d4a533", "silk"],
+  ["Lemon", "#f2c230", "glossy"],
+  ["Moss", "#6d7f3f", "matte"],
+  ["Jade", "#1f9d78", "silk"],
+  ["Lagoon", "#25b3a6", "translucent"],
+  ["Ice", "#cfe8f0", "translucent"],
+  ["Cobalt", "#3b5bd6", "metallic"],
+  ["Violet", "#7a5cff", "silk"],
+  ["Plum", "#6b2f57", "glossy"],
+  ["Rose", "#e79ab0", "matte"],
+  ["Iron", "#83868e", "metallic"],
+  ["Slate", "#4a5260", "carbon"],
+  ["Smoke", "#5d6670", "translucent"],
+  ["Coal", "#2c2c31", "carbon"],
+];
 
-/** A filament library: eighteen swatches, one shared renderer, each look drawn once. */
+/** A filament shelf: eighteen looks from one shared renderer, each drawn once. */
 export default function MaterialSwatchDemo() {
   return (
-    <ul className="grid w-full max-w-2xl grid-cols-1 gap-x-4 sm:grid-cols-2">
-      {FILAMENTS.map((f) => (
-        <li key={f.name} className="flex items-center gap-2.5 border-b border-line-subtle py-1.5">
-          <MaterialSwatch material={f.material} size={32} label={f.name} />
-          <span className="min-w-0 flex-1 truncate text-sm">{f.name}</span>
-          <span className="text-xs text-muted-foreground">{f.brand}</span>
+    <ul className="grid grid-cols-3 gap-x-6 gap-y-8 sm:grid-cols-6 sm:gap-x-10">
+      {FILAMENTS.map(([name, color, finish]) => (
+        <li key={name} className="flex flex-col items-center gap-2">
+          <MaterialSwatch material={{ color, finish }} size={72} />
+          <span className="text-sm text-muted-foreground">{name}</span>
         </li>
       ))}
     </ul>
@@ -87,4 +82,4 @@ export const props = [
   { name: "label", type: "string", description: "Accessible name; without it the swatch is decorative." },
 ];
 
-export const layout = "padded";
+export const layout = "center";

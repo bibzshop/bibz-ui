@@ -1,78 +1,62 @@
 import * as React from "react";
 import { Matrix4 } from "three";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { Slider } from "@/registry/base/ui/slider";
-import { vasePart } from "./fixtures";
+import { MaterialSwatch } from "@/registry/three/ui/material-swatch";
 import { ModelViewer, ModelViewerCanvas } from "@/registry/three/ui/model-viewer/model-viewer";
-import { PRINT_FINISHES, type PrintFinish } from "@/registry/three/ui/print-material";
+import type { PrintMaterialProps } from "@/registry/three/ui/print-material";
+import { vasePart } from "./fixtures";
 
-const COLORS = ["#e8762c", "#2c6be8", "#1baf7a", "#d9d9de", "#e34948", "#1f1f23"];
+const FILAMENTS: { name: string; material: PrintMaterialProps }[] = [
+  { name: "Silk copper", material: { color: "#c8693a", finish: "silk" } },
+  { name: "Matte oat", material: { color: "#e4d9c3", finish: "matte" } },
+  { name: "Glossy cherry", material: { color: "#c4262e", finish: "glossy" } },
+  { name: "Clear teal", material: { color: "#25b3a6", finish: "translucent" } },
+  { name: "Carbon black", material: { color: "#33333a", finish: "carbon" } },
+  { name: "Cobalt metal", material: { color: "#3b5bd6", finish: "metallic" } },
+];
 
-/** One vase, every finish: change the colour, the finish and the layer height live. */
+/** One vase, six filaments: the same light tells them apart. */
 export default function PrintMaterialDemo() {
-  const [finish, setFinish] = React.useState<PrintFinish>("silk");
-  const [color, setColor] = React.useState(COLORS[0] as string);
-  const [layer, setLayer] = React.useState(0.2);
-  const vase = React.useMemo(() => vasePart({}), []);
-  const parts = React.useMemo(
-    () => [{ ...vase, material: { color, finish, layerHeight: layer } }],
-    [vase, color, finish, layer],
-  );
+  const [chosen, setChosen] = React.useState(0);
+  const vase = React.useMemo(() => vasePart(), []);
+  const { name, material } = FILAMENTS[chosen] as (typeof FILAMENTS)[number];
+  const parts = React.useMemo(() => [{ ...vase, material: { ...material, layerHeight: 0.6 } }], [vase, material]);
   return (
-    <div className="grid w-full gap-3 md:grid-cols-[1fr_15rem]">
-      <ModelViewer parts={parts} view="front" defaultOverlays={{ grid: false }} className="h-96">
+    <div className="flex w-full flex-col items-center gap-6">
+      <ModelViewer parts={parts} className="h-[min(30rem,60vh)] w-full">
         <ModelViewerCanvas />
       </ModelViewer>
-      <div className="flex flex-col gap-4 text-sm">
-        <div className="space-y-1.5">
-          <p className="text-xs text-muted-foreground">Finish</p>
-          <div className="flex flex-wrap gap-1">
-            {PRINT_FINISHES.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                aria-pressed={f.value === finish}
-                onClick={() => setFinish(f.value)}
-                className="h-7 rounded-(--button-radius) border border-line px-2 text-xs hover:bg-accent aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary"
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <p className="text-xs text-muted-foreground">Colour</p>
-          <div className="flex gap-1.5">
-            {COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-label={c}
-                aria-pressed={c === color}
-                onClick={() => setColor(c)}
-                className="size-6 rounded-full border border-line ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-ring"
-                style={{ background: c }}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <div className="flex justify-between text-xs text-muted-foreground">
-            <span>Layer height</span>
-            <span className="font-mono tabular-nums">{layer.toFixed(2)} mm</span>
-          </div>
-          <Slider min={0} max={0.4} step={0.02} value={[layer]} onValueChange={([v = 0]) => setLayer(v)} />
-        </div>
+      <div role="radiogroup" aria-label="Filament" className="flex gap-1 sm:gap-3">
+        {FILAMENTS.map((f, i) => (
+          <button
+            key={f.name}
+            type="button"
+            role="radio"
+            aria-checked={i === chosen}
+            aria-label={f.name}
+            onClick={() => setChosen(i)}
+            className="group/swatch flex rounded-full p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:ring-2 aria-checked:ring-foreground"
+          >
+            <MaterialSwatch
+              material={f.material}
+              size={40}
+              className="transition-transform duration-(--motion-fast) group-hover/swatch:scale-108 group-active/swatch:scale-94"
+            />
+          </button>
+        ))}
       </div>
+      <p aria-live="polite" className="text-muted-foreground">
+        {name}
+      </p>
     </div>
   );
 }
 
 function AxisDemo() {
   const [axis, setAxis] = React.useState<"0.1" | "0.2" | "0.3">("0.2");
-  const vase = React.useMemo(() => vasePart({}), []);
+  const vase = React.useMemo(() => vasePart(), []);
   const parts = React.useMemo(
-    // A 9 mm vase: a few pixels per layer.
+    // A 13 mm vase: a few pixels per layer.
     () => [
       {
         ...vase,

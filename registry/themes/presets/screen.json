@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "bitmap",
   "texture": 1,
+  "render": "pixel",
   "icons": {
     "set": "tabler",
     "stroke": "regular",
@@ -29,7 +30,6 @@
   "atmosphere": {
     "backdrop": "plain",
     "targets": {
-      "data": { "texture": "scan", "amount": 0.3 },
       "film": { "texture": "scan", "amount": 0.3 }
     },
     "vignette": 0.5,

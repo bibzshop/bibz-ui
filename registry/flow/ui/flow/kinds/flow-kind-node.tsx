@@ -86,7 +86,7 @@ function FlowKindPortStrip({ ports, type, position = Position.Bottom, className,
           <span
             key={port.id}
             data-connected={n > 0 || undefined}
-            className="flex items-center justify-center gap-1 truncate px-1 pt-1 pb-2 text-[0.625rem] text-muted-foreground select-none data-connected:text-foreground"
+            className="flex items-center justify-center gap-1 truncate px-1 pt-1 pb-2 text-2xs text-muted-foreground select-none data-connected:text-foreground"
           >
             {port.label ?? port.id}
             {n > 1 ? <span className="font-mono text-muted-foreground">×{n}</span> : null}
@@ -124,7 +124,7 @@ function FlowKindOutputs({ ports, type = "source", className, ...props }: FlowKi
           position={source ? Position.Right : Position.Left}
           title={port.label ?? port.id}
           className={cn("w-full py-0.5", source ? "pr-(--flow-node-px)" : "pl-(--flow-node-px)")}
-          labelClassName="font-mono text-[0.6875rem]"
+          labelClassName="font-mono text-2xs"
           {...portLook(port)}
         />
       ))}
@@ -261,7 +261,7 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
           ) : preview ? (
             <pre
               data-slot="flow-kind-preview"
-              className="rounded-(--shape-sm) bg-muted px-2 py-1.5 font-mono text-[0.6875rem] leading-relaxed text-muted-foreground"
+              className="rounded-(--shape-sm) bg-muted px-2 py-1.5 font-mono text-2xs leading-relaxed text-muted-foreground"
             >
               <code className="line-clamp-4 break-words whitespace-pre-wrap">{preview}</code>
             </pre>
@@ -277,7 +277,7 @@ function FlowKindNode({ id, type, data }: NodeProps<FlowKindNodeType>) {
         {stream && status !== "running" ? `${data.label ?? spec.label}: answer ready.` : ""}
       </span>
       {run?.note && !slim ? (
-        <FlowNodeFooter data-slot="flow-kind-note" className="font-mono text-[0.6875rem]">
+        <FlowNodeFooter data-slot="flow-kind-note" className="font-mono text-2xs">
           {run.note}
         </FlowNodeFooter>
       ) : null}

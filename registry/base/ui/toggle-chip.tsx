@@ -13,10 +13,10 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 
 const toggleChipVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 select-none",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 select-none",
     "border leading-none font-medium whitespace-nowrap",
     "rounded-(--badge-radius) shadow-(--badge-shadow) press",
-    "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+    "pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-2",
     "outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -28,10 +28,10 @@ const toggleChipVariants = cva(
         default: "aria-pressed:border-line-strong aria-pressed:bg-selected aria-pressed:text-selected-foreground",
         neutral: "aria-pressed:border-line-strong aria-pressed:bg-selected aria-pressed:text-selected-foreground",
         primary: "aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground",
-        accent: "aria-pressed:border-primary/50 aria-pressed:bg-primary/15 aria-pressed:text-primary",
+        accent: "aria-pressed:border-primary/50 aria-pressed:bg-primary/12 aria-pressed:text-[var(--primary-ink)]",
         subtle:
           "border-transparent bg-muted/60 hover:bg-muted aria-pressed:border-line aria-pressed:bg-selected aria-pressed:text-selected-foreground",
-        warning: "aria-pressed:border-warning/50 aria-pressed:bg-warning/15 aria-pressed:text-warning-ink",
+        warning: "aria-pressed:border-warning/50 aria-pressed:bg-warning/12 aria-pressed:text-[var(--warning-ink)]",
       },
       size: {
         sm: "h-6 px-2 text-xs [&_svg]:size-3",
@@ -79,9 +79,7 @@ function ToggleChip({
     >
       {icon}
       {children}
-      {count === undefined ? null : (
-        <span className="text-[0.6875rem] font-normal tabular-nums opacity-70">{count}</span>
-      )}
+      {count === undefined ? null : <span className="font-normal tabular-nums">{count}</span>}
     </button>
   );
 }

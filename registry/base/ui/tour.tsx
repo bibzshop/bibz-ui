@@ -19,6 +19,7 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { PopoverContent } from "@/registry/base/ui/popover";
 import { XIcon } from "@/registry/core/lib/icons";
@@ -76,11 +77,17 @@ function useRect(el: Element | null) {
     setRect(el.getBoundingClientRect());
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    // The card changes place without changing size: its positioner writes it in a style.
+    const moved = new MutationObserver(update);
+    if (el.parentElement) moved.observe(el.parentElement, { attributes: true, attributeFilter: ["style"] });
+    el.addEventListener("transitionend", update);
     window.addEventListener("scroll", update, true);
     window.addEventListener("resize", update);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      moved.disconnect();
+      el.removeEventListener("transitionend", update);
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
     };
@@ -105,7 +112,7 @@ function TourSpotlight({
       {rect ? (
         <div
           className={cn(
-            "absolute rounded-(--field-radius) ring-1 ring-primary/40 shadow-[0_0_0_100vmax_var(--color-scrim)] transition-[top,left,width,height,opacity] duration-slow ease-emphasized will-change-[top,left,width,height] motion-reduced:transition-none",
+            "absolute rounded-(--field-radius) ring-1 ring-primary/40 shadow-[0_0_0_100vmax_var(--color-scrim)] transition-[top,left,width,height,opacity] duration-(--nerve-trail) ease-(--nerve-ease-lead) will-change-[top,left,width,height] motion-reduced:transition-none",
             className,
           )}
           style={{
@@ -121,6 +128,14 @@ function TourSpotlight({
     </div>,
     document.body,
   );
+}
+
+/** Where a line leaves one range and reaches the other: straight across when they face each other. */
+function facing(a1: number, a2: number, b1: number, b2: number): [number, number] {
+  const from = Math.max(a1, b1);
+  const to = Math.min(a2, b2);
+  if (from <= to) return [(from + to) / 2, (from + to) / 2];
+  return a2 < b1 ? [a2, b1] : [a1, b2];
 }
 
 /** Animated dashed SVG connector with an endpoint dot between the target's nearest edge and the tour card. */
@@ -158,19 +173,18 @@ function TourLine({
   let y2: number;
   let d: string;
 
-  if (Math.abs(dx) > Math.abs(dy)) {
+  // Beside the target, or above and below it: what counts is the gap, not the centres.
+  if (cardRect.left >= tRight || cardRect.right <= tLeft) {
     const right = dx >= 0;
     x1 = right ? tRight : tLeft;
-    y1 = Math.min(Math.max(cy, tTop + 6), tBottom - 6);
     x2 = right ? cardRect.left : cardRect.right;
-    y2 = Math.min(Math.max(ty, cardRect.top + 12), cardRect.bottom - 12);
+    [y1, y2] = facing(tTop + 6, tBottom - 6, cardRect.top + 12, cardRect.bottom - 12);
     const mx = (x1 + x2) / 2;
     d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
   } else {
     const below = dy >= 0;
-    x1 = Math.min(Math.max(cx, tLeft + 6), tRight - 6);
+    [x1, x2] = facing(tLeft + 6, tRight - 6, cardRect.left + 12, cardRect.right - 12);
     y1 = below ? tBottom : tTop;
-    x2 = Math.min(Math.max(tx, cardRect.left + 12), cardRect.right - 12);
     y2 = below ? cardRect.top : cardRect.bottom;
     const my = (y1 + y2) / 2;
     d = `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
@@ -350,6 +364,9 @@ function Tour({
   const bodyId = React.useId();
   if (!open || !current) return null;
   const last = index === count - 1;
+  // Beside its target there is no room for a card on a phone: it goes under it.
+  const beside = current.side === "left" || current.side === "right";
+  const side = target && !(beside && window.innerWidth < 640) ? (current.side ?? "bottom") : "bottom";
 
   return (
     <TourContext.Provider value={ctx}>
@@ -363,7 +380,7 @@ function Tour({
           tabIndex={-1}
           aria-labelledby={titleId}
           aria-describedby={current.content ? bodyId : undefined}
-          side={target ? (current.side ?? "bottom") : "bottom"}
+          side={side}
           align={target ? (current.align ?? "center") : "center"}
           sideOffset={target ? padding + 14 : 0}
           collisionPadding={12}
@@ -379,7 +396,7 @@ function Tour({
           }}
         >
           <div className="flex items-start justify-between gap-3">
-            <div id={titleId} data-slot="tour-title" className="font-medium">
+            <div id={titleId} data-slot="tour-title" className="font-medium text-balance">
               {current.title}
             </div>
             <button
@@ -393,21 +410,27 @@ function Tour({
             </button>
           </div>
           {current.content ? (
-            <div id={bodyId} data-slot="tour-content" className="text-sm text-muted-foreground">
+            <div id={bodyId} data-slot="tour-content" className="-mt-2 text-sm text-pretty text-muted-foreground">
               {current.content}
             </div>
           ) : null}
           <div data-slot="tour-footer" className="flex items-center justify-between gap-3 pt-1">
-            <div data-slot="tour-progress" className="flex items-center gap-1.5">
+            <div data-slot="tour-progress" className="relative flex items-center gap-1.5">
               <span className="sr-only">
                 Step {index + 1} of {count}
               </span>
+              <SelectionMark
+                data-slot="tour-progress-mark"
+                active="[data-active]"
+                follow={false}
+                className="rounded-pill bg-primary"
+              />
               {steps.map((s, i) => (
                 <span
                   key={i}
                   aria-hidden
                   data-active={i === index || undefined}
-                  className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 transition-[width,background-color] duration-base ease-standard data-active:w-4 data-active:bg-primary motion-reduced:transition-none"
+                  className="size-1.5 rounded-pill bg-muted-foreground/30"
                   title={typeof s.title === "string" ? s.title : undefined}
                 />
               ))}

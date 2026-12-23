@@ -2,26 +2,25 @@ import { TextShimmer } from "@/registry/motion/ui/text-shimmer";
 
 export default function TextShimmerDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-5">
-      <TextShimmer className="text-lg font-semibold tracking-tight">Generating your report…</TextShimmer>
-      <p className="text-sm text-muted-foreground">Reading 1,284 rows across 6 sources</p>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full w-2/3 rounded-full bg-primary" />
-      </div>
-    </div>
+    <TextShimmer className="text-center text-4xl text-balance type-display sm:text-6xl">
+      Reading the contract
+    </TextShimmer>
   );
 }
 
 export const variants = {
   Gradient: () => (
-    <TextShimmer as="h2" variant="gradient" className="text-5xl font-bold tracking-tight">
-      Bibz UI
+    <TextShimmer as="h2" variant="gradient" className="text-center text-6xl type-display">
+      Northern lights
     </TextShimmer>
   ),
-  "Small, fast": () => (
-    <TextShimmer className="text-sm" duration={1400} spread={10}>
-      Thinking
-    </TextShimmer>
+  "In a conversation": () => (
+    <div className="flex w-full max-w-md flex-col gap-1.5">
+      <TextShimmer className="self-start" duration={1500}>
+        Comparing clause 14 with last year
+      </TextShimmer>
+      <p className="text-sm text-muted-foreground tabular-nums">Page 12 of 48</p>
+    </div>
   ),
 };
 

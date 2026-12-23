@@ -34,6 +34,11 @@
           "target": "@lib/fx-core/slots.ts"
         },
         {
+          "path": "lib/fx-core/frames.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/frames.ts"
+        },
+        {
           "path": "lib/fx-core/liveness.ts",
           "type": "registry:lib",
           "target": "@lib/fx-core/liveness.ts"
@@ -47,6 +52,11 @@
           "path": "lib/fx-core/layer.tsx",
           "type": "registry:lib",
           "target": "@lib/fx-core/layer.tsx"
+        },
+        {
+          "path": "lib/fx-core/shader.ts",
+          "type": "registry:lib",
+          "target": "@lib/fx-core/shader.ts"
         }
       ],
       "categories": ["fx"],
@@ -111,7 +121,7 @@
       "type": "registry:ui",
       "title": "Dither",
       "description": "Bayer ordered dithering of an artwork or a drifting field in the palette: halftone dots, squares or a lit LED panel.",
-      "registryDependencies": ["@bibz/utils", "@bibz/fx-core"],
+      "registryDependencies": ["@bibz/utils", "@bibz/fx-core", "@bibz/dither-kit"],
       "files": [
         {
           "path": "ui/dither.tsx",
@@ -130,7 +140,7 @@
       "type": "registry:ui",
       "title": "Ascii",
       "description": "A text-mode field: glyphs from a ramp picked by a drifting field or an artwork's luminance, in the accent.",
-      "registryDependencies": ["@bibz/fx-core"],
+      "registryDependencies": ["@bibz/fx-core", "@bibz/dither-kit", "@bibz/utils"],
       "files": [
         {
           "path": "ui/ascii.tsx",
@@ -149,7 +159,7 @@
       "type": "registry:ui",
       "title": "Mesh gradient",
       "description": "A slowly drifting mesh of five soft pools from the live palette, or from one hue. CSS only.",
-      "registryDependencies": ["@bibz/fx-core"],
+      "registryDependencies": ["@bibz/fx-core", "@bibz/dither-kit"],
       "files": [
         {
           "path": "ui/mesh-gradient.tsx",
@@ -187,7 +197,7 @@
       "type": "registry:ui",
       "title": "Dot matrix",
       "description": "Figures and charts on a dot grid: digits, a bar gauge, columns, a calendar heatmap and its legend.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/scroll-focus"],
       "files": [
         {
           "path": "ui/dot-matrix.tsx",
@@ -242,6 +252,11 @@
           "path": "lib/dither-kit/use-paint.ts",
           "type": "registry:lib",
           "target": "@lib/dither-kit/use-paint.ts"
+        },
+        {
+          "path": "lib/dither-kit/screen.ts",
+          "type": "registry:lib",
+          "target": "@lib/dither-kit/screen.ts"
         }
       ],
       "categories": ["fx"],
@@ -254,7 +269,7 @@
       "type": "registry:ui",
       "title": "Dither field",
       "description": "A procedural dither on the GPU (WebGL2, canvas 2D fallback): noise, embers, scan or ambient, in dots, squares, crosses or ascii.",
-      "registryDependencies": ["@bibz/dither-kit"],
+      "registryDependencies": ["@bibz/dither-kit", "@bibz/fx-core"],
       "files": [
         {
           "path": "ui/dither-field/dither-field.tsx",
@@ -403,15 +418,7 @@
       "type": "registry:ui",
       "title": "Dither veil",
       "description": "Hides sensitive content behind a dithered veil: click or hold to reveal, auto-locks again.",
-      "dependencies": ["motion@15.0.2"],
-      "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
-        "@bibz/motion",
-        "@bibz/fx-core",
-        "@bibz/dither-kit",
-        "@bibz/slot"
-      ],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/fx-core", "@bibz/dither-kit", "@bibz/button"],
       "files": [
         {
           "path": "ui/dither-veil.tsx",
@@ -430,7 +437,7 @@
       "type": "registry:ui",
       "title": "Afterglow",
       "description": "A glowing aura that trails the pointer, a light ribbon that sweeps, and a halo that fades when a task completes.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/slot"],
       "files": [
         {
@@ -450,8 +457,7 @@
       "type": "registry:ui",
       "title": "Dot meter",
       "description": "A quota meter made of dots that pour in to the value, one or several goals, with a hover readout.",
-      "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils", "@bibz/motion"],
+      "registryDependencies": ["@bibz/utils"],
       "files": [
         {
           "path": "ui/dot-meter.tsx",

@@ -55,6 +55,55 @@ export function smoothstep(e0: number, e1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Perceived lightness of sRGB channels, on their own scale. */
+export const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/** `((tone - lo) / range) ^ gamma`: the curve of `autoLevels`, for a shader to apply. */
+export interface Levels {
+  readonly lo: number;
+  readonly range: number;
+  readonly gamma: number;
+}
+
+/** Reads the curve of `autoLevels` off a small copy of a picture. */
+export function readLevels(rgba: Uint8ClampedArray): Levels {
+  const bins = new Uint32Array(256);
+  let seen = 0;
+  let sum = 0;
+  for (let p = 0; p < rgba.length; p += 4) {
+    if ((rgba[p + 3] ?? 0) < 128) continue;
+    const l = luma(rgba[p] ?? 0, rgba[p + 1] ?? 0, rgba[p + 2] ?? 0);
+    const bin = Math.round(l);
+    bins[bin] = (bins[bin] ?? 0) + 1;
+    seen++;
+    sum += l / 255;
+  }
+  const at = (share: number) => {
+    let n = 0;
+    for (let i = 0; i < 255; i++) {
+      n += bins[i] ?? 0;
+      if (n >= share * seen) return i / 255;
+    }
+    return 1;
+  };
+  const lo = at(0.02);
+  const range = Math.max(0.3, at(0.985) - lo);
+  const mean = Math.min(0.92, Math.max(0.08, (sum / Math.max(1, seen) - lo) / range));
+  const gamma = Math.min(1.7, Math.max(0.55, Math.log(0.47) / Math.log(mean)));
+  return { lo, range, gamma };
+}
+
+/**
+ * The curve that spreads a picture's tones over the whole range: the darkest and
+ * lightest 2% go to the ends, the mean lands near the middle. Without it a dark
+ * photo is one black square once it has two levels left. `rgba` is a small copy;
+ * its transparent pixels do not count.
+ */
+export function autoLevels(rgba: Uint8ClampedArray): (lum: number) => number {
+  const { lo, range, gamma } = readLevels(rgba);
+  return (lum) => clamp01((lum - lo) / range) ** gamma;
+}
+
 /** Integer hash → [0, 1], the shader's 32-bit arithmetic. */
 export function hash(x: number, y: number, z: number): number {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 2147483647)) >>> 0;

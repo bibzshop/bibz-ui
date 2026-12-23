@@ -71,6 +71,15 @@ function syntheticLevels(count: number, phase: number): number[] {
   });
 }
 
+/** Writes the live levels on the bars: a voice moves every frame, React does not. */
+function paintLevels(bars: HTMLElement | null, levels: readonly number[]) {
+  if (!bars) return;
+  const heights = normalizeLevels(levels, bars.childElementCount);
+  for (const [i, bar] of [...bars.children].entries()) {
+    (bar as HTMLElement).style.setProperty("--level", String(heights[i] ?? 0.14));
+  }
+}
+
 export interface VoicePillEqualizerProps extends React.ComponentProps<"div"> {
   /** Normalized bar heights in `0..1`. */
   levels: readonly number[];
@@ -91,7 +100,6 @@ function VoicePillEqualizer({
 }: VoicePillEqualizerProps) {
   const fx = useActiveEffect(effect);
   const trame = fx === "dot" ? "trame-dot" : fx === "dither" ? "dither-mask-50" : "";
-  const maxHeight = size === "sm" ? 16 : 20;
   return (
     <div
       aria-hidden
@@ -101,19 +109,18 @@ function VoicePillEqualizer({
       {...props}
     >
       {levels.map((level, index) => {
-        const clamped = Math.min(1, Math.max(0.14, level));
-        const px = Math.max(3, Math.round(clamped * maxHeight));
         return (
           <span
             key={index}
             data-slot="voice-pill-bar"
             className={cn(
-              "w-0.5 rounded-full transition-[height,opacity] duration-instant ease-standard motion-reduced:transition-none",
-              active ? "bg-foreground/80" : "bg-muted-foreground/45",
+              // Full height, cut to the level: nothing is laid out while someone speaks.
+              "h-full w-0.5 [clip-path:inset(calc((1-var(--level))*50%)_0_round_1px)] transition-[clip-path] duration-instant ease-standard motion-reduced:transition-none",
+              active ? "bg-foreground" : "bg-line-strong",
               // A trame needs a few pixels of width to read.
-              trame && cn(trame, "w-1 rounded-none", active && "bg-foreground"),
+              trame && cn(trame, "w-1", active && "bg-foreground"),
             )}
-            style={{ height: `${px}px` }}
+            style={{ "--level": Math.min(1, Math.max(0.14, level)) } as React.CSSProperties}
           />
         );
       })}
@@ -147,6 +154,7 @@ export interface VoicePillProps extends Omit<React.ComponentProps<"div">, "onErr
   /** Custom icon inside the stop/send button. */
   submitIcon?: React.ReactNode;
   /** Called in live mode when recording finishes with the captured audio blob. */
+  // biome-ignore lint/suspicious/noConfusingVoidType: an async handler that returns nothing must fit.
   onAudioRecorded?: (blob: Blob, durationMs: number) => Promise<string | void> | string | void;
   /** Called when a final transcript is produced by `onAudioRecorded`. */
   onTranscript?: (text: string) => void;
@@ -202,7 +210,7 @@ function VoicePill({
   );
 
   const [innerElapsedMs, setInnerElapsedMs] = useState(0);
-  const [liveLevels, setLiveLevels] = useState<number[]>(() => syntheticLevels(barCount, 0));
+  const barsRef = useRef<HTMLDivElement>(null);
   const [hasLiveAnalyser, setHasLiveAnalyser] = useState(false);
 
   const elapsedMs = elapsedMsProp ?? innerElapsedMs;
@@ -273,7 +281,8 @@ function VoicePill({
     startedAtRef.current = start;
     setInnerElapsedMs(0);
     const id = window.setInterval(() => {
-      setInnerElapsedMs(Date.now() - start);
+      // Whole seconds: the pill renders when the figure changes, not four times for each.
+      setInnerElapsedMs(Math.floor((Date.now() - start) / 1000) * 1000);
     }, 250);
     return () => window.clearInterval(id);
   }, [currentState, elapsedMsProp]);
@@ -283,14 +292,14 @@ function VoicePill({
     if (levelsProp !== undefined || hasLiveAnalyser) return;
     if (currentState !== "listening") return;
     if (m.reduced) {
-      setLiveLevels(syntheticLevels(barCount, 0.8));
+      paintLevels(barsRef.current, syntheticLevels(barCount, 0.8));
       return;
     }
     let phase = 0.4;
-    setLiveLevels(syntheticLevels(barCount, phase));
+    paintLevels(barsRef.current, syntheticLevels(barCount, phase));
     const id = window.setInterval(() => {
       phase += 0.35;
-      setLiveLevels(syntheticLevels(barCount, phase));
+      paintLevels(barsRef.current, syntheticLevels(barCount, phase));
     }, 110);
     return () => window.clearInterval(id);
   }, [currentState, levelsProp, hasLiveAnalyser, barCount, m.reduced]);
@@ -356,7 +365,7 @@ function VoicePill({
               const binIndex = Math.min(bins.length - 1, Math.floor((i * bins.length) / barCount));
               return (bins[binIndex] ?? 0) / 255;
             });
-            setLiveLevels(sampled);
+            paintLevels(barsRef.current, sampled);
             rafRef.current = requestAnimationFrame(tick);
           };
           rafRef.current = requestAnimationFrame(tick);
@@ -458,8 +467,8 @@ function VoicePill({
   }, [elapsedMs, isControlled, mode, onStateChange, onStop, setState, teardownAudio]);
 
   const resolvedLevels = useMemo(
-    () => (levelsProp !== undefined ? normalizeLevels(levelsProp, barCount) : normalizeLevels(liveLevels, barCount)),
-    [levelsProp, liveLevels, barCount],
+    () => normalizeLevels(levelsProp ?? syntheticLevels(barCount, 0), barCount),
+    [levelsProp, barCount],
   );
 
   const showTranscriptChip = Boolean(transcript) && currentState !== "idle";
@@ -491,19 +500,10 @@ function VoicePill({
             exit={{ opacity: 0, y: m.distance * 0.5, scale: m.scaleEnter }}
             transition={m.transition.enter}
             className={cn(
-              "flex max-w-[min(20rem,calc(100vw-2rem))] items-center gap-2 rounded-pill border border-line bg-surface-floating px-3 py-1 text-foreground text-xs shadow-floating surface-floating",
+              "flex max-w-[min(20rem,calc(100vw-2rem))] items-center rounded-pill border border-line bg-surface-floating px-3 py-1 text-foreground text-xs shadow-raised surface-floating",
               fx === "glass" && effectClass("glass"),
             )}
           >
-            <span
-              aria-hidden
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                currentState === "listening" && "animate-pulse bg-destructive motion-reduced:animate-none",
-                currentState === "processing" && "bg-warning",
-                currentState === "done" && "bg-success",
-              )}
-            />
             <span className="truncate">{transcript}</span>
           </motion.div>
         )}
@@ -519,7 +519,6 @@ function VoicePill({
           surfaceClasses,
           effectClass(fx),
           size === "sm" ? "h-9 px-1" : "h-11 px-1.5",
-          currentState === "listening" && "border-line-strong",
           disabled && "opacity-50",
         )}
       >
@@ -541,10 +540,7 @@ function VoicePill({
                 aria-label={labels.start}
                 title={labels.start}
                 data-slot="voice-pill-trigger"
-                className={cn(
-                  "rounded-pill text-foreground hover:bg-accent/70",
-                  idleLabel && (size === "sm" ? "h-7 px-2.5" : "h-8 px-3"),
-                )}
+                className={cn("rounded-pill text-foreground", idleLabel && (size === "sm" ? "h-7 px-2.5" : "h-8 px-3"))}
                 onClick={handleStart}
               >
                 <MicIcon className="size-4" />
@@ -569,7 +565,7 @@ function VoicePill({
                 aria-label={labels.cancel}
                 title={labels.cancel}
                 data-slot="voice-pill-cancel"
-                className="rounded-full text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-9"
+                className="rounded-pill text-muted-foreground pointer-coarse:size-9"
                 onClick={handleCancel}
               >
                 <XIcon className="size-3.5" />
@@ -581,7 +577,7 @@ function VoicePill({
                   aria-label={labels.listening}
                   className="size-2 shrink-0 animate-pulse rounded-full bg-destructive motion-reduced:animate-none"
                 />
-                <VoicePillEqualizer levels={resolvedLevels} active size={size} effect={fx} />
+                <VoicePillEqualizer ref={barsRef} levels={resolvedLevels} active size={size} effect={fx} />
                 <span
                   data-slot="voice-pill-timer"
                   className="min-w-[3.1rem] text-right font-mono text-muted-foreground text-xs tabular-nums"
@@ -597,7 +593,7 @@ function VoicePill({
                 aria-label={labels.stop}
                 title={labels.stop}
                 data-slot="voice-pill-stop"
-                className="rounded-full pointer-coarse:size-9"
+                className="rounded-pill pointer-coarse:size-9"
                 onClick={handleStop}
               >
                 {submitIcon ?? <ArrowUpIcon className="size-3.5" />}
@@ -618,7 +614,7 @@ function VoicePill({
               className="inline-flex items-center gap-2 px-3 text-muted-foreground text-xs"
             >
               <Spinner className="size-3.5" />
-              <span className="font-medium text-foreground">{labels.processing}</span>
+              <span className="text-foreground">{labels.processing}</span>
             </motion.div>
           )}
 
@@ -635,7 +631,7 @@ function VoicePill({
               className="inline-flex items-center gap-1.5 px-3 text-xs"
             >
               <CheckIcon className="size-3.5 text-success" />
-              <span className="font-medium text-foreground">{labels.done}</span>
+              <span className="text-foreground">{labels.done}</span>
             </motion.div>
           )}
         </AnimatePresence>

@@ -3,47 +3,39 @@ import { TeamMembers } from "@/registry/blocks/ui/team-members";
 export const layout = "padded";
 
 export default function TeamMembersDemo() {
-  return <TeamMembers />;
+  return <TeamMembers className="mx-auto w-full max-w-3xl" />;
 }
 
 export const variants = {
-  "Pending invites tab": () => <TeamMembers defaultTab="invites" seatLimit={10} />,
-  "Near seat limit": () => <TeamMembers seatLimit={8} planName="Starter · 8 seats" />,
+  Invited: () => <TeamMembers className="mx-auto w-full max-w-3xl" defaultTab="invites" seatLimit={10} />,
+  "No seat left": () => <TeamMembers className="mx-auto w-full max-w-3xl" seatLimit={7} planName="Starter plan" />,
+  Loading: () => <TeamMembers className="mx-auto w-full max-w-3xl" loading />,
 };
 
 export const props = [
   {
+    name: "members / invites",
+    type: "TeamMember[] / TeamInvite[]",
+    description: "The app holds the lists: update them from the callbacks.",
+  },
+  {
     name: "initialMembers",
     type: "TeamMember[]",
-    description: "Active and suspended workspace members with roles and 2FA flags.",
+    description: "Name, email, role, status, two-factor and last activity of each person.",
   },
-  { name: "initialInvites", type: "TeamInvite[]", description: "Pending email invitations shown in the Invites tab." },
+  { name: "initialInvites", type: "TeamInvite[]", description: "Invitations that wait for an answer." },
+  { name: "seatLimit", type: "number", default: "12", description: "Seats of the plan; no invitation goes past it." },
+  { name: "planName", type: "string", default: '"Business plan"', description: "Over the seats." },
+  { name: "defaultTab", type: '"members" | "invites"', default: '"members"' },
+  { name: "loading", type: "boolean", description: "Skeleton rows instead of the list." },
   {
-    name: "seatLimit",
-    type: "number",
-    default: "12",
-    description: "Total available seats visualized by DotMeter and enforced on invite.",
+    name: "error / onRetry",
+    type: "ReactNode / () => void",
+    description: "Said instead of the list, with “Try again”.",
   },
-  {
-    name: "planName",
-    type: "string",
-    default: '"Business plan"',
-    description: "Badge shown beside the seat allocation meter.",
-  },
-  {
-    name: "defaultTab",
-    type: '"members" | "invites"',
-    default: '"members"',
-    description: "Initial active roster tab.",
-  },
-  {
-    name: "onInvite / onRoleChange / onRemoveMember",
-    type: "callbacks",
-    description: "Lifecycle hooks fired when members are invited, updated, or removed.",
-  },
-  {
-    name: "onResendInvite / onRevokeInvite",
-    type: "(inviteId: string) => void",
-    description: "Callbacks for pending invite actions.",
-  },
+  { name: "onInvite", type: "(invite: TeamInvite) => void" },
+  { name: "onRoleChange", type: "(memberId, role) => void" },
+  { name: "onSuspendChange", type: "(memberId, suspended) => void" },
+  { name: "onRemoveMember", type: "(memberId) => void", description: "After the confirmation." },
+  { name: "onResendInvite / onRevokeInvite", type: "(inviteId) => void" },
 ];

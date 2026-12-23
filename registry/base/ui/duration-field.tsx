@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * DurationField — a duration stored in one unit and shown in another of the
  * user's choice ("15 min", "2 h"). The conversion is exact; the written value
@@ -7,9 +9,11 @@
  * Props: `label` (required accessible name), `value` (in `storage` units),
  * `onValueChange`, `storage` (`ms` | `s` | `min` | `h` | `d`), `units` (offered
  * display units; the largest that fits exactly is picked first), `min`, `max`
- * (storage units), `zeroLabel`, `locale`, `unitLabels`, `unitLabel`.
+ * (storage units), `zeroLabel`, `locale`, `unitLabels`, `unitLabel`,
+ * `size`, `aria-invalid`, `aria-describedby`.
  */
 import * as React from "react";
+import type { FieldStateProps } from "@/registry/base/lib/field-styles";
 import { clamp, parseDecimal } from "@/registry/base/lib/number-math";
 import { Input } from "@/registry/base/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
@@ -50,7 +54,7 @@ export function pickDisplayUnit(
   return best ?? first;
 }
 
-export interface DurationFieldProps {
+export interface DurationFieldProps extends FieldStateProps {
   label: string;
   value: number;
   onValueChange(value: number): void;
@@ -86,9 +90,12 @@ function DurationField({
   unitLabel = "Unit",
   disabled = false,
   effect,
+  size,
   id,
   className,
   ref,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: DurationFieldProps) {
   const [chosen, setChosen] = React.useState<DurationFieldUnit | null>(null);
   const [draft, setDraft] = React.useState<string | null>(null);
@@ -133,7 +140,7 @@ function DurationField({
   return (
     <fieldset
       data-slot="duration-field"
-      className={cn("m-0 inline-flex min-w-0 items-center gap-1.5 border-0 p-0", className)}
+      className={cn("m-0 inline-flex min-w-0 items-center border-0 p-0", className)}
       onFocus={() => setInside(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInside(false);
@@ -141,6 +148,9 @@ function DurationField({
     >
       <Input
         ref={ref}
+        size={size}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         id={id}
         type="text"
         inputMode="decimal"
@@ -153,7 +163,12 @@ function DurationField({
         onBlur={commitDraft}
         onKeyDown={onKeyDown}
         effect={effect}
-        className={cn("w-20 text-right tabular-nums", showsZeroLabel && "w-auto min-w-20")}
+        className={cn(
+          "w-20 text-right tabular-nums",
+          showsZeroLabel && "field-sizing-content w-auto min-w-20",
+          // Number and unit are one value: one field, a hairline between the two.
+          !hidesUnit && units.length > 1 && "rounded-e-none focus-visible:z-10",
+        )}
       />
       {hidesUnit ? null : units.length > 1 ? (
         <Select
@@ -165,7 +180,12 @@ function DurationField({
             setChosen(next as DurationFieldUnit);
           }}
         >
-          <SelectTrigger aria-label={unitLabel} effect={effect} className="min-w-24">
+          <SelectTrigger
+            size={size}
+            aria-label={unitLabel}
+            effect={effect}
+            className="-ms-px min-w-24 rounded-s-none focus-visible:z-10"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent effect={effect}>
@@ -177,7 +197,7 @@ function DurationField({
           </SelectContent>
         </Select>
       ) : (
-        <span className="text-sm text-muted-foreground">{nameOf(unit)}</span>
+        <span className="ms-2 text-sm text-muted-foreground">{nameOf(unit)}</span>
       )}
     </fieldset>
   );

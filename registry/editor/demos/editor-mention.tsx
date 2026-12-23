@@ -1,9 +1,8 @@
+import type { Editor } from "@tiptap/react";
 import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { type MentionUser, mentionExtension } from "@/registry/editor/ui/editor-mention";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
-
-export const layout = "padded";
 
 const TEAM: MentionUser[] = [
   { id: "u1", name: "Ada Lovelace", hint: "Engineering" },
@@ -14,15 +13,24 @@ const TEAM: MentionUser[] = [
   { id: "u6", name: "Linus Torvalds", hint: "Kernel" },
 ];
 
+/** Types the `@`, so the menu is there at first sight; it does not take the focus. */
+const typeAt = ({ editor }: { editor: Editor }) =>
+  editor
+    .chain()
+    .setTextSelection(editor.state.doc.content.size - 1)
+    .insertContent(" @")
+    .run();
+
 export default function EditorMentionDemo() {
   return (
     <RichTextEditor
       placeholder="Type @ and a name"
       extensions={[mentionExtension({ users: TEAM })]}
-      defaultValue={`<p>Thanks <span data-type="mention" data-id="u2" data-label="Grace Hopper"></span> for the review! Type @ to mention someone else.</p>`}
-      className="mx-auto max-w-2xl"
+      defaultValue={`<p>Thanks <span data-type="mention" data-id="u2" data-label="Grace Hopper"></span>, the compiler note is much clearer now. Could you walk </p>`}
+      editorOptions={{ onCreate: typeAt }}
+      className="mx-auto w-full max-w-2xl"
     >
-      <RichTextEditorContent className="min-h-32" />
+      <RichTextEditorContent className="min-h-72" />
     </RichTextEditor>
   );
 }
@@ -37,7 +45,7 @@ export const variants = {
     <RichTextEditor
       placeholder="@ searches after a short delay"
       extensions={[mentionExtension({ onSearch: search })]}
-      className="mx-auto max-w-2xl"
+      className="mx-auto w-full max-w-2xl"
     >
       <RichTextEditorContent className="min-h-24" />
     </RichTextEditor>

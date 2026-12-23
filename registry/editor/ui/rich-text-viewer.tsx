@@ -35,6 +35,7 @@ function RichTextViewer({ value, format = "html", extensions, className, ...prop
       editable={false}
       variant="ghost"
       data-slot="rich-text-viewer"
+      aria-label="Text"
       className={className}
       starterKit={{ link: { openOnClick: true } }}
       {...props}

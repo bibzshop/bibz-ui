@@ -3,15 +3,16 @@
  * Table users — a workspace members table: avatar and email, role and status
  * filters, search, inline role edit, selection with bulk actions (suspend,
  * resend invites, remove). The fixtures at the top are the only data; pass
- * yours through `users` and wire the callbacks to your API.
+ * yours through `users` and wire the callbacks to your API. `locale` writes the dates.
  *
  *   <TableUsers users={members} onRoleChange={(id, role) => api.setRole(id, role)} />
  */
 import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Button } from "@/registry/base/ui/button";
+import { personInitials, personTone } from "@/registry/blocks/lib/person-tone";
 import { Ban, Send, UserPlus } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
 import { defineGrid } from "@/registry/data/ui/data-table/types";
 
@@ -71,7 +72,7 @@ const MEMBERS: Member[] = Array.from({ length: 48 }, (_, i) => {
   return {
     id: `u${i + 1}`,
     name: `${first} ${last}`,
-    email: `${first}.${last}${i > 13 ? i : ""}@northwind.dev`.toLowerCase(),
+    email: `${first}.${last}@northwind.dev`.toLowerCase(),
     role: i === 0 ? "owner" : ROLES[i % ROLES.length]!,
     status,
     lastSeen: status === "invited" ? "" : new Date(Date.UTC(2026, 11, 8 - ((i * 7) % 40), 8 + (i % 9))).toISOString(),
@@ -90,7 +91,7 @@ const profile = defineGrid<Member>({
       type: "enum",
       label: "Role",
       sort: true,
-      filter: true,
+      filter: "multi",
       edit: true,
       options: [
         { value: "owner", label: "Owner", color: "violet" },
@@ -103,7 +104,7 @@ const profile = defineGrid<Member>({
       type: "enum",
       label: "Status",
       sort: true,
-      filter: true,
+      filter: "multi",
       options: [
         { value: "active", label: "Active", color: "green" },
         { value: "invited", label: "Invited", color: "amber" },
@@ -114,22 +115,21 @@ const profile = defineGrid<Member>({
     twoFactor: { type: "boolean", label: "2FA", align: "center", width: 70 },
   },
   ops: { update: true, delete: true },
-  defaultSort: { id: "lastSeen", desc: true },
-  rowColor: (u) => (u.status === "suspended" ? "red" : null),
+  defaultSort: { id: "name", desc: false },
   pageSize: 10,
 });
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("");
 
 export interface TableUsersProps {
   users?: Member[];
   onRoleChange?: (id: string, role: MemberRole) => Promise<void>;
   onRemove?: (ids: string[]) => Promise<void>;
   onInvite?: () => void;
+  onResendInvite?: (ids: string[]) => void;
+  onSuspend?: (ids: string[]) => void;
+  /** The members are on their way: skeleton rows. */
+  loading?: boolean;
+  /** Dates and numbers. Default `"en-US"`. */
+  locale?: string;
   /** Table framing variant. Default `"default"`. */
   variant?: DataTableVariant;
   /** Material effect modifier. Default `"inherit"`. */
@@ -142,6 +142,10 @@ export function TableUsers({
   onRoleChange,
   onRemove,
   onInvite,
+  onResendInvite,
+  onSuspend,
+  loading = false,
+  locale = "en-US",
   variant = "default",
   effect = "inherit",
   className,
@@ -156,9 +160,17 @@ export function TableUsers({
       searchable
       selectable
       enableColumnVisibility
+      enableRowColor={false}
+      loading={loading}
+      locale={locale}
+      label="Members"
       variant={variant}
       effect={effect}
-      className={className}
+      // On a phone the filters and the actions share their lines.
+      className={cn(
+        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents",
+        className,
+      )}
       labels={{ search: "Search members…", empty: "No members yet." }}
       actions={
         <Button size="sm" onClick={onInvite}>
@@ -170,7 +182,9 @@ export function TableUsers({
           name: (u) => (
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar className="size-7">
-                <AvatarFallback className="text-[11px]">{initials(u.name)}</AvatarFallback>
+                <AvatarFallback className={cn("text-2xs", u.status === "active" && personTone(u.name))}>
+                  {personInitials(u.name)}
+                </AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{u.name}</span>
@@ -194,10 +208,7 @@ export function TableUsers({
             size="sm"
             variant="outline"
             onClick={() => {
-              setStatus(
-                ids.filter((id) => rows.find((u) => u.id === id)?.status === "invited"),
-                "invited",
-              );
+              onResendInvite?.(ids.filter((id) => rows.find((u) => u.id === id)?.status === "invited"));
               clear();
             }}
           >
@@ -207,6 +218,7 @@ export function TableUsers({
             size="sm"
             variant="outline"
             onClick={() => {
+              onSuspend?.(ids);
               setStatus(ids, "suspended");
               clear();
             }}

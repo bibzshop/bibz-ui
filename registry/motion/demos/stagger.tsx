@@ -1,50 +1,66 @@
+import { LAKE, PEOPLE } from "@/registry/base/demos/shared/photos";
+import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { Stagger } from "@/registry/motion/ui/stagger";
 
 import { Replay } from "./shared/replay";
 
-const features = [
-  { name: "Themes", note: "11 styles" },
-  { name: "Icons", note: "5 sets" },
-  { name: "Motion", note: "7 presets" },
-  { name: "Effects", note: "Canvas, WebGL" },
-  { name: "Data", note: "Tables, charts" },
-  { name: "AI", note: "Chat, agents" },
-  { name: "Blocks", note: "Full pages" },
-  { name: "Patterns", note: "Ready cards" },
-];
+const COLS = 10;
+const ROWS = 6;
 
 export default function StaggerDemo() {
   return (
     <Replay>
-      <Stagger trigger="mount" className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
-        {features.map((f) => (
-          <div key={f.name} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
-            <div className="text-sm font-semibold text-foreground">{f.name}</div>
-            <div className="mt-1 text-xs text-muted-foreground">{f.note}</div>
-          </div>
+      <Stagger
+        trigger="mount"
+        effect="scale"
+        distance={8}
+        grid={[COLS, ROWS]}
+        from="center"
+        gap={42}
+        role="img"
+        aria-label="A lake at first light, in tiles"
+        className="grid aspect-5/3 w-full max-w-2xl grid-cols-10 gap-1"
+      >
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <div
+            key={i}
+            className="rounded-[min(6px,var(--radius-sm))]"
+            style={{
+              backgroundImage: `url("${LAKE}")`,
+              backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
+              backgroundPosition: `${((i % COLS) / (COLS - 1)) * 100}% ${(Math.floor(i / COLS) / (ROWS - 1)) * 100}%`,
+            }}
+          />
         ))}
       </Stagger>
     </Replay>
   );
 }
 
+const TEAM = [
+  { src: PEOPLE.camille, name: "Camille Roux", role: "Design lead", seen: "2 min" },
+  { src: PEOPLE.idris, name: "Idris Kaya", role: "Platform engineer", seen: "14 min" },
+  { src: PEOPLE.yuna, name: "Yuna Seo", role: "Product manager", seen: "1 h" },
+  { src: PEOPLE.marcus, name: "Marcus Hale", role: "Support", seen: "3 h" },
+  { src: PEOPLE.ines, name: "Ines Carrow", role: "Writer", seen: "Mon" },
+];
+
 export const variants = {
-  "Grid wave from the centre": () => (
+  "A list": () => (
     <Replay>
-      <Stagger trigger="mount" effect="scale" grid={[8, 5]} from="center" gap={35} className="grid grid-cols-8 gap-1.5">
-        {Array.from({ length: 40 }, (_, i) => (
-          <div key={i} className="size-6 rounded-sm bg-primary" style={{ opacity: 0.35 + ((i * 7) % 13) / 20 }} />
-        ))}
-      </Stagger>
-    </Replay>
-  ),
-  List: () => (
-    <Replay>
-      <Stagger asChild trigger="mount" effect="slide-left">
-        <ul className="w-64 divide-y divide-line rounded-(--card-radius) border border-line">
-          {["Inbox", "Drafts", "Sent", "Archive", "Trash"].map((item) => (
-            <li key={item} className="px-4 py-2.5 text-sm text-foreground">
-              {item}
+      <Stagger asChild trigger="mount">
+        <ul className="w-full max-w-sm">
+          {TEAM.map(({ src, name, role, seen }) => (
+            <li key={name} className="flex items-center gap-3 py-2.5">
+              <Avatar>
+                <AvatarImage src={src} alt="" />
+                <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{name}</p>
+                <p className="truncate text-sm text-muted-foreground">{role}</p>
+              </div>
+              <span className="text-sm text-muted-foreground tabular-nums">{seen}</span>
             </li>
           ))}
         </ul>
@@ -55,7 +71,11 @@ export const variants = {
 
 export const props = [
   { name: "effect", type: "RevealEffect", default: '"rise"', description: "Any Reveal effect." },
-  { name: "gap", type: "number", description: "ms between children. Default: the style's stagger × 1.6." },
+  {
+    name: "gap",
+    type: "number",
+    description: "ms between children. Default: the style's stagger × 0.9, shorter for long lists.",
+  },
   { name: "from", type: '"first" | "center" | "last" | "random"', default: '"first"' },
   { name: "grid", type: "[columns, rows]", description: "Spread the wave in 2D." },
   { name: "trigger", type: '"view" | "mount"', default: '"view"' },

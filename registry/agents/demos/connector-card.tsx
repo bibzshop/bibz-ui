@@ -26,22 +26,19 @@ const SERVERS: { id: string; name: string; kind: string; status: ConnectorStatus
   { id: "web", name: "Web fetch", kind: "Plugin", status: "disconnected", icon: <Globe /> },
 ];
 
-export const layout = "padded";
-
 export default function ConnectorCardDemo() {
   const [open, setOpen] = React.useState("git");
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
       {SERVERS.map((server) => (
         <ConnectorCard key={server.id} status={server.status} selected={open === server.id}>
           <ConnectorCardTrigger aria-label={`Open ${server.name}`} onClick={() => setOpen(server.id)} />
-          <ConnectorCardCaption>{server.kind}</ConnectorCardCaption>
           <ConnectorCardLogo>{server.icon}</ConnectorCardLogo>
           <ConnectorCardContent>
             <ConnectorCardTitle>{server.name}</ConnectorCardTitle>
-            <ConnectorCardDescription>
-              {server.status === "connected" ? "leo@workstation" : server.status.replace("-", " ")}
-            </ConnectorCardDescription>
+            {server.status === "needs-auth" || server.status === "error" ? null : (
+              <ConnectorCardDescription>{server.kind}</ConnectorCardDescription>
+            )}
           </ConnectorCardContent>
           <ConnectorCardStatus />
         </ConnectorCard>
@@ -54,7 +51,7 @@ export default function ConnectorCardDemo() {
 const SKILLS = [
   {
     name: "pdf-tools",
-    publisher: "Community",
+    publisher: "Nils Berg",
     description: "Read, split and fill PDF forms.",
     installs: 12840,
     verified: false,
@@ -157,11 +154,10 @@ export const variants = {
     </div>
   ),
   "Your own words": () => (
-    <ConnectorCard className="w-44" status="needs-auth" labels={{ status: { "needs-auth": "Connexion requise" } }}>
+    <ConnectorCard className="w-44" status="needs-auth" labels={{ status: { "needs-auth": "Sign in again" } }}>
       <ConnectorCardLogo />
       <ConnectorCardContent>
-        <ConnectorCardTitle>Agenda</ConnectorCardTitle>
-        <ConnectorCardDescription>Connexion requise</ConnectorCardDescription>
+        <ConnectorCardTitle>Calendar</ConnectorCardTitle>
       </ConnectorCardContent>
       <ConnectorCardStatus />
     </ConnectorCard>

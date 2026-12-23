@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import {
+  Check,
   CircleCheck,
   type IconComponent,
   Info,
@@ -68,7 +69,7 @@ function CalloutView({ node, updateAttributes, editor }: ReactNodeViewProps) {
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger
               aria-label={`${label} callout, change kind`}
-              className="flex size-6 items-center justify-center rounded-sm outline-none hover:bg-fill-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="press flex size-6 cursor-pointer items-center justify-center rounded-[min(var(--button-radius),0.5rem)] outline-none hover:bg-[color-mix(in_oklab,var(--callout-tone)_14%,transparent)] focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-[color-mix(in_oklab,var(--callout-tone)_14%,transparent)]"
             >
               <Icon className="size-4" />
             </DropdownMenuTrigger>
@@ -78,7 +79,8 @@ function CalloutView({ node, updateAttributes, editor }: ReactNodeViewProps) {
                 return (
                   <DropdownMenuItem key={k} data-callout={k} onSelect={() => updateAttributes({ kind: k })}>
                     <K.icon className="text-(--callout-ink)!" />
-                    {K.label}
+                    <span className="flex-1">{K.label}</span>
+                    {k === kind && <Check className="text-primary" />}
                   </DropdownMenuItem>
                 );
               })}

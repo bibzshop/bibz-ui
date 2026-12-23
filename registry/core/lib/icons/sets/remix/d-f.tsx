@@ -90,7 +90,6 @@ export const icons: Table = {
   FileScan: RiFileScanLine,
   FileSearchCorner: RiFileSearchLine,
   FileUser: RiFileUserLine,
-  FileVideoCamera: RiFileVideoLine,
   FileWarning: RiFileWarningLine,
   FileX: RiFileCloseLine,
   FileXCorner: RiFileCloseLine,

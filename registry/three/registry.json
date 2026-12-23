@@ -6,7 +6,7 @@
       "type": "registry:lib",
       "title": "3D core",
       "description": "What the 3D items share: WebGL detection, the style's colours for a scene, and a studio environment made on the GPU.",
-      "dependencies": ["three@0.186.1", "@types/three@0.186.0"],
+      "dependencies": ["three@0.188.0", "@types/three@0.187.0"],
       "files": [
         {
           "path": "lib/three-core.ts",
@@ -14,14 +14,17 @@
           "target": "@lib/three-core.ts"
         }
       ],
-      "meta": { "internal": true }
+      "meta": {
+        "internal": true
+      },
+      "registryDependencies": ["@bibz/fx-core"]
     },
     {
       "name": "print-material",
       "type": "registry:ui",
       "title": "Print material",
       "description": "A printed filament's look on MeshPhysicalMaterial: colour, finish (matte, glossy, silk, translucent, carbon, metallic) and layer lines.",
-      "dependencies": ["three@0.186.1", "@react-three/fiber@9.8.2", "@types/three@0.186.0"],
+      "dependencies": ["three@0.188.0", "@react-three/fiber@9.8.2", "@types/three@0.187.0"],
       "registryDependencies": ["@bibz/three-core"],
       "files": [
         {
@@ -37,7 +40,7 @@
       "type": "registry:ui",
       "title": "Material swatch",
       "description": "A sphere, cube or thin wall in a print material, as a cached image from one shared WebGL renderer: dozens per list.",
-      "dependencies": ["three@0.186.1", "@types/three@0.186.0"],
+      "dependencies": ["three@0.188.0", "@types/three@0.187.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/three-core", "@bibz/print-material"],
       "files": [
         {
@@ -54,10 +57,10 @@
       "title": "Model viewer",
       "description": "Parts as triangles on a printer bed: orbit, preset views, grid and build volume, dimensions, section, exploded view, selection.",
       "dependencies": [
-        "three@0.186.1",
+        "three@0.188.0",
         "@react-three/fiber@9.8.2",
         "@react-three/drei@10.7.9",
-        "@types/three@0.186.0",
+        "@types/three@0.187.0",
         "class-variance-authority@0.7.1"
       ],
       "registryDependencies": [
@@ -95,6 +98,11 @@
           "target": "@ui/model-viewer/model-viewer-scene.tsx"
         },
         {
+          "path": "ui/model-viewer/model-viewer-effects.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-effects.tsx"
+        },
+        {
           "path": "ui/model-viewer/model-viewer-panel.tsx",
           "type": "registry:ui",
           "target": "@ui/model-viewer/model-viewer-panel.tsx"
@@ -121,6 +129,7 @@
           "model-viewer-context": "useModelViewer: state, frame() and setView(); section and overlay types",
           "model-geometry": "ModelPart and ModelBed types, bounds, explode offsets, view poses, BufferGeometry",
           "model-viewer-scene": "inside the canvas: light, camera controls, parts, section caps, grid, volume, dimensions",
+          "model-viewer-effects": "inside the canvas: the soft shadow under the parts, the outline of a chosen one",
           "model-viewer-panel": "ModelViewerPanel, a surface pinned to a corner of the viewer",
           "model-viewer-toolbar": "toolbar parts: views, fit, overlay toggles, section and explode controls",
           "model-bvh": "a light BVH over a part's triangles: fast picking and hover at 500k triangles",

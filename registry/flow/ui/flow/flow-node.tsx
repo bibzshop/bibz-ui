@@ -142,7 +142,7 @@ function FlowNode({
             animate="visible"
             exit="exit"
             className={cn(
-              "absolute z-10 grid size-5 place-items-center rounded-full shadow-sm ring-2 ring-surface-sunken [&_svg]:size-3",
+              "absolute z-10 grid size-5 place-items-center rounded-full ring-2 ring-surface-sunken [&_svg]:size-3",
               BADGE_PLACE[shape],
               badge.className,
             )}
@@ -166,7 +166,7 @@ function FlowNodeHeader({ className, ...props }: React.ComponentProps<"header">)
         "flex min-w-0 items-center gap-(--flow-node-gap)",
         PAD_X,
         PAD_Y,
-        "[&:has(~[data-slot=flow-node-content])]:border-b [&:has(~[data-slot=flow-node-footer])]:border-b",
+        "border-line-subtle [&:has(~[data-slot=flow-node-content])]:border-b [&:has(~[data-slot=flow-node-footer])]:border-b",
         "group-data-[layout=center]/node:flex-col group-data-[layout=center]/node:justify-center group-data-[layout=center]/node:gap-1.5 group-data-[layout=center]/node:p-0 group-data-[layout=center]/node:text-center",
         className,
       )}
@@ -176,17 +176,17 @@ function FlowNodeHeader({ className, ...props }: React.ComponentProps<"header">)
 }
 
 const toneVariants = {
-  primary: "bg-primary/12 text-primary",
+  primary: "bg-primary/12 text-(--primary-ink)",
   muted: "bg-muted text-muted-foreground",
-  success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning-ink",
-  info: "bg-info/15 text-info",
-  destructive: "bg-destructive/12 text-destructive",
+  success: "bg-success/15 text-(--success-ink)",
+  warning: "bg-warning/15 text-(--warning-ink)",
+  info: "bg-info/15 text-(--info-ink)",
+  destructive: "bg-destructive/12 text-(--destructive-ink)",
 };
 
 const iconVariants = cva(
   cn(
-    "grid size-(--flow-node-icon) shrink-0 place-items-center rounded-(--button-radius) transition-transform duration-base ease-spring group-hover/node:scale-105 [&_svg]:size-[calc(var(--flow-node-icon)*0.5)]",
+    "grid size-(--flow-node-icon) shrink-0 place-items-center rounded-(--button-radius) [&_svg]:size-[calc(var(--flow-node-icon)*0.5)]",
     "group-data-[variant=start]/node:bg-primary-foreground/15 group-data-[variant=start]/node:text-primary-foreground",
     "group-data-[variant=end]/node:bg-inverse-foreground/15 group-data-[variant=end]/node:text-inverse-foreground",
   ),
@@ -238,7 +238,7 @@ function FlowNodeDescription({
 }
 
 const badgeVariants = cva(
-  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-[0.625rem] leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
+  "inline-flex shrink-0 items-center gap-1 rounded-(--badge-radius) px-1.5 py-0.5 font-mono text-2xs leading-none font-medium shadow-(--badge-shadow) select-none [&_svg]:size-3",
   { variants: { tone: toneVariants }, defaultVariants: { tone: "muted" } },
 );
 
@@ -266,12 +266,12 @@ function FlowNodeContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FlowNodeFooter({ className, ...props }: React.ComponentProps<"footer">) {
+function FlowNodeFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <footer
+    <div
       data-slot="flow-node-footer"
       className={cn(
-        "flex items-center gap-2 border-t py-[calc(var(--flow-node-py)*0.8*var(--flow-node-density,1))] text-xs text-muted-foreground",
+        "flex items-center gap-2 border-t border-line-subtle py-[calc(var(--flow-node-py)*0.8*var(--flow-node-density,1))] text-xs text-muted-foreground",
         PAD_X,
         className,
       )}
@@ -288,7 +288,7 @@ function FlowNodeToolbar({ className, position = Position.Top, offset = 10, ...p
       position={position}
       offset={offset}
       className={cn(
-        "flex items-center gap-0.5 rounded-(--overlay-radius) border bg-popover p-1 shadow-(--overlay-shadow) surface-overlay animate-enter",
+        "flex items-center gap-0.5 rounded-[min(var(--overlay-radius),1.375rem)] border bg-popover p-1 shadow-(--overlay-shadow) surface-overlay animate-enter [--button-radius:max(0px,calc(min(var(--overlay-radius),1.375rem)-5px))]",
         className,
       )}
       {...props}

@@ -5,7 +5,7 @@
  * parts that read the same value: a strength meter and a requirement checklist.
  *
  * PasswordInput props: the native input's, plus `visible` / `defaultVisible` /
- * `onVisibleChange`, `showLabel` / `hideLabel` (the toggle's names).
+ * `onVisibleChange`, `size`, `showLabel` / `hideLabel` (the toggle's names).
  * PasswordStrength: `value`, `score` (0–4; default `passwordScore(value)`),
  * `labels` (five words, "Too short" → "Strong"), `minLength` (default 8).
  * PasswordRequirements: `value`, `requirements` (`{ label, test(value) }[]`,
@@ -17,11 +17,14 @@
  */
 import type * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import type { FieldSize } from "@/registry/base/lib/field-styles";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
-import { Check, Eye, EyeOff, X } from "@/registry/core/lib/icons";
+import { Check, Circle, Eye, EyeOff } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
-export interface PasswordInputProps extends Omit<React.ComponentProps<"input">, "type"> {
+export interface PasswordInputProps extends Omit<React.ComponentProps<"input">, "type" | "size"> {
+  /** Height, on the scale shared by every control: 32, 36 or 40 px. */
+  size?: FieldSize;
   visible?: boolean;
   defaultVisible?: boolean;
   onVisibleChange?(visible: boolean): void;
@@ -37,6 +40,7 @@ function PasswordInput({
   onVisibleChange,
   showLabel = "Show password",
   hideLabel = "Hide password",
+  size,
   effect,
   className,
   disabled,
@@ -48,7 +52,13 @@ function PasswordInput({
     onChange: onVisibleChange,
   });
   return (
-    <InputGroup data-slot="password-input" data-disabled={disabled} effect={effect} className={className}>
+    <InputGroup
+      data-slot="password-input"
+      data-disabled={disabled || undefined}
+      size={size}
+      effect={effect}
+      className={className}
+    >
       <InputGroupInput
         type={visible ? "text" : "password"}
         autoComplete="current-password"
@@ -125,17 +135,24 @@ function PasswordStrength({
             key={step}
             data-slot="password-strength-segment"
             aria-hidden
-            className={cn(
-              "h-1 flex-1 rounded-(--badge-radius) transition-colors duration-base",
-              value && step <= Math.max(score, 1) ? STRENGTH_TONES[score] : "bg-muted",
-            )}
-          />
+            className="h-[max(3px,calc(var(--progress-size)*0.625))] flex-1 overflow-hidden rounded-(--progress-radius) bg-[color-mix(in_oklab,var(--text)_12%,transparent)]"
+          >
+            <span
+              className={cn(
+                "block size-full origin-left transition-[scale,background-color] duration-base ease-standard motion-reduced:transition-none rtl:origin-right",
+                STRENGTH_TONES[score],
+                !(value && step <= Math.max(score, 1)) && "scale-x-0",
+              )}
+              // The bar fills from the start, one segment after the other.
+              style={{ transitionDelay: `${(step - 1) * 40}ms` }}
+            />
+          </span>
         ))}
       </div>
       <span
         data-slot="password-strength-label"
         aria-live="polite"
-        className="w-16 shrink-0 text-end text-xs text-muted-foreground"
+        className="w-16 shrink-0 text-end text-xs font-medium text-muted-foreground"
       >
         {value ? label : ""}
       </span>
@@ -168,7 +185,7 @@ function PasswordRequirements({
     <ul
       data-slot="password-requirements"
       aria-label="Password requirements"
-      className={cn("grid gap-1 text-xs", className)}
+      className={cn("grid gap-1.5 text-xs", className)}
       {...props}
     >
       {requirements.map((requirement) => {
@@ -178,9 +195,17 @@ function PasswordRequirements({
             key={requirement.label}
             data-slot="password-requirement"
             data-met={met}
-            className={cn("flex items-center gap-1.5", met ? "text-success" : "text-muted-foreground")}
+            className={cn(
+              "flex items-center gap-1.5",
+              "transition-colors duration-fast",
+              met ? "text-foreground" : "text-muted-foreground",
+            )}
           >
-            {met ? <Check className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}
+            {met ? (
+              <Check className="size-3.5 shrink-0 animate-enter text-success" strokeWidth={2.5} aria-hidden />
+            ) : (
+              <Circle className="size-3.5 shrink-0 scale-75 opacity-60" aria-hidden />
+            )}
             <span>{requirement.label}</span>
             <span className="sr-only">{met ? "(met)" : "(not met)"}</span>
           </li>

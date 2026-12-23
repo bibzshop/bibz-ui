@@ -83,6 +83,9 @@ function CopyButton({
   // A click closes a Radix tooltip; the confirmation keeps it open until `copied` ends.
   const [hovered, setHovered] = React.useState(false);
   const Icon = copied ? CheckIcon : CopyIcon;
+  // The icon pops when it changes, not when the page loads.
+  const changed = React.useRef(false);
+  if (copied) changed.current = true;
 
   const button = (
     <IconButton
@@ -98,7 +101,10 @@ function CopyButton({
       {...props}
     >
       {children ?? (
-        <Icon key={copied ? "check" : "copy"} className="animate-in duration-fast ease-enter zoom-in-75 fade-in-0" />
+        <Icon
+          key={copied ? "check" : "copy"}
+          className={cn(changed.current && "animate-in duration-fast ease-enter zoom-in-75 fade-in-0")}
+        />
       )}
       <span className="sr-only" aria-live="polite">
         {copied ? copiedLabel : ""}

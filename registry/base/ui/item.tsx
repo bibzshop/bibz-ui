@@ -11,7 +11,17 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div role="list" data-slot="item-group" className={cn("group/item-group flex flex-col", className)} {...props} />
+    <div
+      role="list"
+      data-slot="item-group"
+      className={cn(
+        "group/item-group flex flex-col",
+        // In a frame the rows are flush: the ground under the pointer follows the frame's corners, not its own.
+        "[&:is(.border)]:overflow-hidden [&:is(.border)_[data-slot=item]]:rounded-none [&:is(.border)_[data-slot=item]]:ring-inset",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -20,17 +30,17 @@ function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Sepa
 }
 
 const itemVariants = cva(
-  "group/item flex flex-wrap items-center rounded-(--card-radius) border border-transparent text-sm transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50",
+  "group/item flex flex-wrap items-center rounded-(--card-radius) border border-transparent text-sm transition-[color,background-color,border-color] duration-fast ease-standard outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a,button]:cursor-pointer [a,button]:text-left [a,button]:hover:bg-accent [a,button]:hover:text-accent-foreground",
   {
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border-border",
-        muted: "bg-muted/50",
+        outline: "border-line bg-card shadow-(--card-shadow) surface-card",
+        muted: "border-line-subtle bg-surface-sunken surface-sunken shadow-sunken",
       },
       size: {
-        default: "gap-4 p-4",
-        sm: "gap-2.5 px-4 py-3",
+        default: "gap-x-4 gap-y-3 p-4",
+        sm: "gap-x-3 gap-y-2 px-3 py-2.5",
       },
     },
     defaultVariants: {
@@ -67,8 +77,9 @@ const itemMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        icon: "size-8 rounded-sm border bg-muted [&_svg:not([class*='size-'])]:size-4",
-        image: "size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
+        icon: "size-9 rounded-(--button-radius) border border-line bg-surface-sunken text-muted-foreground shadow-sunken [&_svg:not([class*='size-'])]:size-4",
+        image:
+          "size-10 overflow-hidden rounded-(--button-radius) outline outline-1 -outline-offset-1 outline-foreground/10 [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {
@@ -96,7 +107,10 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-content"
-      className={cn("flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none", className)}
+      className={cn(
+        "flex min-w-[min(10rem,100%)] flex-1 flex-col gap-0.5 [&+[data-slot=item-content]]:min-w-0 [&+[data-slot=item-content]]:flex-none",
+        className,
+      )}
       {...props}
     />
   );
@@ -117,7 +131,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground",
+        "line-clamp-2 text-sm leading-normal font-normal text-pretty text-muted-foreground",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
       )}

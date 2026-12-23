@@ -5,7 +5,8 @@
  * RichTextViewer (mentions, code, emoji), reactions, one level of replies
  * written in an inline EditorComposer, resolve, and a composer at the bottom.
  * Props: `comments` (`RichComment[]`, initial), `currentUser`, `users` (for
- * `@`), `title`, `onCommentsChange(comments)`.
+ * `@`), `title`, `locale` (dates, default `"en-US"`), `onCommentsChange(comments)`.
+ * `createdAt` is an ISO date, written as "2 hours ago"; any other text is shown as is.
  *
  *   <RichCommentThread comments={thread} currentUser={me} users={team} />
  */
@@ -14,6 +15,9 @@ import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
+import { RelativeTime } from "@/registry/base/ui/relative-time";
+import { personInitials, personTone } from "@/registry/blocks/lib/person-tone";
 import { CircleCheck, MessageSquareReply, Smile } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { codeBlockExtension } from "@/registry/editor/ui/editor-code-block";
@@ -27,6 +31,7 @@ export interface RichComment {
   author: MentionUser;
   /** HTML from the composer. */
   body: string;
+  /** ISO date (shown relative to now), or any text to show as is. */
   createdAt: string;
   reactions?: Record<string, string[]>;
   replies?: RichComment[];
@@ -38,47 +43,50 @@ const TEAM: MentionUser[] = [
   { id: "u3", name: "Alan Turing", hint: "@alan" },
 ];
 
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+
 const THREAD: RichComment[] = [
   {
     id: "c1",
     author: TEAM[1]!,
-    createdAt: "Yesterday, 16:12",
+    createdAt: hoursAgo(26),
     body: `<p>The retry loop in <code>sync.ts</code> never backs off. Something like this?</p><pre><code class="language-typescript">const delay = Math.min(30_000, 2 ** attempt * 250);</code></pre>`,
     reactions: { "👍": ["u1", "u3"], "🚀": ["u3"] },
     replies: [
       {
         id: "c2",
         author: TEAM[0]!,
-        createdAt: "Yesterday, 16:40",
-        body: `<p>Agreed — and add jitter. <span data-type="mention" data-id="u3" data-label="Alan Turing"></span> can you check the cap?</p>`,
+        createdAt: hoursAgo(25),
+        body: `<p>Agreed, and add jitter. <span data-type="mention" data-id="u3" data-label="Alan Turing"></span> can you check the cap?</p>`,
       },
     ],
   },
   {
     id: "c3",
     author: TEAM[2]!,
-    createdAt: "Today, 09:05",
+    createdAt: hoursAgo(2),
     body: "<p><strong>30 s</strong> is fine for the cap. I'll pair on it after stand-up ☕</p>",
   },
 ];
 
 const QUICK_REACTIONS = ["👍", "🎉", "❤️", "🚀", "👀"];
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0] ?? "")
-    .join("");
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
 
-let seq = 0;
-const nextId = () => `c-new-${++seq}`;
+/** Every chip under a comment is one height, one shape, and answers the press. */
+const chip =
+  "press flex h-6 items-center rounded-pill text-xs outline-none transition-colors duration-fast hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50";
+
+// `randomUUID` only exists on https and localhost.
+const nextId = () => `c-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
 
 export interface RichCommentThreadProps extends Omit<React.ComponentProps<"section">, "title"> {
   comments?: RichComment[];
   currentUser?: MentionUser;
   users?: MentionUser[];
   title?: React.ReactNode;
+  /** Language of the dates. */
+  locale?: string;
   onCommentsChange?: (comments: RichComment[]) => void;
 }
 
@@ -87,6 +95,7 @@ function RichCommentThread({
   currentUser = TEAM[0]!,
   users = TEAM,
   title = "Discussion",
+  locale = "en-US",
   onCommentsChange,
   className,
   ...props
@@ -107,7 +116,12 @@ function RichCommentThread({
     onCommentsChange?.(next);
   };
 
-  const make = (body: string): RichComment => ({ id: nextId(), author: currentUser, body, createdAt: "Just now" });
+  const make = (body: string): RichComment => ({
+    id: nextId(),
+    author: currentUser,
+    body,
+    createdAt: new Date().toISOString(),
+  });
 
   const react = (id: string, emoji: string) =>
     update((list) =>
@@ -122,15 +136,21 @@ function RichCommentThread({
       }),
     );
 
+  const count = comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0);
+
   const renderComment = (c: RichComment, depth: number) => (
     <li key={c.id} data-slot="rich-comment" className="flex gap-3">
-      <Avatar className="size-8 shrink-0">
-        <AvatarFallback className="text-xs">{initials(c.author.name)}</AvatarFallback>
+      <Avatar size={depth ? "sm" : "md"} className="shrink-0">
+        <AvatarFallback className={personTone(c.author.name)}>{personInitials(c.author.name)}</AvatarFallback>
       </Avatar>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", depth ? "pt-0.5" : "pt-1")}>
         <div className="flex items-baseline gap-2 text-sm">
           <span className="font-medium">{c.author.name}</span>
-          <span className="text-xs text-muted-foreground">{c.createdAt}</span>
+          {ISO_DATE.test(c.createdAt) ? (
+            <RelativeTime date={c.createdAt} locale={locale} maxDays={7} className="text-xs text-muted-foreground" />
+          ) : (
+            <span className="text-xs text-muted-foreground">{c.createdAt}</span>
+          )}
         </div>
         <RichTextViewer value={c.body} extensions={viewerExtensions} className="text-sm [&_.bibz-prose]:text-sm" />
         <div className="flex flex-wrap items-center gap-1">
@@ -140,10 +160,13 @@ function RichCommentThread({
               type="button"
               aria-pressed={who.includes(currentUser.id)}
               onClick={() => react(c.id, emoji)}
-              className="flex h-6 items-center gap-1 rounded-(--shape-pill) border border-line px-2 text-xs transition-colors duration-fast hover:bg-fill-hover aria-pressed:border-primary/40 aria-pressed:bg-primary/10"
+              className={cn(
+                chip,
+                "gap-1 border border-line px-2 text-muted-foreground aria-pressed:border-primary/40 aria-pressed:bg-primary/10 aria-pressed:text-foreground",
+              )}
             >
               <span>{emoji}</span>
-              <span className="tabular-nums text-muted-foreground">{who.length}</span>
+              <span className="tabular-nums">{who.length}</span>
             </button>
           ))}
           <ReactionPicker onPick={(e) => react(c.id, e)} />
@@ -179,14 +202,17 @@ function RichCommentThread({
     <section
       data-slot="rich-comment-thread"
       className={cn(
-        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground shadow-(--card-shadow)",
+        "mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-(--card-radius) border border-line bg-card surface-card p-5 max-sm:p-4 text-card-foreground shadow-(--card-shadow)",
         className,
       )}
       {...props}
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="type-display text-base font-semibold">
-          {title} <span className="text-sm font-normal text-muted-foreground">· {comments.length}</span>
+        <h2 className="type-display text-base">
+          {title}
+          <span className="ms-2 font-sans text-sm font-normal text-muted-foreground tabular-nums">
+            {count} {count === 1 ? "comment" : "comments"}
+          </span>
         </h2>
         {resolved ? (
           <Badge variant="secondary" className="gap-1">
@@ -208,7 +234,7 @@ function RichCommentThread({
       ) : (
         <EditorComposer
           users={users}
-          placeholder="Add a comment… @ to mention, Enter to send"
+          placeholder="Add a comment, @ to mention"
           onSubmit={(html) => update((list) => [...list, make(String(html))])}
         />
       )}
@@ -219,35 +245,33 @@ function RichCommentThread({
 function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
   const [open, setOpen] = React.useState(false);
   return (
-    <span className="relative flex items-center">
-      <button
-        type="button"
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         aria-label="Add a reaction"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="flex size-6 items-center justify-center rounded-(--shape-pill) text-muted-foreground transition-colors duration-fast hover:bg-fill-hover hover:text-foreground [&_svg]:size-3.5"
+        className={cn(
+          chip,
+          "w-6 justify-center text-muted-foreground first:-ms-1.5 hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground [&_svg]:size-3.5",
+        )}
       >
         <Smile />
-      </button>
-      {open && (
-        <span className="flex items-center gap-0.5 pl-1 animate-in fade-in-0 slide-in-from-left-1 duration-fast">
-          {QUICK_REACTIONS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              aria-label={`React ${e}`}
-              onClick={() => {
-                onPick(e);
-                setOpen(false);
-              }}
-              className="flex size-6 items-center justify-center rounded-(--shape-pill) text-sm hover:bg-fill-hover"
-            >
-              {e}
-            </button>
-          ))}
-        </span>
-      )}
-    </span>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" aria-label="Reactions" className="flex w-auto gap-0.5 p-1">
+        {QUICK_REACTIONS.map((e) => (
+          <button
+            key={e}
+            type="button"
+            aria-label={`React ${e}`}
+            onClick={() => {
+              onPick(e);
+              setOpen(false);
+            }}
+            className={cn(chip, "size-8 justify-center text-base")}
+          >
+            {e}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 

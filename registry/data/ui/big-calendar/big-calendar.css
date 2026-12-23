@@ -434,15 +434,6 @@ button.rbc-input::-moz-focus-inner {
 .rbc-rtl .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
   text-align: right;
 }
-.rbc-agenda-time-cell {
-  text-transform: lowercase;
-}
-.rbc-agenda-time-cell .rbc-continues-after:after {
-  content: " »";
-}
-.rbc-agenda-time-cell .rbc-continues-prior:before {
-  content: "« ";
-}
 .rbc-agenda-date-cell,
 .rbc-agenda-time-cell {
   white-space: nowrap;
@@ -859,7 +850,7 @@ button.rbc-input::-moz-focus-inner {
   right: 0;
 }
 .rbc-addons-dnd .rbc-addons-dnd-over {
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
 }
 .rbc-addons-dnd .rbc-event {
   transition: opacity 150ms;
@@ -945,7 +936,7 @@ button.rbc-input::-moz-focus-inner {
   letter-spacing: 0;
   text-transform: none;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+  color: var(--muted-foreground);
   border-bottom: 1px solid var(--bc-line-strong);
   border-right: 1px solid var(--bc-line);
 }
@@ -985,13 +976,13 @@ button.rbc-input::-moz-focus-inner {
 }
 .bibz-big-calendar .rbc-time-gutter .rbc-label,
 .bibz-big-calendar .rbc-time-header-gutter {
-  font-size: 0.65625rem;
+  font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  color: var(--muted-foreground);
   padding: 0 0.5rem;
 }
 .bibz-big-calendar .rbc-off-range {
-  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  color: var(--subtle-foreground);
 }
 .bibz-big-calendar .rbc-off-range-bg {
   background: color-mix(in oklab, var(--foreground) 2%, transparent);
@@ -1000,7 +991,7 @@ button.rbc-input::-moz-focus-inner {
   padding: 0.375rem 0.5rem 0.125rem;
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  color: var(--foreground);
 }
 .bibz-big-calendar .rbc-date-cell button,
 .bibz-big-calendar .rbc-header button {
@@ -1010,6 +1001,19 @@ button.rbc-input::-moz-focus-inner {
   border: 0;
   padding: 0;
   cursor: pointer;
+}
+.bibz-big-calendar .rbc-time-header .rbc-header button {
+  min-height: 1.5rem;
+  margin: -0.1875rem 0;
+}
+.bibz-big-calendar .rbc-date-cell button,
+.bibz-big-calendar .rbc-header button {
+  outline: none;
+  border-radius: 999px;
+}
+.bibz-big-calendar .rbc-date-cell button:focus-visible,
+.bibz-big-calendar .rbc-header button:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
 }
 
 /* today: a whisper of tint, and the date in the chart's active-dot pill */
@@ -1097,8 +1101,11 @@ button.rbc-input::-moz-focus-inner {
 .bibz-big-calendar .rbc-event:active {
   transform: scale(0.98);
 }
+/* a line that does not fit wraps into a second column, out of sight: never a line cut in half */
 .bibz-big-calendar .rbc-day-slot .rbc-event {
-  flex-flow: column nowrap;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  column-gap: 0.75rem;
   border: 0;
   padding: 0.25rem 0.375rem 0.25rem 0.5rem;
   min-height: 1.25rem;
@@ -1107,26 +1114,66 @@ button.rbc-input::-moz-focus-inner {
   display: block;
   order: 2;
   margin-top: 0.125rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
+  max-width: 100%;
+  padding-right: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bibz-big-calendar .rbc-day-slot .rbc-addons-dnd-resizable {
   display: flex;
-  flex-direction: column;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  column-gap: 0.75rem;
   width: 100%;
+  overflow: hidden;
 }
 .bibz-big-calendar .rbc-day-slot .rbc-event-content {
   line-height: 1.25;
   flex: none;
   height: auto;
+  max-height: 2.5em;
+  overflow: hidden;
 }
 .bibz-big-calendar .rbc-event-overlaps {
   box-shadow:
     inset 2px 0 0 var(--event-series),
     inset 0 0 0 1px color-mix(in oklab, var(--event-series) 26%, transparent),
     0 0 0 1px var(--bc-surface);
+}
+/* moving or resizing: the event floats, a dashed outline keeps the place it left, the rest stays readable */
+.bibz-big-calendar .rbc-addons-dnd .rbc-event {
+  cursor: grab;
+}
+.bibz-big-calendar
+  .rbc-addons-dnd.rbc-addons-dnd-is-dragging
+  .rbc-event:not(.rbc-addons-dnd-dragged-event):not(.rbc-addons-dnd-drag-preview) {
+  opacity: 1;
+}
+.bibz-big-calendar .rbc-addons-dnd .rbc-event.rbc-addons-dnd-dragged-event {
+  opacity: 1;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed color-mix(in oklab, var(--event-series) 60%, transparent);
+  outline-offset: -1px;
+}
+.bibz-big-calendar .rbc-addons-dnd .rbc-addons-dnd-dragged-event :is(.rbc-event-label, .rbc-event-content) {
+  visibility: hidden;
+}
+.bibz-big-calendar .rbc-event.rbc-addons-dnd-drag-preview {
+  z-index: 10;
+  cursor: grabbing;
+  transform: none;
+  background-color: color-mix(in oklab, var(--event-series) 20%, var(--bc-surface));
+  box-shadow:
+    inset 2px 0 0 var(--event-series),
+    inset 0 0 0 1px color-mix(in oklab, var(--event-series) 50%, transparent),
+    var(--surface-floating-shadow, 0 8px 20px -8px color-mix(in oklab, var(--foreground) 30%, transparent));
 }
 .bibz-big-calendar .rbc-slot-selection {
   background-color: color-mix(in oklab, var(--primary) 10%, transparent);
@@ -1171,7 +1218,7 @@ button.rbc-input::-moz-focus-inner {
   border-radius: 999px;
   background: color-mix(in oklab, var(--foreground) 6%, transparent);
   color: var(--muted-foreground);
-  font-size: 0.65625rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -1210,7 +1257,7 @@ button.rbc-input::-moz-focus-inner {
   padding: 0.5rem 0.75rem;
   font-size: 0.6875rem;
   font-weight: 500;
-  color: color-mix(in oklab, var(--muted-foreground) 85%, transparent);
+  color: var(--muted-foreground);
   border-bottom: 1px solid var(--bc-line-strong);
   border-right: 0;
 }
@@ -1257,11 +1304,11 @@ button.rbc-input::-moz-focus-inner {
    folds its events into series dots so the grid still reads at 390px */
 .bibz-big-calendar[data-compact] .rbc-header {
   padding: 0.375rem 0.125rem;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
 }
 .bibz-big-calendar[data-compact] .rbc-time-gutter .rbc-label {
   padding: 0 0.25rem;
-  font-size: 0.59375rem;
+  font-size: 0.6875rem;
 }
 .bibz-big-calendar[data-compact] .rbc-month-view .rbc-date-cell {
   padding: 0.25rem 0.25rem 0;
@@ -1288,7 +1335,7 @@ button.rbc-input::-moz-focus-inner {
 .bibz-big-calendar[data-compact] .rbc-month-view .rbc-show-more {
   margin: 0 auto;
   height: 0.875rem;
-  font-size: 0.5625rem;
+  font-size: 0.6875rem;
   padding: 0 0.25rem;
 }
 .bibz-big-calendar[data-compact] .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {

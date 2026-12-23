@@ -1,6 +1,6 @@
 import * as React from "react";
-import { enclosureParts, heavyPart, stressPart, translated, weldedParts } from "./fixtures";
 import { Matrix4 } from "three";
+import { Slider } from "@/registry/base/ui/slider";
 import { Move, RotateCw } from "@/registry/core/lib/icons";
 import {
   coplanarFaces,
@@ -20,6 +20,7 @@ import {
   ModelViewerToolbarSeparator,
   ModelViewerViews,
 } from "@/registry/three/ui/model-viewer/model-viewer";
+import { enclosureParts, heavyPart, lanternParts, stressPart, translated, weldedParts } from "./fixtures";
 
 const BED: ModelBed = { x: 256, y: 256, z: 256 };
 
@@ -55,17 +56,35 @@ const FRENCH: ModelViewerLabelsInput = {
   factor: (v) => `×${v.toFixed(2).replace(".", ",")}`,
 };
 
-/** A three-part kit on a 256 mm bed: orbit, views, section, explode, click a part. */
+/** A lantern pulled apart along its axis: drag the slider, turn it, click a part. */
 export default function ModelViewerDemo() {
-  const parts = React.useMemo(() => enclosureParts(), []);
-  const [selected, setSelected] = React.useState<string | null>("lid");
+  const parts = React.useMemo(() => lanternParts(), []);
+  const [selected, setSelected] = React.useState<string | null>(null);
+  const [apart, setApart] = React.useState(1.1);
   const name = parts.find((p) => p.id === selected)?.name;
   return (
-    <ModelViewer parts={parts} bed={BED} selectedId={selected} onSelect={setSelected} className="h-[420px] w-full">
+    <ModelViewer
+      parts={parts}
+      bed={{ x: 140, y: 140, z: 200 }}
+      selectedId={selected}
+      onSelect={setSelected}
+      explode={apart}
+      onExplodeChange={setApart}
+      className="h-[min(38rem,80vh)] w-full"
+    >
       <ModelViewerCanvas />
       <ModelViewerToolbar />
-      <ModelViewerPanel position="bottom-left" className="px-2 py-1 text-xs text-muted-foreground">
-        {name ?? "Click a part"}
+      <ModelViewerPanel position="bottom" className="mb-4 flex h-11 items-center gap-4 px-4">
+        <span className="w-20 truncate">{name ?? "Lantern"}</span>
+        <Slider
+          className="w-40 sm:w-56"
+          aria-label="Pull apart"
+          min={0}
+          max={1.5}
+          step={0.01}
+          value={[apart]}
+          onValueChange={([v = 0]) => setApart(v)}
+        />
       </ModelViewerPanel>
     </ModelViewer>
   );
@@ -114,7 +133,7 @@ function PickAFace() {
     >
       <ModelViewerCanvas />
       <ModelViewerToolbar />
-      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-[11px] text-muted-foreground">
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground">
         {picked
           ? `${picked.partId} · face ${picked.faceIndex} · point ${round(picked.point)} · normal ${round(picked.normal)}`
           : "Hover a face, click to pick it"}
@@ -168,11 +187,7 @@ function AnimatedAssembly() {
   return (
     <ModelViewer parts={parts} bed={BED} apiRef={api} className="h-[420px] w-full">
       <ModelViewerCanvas />
-      <ModelViewerPanel
-        position="bottom-left"
-        className="px-2 py-1 font-mono text-[11px] text-muted-foreground"
-        data-cost
-      >
+      <ModelViewerPanel position="bottom-left" className="px-2 py-1 font-mono text-2xs text-muted-foreground" data-cost>
         {cost || "…"}
       </ModelViewerPanel>
     </ModelViewer>
@@ -217,13 +232,13 @@ export const variants = {
   "Animated assembly (20 parts)": AnimatedAssembly,
   "Move and turn (gizmo)": MoveAndTurn,
   "Section, exploded, dimensions": () => {
-    const parts = React.useMemo(() => enclosureParts(), []);
+    const parts = React.useMemo(() => lanternParts(), []);
     return (
       <ModelViewer
         parts={parts}
         bed={BED}
         defaultSection={{ axis: "y", offset: 0, flip: true }}
-        defaultExplode={0.6}
+        defaultExplode={0.4}
         defaultOverlays={{ dimensions: true }}
         className="h-[420px] w-full"
       />

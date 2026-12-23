@@ -1,47 +1,47 @@
 "use client";
 
 /**
- * ApiKeys — API credentials management block.
+ * ApiKeys — the credentials of a workspace: a list that says the name, the end of the key and when
+ * it was last used, and opens on the rest. A new key is shown once, then only its end remains.
  *
- * Features: create-key modal (name, environment prefix, scope multi-select,
- * expiry preset), reveal-once minted secret banner with `DitherVeil` &
- * `CopyButton` that folds smoothly down into the masked table upon dismissal,
- * status filters (`Active`, `Revoked`, `Expired`), last-used readouts, scope
- * badges, and inline two-step revoke confirmation.
+ * Props: `keys` / `defaultKeys` / `onKeysChange`, `availableScopes`, `onCreateKey`, `onRevokeKey`,
+ * `defaultMinted` (the key shown once), `loading`, `error`, `onRetry`, `title`, `description`.
  *
- * Props: `keys`, `defaultKeys`, `onKeysChange`, `availableScopes`,
- * `onCreateKey`, `onRevokeKey`, `defaultMinted`, `title`, `description`.
+ * The secret is made in the browser for the demo: in a product, mint it on the server.
  */
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Checkbox } from "@/registry/base/ui/checkbox";
-import { CopyButton } from "@/registry/base/ui/copy-button";
+import { ConfirmDialog } from "@/registry/base/ui/confirm-dialog";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/registry/base/ui/dialog";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
+import { SearchInput } from "@/registry/base/ui/search-input";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import {
-  AlertTriangle,
-  Check,
-  Clock,
-  KeyRound,
-  Plus,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Trash2,
-} from "@/registry/core/lib/icons";
+  Panel,
+  PanelEmpty,
+  PanelFact,
+  PanelFacts,
+  PanelList,
+  PanelRow,
+  PanelState,
+  PanelToolbar,
+} from "@/registry/blocks/ui/panel";
+import { KeyRound, Plus, SearchX } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import type { EffectProp } from "@/registry/core/lib/utils";
 import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from "@/registry/fx/ui/dither-veil";
 
 export type ApiKeyStatus = "active" | "revoked" | "expired";
@@ -91,20 +91,25 @@ export interface ApiKeysProps extends Omit<React.ComponentProps<"section">, "onC
   defaultMinted?: MintedApiKey | null;
   title?: string;
   description?: string;
+  /** Skeleton rows instead of the list. */
+  loading?: boolean;
+  /** Said instead of the list, with a way to try again. */
+  error?: React.ReactNode;
+  onRetry?: () => void;
 }
 
 export const DEFAULT_API_KEY_SCOPES: ApiKeyScopeOption[] = [
-  { id: "deployments:read", label: "Deployments: read", description: "List builds, logs, and status" },
-  { id: "deployments:write", label: "Deployments: write", description: "Trigger and cancel deployments" },
-  { id: "webhooks:manage", label: "Webhooks: manage", description: "Create and rotate signing secrets" },
-  { id: "billing:read", label: "Billing: read", description: "Read invoices and metered usage" },
-  { id: "env:write", label: "Env: write", description: "Mutate scoped environment secrets" },
+  { id: "deployments:read", label: "Read deployments", description: "List builds, logs and their status" },
+  { id: "deployments:write", label: "Run deployments", description: "Trigger and cancel deployments" },
+  { id: "webhooks:manage", label: "Manage webhooks", description: "Create and rotate signing secrets" },
+  { id: "billing:read", label: "Read billing", description: "Invoices and metered usage" },
+  { id: "env:write", label: "Write variables", description: "Change environment variables and secrets" },
 ];
 
 export const DEFAULT_API_KEYS: ApiKeyRecord[] = [
   {
     id: "key-1",
-    name: "Production CI Runner",
+    name: "Production CI runner",
     prefix: "sk_live_",
     last4: "4f2a",
     scopes: ["deployments:read", "deployments:write", "env:write"],
@@ -116,19 +121,19 @@ export const DEFAULT_API_KEYS: ApiKeyRecord[] = [
   },
   {
     id: "key-2",
-    name: "Billing Analytics Sync",
+    name: "Billing analytics sync",
     prefix: "sk_live_",
     last4: "9c1e",
     scopes: ["billing:read"],
     status: "active",
     environment: "live",
-    createdAt: "Feb 02, 2026",
+    createdAt: "Feb 2, 2026",
     lastUsedAt: "41m ago",
-    expiresAt: "May 03, 2026",
+    expiresAt: "May 3, 2027",
   },
   {
     id: "key-3",
-    name: "Staging Webhook Tester",
+    name: "Staging webhook tester",
     prefix: "sk_test_",
     last4: "b78d",
     scopes: ["webhooks:manage", "deployments:read"],
@@ -140,19 +145,19 @@ export const DEFAULT_API_KEYS: ApiKeyRecord[] = [
   },
   {
     id: "key-4",
-    name: "Legacy CLI Token",
+    name: "Legacy CLI token",
     prefix: "sk_live_",
     last4: "0e31",
     scopes: ["deployments:read", "deployments:write"],
     status: "expired",
     environment: "live",
-    createdAt: "Nov 05, 2025",
+    createdAt: "Nov 5, 2025",
     lastUsedAt: "48d ago",
-    expiresAt: "Feb 03, 2026",
+    expiresAt: "Feb 3, 2026",
   },
   {
     id: "key-5",
-    name: "Contractor Audit Key",
+    name: "Contractor audit key",
     prefix: "sk_live_",
     last4: "d54c",
     scopes: ["deployments:read", "billing:read"],
@@ -165,24 +170,21 @@ export const DEFAULT_API_KEYS: ApiKeyRecord[] = [
 ];
 
 const EXPIRY_LABELS: Record<ApiKeyExpiryPreset, string> = {
-  "30d": "30 days",
-  "90d": "90 days",
-  "365d": "1 year",
-  never: "No expiration",
+  "30d": "In 30 days",
+  "90d": "In 90 days",
+  "365d": "In a year",
+  never: "Never",
 };
 
-const ALPHABET = "0123456789abcdef";
-let mintCounter = 200;
+/** Unique across page loads: a counter would start again and meet the ids already saved. */
+function nextKeyId(): string {
+  // `randomUUID` only exists on https and localhost.
+  return `key-${crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
+}
 
 function generateSecretToken(env: ApiKeyEnvironment): { prefix: string; secret: string; last4: string } {
-  mintCounter += 1;
   const prefix = env === "live" ? "sk_live_" : "sk_test_";
-  let body = "";
-  let seed = (mintCounter * 2654435761) >>> 0;
-  for (let i = 0; i < 28; i += 1) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    body += ALPHABET[(seed >>> 24) % ALPHABET.length];
-  }
+  const body = Array.from(crypto.getRandomValues(new Uint8Array(14)), (n) => n.toString(16).padStart(2, "0")).join("");
   const secret = `${prefix}${body}`;
   return { prefix, secret, last4: body.slice(-4) };
 }
@@ -191,14 +193,15 @@ function formatExpiryLabel(preset: ApiKeyExpiryPreset): string | null {
   if (preset === "never") return null;
   const days = preset === "30d" ? 30 : preset === "90d" ? 90 : 365;
   const target = new Date(Date.now() + days * 86_400_000);
-  return target.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+  return target.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-function statusBadgeClass(status: ApiKeyStatus): string {
-  if (status === "active") return "border-success/30 bg-success/10 text-success";
-  if (status === "expired") return "border-warning/35 bg-warning/15 text-warning-ink dark:text-warning";
-  return "border-destructive/30 bg-destructive/10 text-destructive";
-}
+const STATUS_FILTERS = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "expired", label: "Expired" },
+  { value: "revoked", label: "Revoked" },
+] as const;
 
 export function ApiKeys({
   keys: keysProp,
@@ -209,536 +212,348 @@ export function ApiKeys({
   onRevokeKey,
   defaultMinted = null,
   title = "API keys",
-  description = "Programmatic credentials scoped by capability. Secrets are shown only once when minted.",
+  description = "For scripts and services that act on this workspace.",
+  loading,
+  error,
+  onRetry,
   effect = "inherit",
-  className,
   ...props
 }: ApiKeysProps) {
   const m = useMotionPreset();
   const [uncontrolled, setUncontrolled] = React.useState<ApiKeyRecord[]>(defaultKeys);
-  const isControlled = keysProp !== undefined;
-  const keys = isControlled ? keysProp : uncontrolled;
+  const keys = keysProp ?? uncontrolled;
+  const setKeys = (next: ApiKeyRecord[]) => {
+    if (keysProp === undefined) setUncontrolled(next);
+    onKeysChange?.(next);
+  };
 
-  const updateKeys = React.useCallback(
-    (updater: (prev: ApiKeyRecord[]) => ApiKeyRecord[]) => {
-      const next = updater(keys);
-      if (!isControlled) setUncontrolled(next);
-      onKeysChange?.(next);
-    },
-    [keys, isControlled, onKeysChange],
-  );
-
-  const [statusFilter, setStatusFilter] = React.useState<ApiKeyStatus | "all">("all");
+  const [status, setStatus] = React.useState<ApiKeyStatus | "all">("all");
   const [query, setQuery] = React.useState("");
-  const [confirmRevokeId, setConfirmRevokeId] = React.useState<string | null>(null);
   const [minted, setMinted] = React.useState<MintedApiKey | null>(defaultMinted);
-  const [justFoldedId, setJustFoldedId] = React.useState<string | null>(null);
+  const [freshId, setFreshId] = React.useState<string>();
+  const [leaving, setLeaving] = React.useState<ApiKeyRecord>();
+  const [creating, setCreating] = React.useState(false);
 
-  // Create key dialog state
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const [newName, setNewName] = React.useState("");
-  const [newEnv, setNewEnv] = React.useState<ApiKeyEnvironment>("live");
-  const [newExpiry, setNewExpiry] = React.useState<ApiKeyExpiryPreset>("90d");
-  const [newScopes, setNewScopes] = React.useState<string[]>(() =>
-    availableScopes.length > 0 ? [availableScopes[0]!.id] : [],
+  const active = keys.filter((key) => key.status === "active").length;
+  const needle = query.trim().toLowerCase();
+  const shown = keys.filter(
+    (key) =>
+      (status === "all" || key.status === status) &&
+      (!needle || [key.name, key.last4, ...key.scopes].some((text) => text.toLowerCase().includes(needle))),
   );
+  const scopeLabel = new Map(availableScopes.map((scope) => [scope.id, scope.label]));
 
-  const counts = React.useMemo(() => {
-    const out: Record<ApiKeyStatus | "all", number> = {
-      all: keys.length,
-      active: 0,
-      revoked: 0,
-      expired: 0,
-    };
-    for (const k of keys) out[k.status] += 1;
-    return out;
-  }, [keys]);
-
-  const filteredKeys = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return keys.filter((k) => {
-      if (statusFilter !== "all" && k.status !== statusFilter) return false;
-      if (
-        q &&
-        !k.name.toLowerCase().includes(q) &&
-        !k.last4.toLowerCase().includes(q) &&
-        !k.scopes.some((s) => s.toLowerCase().includes(q))
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [keys, statusFilter, query]);
-
-  const toggleScope = (scopeId: string) => {
-    setNewScopes((prev) => (prev.includes(scopeId) ? prev.filter((s) => s !== scopeId) : [...prev, scopeId]));
+  const create = (record: ApiKeyRecord, secret: string) => {
+    const next = { record, secret };
+    // In the list at once: a page closed before "I saved it" must not lose the key.
+    setKeys([record, ...keys]);
+    setStatus("all");
+    setQuery("");
+    setMinted(next);
+    setFreshId(record.id);
+    setCreating(false);
+    onCreateKey?.(next);
   };
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newName.trim();
-    if (!trimmed || newScopes.length === 0) return;
-
-    const { prefix, secret, last4 } = generateSecretToken(newEnv);
-    const record: ApiKeyRecord = {
-      id: `key-${mintCounter}`,
-      name: trimmed,
-      prefix,
-      last4,
-      scopes: [...newScopes],
-      status: "active",
-      environment: newEnv,
-      createdAt: "Just now",
-      lastUsedAt: null,
-      expiresAt: formatExpiryLabel(newExpiry),
-    };
-
-    const mintedPayload: MintedApiKey = { record, secret };
-    setMinted(mintedPayload);
-    onCreateKey?.(mintedPayload);
-    setCreateOpen(false);
-    setNewName("");
-  };
-
-  const handleDismissMinted = () => {
-    if (!minted) return;
-    const record = minted.record;
-    const alreadyExists = keys.some((k) => k.id === record.id);
-    if (!alreadyExists) {
-      updateKeys((prev) => [record, ...prev]);
-    }
-    setMinted(null);
-    setJustFoldedId(record.id);
-    if (statusFilter !== "all" && statusFilter !== "active") {
-      setStatusFilter("active");
-    }
-  };
-
-  const handleConfirmRevoke = (record: ApiKeyRecord) => {
-    updateKeys((prev) => prev.map((k) => (k.id === record.id ? { ...k, status: "revoked" } : k)));
-    setConfirmRevokeId(null);
-    onRevokeKey?.(record);
-  };
-
-  const handleRemoveKey = (id: string) => {
-    updateKeys((prev) => prev.filter((k) => k.id !== id));
-    if (confirmRevokeId === id) setConfirmRevokeId(null);
+  const remove = (record: ApiKeyRecord) => {
+    if (record.status === "active") {
+      setKeys(keys.map((key) => (key.id === record.id ? { ...key, status: "revoked" } : key)));
+      onRevokeKey?.(record);
+    } else setKeys(keys.filter((key) => key.id !== record.id));
   };
 
   return (
-    <section
+    <Panel
       data-slot="api-keys"
-      {...effectProps(effect)}
-      className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
-        effectClass(effect),
-        className,
-      )}
+      title={title}
+      meta={loading || error ? undefined : `${active} active`}
+      description={description}
+      effect={effect}
+      action={
+        <Button type="button" size="sm" onClick={() => setCreating(true)}>
+          <Plus />
+          Create key
+        </Button>
+      }
       {...props}
     >
-      {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
-            <Badge variant="outline" className="gap-1 border-success/30 bg-success/10 text-success tabular-nums">
-              <ShieldCheck className="size-3" />
-              {counts.active} active
-            </Badge>
-          </div>
-          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
-        </div>
-        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-3.5" />
-          Create API key
-        </Button>
-      </div>
-
-      {/* Reveal-once newly minted key banner */}
       <AnimatePresence initial={false}>
         {minted ? (
           <motion.div
             key={minted.record.id}
-            data-slot="api-keys-minted-banner"
-            initial={{ opacity: 0, height: 0, y: m.reduced ? 0 : 8 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: m.reduced ? 0 : 12 }}
-            transition={m.transition.enter}
-            className="overflow-hidden border-b border-primary/30 bg-primary/5"
+            data-slot="api-keys-minted"
+            role="status"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={m.transition.base}
+            className="overflow-hidden"
           >
-            <div className="space-y-3 px-5 py-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-(--button-radius) border border-primary/30 bg-primary/10 text-primary">
-                    <KeyRound className="size-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-foreground">{minted.record.name}</p>
-                      <Badge
-                        variant="outline"
-                        className="border-warning/40 bg-warning/15 text-warning-ink dark:text-warning"
-                      >
-                        Shown once
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Copy and store this credential in your secrets manager. Once dismissed, only{" "}
-                      <code className="font-mono text-foreground">
-                        {minted.record.prefix}••••{minted.record.last4}
-                      </code>{" "}
-                      will remain visible.
-                    </p>
-                  </div>
-                </div>
-                <Button type="button" size="sm" variant="default" onClick={handleDismissMinted} className="shrink-0">
-                  <Check className="size-3.5" />I saved it
-                </Button>
+            <div className="mx-4 mb-4 space-y-3 rounded-(--field-radius) bg-primary/5 p-4 @lg/panel:mx-5">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium">Save “{minted.record.name}” now</p>
+                <p className="text-sm text-muted-foreground">This is the only time the full key is shown.</p>
               </div>
-
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-2 @lg/panel:flex-row @lg/panel:items-center">
                 <DitherVeil
                   value={minted.secret}
                   defaultRevealed
                   autoLockMs={0}
-                  className="min-w-0 flex-1 rounded-(--field-radius) border-primary/30 bg-background p-1.5"
+                  className="min-w-0 flex-1 rounded-(--field-radius) bg-surface-raised p-1"
                 >
-                  <DitherVeilContent className="px-2 py-0.5 font-mono text-xs text-foreground">
-                    {minted.secret}
-                  </DitherVeilContent>
-                  <div className="flex shrink-0 items-center gap-0.5">
-                    <DitherVeilTrigger className="size-7" />
-                    <DitherVeilCopy className="size-7" />
-                  </div>
+                  <DitherVeilContent className="px-2 py-1 font-mono text-xs">{minted.secret}</DitherVeilContent>
+                  <DitherVeilTrigger className="size-7" />
+                  <DitherVeilCopy className="size-7" />
                 </DitherVeil>
-                <CopyButton
-                  value={minted.secret}
-                  label="Copy secret key"
-                  copiedLabel="Secret copied"
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-                <span>Scopes:</span>
-                {minted.record.scopes.map((scope) => (
-                  <Badge key={scope} variant="secondary" className="font-mono text-[10px]">
-                    {scope}
-                  </Badge>
-                ))}
-                {minted.record.expiresAt ? <span className="ml-auto">Expires {minted.record.expiresAt}</span> : null}
+                <Button type="button" onClick={() => setMinted(null)}>
+                  I saved it
+                </Button>
               </div>
             </div>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* Filter bar */}
-      <div className="flex flex-col gap-2.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter API keys by status">
-          {(
-            [
-              { id: "all", label: "All" },
-              { id: "active", label: "Active" },
-              { id: "revoked", label: "Revoked" },
-              { id: "expired", label: "Expired" },
-            ] as const
-          ).map((tab) => {
-            const active = statusFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setStatusFilter(tab.id)}
-                className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-(--button-radius) border px-2.5 text-xs font-medium transition-colors",
-                  active
-                    ? "border-primary/30 bg-primary text-primary-foreground"
-                    : "border-line bg-surface-raised text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tab.label}
-                <span className="opacity-75 tabular-nums">{counts[tab.id]}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative min-w-0 sm:w-56">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name or suffix…"
-            aria-label="Search API keys"
-            className="h-8 pl-8 text-xs"
+      <PanelState loading={loading} error={error} onRetry={onRetry}>
+        {keys.length === 0 ? (
+          <PanelEmpty
+            icon={<KeyRound />}
+            title="No API key yet"
+            description="Create one to deploy, read billing or receive webhooks from your own code."
           />
-        </div>
-      </div>
-
-      {/* Keys table */}
-      <div className="divide-y divide-line">
-        <AnimatePresence initial={false}>
-          {filteredKeys.map((record) => {
-            const maskedToken = `${record.prefix}••••${record.last4}`;
-            const confirming = confirmRevokeId === record.id;
-            const highlighted = justFoldedId === record.id;
-
-            return (
-              <motion.div
-                key={record.id}
-                layout="position"
-                initial={{ opacity: 0, y: m.reduced ? 0 : -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-                transition={m.transition.base}
-                data-slot="api-keys-row"
-                className={cn(
-                  "flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-muted/25 lg:flex-row lg:items-center lg:justify-between",
-                  highlighted && "bg-primary/5",
-                  record.status !== "active" && "opacity-75",
-                )}
-              >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium text-foreground">{record.name}</span>
-                    <Badge variant="outline" className={cn("capitalize", statusBadgeClass(record.status))}>
-                      {record.status}
-                    </Badge>
-                    <code className="inline-flex items-center gap-1 rounded-(--badge-radius) border border-line bg-surface-sunken surface-sunken px-2 py-0.5 font-mono text-[11px] text-foreground">
-                      {maskedToken}
-                    </code>
-                    <CopyButton
-                      value={maskedToken}
-                      label={`Copy masked prefix for ${record.name}`}
-                      variant="ghost"
-                      size="xs"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {record.scopes.slice(0, 3).map((scope) => (
-                      <Badge key={scope} variant="secondary" className="font-mono text-[10px] font-normal">
-                        {scope}
-                      </Badge>
-                    ))}
-                    {record.scopes.length > 3 ? (
-                      <Badge variant="outline" className="text-[10px] text-muted-foreground tabular-nums">
-                        +{record.scopes.length - 3} more
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Usage metadata & two-step revoke */}
-                <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-                  <div className="flex flex-col gap-0.5 text-xs text-muted-foreground lg:items-end">
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Clock className="size-3" />
-                      {record.lastUsedAt ? `Used ${record.lastUsedAt}` : "Never used"}
-                    </span>
-                    <span className="text-[11px] opacity-80">
-                      Created {record.createdAt}
-                      {record.expiresAt ? ` · Exp ${record.expiresAt}` : " · No expiry"}
-                    </span>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {record.status === "active" ? (
-                      <AnimatePresence mode="wait" initial={false}>
-                        {confirming ? (
-                          <motion.div
-                            key="confirm"
-                            initial={{ opacity: 0, scale: m.reduced ? 1 : 0.96 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: m.reduced ? 1 : 0.96 }}
-                            transition={m.transition.fast}
-                            className="flex items-center gap-1.5"
-                          >
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="xs"
-                              onClick={() => handleConfirmRevoke(record)}
-                            >
-                              <ShieldAlert className="size-3" />
-                              Confirm revoke
-                            </Button>
-                            <Button type="button" variant="ghost" size="xs" onClick={() => setConfirmRevokeId(null)}>
-                              Cancel
-                            </Button>
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="revoke"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={m.transition.fast}
-                          >
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="xs"
-                              onClick={() => setConfirmRevokeId(record.id)}
-                              className="text-muted-foreground hover:border-destructive/40 hover:text-destructive"
-                            >
-                              Revoke
-                            </Button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    ) : (
-                      <div className="flex min-w-[3.25rem] justify-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => handleRemoveKey(record.id)}
-                          aria-label={`Remove ${record.name}`}
-                          className="text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 className="size-3.5" />
+        ) : (
+          <>
+            <PanelToolbar>
+              <SegmentedControl label="Status" options={STATUS_FILTERS} value={status} onValueChange={setStatus} />
+              <SearchInput
+                size="sm"
+                value={query}
+                onValueChange={setQuery}
+                placeholder="Search"
+                aria-label="Search API keys"
+                className="@lg/panel:w-52"
+              />
+            </PanelToolbar>
+            {shown.length === 0 ? (
+              <PanelEmpty
+                icon={<SearchX />}
+                title="No key matches"
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setQuery("");
+                      setStatus("all");
+                    }}
+                  >
+                    Show all keys
+                  </Button>
+                }
+              />
+            ) : (
+              <PanelList>
+                {shown.map((key) => (
+                  <PanelRow
+                    key={key.id}
+                    data-slot="api-keys-row"
+                    title={key.name}
+                    quiet={key.status !== "active"}
+                    highlighted={freshId === key.id}
+                    badge={
+                      key.status !== "active" ? (
+                        <Badge variant={key.status === "expired" ? "outline" : "secondary"}>
+                          {key.status === "expired" ? "Expired" : "Revoked"}
+                        </Badge>
+                      ) : key.environment === "test" ? (
+                        <Badge variant="secondary">Test</Badge>
+                      ) : null
+                    }
+                    description={
+                      <span className="font-mono">
+                        {key.prefix}••••{key.last4}
+                      </span>
+                    }
+                    aside={key.lastUsedAt ? `Used ${key.lastUsedAt}` : "Never used"}
+                  >
+                    <PanelFacts>
+                      <PanelFact label="Can" className="col-span-2 @2xl/panel:flex-1">
+                        <span className="flex flex-wrap gap-1.5">
+                          {key.scopes.map((scope) => (
+                            <Badge key={scope} variant="secondary" title={scope}>
+                              {scopeLabel.get(scope) ?? scope}
+                            </Badge>
+                          ))}
+                        </span>
+                      </PanelFact>
+                      <PanelFact label="Created">{key.createdAt}</PanelFact>
+                      <PanelFact label={key.status === "expired" ? "Expired" : "Expires"}>
+                        {key.expiresAt ?? "Never"}
+                      </PanelFact>
+                      <div className="col-span-2 self-end">
+                        <Button type="button" variant="outline" size="sm" onClick={() => setLeaving(key)}>
+                          {key.status === "active" ? "Revoke key" : "Remove from list"}
                         </Button>
                       </div>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+                    </PanelFacts>
+                  </PanelRow>
+                ))}
+              </PanelList>
+            )}
+          </>
+        )}
+      </PanelState>
 
-        {filteredKeys.length === 0 ? (
-          <div className="px-5 py-10 text-center text-xs text-muted-foreground">
-            {keys.length === 0
-              ? "No API keys yet. Create your first credential above."
-              : "No API keys match this status filter or search query."}
-          </div>
-        ) : null}
-      </div>
+      <CreateKeyDialog open={creating} onOpenChange={setCreating} scopes={availableScopes} onCreate={create} />
+      <ConfirmDialog
+        open={leaving !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setLeaving(undefined);
+        }}
+        tone="danger"
+        title={leaving?.status === "active" ? `Revoke “${leaving.name}”?` : `Remove “${leaving?.name ?? ""}”?`}
+        description={
+          leaving?.status === "active"
+            ? "Everything that uses this key stops working right away. This cannot be undone."
+            : "The key no longer works. This only clears it from the list."
+        }
+        confirmLabel={leaving?.status === "active" ? "Revoke key" : "Remove"}
+        onConfirm={() => {
+          if (leaving) remove(leaving);
+        }}
+      />
+    </Panel>
+  );
+}
 
-      {/* Create key dialog */}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Create API key</DialogTitle>
-            <DialogDescription>
-              Assign the minimum required scopes. You will only see the raw secret once after creation.
-            </DialogDescription>
-          </DialogHeader>
+function CreateKeyDialog({
+  open,
+  onOpenChange,
+  scopes,
+  onCreate,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  scopes: readonly ApiKeyScopeOption[];
+  onCreate: (record: ApiKeyRecord, secret: string) => void;
+}) {
+  const id = React.useId();
+  const [name, setName] = React.useState("");
+  const [environment, setEnvironment] = React.useState<ApiKeyEnvironment>("live");
+  const [expiry, setExpiry] = React.useState<ApiKeyExpiryPreset>("90d");
+  const [chosen, setChosen] = React.useState<readonly string[]>(() => scopes.slice(0, 1).map((scope) => scope.id));
 
-          <form onSubmit={handleCreateSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="api-key-name" className="text-xs font-medium text-foreground">
-                Key name
-              </label>
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!name.trim() || chosen.length === 0) return;
+    const { prefix, secret, last4 } = generateSecretToken(environment);
+    onCreate(
+      {
+        id: nextKeyId(),
+        name: name.trim(),
+        prefix,
+        last4,
+        scopes: [...chosen],
+        status: "active",
+        environment,
+        createdAt: "Just now",
+        lastUsedAt: null,
+        expiresAt: formatExpiryLabel(expiry),
+      },
+      secret,
+    );
+    setName("");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create an API key</DialogTitle>
+          <DialogDescription>Give it only what it needs. You see the full key once.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <form id={`${id}-form`} onSubmit={submit} className="space-y-5 py-1">
+            <Field>
+              <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
               <Input
-                id="api-key-name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="e.g. GitHub Actions deploy"
-                required
+                id={`${id}-name`}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="GitHub Actions deploy"
+                autoComplete="off"
               />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-foreground">Environment</span>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {(["live", "test"] as const).map((env) => (
-                    <button
-                      key={env}
-                      type="button"
-                      onClick={() => setNewEnv(env)}
-                      aria-pressed={newEnv === env}
-                      className={cn(
-                        "inline-flex h-9 items-center justify-center rounded-(--field-radius) border font-mono text-xs transition-colors",
-                        newEnv === env
-                          ? "border-primary bg-primary/10 font-medium text-foreground"
-                          : "border-input bg-field text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {env === "live" ? "sk_live_" : "sk_test_"}
-                    </button>
-                  ))}
-                </div>
+            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <span className="text-sm font-medium">Environment</span>
+                <SegmentedControl
+                  label="Environment"
+                  stretch
+                  options={[
+                    { value: "live", label: "Live" },
+                    { value: "test", label: "Test" },
+                  ]}
+                  value={environment}
+                  onValueChange={setEnvironment}
+                />
               </div>
-
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-foreground">Expiration</span>
-                <Select value={newExpiry} onValueChange={(v) => setNewExpiry(v as ApiKeyExpiryPreset)}>
-                  <SelectTrigger className="w-full">
+              <Field className="gap-2">
+                <FieldLabel htmlFor={`${id}-expiry`}>Expires</FieldLabel>
+                <Select value={expiry} onValueChange={(value) => setExpiry(value as ApiKeyExpiryPreset)}>
+                  <SelectTrigger id={`${id}-expiry`} size="sm" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(EXPIRY_LABELS) as ApiKeyExpiryPreset[]).map((preset) => (
-                      <SelectItem key={preset} value={preset}>
-                        {EXPIRY_LABELS[preset]}
+                    {Object.entries(EXPIRY_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-foreground">Permission scopes</span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">{newScopes.length} selected</span>
-              </div>
-              <div className="grid gap-1.5">
-                {availableScopes.map((scope) => {
-                  const checked = newScopes.includes(scope.id);
-                  const checkboxId = `api-key-scope-${scope.id}`;
-                  return (
-                    <label
-                      key={scope.id}
-                      htmlFor={checkboxId}
-                      className={cn(
-                        "flex cursor-pointer items-start gap-2.5 rounded-(--field-radius) border p-2.5 transition-colors",
-                        checked ? "border-primary/40 bg-primary/5" : "border-line hover:bg-muted/30",
-                      )}
-                    >
-                      <Checkbox
-                        id={checkboxId}
-                        checked={checked}
-                        onCheckedChange={() => toggleScope(scope.id)}
-                        className="mt-0.5"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-mono text-xs font-medium text-foreground">{scope.id}</p>
-                        {scope.description ? (
-                          <p className="text-[11px] text-muted-foreground">{scope.description}</p>
-                        ) : null}
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-              {newScopes.length === 0 ? (
-                <p className="inline-flex items-center gap-1 text-xs text-destructive">
-                  <AlertTriangle className="size-3" />
-                  Select at least one scope.
+            <FieldSet className="gap-1">
+              <FieldLegend variant="label">It can</FieldLegend>
+              {scopes.map((scope) => (
+                <label
+                  key={scope.id}
+                  htmlFor={`${id}-${scope.id}`}
+                  className="-mx-2 flex cursor-pointer items-start gap-3 rounded-(--field-radius) px-2 py-2 transition-colors duration-fast hover:bg-accent/50"
+                >
+                  <Checkbox
+                    id={`${id}-${scope.id}`}
+                    checked={chosen.includes(scope.id)}
+                    onCheckedChange={(on) =>
+                      setChosen((all) => (on === true ? [...all, scope.id] : all.filter((other) => other !== scope.id)))
+                    }
+                    className="mt-0.5"
+                  />
+                  <span className="grid gap-0.5 text-sm">
+                    <span className="font-medium">{scope.label}</span>
+                    {scope.description ? <span className="text-muted-foreground">{scope.description}</span> : null}
+                  </span>
+                </label>
+              ))}
+              {chosen.length === 0 ? (
+                <p role="alert" className="text-sm text-destructive">
+                  Choose at least one.
                 </p>
               ) : null}
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!newName.trim() || newScopes.length === 0}>
-                Mint API key
-              </Button>
-            </DialogFooter>
+            </FieldSet>
           </form>
-        </DialogContent>
-      </Dialog>
-    </section>
+        </DialogBody>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" form={`${id}-form`} disabled={!name.trim() || chosen.length === 0}>
+            Create key
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -97,6 +97,12 @@ export const variants = {
 
 export const props = [
   {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
+  {
     name: "items",
     type: "(string | { value, label?, disabled? })[]",
     description: "The suggestions; `value` is the text filled in, `label` what the list shows.",

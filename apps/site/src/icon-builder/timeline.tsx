@@ -68,13 +68,13 @@ export function AnimationTimeline({
   onApplyPreset,
 }: TimelineProps) {
   return (
-    <div className="space-y-3 rounded-(--card-radius) border border-line bg-card p-3 sm:p-4">
+    <div className="space-y-3 min-w-0">
       {/* Top playback bar */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
           <Film className="size-3.5" />
           <span>Timeline</span>
-          <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+          <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-2xs text-foreground">
             {frames.length} {frames.length === 1 ? "frame" : "frames"}
           </span>
         </div>
@@ -114,8 +114,8 @@ export function AnimationTimeline({
             Onion
           </Button>
 
-          <div className="flex items-center gap-2 rounded-md border border-line bg-surface-sunken px-2 py-1">
-            <span className="font-mono text-[11px] text-muted-foreground">{fps} fps</span>
+          <div className="flex items-center gap-2 rounded-md bg-surface-sunken px-2 py-1">
+            <span className="font-mono text-2xs text-muted-foreground">{fps} fps</span>
             <Slider
               className="w-20"
               min={2}
@@ -139,8 +139,8 @@ export function AnimationTimeline({
               className={cn(
                 "group relative flex shrink-0 flex-col items-center gap-1 rounded-md border p-1.5 transition-colors",
                 isSelected
-                  ? "border-primary bg-selected/60 text-foreground"
-                  : "border-line bg-surface-sunken/70 text-muted-foreground hover:border-line-strong hover:text-foreground",
+                  ? "border-transparent bg-selected text-selected-foreground"
+                  : "border-transparent text-muted-foreground hover:border-line-strong hover:text-foreground",
               )}
             >
               <button
@@ -152,7 +152,7 @@ export function AnimationTimeline({
                 <div className="grid size-12 place-items-center rounded bg-background p-1.5 text-foreground">
                   <PixelIconSvg grid={frame} gridSize={size} renderStyle={renderStyle} pixelSize={36} />
                 </div>
-                <span className="font-mono text-[10px]">#{i + 1}</span>
+                <span className="font-mono text-2xs">#{i + 1}</span>
               </button>
 
               {/* Micro frame actions */}
@@ -227,7 +227,7 @@ export function AnimationTimeline({
             key={preset.id}
             type="button"
             onClick={() => onApplyPreset(preset.id)}
-            className="rounded-pill border border-line bg-surface-sunken px-2.5 py-0.5 text-xs text-foreground transition-colors hover:border-primary hover:bg-accent"
+            className="rounded-pill border border-line px-2.5 py-0.5 text-xs text-foreground transition-colors hover:border-primary hover:bg-accent"
           >
             {preset.label}
           </button>

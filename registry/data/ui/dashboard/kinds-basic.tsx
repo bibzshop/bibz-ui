@@ -5,7 +5,7 @@
  * pure function of its payload — no fetching, no app knowledge — so one renderer serves
  * every app, and the style's roles do the rest.
  *
- * v2: they arrive alive — numbers count up, lines draw themselves, bars and
+ * They arrive alive — numbers count up, lines draw themselves, bars and
  * rings fill — and they fill whatever tile the user resized them into, shedding detail
  * when it is small (a stat drops its sparkline, a chart its axis); a long list scrolls
  * inside its tile.
@@ -13,29 +13,30 @@
 import * as React from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
-import type { EffectPattern } from "@/registry/core/lib/roles";
 import { cn } from "@/registry/core/lib/utils";
+import { type FillMark, useFillMode } from "@/registry/data/lib/effect-fill";
 import {
+  ChartBar,
   type ChartConfig,
   ChartContainer,
   ChartPatternDefs,
   ChartTooltip,
   ChartTooltipContent,
   chartActiveDot,
-  chartFill,
   chartWash,
-  DotBarShape,
+  useChartCurve,
   useChartMode,
   useChartMotion,
 } from "@/registry/data/ui/chart";
 import { ChartCursor } from "@/registry/data/ui/chart-parts";
+import { Donut, Sparkline, sliceColor } from "@/registry/data/ui/micro-chart";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import { formatValue, LOCALE, numberFormatOf, relativeTime, TONE_FILL, TONE_TEXT } from "./format";
 import { DashboardLink as Link } from "./link";
 import { CountUp, useElementSize } from "./motion-bits";
-import { TrameBar, type TramePart, useTrame } from "./trame";
+import { TrameBar, type TramePart } from "./trame";
 import type { ChartData, ListData, ProgressData, ProgressItem, StatData, StatItem } from "./types";
-import { DashDeltaChip, DashDonut, DashRings, DashSparkline } from "./viz";
+import { DashDeltaChip, DashRings } from "./viz";
 
 type Served<T> = T;
 
@@ -79,16 +80,18 @@ function Figure({
   value,
   format,
   currency,
+  decimals,
   className,
 }: {
   readonly value: number;
   readonly format?: StatItem["format"];
   readonly currency?: string | undefined;
+  readonly decimals?: number | undefined;
   readonly className?: string | undefined;
 }) {
-  const options = numberFormatOf(value, format, currency);
+  const options = numberFormatOf(value, format, currency, decimals);
   if (!options) {
-    return <CountUp value={value} format={(v) => formatValue(v, format, currency)} className={className} />;
+    return <CountUp value={value} format={(v) => formatValue(v, format, currency, decimals)} className={className} />;
   }
   return <NumberRoll value={value} format={options} locale={LOCALE} from={0} className={className} />;
 }
@@ -96,14 +99,13 @@ function Figure({
 /* ── stat ──────────────────────────────────────────────────────────────── */
 
 export function StatWidget({ data }: { readonly data: Served<StatData> }) {
-  const [trameRef, pattern] = useTrame<HTMLDivElement>();
   const [sizeRef, size] = useElementSize<HTMLDivElement>();
   const one = data.items.length === 1;
   // Unmeasured (0) means "assume room": SSR, tests, and the first paint.
   const roomy = size.height === 0 || size.height >= (one ? 112 : 168);
   const wide = size.width === 0 || size.width >= 260;
   return (
-    <div ref={trameRef} className="@container/tile flex min-h-0 flex-1 flex-col">
+    <div className="@container/tile flex min-h-0 flex-1 flex-col">
       <div
         ref={sizeRef}
         className={cn("grid min-h-0 flex-1 gap-x-5 gap-y-4", one || !wide ? "grid-cols-1" : "grid-cols-2")}
@@ -117,25 +119,30 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs text-muted-foreground">{item.label}</span>
-              {item.delta !== undefined ? <DashDeltaChip delta={item.delta} tone={item.tone} /> : null}
+              {item.delta !== undefined ? (
+                <DashDeltaChip delta={item.delta} tone={item.tone} lowerIsBetter={item.lowerIsBetter} />
+              ) : null}
             </div>
             <Figure
               value={item.value}
               format={item.format}
               currency={item.currency}
+              decimals={item.decimals}
               className={cn(
-                "type-display block truncate leading-none font-medium tracking-[-0.03em]",
+                "type-display block truncate leading-none tracking-[-0.03em]",
                 one ? "mt-2 text-4xl @xs/tile:text-5xl" : "mt-1 text-2xl @xs/tile:text-3xl",
                 TONE_TEXT[item.tone ?? "default"],
               )}
             />
             {item.hint ? <div className="mt-1.5 truncate text-xs text-subtle-foreground">{item.hint}</div> : null}
             {item.trend && item.trend.length > 1 && roomy ? (
-              <DashSparkline
+              <Sparkline
+                aria-hidden
                 values={item.trend}
-                pattern={pattern}
-                ink={item.tone && item.tone !== "default" ? TONE_TEXT[item.tone] : "text-chart-1"}
-                className="mt-3 h-auto min-h-8 flex-1 max-h-16"
+                variant="area"
+                tone={item.tone && item.tone !== "default" ? item.tone : "chart-1"}
+                scrub={false}
+                className="mt-3 h-auto max-h-16 min-h-8 w-full flex-1"
               />
             ) : null}
           </MaybeLink>
@@ -146,9 +153,6 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
 }
 
 /* ── list ──────────────────────────────────────────────────────────────── */
-
-/** A tone that wants attention gets a breathing halo on its dot. */
-const URGENT = new Set(["destructive", "warning"]);
 
 export function ListWidget({ data, now }: { readonly data: Served<ListData>; readonly now?: Date | undefined }) {
   const more = data.total !== undefined && data.total > data.items.length ? data.total - data.items.length : 0;
@@ -168,26 +172,16 @@ export function ListWidget({ data, now }: { readonly data: Served<ListData>; rea
                     className="aspect-[2/3] w-8 shrink-0 rounded-sm bg-muted object-cover shadow-raised"
                   />
                 ) : (
-                  <span aria-hidden className="relative size-2 shrink-0">
-                    {URGENT.has(tone) ? (
-                      <span
-                        className={cn(
-                          "dash-live absolute inset-0 animate-ping rounded-full opacity-50",
-                          TONE_FILL[tone],
-                        )}
-                      />
-                    ) : null}
-                    <span className={cn("absolute inset-0 rounded-full", TONE_FILL[tone])} />
-                  </span>
+                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", TONE_FILL[tone])} />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-sm", TONE_TEXT[tone])}>{item.title}</span>
+                  <span className="block truncate text-sm text-foreground">{item.title}</span>
                   {item.subtitle ? (
                     <span className="block truncate text-xs text-muted-foreground">{item.subtitle}</span>
                   ) : null}
                 </span>
                 {item.meta || item.at ? (
-                  <span className="shrink-0 rounded-pill bg-muted px-1.5 py-0.5 text-[0.7rem] text-muted-foreground tabular-nums">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {item.meta ?? (item.at ? relativeTime(item.at, now) : null)}
                   </span>
                 ) : null}
@@ -230,11 +224,11 @@ function partsOf(item: ProgressItem): {
 }
 
 export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }) {
-  const [ref, pattern] = useTrame<HTMLDivElement>();
+  const mode = useFillMode();
   return (
-    <div ref={ref} className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       {data.display === "ring" ? (
-        <ProgressRings data={data} pattern={pattern} />
+        <ProgressRings data={data} mode={mode} />
       ) : (
         <div className="flex flex-col gap-4">
           {data.items.map((item, i) => {
@@ -249,14 +243,15 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                       value={item.value}
                       format={item.format}
                       currency={item.currency}
-                      className={cn("type-display text-lg font-medium tracking-[-0.02em]", TONE_TEXT[tone])}
+                      decimals={item.decimals}
+                      className={cn("type-display text-lg tracking-[-0.02em]", TONE_TEXT[tone])}
                     />{" "}
-                    / {formatValue(item.max, item.format, item.currency)}
+                    / {formatValue(item.max, item.format, item.currency, item.decimals)}
                   </span>
                 </div>
                 <TrameBar
                   ratio={item.value / item.max}
-                  pattern={pattern}
+                  mode={mode}
                   ink={TONE_FILL[tone]}
                   label={item.label}
                   parts={split?.parts}
@@ -268,7 +263,7 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", k.ink)} />
                         {k.label}{" "}
                         <span className="text-foreground tabular-nums">
-                          {formatValue(k.value, item.format, item.currency)}
+                          {formatValue(k.value, item.format, item.currency, item.decimals)}
                         </span>
                       </span>
                     ))}
@@ -294,7 +289,7 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
   );
 }
 
-function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>; readonly pattern: EffectPattern }) {
+function ProgressRings({ data, mode }: { readonly data: Served<ProgressData>; readonly mode: FillMark }) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const items: readonly ProgressItem[] = data.items;
   const lead = items[0];
@@ -305,7 +300,7 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
   return (
     <div ref={ref} className={cn("flex min-h-0 flex-1 items-center gap-5", side ? "flex-row" : "flex-col")}>
       <DashRings
-        pattern={pattern}
+        mode={mode}
         className="w-32 max-w-full shrink-0"
         items={items.map((it) => ({
           label: it.label,
@@ -317,10 +312,7 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
           value={leadPct}
           suffix=" %"
           from={0}
-          className={cn(
-            "type-display text-2xl leading-none font-medium tracking-[-0.03em]",
-            TONE_TEXT[lead.tone ?? "default"],
-          )}
+          className={cn("type-display text-2xl leading-none tracking-[-0.03em]", TONE_TEXT[lead.tone ?? "default"])}
         />
       </DashRings>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch">
@@ -341,9 +333,12 @@ function ProgressRings({ data, pattern }: { readonly data: Served<ProgressData>;
             </span>
             <span className="text-sm tabular-nums">
               <span className={cn("type-display", TONE_TEXT[it.tone ?? "default"])}>
-                {formatValue(it.value, it.format, it.currency)}
+                {formatValue(it.value, it.format, it.currency, it.decimals)}
               </span>
-              <span className="text-subtle-foreground"> / {formatValue(it.max, it.format, it.currency)}</span>
+              <span className="text-subtle-foreground">
+                {" "}
+                / {formatValue(it.max, it.format, it.currency, it.decimals)}
+              </span>
             </span>
             {it.hint ? <span className="truncate text-xs text-subtle-foreground">{it.hint}</span> : null}
           </li>
@@ -367,6 +362,7 @@ export function ChartWidget({ data }: { readonly data: Served<ChartData> }) {
 function CartesianChart({ data }: { readonly data: Served<ChartData> }) {
   const motion = useChartMotion();
   const mode = useChartMode();
+  const curve = useChartCurve();
   const [sizeRef, size] = useElementSize<HTMLDivElement>();
 
   const config: ChartConfig = Object.fromEntries(
@@ -404,11 +400,9 @@ function CartesianChart({ data }: { readonly data: Served<ChartData> }) {
                 <Line
                   key={i}
                   dataKey={`s${i}`}
-                  type="monotone"
+                  type={curve}
                   stroke={`var(--color-s${i})`}
                   strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeDasharray={mode === "dot" ? "0.1 4" : undefined}
                   dot={false}
                   activeDot={chartActiveDot}
                   {...motion}
@@ -425,32 +419,22 @@ function CartesianChart({ data }: { readonly data: Served<ChartData> }) {
                 <Area
                   key={i}
                   dataKey={`s${i}`}
-                  type="monotone"
+                  type={curve}
                   stroke={`var(--color-s${i})`}
                   strokeWidth={2}
                   fill={chartWash(`s${i}`, mode)}
-                  fillOpacity={mode === "default" ? 1 : 0.85}
                   activeDot={chartActiveDot}
                   {...motion}
                 />
               ))}
             </AreaChart>
           ) : (
-            <BarChart data={rows} margin={margin} barCategoryGap="22%">
-              <ChartPatternDefs />
+            <BarChart data={rows} margin={margin} barCategoryGap="24%">
               {grid}
               {xAxis}
               {tooltip}
               {data.series.map((_, i) => (
-                <Bar
-                  key={i}
-                  dataKey={`s${i}`}
-                  fill={mode === "dither" ? chartFill(`s${i}`, "dither") : `var(--color-s${i})`}
-                  radius={[4, 4, 1, 1]}
-                  background={mode === "dot" ? { fill: "transparent" } : undefined}
-                  shape={mode === "dot" ? <DotBarShape dotSize={3.5} dotGap={2} ghostOpacity={0.08} /> : undefined}
-                  {...motion}
-                />
+                <Bar key={i} dataKey={`s${i}`} fill={`var(--color-s${i})`} shape={<ChartBar />} {...motion} />
               ))}
             </BarChart>
           )}
@@ -480,28 +464,27 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
   const [active, setActive] = React.useState<number | null>(null);
   const [ref, size] = useElementSize<HTMLDivElement>();
   const values = data.series[0]?.values ?? [];
-  // A donut is categorical by nature: one colour per slice.
   const slices = data.x.map((label, i) => ({
     label,
     value: values[i] ?? 0,
-    color: `var(--cat-${(i % 8) + 1})`,
+    color: sliceColor(i, data.x.length),
   }));
   const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
   const focus = active !== null ? slices[active] : undefined;
   const side = size.width === 0 || size.width >= 260;
   return (
     <div ref={ref} className={cn("flex min-h-0 flex-1 items-center gap-4", side ? "flex-row" : "flex-col")}>
-      <DashDonut slices={slices} active={active} onActive={setActive} className="w-32 max-w-full shrink-0">
+      <Donut data={slices} size={132} thickness={0.28} active={active} onActiveChange={setActive}>
         <Figure
           value={focus ? focus.value : total}
           format={data.format}
           currency={data.currency}
-          className="type-display text-lg leading-none font-medium tracking-[-0.03em]"
+          className="type-display text-lg leading-none tracking-[-0.03em]"
         />
-        <span className="mt-0.5 max-w-[70%] truncate text-[0.65rem] text-muted-foreground">
+        <span className="mt-0.5 max-w-[70%] truncate text-2xs text-muted-foreground">
           {focus ? focus.label : (data.series[0]?.label ?? "Total")}
         </span>
-      </DashDonut>
+      </Donut>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-1 self-stretch text-xs">
         {slices.map((s, i) => (
           <li

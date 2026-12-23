@@ -119,8 +119,13 @@ export function countByCategory(graph: GraphInstance, attribute: string): Map<st
   return counts;
 }
 
-/** `--cat-1`…`--cat-8` for the first eight categories, `--cat-other` after (never cycled). */
-export function categorySlot(index: number): string {
+/**
+ * The role of category `index` out of `count`. Up to five categories wear the
+ * style's own series (`--chart-1…5`), so a monochrome style stays one; past
+ * five, the first eight get `--cat-1…8` and the rest `--cat-other` (never cycled).
+ */
+export function categorySlot(index: number, count = Number.POSITIVE_INFINITY): string {
+  if (count <= 5 && index >= 0 && index < 5) return `--chart-${index + 1}`;
   return index >= 0 && index < 8 ? `--cat-${index + 1}` : "--cat-other";
 }
 

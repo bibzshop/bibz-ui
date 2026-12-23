@@ -1,34 +1,84 @@
-import { Label } from "@/registry/base/ui/label";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/registry/base/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/registry/base/ui/radio-group";
 
 const options = [
-  { value: "default", label: "Default", hint: "Balanced spacing for most screens." },
-  { value: "comfortable", label: "Comfortable", hint: "More air between rows." },
-  { value: "compact", label: "Compact", hint: "Fit more on screen." },
+  { value: "comfortable", label: "Comfortable", hint: "Air between rows, for reading." },
+  { value: "default", label: "Balanced", hint: "What most screens need." },
+  { value: "compact", label: "Compact", hint: "Twice as many rows, for scanning." },
 ];
 
 export default function RadioGroupDemo() {
   return (
-    <fieldset className="grid w-full max-w-sm gap-3">
-      <legend className="mb-1 text-sm font-medium">Density</legend>
-      <RadioGroup defaultValue="comfortable" aria-label="Density">
+    <FieldSet className="w-full max-w-sm">
+      <FieldLegend variant="label">Density</FieldLegend>
+      <RadioGroup defaultValue="default" aria-label="Density" className="gap-4">
         {options.map((o) => (
-          <div key={o.value} className="flex items-start gap-3">
-            <RadioGroupItem
-              value={o.value}
-              id={`radio-${o.value}`}
-              aria-describedby={`radio-${o.value}-hint`}
-              className="mt-px"
-            />
-            <div className="grid gap-1.5">
-              <Label htmlFor={`radio-${o.value}`}>{o.label}</Label>
-              <p id={`radio-${o.value}-hint`} className="text-sm text-muted-foreground">
-                {o.hint}
-              </p>
-            </div>
-          </div>
+          <Field key={o.value} orientation="horizontal">
+            <RadioGroupItem value={o.value} id={`radio-${o.value}`} aria-describedby={`radio-${o.value}-hint`} />
+            <FieldContent>
+              <FieldLabel htmlFor={`radio-${o.value}`}>{o.label}</FieldLabel>
+              <FieldDescription id={`radio-${o.value}-hint`}>{o.hint}</FieldDescription>
+            </FieldContent>
+          </Field>
         ))}
       </RadioGroup>
-    </fieldset>
+    </FieldSet>
   );
 }
+
+export const variants = {
+  "In a row": () => (
+    <FieldSet>
+      <FieldLegend variant="label">Currency</FieldLegend>
+      <RadioGroup defaultValue="eur" aria-label="Currency" className="flex flex-wrap gap-x-6 gap-y-3">
+        {["EUR", "USD", "GBP"].map((code) => (
+          <Field key={code} orientation="horizontal" className="w-auto">
+            <RadioGroupItem value={code.toLowerCase()} id={`radio-${code}`} />
+            <FieldLabel htmlFor={`radio-${code}`} className="font-normal">
+              {code}
+            </FieldLabel>
+          </Field>
+        ))}
+      </RadioGroup>
+    </FieldSet>
+  ),
+  States: () => (
+    <div className="grid w-full max-w-sm gap-6">
+      <FieldSet>
+        <FieldLegend variant="label">Seat</FieldLegend>
+        <RadioGroup aria-label="Seat" aria-describedby="radio-seat-error" className="gap-3">
+          {["Window", "Aisle"].map((seat) => (
+            <Field key={seat} orientation="horizontal">
+              <RadioGroupItem value={seat} id={`radio-${seat}`} aria-invalid />
+              <FieldLabel htmlFor={`radio-${seat}`} className="font-normal">
+                {seat}
+              </FieldLabel>
+            </Field>
+          ))}
+        </RadioGroup>
+        <FieldError id="radio-seat-error">Choose a seat to go on.</FieldError>
+      </FieldSet>
+      <RadioGroup defaultValue="paper" disabled aria-label="Ticket" className="gap-3">
+        {[
+          ["paper", "Paper ticket"],
+          ["phone", "On the phone"],
+        ].map(([value = "", label]) => (
+          <Field key={value} orientation="horizontal" data-disabled>
+            <RadioGroupItem value={value} id={`radio-${value}`} />
+            <FieldLabel htmlFor={`radio-${value}`} className="font-normal">
+              {label}
+            </FieldLabel>
+          </Field>
+        ))}
+      </RadioGroup>
+    </div>
+  ),
+};

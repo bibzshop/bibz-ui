@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * MultiSelect — several values from a list: toggle chips, or a search combobox for long lists. Short lists are toggle chips; long
  * ones (or free entry) a search field with removable chips over a popover list.
@@ -7,12 +9,27 @@
  * Props: `label` (required accessible name), `options` (`value`, `label`,
  * `disabled`), `value`, `onValueChange`, `mode` (`auto` | `chips` | `combobox`;
  * auto = chips up to 8 options), `allowCustom` (Enter adds a typed value),
- * `placeholder`, `emptyLabel`, `addLabel(value)`, `removeLabel(label)`.
+ * `placeholder`, `emptyLabel`, `addLabel(value)`, `removeLabel(label)`, `size`
+ * (`sm` | `default` | `lg`), `name` (one hidden input per value), `id` (goes to the
+ * search input, for `<label for>`), `aria-invalid`, `aria-describedby`.
  */
 
-import { Command as CommandPrimitive, useCommandState } from "cmdk";
+import { useCommandState } from "cmdk";
 import * as React from "react";
 
+import {
+  type FieldSize,
+  fieldBlockRadius,
+  fieldList,
+  fieldListEdges,
+  fieldListNote,
+  fieldMinHeight,
+  fieldOption,
+  fieldOptionCheck,
+  fieldPane,
+  fieldSearchFrame,
+  fieldSearchInput,
+} from "@/registry/base/lib/field-styles";
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/registry/base/ui/command";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { ToggleChip } from "@/registry/base/ui/toggle-chip";
@@ -37,6 +54,13 @@ export interface MultiSelectProps {
   addLabel?: (value: string) => string;
   removeLabel?: (label: string) => string;
   disabled?: boolean;
+  /** Height of the empty field, or of the chips, on the scale shared by every control. */
+  size?: FieldSize;
+  /** One hidden input per chosen value, for native forms. */
+  name?: string;
+  id?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-describedby"?: string;
   /** Material surface effect modifier. */
   effect?: EffectProp;
   className?: string;
@@ -48,7 +72,16 @@ export const MULTI_SELECT_CHIPS_MAX = 8;
 function MultiSelect(props: MultiSelectProps) {
   const { mode = "auto", options, allowCustom = false } = props;
   const combobox = mode === "combobox" || (mode === "auto" && (options.length > MULTI_SELECT_CHIPS_MAX || allowCustom));
-  return combobox ? <ComboboxMultiSelect {...props} /> : <ChipsMultiSelect {...props} />;
+  return (
+    <>
+      {combobox ? <ComboboxMultiSelect {...props} /> : <ChipsMultiSelect {...props} />}
+      {props.name
+        ? props.value.map((entry) => (
+            <input key={entry} type="hidden" name={props.name} disabled={props.disabled} value={entry} />
+          ))
+        : null}
+    </>
+  );
 }
 
 /** The label of `value`, or the value itself when it is not (or no longer) an option. Shared with Combobox. */
@@ -62,11 +95,11 @@ export const filterOptions = <T extends MultiSelectOption>(options: readonly T[]
 };
 
 /** The field frame of the search modes (multi-select, combobox, tags-input): an input's look around chips and a search. */
-export const searchFieldFrameClassName = cn(
-  "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-(--field-radius) border border-input bg-field px-1.5 py-1 shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard hover:border-line-strong",
-  "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
-  "has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40",
-);
+export const searchFieldFrameClassName = cn(fieldSearchFrame, fieldBlockRadius, "min-h-9 flex-wrap py-1");
+
+/** The cross of a chip: 20 px to the eye, 24 to the pointer, more to the finger. Shared with TagsInput. */
+export const chipRemoveClassName =
+  "relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(min(var(--badge-radius),max(3px,var(--field-radius)-5px))-2px))] text-current opacity-60 outline-none transition-[background-color,opacity] duration-fast after:absolute after:-inset-0.5 hover:bg-foreground/10 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-1.5";
 
 /** A removable value chip inside a search field. Shared with TagsInput. */
 function MultiSelectChip({
@@ -81,7 +114,7 @@ function MultiSelectChip({
     <span
       data-slot="multi-select-chip"
       className={cn(
-        "inline-flex h-6 max-w-full items-center gap-1 rounded-(--badge-radius) bg-selected ps-2 pe-0.5 text-xs text-selected-foreground",
+        "inline-flex h-6 max-w-full items-center gap-0.5 rounded-[min(var(--badge-radius),max(3px,calc(var(--field-radius)-5px)))] bg-selected ps-2 pe-0.5 text-xs font-medium text-selected-foreground",
         className,
       )}
       {...props}
@@ -92,7 +125,7 @@ function MultiSelectChip({
         aria-label={removeLabel}
         disabled={disabled}
         onClick={onRemove}
-        className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-current opacity-70 outline-none hover:bg-accent hover:opacity-100 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className={chipRemoveClassName}
       >
         <X className="size-3" aria-hidden />
       </button>
@@ -147,9 +180,18 @@ function MultiSelectItem({
   ...props
 }: React.ComponentProps<typeof CommandItem> & { selected: boolean }) {
   return (
-    <CommandItem className={cn("justify-between", className)} {...props}>
-      <span className="truncate">{children}</span>
-      {selected ? <Check className="size-3.5 text-primary" aria-hidden /> : null}
+    <CommandItem
+      aria-checked={selected}
+      data-checked={selected || undefined}
+      className={cn(fieldOption, className)}
+      {...props}
+    >
+      <span className="min-w-0 truncate">{children}</span>
+      {selected ? (
+        <span data-slot="multi-select-check" className={fieldOptionCheck}>
+          <Check aria-hidden />
+        </span>
+      ) : null}
     </CommandItem>
   );
 }
@@ -162,13 +204,20 @@ function ChipsMultiSelect({
   disabled = false,
   effect,
   className,
+  "aria-describedby": describedBy,
 }: MultiSelectProps) {
   const known = new Set(options.map((option) => option.value));
   const all = [...options, ...value.filter((v) => !known.has(v)).map((v) => ({ value: v, label: v, disabled: false }))];
   const toggle = (entry: string) =>
     onValueChange(value.includes(entry) ? value.filter((v) => v !== entry) : [...value, entry]);
   return (
-    <div role="group" aria-label={label} data-slot="multi-select" className={cn("flex flex-wrap gap-1", className)}>
+    <div
+      role="group"
+      aria-label={label}
+      aria-describedby={describedBy}
+      data-slot="multi-select"
+      className={cn("flex flex-wrap gap-1", className)}
+    >
       {all.map((option) => (
         <ToggleChip
           key={option.value}
@@ -197,10 +246,20 @@ function ComboboxMultiSelect({
   addLabel = (entry) => `Press Enter to add "${entry}"`,
   removeLabel = (entry) => `Remove ${entry}`,
   disabled = false,
+  size = "default",
+  id,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
   effect,
   className,
 }: MultiSelectProps) {
   const anchor = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useCallback((node: HTMLDivElement | null) => {
+    list.current = node;
+    return fieldListEdges(node);
+  }, []);
+  const [highlight, setHighlight] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const known = new Set(options.map((option) => option.value));
@@ -212,6 +271,11 @@ function ComboboxMultiSelect({
   const typed = query.trim();
   const matches = filterOptions(items, typed);
 
+  const search = (next: string) => {
+    setQuery(next);
+    // While typing, Enter picks the first match.
+    setHighlight(filterOptions(items, next).find((item) => !item.disabled)?.value ?? "");
+  };
   const toggle = (entry: string) =>
     onValueChange(value.includes(entry) ? value.filter((v) => v !== entry) : [...value, entry]);
   const addCustom = () => {
@@ -222,19 +286,35 @@ function ComboboxMultiSelect({
   };
 
   return (
-    <Command shouldFilter={false} loop className="h-auto overflow-visible bg-transparent">
+    <Command
+      shouldFilter={false}
+      loop
+      value={highlight}
+      onValueChange={setHighlight}
+      // Behaviour only: the frame inside draws the surface.
+      data-fx-aware={undefined}
+      data-fx-surface={undefined}
+      className="h-auto overflow-visible bg-transparent"
+    >
       <Popover open={open && !disabled} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <div
             ref={anchor}
             data-slot="multi-select"
+            data-size={size}
+            data-state={open && !disabled ? "open" : "closed"}
+            data-field=""
             {...effectProps(effect)}
             className={cn(
               searchFieldFrameClassName,
-              disabled && "pointer-events-none opacity-50",
+              fieldMinHeight[size],
+              size === "sm" && "py-0.5",
               effectClass(effect),
               className,
             )}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) event.currentTarget.querySelector("input")?.focus();
+            }}
           >
             {value.map((entry) => (
               <MultiSelectChip
@@ -246,16 +326,20 @@ function ComboboxMultiSelect({
                 {labelOf(options, entry)}
               </MultiSelectChip>
             ))}
-            <CommandPrimitive.Input
+            <SearchFieldInput
+              id={id}
+              open={open && !disabled}
+              listRef={list}
               aria-label={label}
-              placeholder={placeholder}
+              aria-invalid={invalid}
+              aria-describedby={describedBy}
+              placeholder={value.length > 0 ? undefined : placeholder}
               disabled={disabled}
               value={query}
               onValueChange={(next) => {
-                setQuery(next);
+                search(next);
                 setOpen(true);
               }}
-              onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && allowCustom && typed !== "" && matches.length === 0) {
@@ -265,23 +349,25 @@ function ComboboxMultiSelect({
                   onValueChange(value.slice(0, -1));
                 } else if (event.key === "Escape") {
                   setOpen(false);
+                } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
+                  setOpen(true);
                 }
               }}
-              className="h-7 min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
+              className={cn(fieldSearchInput, "min-w-16")}
             />
           </div>
         </PopoverAnchor>
         <PopoverContent
           align="start"
           effect={effect}
-          className="w-(--radix-popover-trigger-width) p-1"
+          className={fieldPane}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
             if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
           }}
         >
-          <CommandList>
-            <CommandEmpty className="px-2 py-1.5 text-sm text-muted-foreground">
+          <CommandList ref={listRef} className={fieldList} aria-label={label}>
+            <CommandEmpty className={fieldListNote}>
               {allowCustom && typed !== "" ? addLabel(typed) : emptyLabel}
             </CommandEmpty>
             {matches.map((item) => (

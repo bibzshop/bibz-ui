@@ -1,35 +1,30 @@
 import * as React from "react";
 
-import { Button } from "@/registry/base/ui/button";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { StatusCapsule, type StatusCapsuleStatus } from "@/registry/base/ui/status-capsule";
 
-const STATES: { status: StatusCapsuleStatus; label: string; detail?: string }[] = [
-  { status: "idle", label: "Ready to deploy" },
-  { status: "running", label: "Deploying production", detail: "step 2/4" },
-  { status: "success", label: "Deployed", detail: "1.4s" },
-  { status: "warning", label: "Deployed with warnings", detail: "2 hints" },
-  { status: "error", label: "Build failed", detail: "exit 1" },
+const STATES: { name: string; status: StatusCapsuleStatus; label: string; detail?: string }[] = [
+  { name: "Idle", status: "idle", label: "Ready to deploy" },
+  { name: "Running", status: "running", label: "Deploying production", detail: "step 2/4" },
+  { name: "Success", status: "success", label: "Deployed", detail: "1.4s" },
+  { name: "Warning", status: "warning", label: "Deployed with warnings", detail: "2 to read" },
+  { name: "Error", status: "error", label: "Build failed", detail: "exit 1" },
 ];
 
 export default function StatusCapsuleDemo() {
-  const [index, setIndex] = React.useState(1);
-  const current = STATES[index] ?? { status: "idle" as const, label: "Ready to deploy" };
+  const [status, setStatus] = React.useState<StatusCapsuleStatus>("running");
+  const current = STATES.find((state) => state.status === status) ?? STATES[0]!;
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-5">
       <StatusCapsule status={current.status} label={current.label} detail={current.detail} />
-      <div className="flex flex-wrap justify-center gap-1.5">
-        {STATES.map((state, i) => (
-          <Button
-            key={state.status}
-            size="sm"
-            variant={i === index ? "default" : "outline"}
-            onClick={() => setIndex(i)}
-          >
-            {state.status}
-          </Button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="State"
+        size="sm"
+        value={current.status}
+        onValueChange={setStatus}
+        options={STATES.map(({ status, name }) => ({ value: status, label: name }))}
+      />
     </div>
   );
 }

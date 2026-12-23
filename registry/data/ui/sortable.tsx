@@ -179,7 +179,7 @@ export function SortableHandle({ asChild, className, children, ref, ...rest }: S
       {...rest}
       ref={mergeRefs(item?.handleRef, ref)}
       className={cn(
-        "inline-flex shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-subtle-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing [&_svg]:size-4",
+        "relative inline-flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-subtle-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-2 [&_svg]:size-4",
         className,
       )}
     >
@@ -203,7 +203,9 @@ export function SortableOverlay({ children, className, disabled }: SortableOverl
     <DragOverlay
       className={cn("pointer-events-none", className)}
       disabled={disabled}
-      dropAnimation={m.reduced ? null : { duration: Math.round(m.duration.base * 1000), easing: "ease" }}
+      dropAnimation={
+        m.reduced ? null : { duration: Math.round(m.duration.base * 1000), easing: "cubic-bezier(0.2, 1.1, 0.35, 1)" }
+      }
     >
       {(source: Draggable) => children(source.id, source)}
     </DragOverlay>

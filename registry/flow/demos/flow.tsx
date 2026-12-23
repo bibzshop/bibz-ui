@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   Cpu,
   Database,
@@ -92,7 +93,7 @@ const STATUS_LABEL: Record<FlowNodeStatus, string> = {
 const STATUS_INK: Partial<Record<FlowNodeStatus, string>> = {
   running: "text-primary",
   success: "text-success",
-  warning: "text-warning-ink",
+  warning: "text-warning",
   error: "text-destructive",
 };
 
@@ -110,7 +111,7 @@ function PipelineNodeCard({ data }: NodeProps<PipelineNode>) {
           <FlowNodeDescription>{data.description}</FlowNodeDescription>
         </div>
       </FlowNodeHeader>
-      <FlowNodeFooter className="justify-between font-mono text-[0.6875rem]">
+      <FlowNodeFooter className="justify-between font-mono text-2xs">
         <span>{data.metric}</span>
         <span className={STATUS_INK[data.status] ?? "text-muted-foreground"}>{STATUS_LABEL[data.status]}</span>
       </FlowNodeFooter>
@@ -330,21 +331,19 @@ export default function FlowDemo() {
             <RotateCcw />
             Reset
           </Button>
-          <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
-          <div role="group" aria-label="Canvas ground" className="flex flex-wrap items-center gap-0.5">
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label="Canvas ground"
+            value={background}
+            onValueChange={(next) => next && setBackground(next as typeof background)}
+          >
             {BACKGROUNDS.map((pattern) => (
-              <Button
-                key={pattern}
-                size="xs"
-                variant={background === pattern ? "secondary" : "ghost"}
-                aria-pressed={background === pattern}
-                onClick={() => setBackground(pattern)}
-                className="capitalize"
-              >
+              <ToggleGroupItem key={pattern} value={pattern} className="px-2 text-xs capitalize">
                 {pattern}
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </FlowPanel>
       </Flow>
     </div>
@@ -567,8 +566,9 @@ export const props = [
   {
     name: "fitViewOptions",
     type: "FitViewOptions",
-    default: '{ padding: "48px" }',
-    description: "Used by fitView and by the fit buttons of FlowControls and FlowZoomSlider; timed by the style.",
+    default: '{ padding: "48px", minZoom: 0.45 }',
+    description:
+      "24px and 0.75 on a canvas narrower than 480px, so the text stays legible. Used by fitView and by the fit buttons of FlowControls and FlowZoomSlider; timed by the style.",
   },
   {
     name: "minZoom",

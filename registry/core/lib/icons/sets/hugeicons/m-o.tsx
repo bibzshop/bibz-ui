@@ -93,7 +93,6 @@ import MousePointerIcon from "@hugeicons/core-free-icons/MousePointerIcon";
 import MousePointerBanIcon from "@hugeicons/core-free-icons/MousePointerBanIcon";
 import MouseRightIcon from "@hugeicons/core-free-icons/MouseRightIcon";
 import MoveDiagonalIcon from "@hugeicons/core-free-icons/MoveDiagonalIcon";
-import Move02Icon from "@hugeicons/core-free-icons/Move02Icon";
 import MoveDownIcon from "@hugeicons/core-free-icons/MoveDownIcon";
 import MoveDownLeftIcon from "@hugeicons/core-free-icons/MoveDownLeftIcon";
 import MoveDownRightIcon from "@hugeicons/core-free-icons/MoveDownRightIcon";
@@ -103,8 +102,8 @@ import MoveUpIcon from "@hugeicons/core-free-icons/MoveUpIcon";
 import MoveUpLeftIcon from "@hugeicons/core-free-icons/MoveUpLeftIcon";
 import NavigationIcon from "@hugeicons/core-free-icons/NavigationIcon";
 import NavigationOffIcon from "@hugeicons/core-free-icons/NavigationOffIcon";
-import Navigation02Icon from "@hugeicons/core-free-icons/Navigation02Icon";
 import Navigation2OffIcon from "@hugeicons/core-free-icons/Navigation2OffIcon";
+import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon";
 import NfcIcon from "@hugeicons/core-free-icons/NfcIcon";
 import NonBinaryIcon from "@hugeicons/core-free-icons/NonBinaryIcon";
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon";
@@ -214,7 +213,7 @@ export const icons: Table = {
   MousePointerBan: hi(MousePointerBanIcon),
   MouseRight: hi(MouseRightIcon),
   MoveDiagonal: hi(MoveDiagonalIcon),
-  MoveDiagonal2: hi(Move02Icon),
+  MoveDiagonal2: hi(MoveDiagonalIcon),
   MoveDown: hi(MoveDownIcon),
   MoveDownLeft: hi(MoveDownLeftIcon),
   MoveDownRight: hi(MoveDownRightIcon),
@@ -224,8 +223,9 @@ export const icons: Table = {
   MoveUpLeft: hi(MoveUpLeftIcon),
   Navigation: hi(NavigationIcon),
   NavigationOff: hi(NavigationOffIcon),
-  NavigationVertical: hi(Navigation02Icon),
+  NavigationVertical: hi(NavigationIcon),
   NavigationVerticalOff: hi(Navigation2OffIcon),
+  Network: hi(NetworkIcon),
   Nfc: hi(NfcIcon),
   NonBinary: hi(NonBinaryIcon),
   NotebookTabs: hi(NotebookTabsIcon),

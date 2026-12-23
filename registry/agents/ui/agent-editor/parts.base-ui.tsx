@@ -31,7 +31,10 @@ import {
   DEFAULT_BOT_LOOK,
   randomBotLook,
 } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { Persona, type PersonaLook, personaColorOf } from "@/registry/agents/ui/persona/persona";
 import { ActionLoader, type LoaderAction } from "@/registry/ai/ui/action-loader";
+import { radioBox, radioDot } from "@/registry/base/lib/control-styles";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { ToggleChip } from "@/registry/base/ui/toggle-chip";
@@ -83,17 +86,17 @@ function AgentEditorBlock({
       data-slot="agent-editor-block"
       aria-labelledby={id}
       className={cn(
-        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card surface-card p-5 text-card-foreground",
+        "flex min-w-0 flex-col gap-4 rounded-(--card-radius) border border-line bg-card surface-card p-4 text-card-foreground @lg/editor:p-5",
         className,
       )}
       {...props}
     >
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h3 id={id} className="m-0 text-sm font-semibold tracking-tight">
+          <h3 id={id} className="m-0 text-sm type-display">
             {title}
           </h3>
-          {hint ? <p className="m-0 text-[0.8125rem] text-muted-foreground">{hint}</p> : null}
+          {hint ? <p className="m-0 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
         {action ? <div className="flex shrink-0 items-center gap-1">{action}</div> : null}
       </div>
@@ -119,7 +122,7 @@ function Tile({
       aria-checked={selected}
       data-slot="agent-editor-tile"
       className={cn(
-        "group/tile flex min-w-0 flex-col items-center gap-1.5 rounded-(--field-radius) p-1.5 text-center outline-none",
+        "group/tile flex min-w-0 flex-col items-center gap-1.5 rounded-(--shape-lg) p-1.5 text-center outline-none",
         "transition-colors duration-fast ease-standard focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
@@ -127,7 +130,7 @@ function Tile({
     >
       <span
         className={cn(
-          "relative grid aspect-square w-full place-items-center overflow-hidden rounded-[calc(var(--field-radius)-0.125rem)] border border-line-subtle",
+          "relative grid aspect-square w-full place-items-center overflow-hidden rounded-(--shape-md) border border-line-subtle",
           "transition-[border-color,box-shadow,transform] duration-base ease-enter group-hover/tile:-translate-y-px group-hover/tile:border-line-strong",
           selected &&
             "border-[color-mix(in_oklab,var(--agent-color)_70%,transparent)] shadow-[0_0_0_3px_color-mix(in_oklab,var(--agent-color)_18%,transparent)] group-hover/tile:border-[color-mix(in_oklab,var(--agent-color)_70%,transparent)]",
@@ -142,7 +145,7 @@ function Tile({
       </span>
       <span
         className={cn(
-          "w-full truncate text-[0.6875rem] leading-none text-muted-foreground",
+          "w-full truncate text-2xs leading-none text-muted-foreground",
           selected && "font-medium text-foreground",
         )}
       >
@@ -172,7 +175,7 @@ function AgentColorSwatches({ value, onValueChange, label, size = "default", cla
       role="radiogroup"
       aria-label={label ?? L.palette}
       data-slot="agent-color-swatches"
-      className={cn("flex flex-wrap items-center", size === "sm" ? "gap-1.5" : "gap-2", className)}
+      className={cn("flex flex-wrap items-center", size === "default" && "gap-0.5", className)}
     >
       {colors.map((color) => {
         const selected = value === color;
@@ -186,15 +189,23 @@ function AgentColorSwatches({ value, onValueChange, label, size = "default", cla
             title={titleCase(color)}
             onClick={() => onValueChange(color)}
             className={cn(
-              "relative shrink-0 rounded-full outline-none transition-transform duration-fast ease-enter hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              size === "sm" ? "size-4" : "size-6",
-              selected && "scale-110 outline-2 outline-offset-2 outline-foreground outline-solid",
+              "group/swatch grid shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              size === "sm" ? "size-6" : "size-8",
             )}
-            style={{
-              background: AGENT_COLOR_OF_LOOK[color],
-              boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
-            }}
-          />
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "rounded-full outline-2 outline-offset-2 outline-transparent transition-transform duration-fast ease-enter group-hover/swatch:scale-110",
+                size === "sm" ? "size-4" : "size-6",
+                selected && "outline-foreground",
+              )}
+              style={{
+                background: AGENT_COLOR_OF_LOOK[color],
+                boxShadow: "inset 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent)",
+              }}
+            />
+          </button>
         );
       })}
     </div>
@@ -254,8 +265,9 @@ function AgentLookPicker({ value, onValueChange, name, render, labels, className
         <div
           role="tablist"
           aria-label={labels?.parts ?? L.parts}
-          className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none]"
+          className="scroll-fade-x relative -mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none]"
         >
+          <SelectionMark active='[aria-selected="true"]' className="rounded-(--nav-radius) bg-accent" />
           {tabs.map((t) => (
             <button
               key={t}
@@ -266,19 +278,11 @@ function AgentLookPicker({ value, onValueChange, name, render, labels, className
               aria-controls={`${id}-panel`}
               onClick={() => setPart(t)}
               className={cn(
-                "relative shrink-0 rounded-full px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground outline-none",
-                "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                part === t && "text-foreground",
+                "relative z-10 shrink-0 cursor-pointer rounded-(--nav-radius) px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground outline-none pointer-coarse:py-2.5",
+                "transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:text-accent-foreground",
               )}
             >
-              {part === t ? (
-                <motion.span
-                  layoutId={`${id}-pill`}
-                  className="absolute inset-0 rounded-full bg-accent"
-                  transition={preset.spring.snappy}
-                />
-              ) : null}
-              <span className="relative">{parts[t]}</span>
+              {parts[t]}
             </button>
           ))}
         </div>
@@ -393,6 +397,8 @@ const STAGE: Record<
 
 export interface AgentStageProps extends Omit<React.ComponentProps<"div">, "children"> {
   look?: BotLook;
+  /** Drawn instead of the mascot, in its own design. */
+  persona?: PersonaLook;
   render?: BotRender;
   /** The mood being played. */
   mood: AgentStageMood;
@@ -412,6 +418,7 @@ export interface AgentStageProps extends Omit<React.ComponentProps<"div">, "chil
 /** The mascot in full on a lit floor, the loader of its mood under it, and a row to play each mood. */
 function AgentStage({
   look = DEFAULT_BOT_LOOK,
+  persona,
   render,
   mood,
   onMoodChange,
@@ -424,7 +431,6 @@ function AgentStage({
   ...props
 }: AgentStageProps) {
   const preset = useMotionPreset();
-  const pill = React.useId();
   const moods = { ...L.moods, ...labels?.moods };
   const activity = { ...L.moodActivity, ...labels?.moodActivity };
   const play = STAGE[mood];
@@ -438,7 +444,7 @@ function AgentStage({
       )}
       style={
         {
-          "--agent-color": agentColorOf(look),
+          "--agent-color": persona ? personaColorOf(persona) : agentColorOf(look),
           background:
             "radial-gradient(70% 85% at 50% 18%, color-mix(in oklab, var(--agent-color) 15%, var(--card)), color-mix(in oklab, var(--agent-color) 4%, var(--muted)) 78%)",
           ...style,
@@ -447,32 +453,28 @@ function AgentStage({
       {...props}
     >
       <div className="relative grid min-h-60 place-items-center px-4 pt-8 pb-14">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-          style={{
-            background:
-              "linear-gradient(180deg, transparent, color-mix(in oklab, var(--agent-color) 7%, transparent)), repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 0 1px, transparent 1px 28px)",
-            maskImage: "linear-gradient(180deg, transparent, black 60%)",
-            WebkitMaskImage: "linear-gradient(180deg, transparent, black 60%)",
-          }}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-11 left-1/2 h-5 w-56 -translate-x-1/2 rounded-[50%] blur-lg"
-          style={{ background: "color-mix(in oklab, var(--agent-color) 30%, transparent)" }}
-        />
-        <AgentMascot
-          look={look}
-          mood={play.mood}
-          {...(play.work ? { work: play.work } : {})}
-          framing="stage"
-          size={size}
-          background
-          {...(render ? { render } : {})}
-          {...(name ? { label: name } : {})}
-          className="relative"
-        />
+        {persona ? (
+          <Persona
+            look={persona}
+            mood={play.mood}
+            {...(play.work ? { work: play.work } : {})}
+            size={Math.round(size * 2.1)}
+            {...(name ? { label: name } : {})}
+            className="relative -mb-4"
+          />
+        ) : (
+          <AgentMascot
+            look={look}
+            mood={play.mood}
+            {...(play.work ? { work: play.work } : {})}
+            framing="stage"
+            size={size}
+            background
+            {...(render ? { render } : {})}
+            {...(name ? { label: name } : {})}
+            className="relative"
+          />
+        )}
         <div className="absolute inset-x-0 bottom-4 flex justify-center px-4">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -481,7 +483,7 @@ function AgentStage({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="flex h-7 max-w-full items-center rounded-full border border-line-subtle bg-card/80 surface-card px-3 text-xs shadow-xs backdrop-blur-sm"
+              className="flex h-7 max-w-full items-center rounded-pill border border-line-subtle bg-surface-raised surface-raised px-3 text-xs"
             >
               {play.action ? (
                 <ActionLoader action={play.action} size="sm" label={activity[mood]} />
@@ -499,8 +501,13 @@ function AgentStage({
         <div
           role="radiogroup"
           aria-label={labels?.stage ?? L.stage}
-          className="flex gap-1 overflow-x-auto border-t border-line-subtle bg-card/60 surface-card p-1.5 backdrop-blur-sm [scrollbar-width:none]"
+          className="scroll-fade-x relative flex gap-(--tray-gap) overflow-x-auto border-t border-line-subtle bg-(--tray-fill) p-1.5 [scrollbar-width:none]"
         >
+          <SelectionMark
+            active='[aria-checked="true"]'
+            watch={["aria-checked"]}
+            className="rounded-(--mark-radius) border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)"
+          />
           {AGENT_STAGE_MOODS.map((m) => {
             const Icon = STAGE[m].icon;
             const on = m === mood;
@@ -514,20 +521,12 @@ function AgentStage({
                 title={moods[m]}
                 onClick={() => onMoodChange?.(m)}
                 className={cn(
-                  "relative inline-flex min-w-8 flex-1 items-center justify-center gap-1.5 rounded-(--field-radius) px-1.5 py-1.5 text-xs whitespace-nowrap text-muted-foreground outline-none",
-                  "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  on && "text-foreground",
+                  "relative z-10 inline-flex h-7 min-w-8 flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-(--mark-radius) px-1.5 text-xs whitespace-nowrap text-muted-foreground outline-none pointer-coarse:h-10",
+                  "transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-checked:text-(--mark-text)",
                 )}
               >
-                {on ? (
-                  <motion.span
-                    layoutId={pill}
-                    className="absolute inset-0 rounded-(--field-radius) border border-line bg-background shadow-xs"
-                    transition={preset.spring.snappy}
-                  />
-                ) : null}
-                <Icon className="relative size-3.5 shrink-0" />
-                <span className="relative hidden @lg/stage:inline">{moods[m]}</span>
+                <Icon className="size-3.5 shrink-0" />
+                <span className="hidden @lg/stage:inline">{moods[m]}</span>
               </button>
             );
           })}
@@ -630,20 +629,23 @@ function AgentPermissionPicker({
             render={renderPart("button", {}, checkedState)}
             data-danger={danger || undefined}
             className={cn(
-              "group/mode flex items-start gap-2.5 rounded-(--field-radius) border border-line bg-transparent p-3 text-start outline-none",
-              "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "group/mode flex cursor-pointer items-start gap-2.5 rounded-(--shape-lg) border border-line bg-transparent p-3 text-start outline-none",
+              "transition-colors duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
               "data-[state=checked]:border-primary data-[state=checked]:bg-primary/8",
               "data-danger:data-[state=checked]:border-destructive data-danger:data-[state=checked]:bg-destructive/8",
             )}
           >
             <span
               aria-hidden="true"
+              data-state={mode === value ? "checked" : "unchecked"}
               className={cn(
-                "mt-0.5 size-3.5 shrink-0 rounded-full border border-line-strong transition-[border-width]",
-                "group-data-[state=checked]/mode:border-4 group-data-[state=checked]/mode:border-primary",
-                danger && "group-data-[state=checked]/mode:border-destructive",
+                radioBox,
+                "pointer-events-none my-[calc((1.25rem-var(--check-size))/2)]",
+                danger && "data-[state=checked]:border-destructive data-[state=checked]:bg-destructive-fill",
               )}
-            />
+            >
+              <span className={radioDot} />
+            </span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className={cn("text-sm font-medium", danger && "group-data-[state=checked]/mode:text-destructive")}>
                 {words[mode].title}

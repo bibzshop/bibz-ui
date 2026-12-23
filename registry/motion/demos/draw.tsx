@@ -6,21 +6,28 @@ import { Replay } from "./shared/replay";
 export default function DrawDemo() {
   return (
     <Replay>
-      <Draw className="text-foreground">
-        <svg
-          viewBox="0 0 240 80"
-          className="w-full max-w-80"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          aria-label="A signature"
-        >
-          <path d="M10 55 C 30 10, 45 10, 50 50 S 70 70, 85 35 S 105 10, 110 45 S 125 70, 140 40" />
-          <path d="M150 50 C 160 20, 175 20, 172 48 C 170 70, 195 60, 200 35 L 205 55" />
-          <path d="M20 68 L 225 64" strokeWidth="1.5" />
-        </svg>
-      </Draw>
+      <div className="flex w-full max-w-lg flex-col">
+        <Draw className="w-full border-b border-line-strong pb-3" stagger={260}>
+          <svg
+            viewBox="0 0 300 96"
+            className="w-full"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            role="img"
+            aria-label="Signature"
+          >
+            <path d="M14 78 C22 48 30 22 38 16 C44 12 42 34 40 56 C50 34 62 14 68 18 C73 22 64 50 62 74 C70 60 82 48 90 54 C95 60 80 78 78 70 C78 60 94 50 96 56 C97 64 96 74 104 70 C112 64 114 54 120 54 C124 56 116 70 122 72 C130 72 138 52 146 54 C150 58 134 78 134 68 C136 58 152 50 152 58 C152 68 154 74 164 66" />
+            <path d="M196 24 C172 28 166 66 186 70 C210 72 218 26 196 24 C188 24 190 38 206 36 C220 34 228 18 230 14 C224 38 220 62 226 68 C234 72 244 58 248 52 C240 56 238 72 246 70 C254 68 258 54 264 56 C266 60 262 68 268 70 C274 70 280 62 288 58" />
+          </svg>
+        </Draw>
+        <div className="mt-3 flex justify-between text-sm text-muted-foreground tabular-nums">
+          <span>Mara Olsen</span>
+          <span>8 December 2026</span>
+        </div>
+      </div>
     </Replay>
   );
 }
@@ -45,8 +52,8 @@ export const variants = {
 
 export const props = [
   { name: "children", type: "ReactNode", description: "An SVG, an icon, several icons." },
-  { name: "duration", type: "number", description: "ms per stroke. Default: the style's slower duration × 2.5." },
-  { name: "stagger", type: "number", description: "ms between strokes. Default: 30% of the duration." },
+  { name: "duration", type: "number", description: "ms per stroke. Default: the style's slower duration × 1.6." },
+  { name: "stagger", type: "number", description: "ms between strokes. Default: 20% of the duration." },
   { name: "delay", type: "number", default: "0" },
   { name: "trigger", type: '"mount" | "view"', default: '"mount"' },
   { name: "once", type: "boolean", default: "true" },

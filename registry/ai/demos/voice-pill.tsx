@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 
 import { VoicePill, type VoicePillState } from "@/registry/ai/ui/voice-pill";
-import { Button } from "@/registry/base/ui/button";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 
 const SAMPLE_PHRASES = [
   "Summarize the PR…",
   "Summarize the PR diff and highlight…",
   "Summarize the PR diff and highlight any breaking API changes.",
+];
+
+const STATES: { value: VoicePillState; label: string }[] = [
+  { value: "idle", label: "Idle" },
+  { value: "listening", label: "Listening" },
+  { value: "processing", label: "Processing" },
+  { value: "done", label: "Done" },
 ];
 
 const STATIC_LEVELS = [0.22, 0.45, 0.72, 0.94, 0.62, 0.85, 0.98, 0.76, 0.54, 0.82, 0.66, 0.41, 0.28, 0.18];
@@ -41,7 +48,7 @@ export default function VoicePillDemo() {
   }, [state]);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-6">
       <VoicePill
         state={state}
         mode="simulated"
@@ -55,19 +62,7 @@ export default function VoicePillDemo() {
         onStop={() => setState("processing")}
       />
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {(["idle", "listening", "processing", "done"] as const).map((next) => (
-          <Button
-            key={next}
-            type="button"
-            size="xs"
-            variant={state === next ? "secondary" : "ghost"}
-            onClick={() => setState(next)}
-          >
-            {next}
-          </Button>
-        ))}
-      </div>
+      <SegmentedControl label="State" size="sm" options={STATES} value={state} onValueChange={setState} />
     </div>
   );
 }

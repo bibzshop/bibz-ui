@@ -4,7 +4,7 @@
  * Email composer — a "new message" window: recipients (To, with Cc and Bcc on
  * demand), subject, a rich text body with its toolbar and a signature,
  * attachments, discard and send. The body goes out as HTML and plain text.
- * Props: `defaultTo`, `defaultSubject`, `signature` (HTML), `contacts`
+ * Props: `defaultTo`, `defaultSubject`, `defaultBody` (HTML), `signature` (HTML), `contacts`
  * (suggested addresses), `onSend(email)`, `onDiscard()`.
  *
  *   <EmailComposer contacts={addresses} onSend={(m) => api.send(m)} />
@@ -39,6 +39,8 @@ export interface EmailDraft {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const validate = (tag: string) => (EMAIL.test(tag) ? undefined : "Not an e-mail address");
 
+const BODY =
+  "<p>Hi Grace,</p><p>Can we move the launch review to Thursday at 10:00? Hugo needs the pricing page copy signed off first, and the staging build is green as of this morning.</p><p>I will send the agenda tonight. Shout if the new time clashes with anything.</p>";
 const SIGNATURE = "<p>—<br>Ada Lovelace · Engineering lead</p>";
 
 const formatSize = (bytes: number) =>
@@ -62,8 +64,8 @@ function Recipients({
   trailing?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-2 border-b border-line-subtle px-4 py-1.5">
-      <span className="w-16 shrink-0 text-sm text-muted-foreground">{label}</span>
+    <div className="flex items-start gap-2 border-b border-line-subtle px-4 py-1.5 max-sm:px-3">
+      <span className="flex h-8 w-16 shrink-0 items-center text-sm text-muted-foreground max-sm:w-14">{label}</span>
       <TagsInput
         value={value}
         onValueChange={onValueChange}
@@ -75,7 +77,7 @@ function Recipients({
         label={`${label} recipients`}
         className="min-w-0 flex-1 gap-0.5"
       >
-        <TagsInputField className="min-h-8 border-0 bg-transparent px-0 shadow-none focus-within:ring-0" />
+        <TagsInputField className="min-h-8 border-0 bg-transparent px-0 shadow-none focus-within:ring-0 [&_input]:min-w-6 max-sm:[&_input]:min-w-2" />
         <TagsInputError />
       </TagsInput>
       {trailing}
@@ -115,6 +117,8 @@ function SendBar({
 export interface EmailComposerProps extends Omit<React.ComponentProps<"div">, "onSubmit"> {
   defaultTo?: string[];
   defaultSubject?: string;
+  /** HTML the message starts with, before the signature. */
+  defaultBody?: string;
   signature?: string;
   contacts?: string[];
   onSend?: (email: EmailDraft) => void;
@@ -124,6 +128,7 @@ export interface EmailComposerProps extends Omit<React.ComponentProps<"div">, "o
 function EmailComposer({
   defaultTo = ["grace@example.com"],
   defaultSubject = "Launch review on Thursday",
+  defaultBody = BODY,
   signature = SIGNATURE,
   contacts = ["grace@example.com", "alan@example.com", "margaret@example.com", "team@example.com"],
   onSend,
@@ -170,7 +175,7 @@ function EmailComposer({
         {...props}
       >
         <MailCheck className="size-8 text-success" />
-        <p className="font-medium">Message sent to {sent.to.join(", ")}</p>
+        <p className="type-display text-xl font-heading">Message sent to {sent.to.join(", ")}</p>
         <p className="text-sm text-muted-foreground">“{sent.subject || "(no subject)"}”</p>
         <Button
           variant="outline"
@@ -195,8 +200,8 @@ function EmailComposer({
       )}
       {...props}
     >
-      <div className="flex items-center justify-between bg-surface-sunken surface-sunken px-4 py-2">
-        <span className="text-sm font-medium">New message</span>
+      <div className="flex items-center justify-between bg-surface-sunken surface-sunken px-4 py-2 max-sm:px-3">
+        <span className="type-display text-sm font-heading">New message</span>
         <Button variant="ghost" size="icon-xs" aria-label="Close" onClick={onDiscard}>
           <X />
         </Button>
@@ -211,7 +216,7 @@ function EmailComposer({
         contacts={contacts}
         trailing={
           !showCopies && (
-            <Button variant="ghost" size="xs" onClick={() => setShowCopies(true)}>
+            <Button variant="ghost" size="xs" className="mt-1" onClick={() => setShowCopies(true)}>
               Cc / Bcc
             </Button>
           )
@@ -223,8 +228,8 @@ function EmailComposer({
           <Recipients label="Bcc" value={bcc} onValueChange={setBcc} contacts={contacts} />
         </>
       )}
-      <div className="flex items-center gap-2 border-b border-line-subtle px-4 py-1.5">
-        <span className="w-16 shrink-0 text-sm text-muted-foreground">Subject</span>
+      <div className="flex items-center gap-2 border-b border-line-subtle px-4 py-1.5 max-sm:px-3">
+        <span className="w-16 max-sm:w-14 shrink-0 text-sm text-muted-foreground">Subject</span>
         <Input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
@@ -235,22 +240,23 @@ function EmailComposer({
       <RichTextEditor
         key={key}
         variant="ghost"
-        defaultValue={`<p>Hi Grace,</p><p>Can we move the launch review to Thursday at 10:00? Hugo needs the pricing page copy signed off first, and the staging build is green as of this morning.</p><p>I will send the agenda tonight. Shout if the new time clashes with anything.</p>${signature}`}
+        defaultValue={`${defaultBody}${signature}`}
         extensions={[emojiExtension()]}
         placeholder="Write your message"
         className="min-h-0"
       >
         <EditorToolbar className="px-2">
-          <EditorToolbarActions actions={historyActions} />
-          <EditorToolbarSeparator />
+          {/* A phone keeps the marks, the link and the lists: the rest would hide behind a scroll. */}
+          <EditorToolbarActions actions={historyActions} className="max-sm:hidden" />
+          <EditorToolbarSeparator className="max-sm:hidden" />
           <EditorToolbarActions actions={markActions.slice(0, 4)} />
           <EditorLinkPopover />
           <EditorToolbarSeparator />
           <EditorToolbarActions actions={blockActions.slice(4, 7)} />
-          <EditorToolbarSeparator />
-          <EditorToolbarActions actions={alignActions.slice(0, 3)} />
+          <EditorToolbarSeparator className="max-sm:hidden" />
+          <EditorToolbarActions actions={alignActions.slice(0, 3)} className="max-sm:hidden" />
         </EditorToolbar>
-        <RichTextEditorContent className="min-h-48 px-4 text-sm" />
+        <RichTextEditorContent className="min-h-48 px-4 text-sm max-sm:px-3" />
         {!!files.length && (
           <ul aria-label="Attachments" className="flex flex-wrap gap-2 px-4 pb-3">
             {files.map((f, i) => (

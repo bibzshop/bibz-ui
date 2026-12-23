@@ -1,5 +1,5 @@
 /**
- * Citation graph — about 320 papers from 1996 to 2025 in six fields, each
+ * Citation graph — 180 papers from 1996 to 2025 in six fields, each
  * citing earlier ones (preferential attachment: the cited get cited), with
  * arrows from citing to cited and nodes as large as their citation count.
  * Search by title, filter fields in the legend, open a paper's year, venue,
@@ -13,7 +13,7 @@
 "use client";
 
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   Graph,
@@ -126,12 +126,18 @@ function citationData(): { nodes: GraphNodeInput[]; edges: GraphEdgeInput[] } {
   const nodes: GraphNodeInput[] = [];
   const edges: GraphEdgeInput[] = [];
   const cited: number[] = [];
-  const total = 320;
+  const total = 180;
+  const used = new Set<string>();
   for (let i = 0; i < total; i++) {
     const year = 1996 + Math.floor((i / total) * 30);
     const field = rand() < 0.5 && i > 0 ? String(nodes[Math.floor(rand() * i)]?.category) : pick(fields);
     const { venues, topics } = FIELDS[field] ?? { venues: ["arXiv"], topics: ["methods"] };
-    const label = `${pick(OPENERS)} ${pick(topics)} ${pick(CLOSERS)}`;
+    // Short titles: a label has to fit next to its node.
+    let label = "";
+    for (let tries = 0; tries < 20 && (!label || used.has(label)); tries++) {
+      label = rand() < 0.5 ? `${pick(OPENERS)} ${pick(topics)}` : `${pick(topics)} ${pick(CLOSERS)}`;
+    }
+    used.add(label);
     const id = `paper-${i}`;
     nodes.push({
       id,
@@ -143,15 +149,17 @@ function citationData(): { nodes: GraphNodeInput[]; edges: GraphEdgeInput[] } {
     });
     cited.push(0);
     if (i === 0) continue;
-    // Cite 2–7 earlier papers, mostly in the same field, the cited more often.
-    const want = Math.min(i, 2 + Math.floor(rand() * 6));
+    // Cite 1–3 earlier papers, mostly in the same field, the cited more often.
+    const want = Math.min(i, 1 + Math.floor(rand() * 3));
     const refs = new Set<number>();
-    for (let tries = 0; refs.size < want && tries < want * 12; tries++) {
+    for (let tries = 0; refs.size < want && tries < want * 40; tries++) {
       const j = Math.floor(rand() * i);
       const sameField = nodes[j]?.category === field;
-      const p = (((cited[j] ?? 0) + 1) / (Math.sqrt(i) + 1)) * (sameField ? 1 : 0.25);
+      const p = (((cited[j] ?? 0) + 1) / (Math.sqrt(i) + 1)) * (sameField ? 1 : 0.06);
       if (rand() < p) refs.add(j);
     }
+    // Never an orphan: one far outlier would shrink the whole map.
+    if (refs.size === 0) refs.add(i - 1);
     for (const j of refs) {
       edges.push({ source: id, target: `paper-${j}` });
       cited[j] = (cited[j] ?? 0) + 1;
@@ -163,6 +171,12 @@ function citationData(): { nodes: GraphNodeInput[]; edges: GraphEdgeInput[] } {
   return { nodes, edges };
 }
 
+/** Fields pull together, and strong gravity keeps loose papers from drifting away. */
+const LAYOUT = {
+  iterations: 400,
+  settings: { linLogMode: true, strongGravityMode: true, gravity: 0.03, scalingRatio: 4 },
+};
+
 export interface GraphCitationsProps extends Omit<React.ComponentProps<"section">, "title"> {
   nodes?: GraphNodeInput[];
   edges?: GraphEdgeInput[];
@@ -173,15 +187,16 @@ export function GraphCitations({ nodes, edges, title = "Citation graph", classNa
   const graph = React.useMemo(() => {
     const data = nodes ? { nodes, edges: edges ?? [] } : citationData();
     const g = toGraph(data.nodes, data.edges, { directed: true, seed: 8 });
-    applyLayout(g, "force", { iterations: 160 });
+    applyLayout(g, "force", LAYOUT);
     return g;
   }, [nodes, edges]);
+  const phone = useIsMobile();
   const fields = React.useMemo(() => Object.keys(FIELDS), []);
 
   return (
     <section data-slot="graph-citations" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
+        <h2 className="type-display text-lg">{title}</h2>
         <p className="text-muted-foreground text-sm tabular-nums">
           {graph.order} papers · {graph.size} citations
         </p>
@@ -189,11 +204,11 @@ export function GraphCitations({ nodes, edges, title = "Citation graph", classNa
       <Graph
         graph={graph}
         categories={fields}
-        nodeSize={{ by: "citations", range: [2.5, 18] }}
-        labels="auto"
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+        nodeSize={{ by: "citations", range: phone ? [2, 8.5] : [2.5, 12] }}
+        edgeSize={0.6}
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] max-sm:h-[30rem]"
       >
-        <GraphLayout autoStart={false} types={["force", "circlepack"]} iterations={160} />
+        <GraphLayout autoStart={false} types={["force", "circlepack"]} {...LAYOUT} />
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Search titles…" />
         </GraphPanel>

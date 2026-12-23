@@ -3,7 +3,7 @@ import { PaceBar, PaceBarTrack, PaceBarVerdict } from "@/registry/base/ui/pace-b
 const euros = (value: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
 
-// 12 of 30 days gone: the notch sits at 40 %.
+// 12 of 30 days gone: the notch sits at 40%.
 const ELAPSED = 40;
 
 const ENVELOPES = [
@@ -19,14 +19,14 @@ export default function PaceBarDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)">
       <p className="text-sm font-semibold">This month</p>
-      <PaceBar value={spent} target={budget} elapsed={ELAPSED} format={euros} />
+      <PaceBar value={spent} target={budget} elapsed={ELAPSED} format={euros} label="Budget of the month" />
       <ul className="grid gap-3 border-t border-line pt-3">
         {ENVELOPES.map((e) => (
           <li key={e.name}>
-            <PaceBar value={e.spent} target={e.budget} elapsed={ELAPSED} size="sm" format={euros}>
+            <PaceBar value={e.spent} target={e.budget} elapsed={ELAPSED} size="sm" format={euros} label={e.name}>
               <div className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="font-medium">{e.name}</span>
-                <PaceBarVerdict className="tabular-nums">{Math.round((e.spent / e.budget) * 100)} %</PaceBarVerdict>
+                <PaceBarVerdict className="tabular-nums">{Math.round((e.spent / e.budget) * 100)}%</PaceBarVerdict>
               </div>
               <PaceBarTrack />
             </PaceBar>
@@ -67,5 +67,6 @@ export const props = [
   { name: "tolerance", type: "number", default: "10", description: "Points around the notch that are on track." },
   { name: "size", type: '"default" | "sm"', default: '"default"', description: "sm: no header, thin track." },
   { name: "format", type: "(value) => string", description: "The figures." },
+  { name: "label", type: "string", description: "What is measured: the bar's accessible name." },
   { name: "labels", type: "Partial<PaceBarLabels>", description: "Verdicts and captions, English by default." },
 ];

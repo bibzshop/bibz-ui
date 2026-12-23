@@ -68,14 +68,7 @@ export type DialAppearance = "segments" | "track" | "glass" | "minimal";
 export type DialSize = "sm" | "md" | "lg";
 export type DialBackdrop = "scrim" | "veil" | "none";
 export type DialAnchor =
-  | "top-left"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-right"
-  | "top"
-  | "right"
-  | "bottom"
-  | "left";
+  "top-left" | "top-right" | "bottom-left" | "bottom-right" | "top" | "right" | "bottom" | "left";
 type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 type Side = "top" | "right" | "bottom" | "left";
 type Layer = "tap" | "hold";
@@ -95,7 +88,7 @@ const GAP = 6;
 const SWAP = 220;
 const BAND: Record<DialSize, number> = { sm: 46, md: 58, lg: 74 };
 const ITEM: Record<DialSize, number> = { sm: 0.86, md: 1, lg: 1.18 };
-const TEXT: Record<DialSize, string> = { sm: "text-[11px]", md: "text-xs", lg: "text-sm" };
+const TEXT: Record<DialSize, string> = { sm: "text-2xs", md: "text-xs", lg: "text-sm" };
 /** Screen angles (degrees, clockwise from the right) where each corner's quarter starts. */
 const CORNER_START: Record<Corner, number> = {
   "bottom-right": 180,
@@ -792,11 +785,10 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
         ctx.setLayer(open && !e.shiftKey ? null : e.shiftKey && ctx.hasHold ? "hold" : "tap");
       }}
       className={cn(
-        "pointer-events-auto absolute z-20 grid size-14 -translate-1/2 touch-none place-items-center rounded-full shadow-lg outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
-        "transition-transform duration-fast active:scale-95",
+        "pointer-events-auto absolute z-20 grid size-14 -translate-1/2 touch-none place-items-center rounded-full outline-none select-none press focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
         ctx.appearance === "glass"
-          ? "border border-line bg-popover/60 text-foreground backdrop-blur-xl"
-          : "bg-primary text-primary-foreground",
+          ? "border border-line bg-popover/60 text-foreground shadow-floating backdrop-blur-xl"
+          : "bg-primary bg-[image:var(--button-sheen)] text-primary-foreground shadow-(--button-shadow)",
         ctx.variant === "floating" && "cursor-grab active:cursor-grabbing",
         className,
       )}
@@ -1132,7 +1124,7 @@ function DialHub({ geo }: { geo: Geometry }) {
       exit={{ scale: 0.6, opacity: 0 }}
       transition={m.spring.soft}
     >
-      <span className="text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{shown.label}</span>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={shown.value}
@@ -1178,7 +1170,7 @@ function DialContent({ hub }: { hub: Point }) {
       exit={{ opacity: 0 }}
       transition={m.spring.soft}
     >
-      <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">{shown.label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{shown.label}</p>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={shown.value}
@@ -1207,7 +1199,7 @@ function DialReadout({ geo, outer, hub }: { geo: Geometry; outer: number; hub: P
   } else {
     const q = at(geo, geo.pointer, outer);
     const len = Math.hypot(q.x - geo.cx, q.y - geo.cy) || 1;
-    p = { x: q.x + ((q.x - geo.cx) / len) * 44, y: q.y + ((q.y - geo.cy) / len) * 44 };
+    p = { x: q.x + ((q.x - geo.cx) / len) * 60, y: q.y + ((q.y - geo.cy) / len) * 60 };
   }
   const inside = p.x >= 72 && p.x <= box.w - 72 && p.y >= 20 && p.y <= box.h - 20;
   const spot = freeSpot(box, hub);
@@ -1226,9 +1218,7 @@ function DialReadout({ geo, outer, hub }: { geo: Geometry; outer: number; hub: P
           exit={{ opacity: 0, scale: 0.8 }}
           transition={m.spring.snappy}
         >
-          <span className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            {shown.label}
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">{shown.label}</span>
           <span className="text-sm font-semibold text-foreground tabular-nums">{shown.value}</span>
         </motion.div>
       ) : null}
@@ -1308,7 +1298,7 @@ function RingBody({
       <motion.div
         aria-hidden
         data-slot="dial-ring-track"
-        className="absolute -translate-1/2 rounded-2xl border border-line bg-popover/45 backdrop-blur-xl backdrop-saturate-150"
+        className="absolute -translate-1/2 rounded-(--card-radius) border border-line bg-popover/45 backdrop-blur-xl backdrop-saturate-150"
         style={{
           left: c.x,
           top: c.y,
@@ -1852,8 +1842,8 @@ function Slot({
           {active && label && !item.icon && width >= 64 ? (
             <span
               className={cn(
-                "text-[9px] font-medium tracking-[0.14em] whitespace-nowrap uppercase",
-                onLens ? "text-primary-foreground/75" : "text-muted-foreground",
+                "text-2xs font-normal whitespace-nowrap",
+                onLens ? "text-primary-foreground" : "text-muted-foreground",
               )}
             >
               {label}
@@ -1867,7 +1857,7 @@ function Slot({
                 ? "font-semibold text-primary-foreground"
                 : active
                   ? "font-semibold text-foreground"
-                  : "font-medium text-foreground/70",
+                  : "font-medium text-muted-foreground",
             )}
           >
             {item.color ? (
@@ -2004,7 +1994,7 @@ function DialSlider({
           <motion.path data-slot="dial-slider-fill" d={fill} className="fill-primary" />
         </svg>
         <span
-          className="absolute -translate-1/2 text-[9px] font-medium tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase"
+          className="absolute -translate-1/2 text-xs font-medium whitespace-nowrap text-muted-foreground"
           style={{ left: at(g, u1, mid).x, top: at(g, u1, mid).y }}
         >
           {label}
@@ -2012,7 +2002,7 @@ function DialSlider({
         <motion.div className="absolute top-0 left-0 size-0" style={{ x, y }}>
           <div
             data-slot="dial-slider-thumb"
-            className="grid -translate-1/2 place-items-center rounded-full bg-primary px-2.5 text-xs font-semibold whitespace-nowrap text-primary-foreground tabular-nums shadow-md ring-2 ring-background"
+            className="grid -translate-1/2 place-items-center rounded-(--slider-thumb-radius) bg-primary bg-[image:var(--button-sheen)] px-2.5 text-xs font-semibold whitespace-nowrap text-primary-foreground tabular-nums shadow-(--slider-thumb-shadow) ring-2 ring-background"
             style={{ minWidth: Math.min(thick - 10, 44), height: Math.min(thick - 12, 30) }}
           >
             {format(v)}

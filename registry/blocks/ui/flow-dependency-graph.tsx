@@ -116,7 +116,7 @@ function PackageChip({
         <kind.icon aria-hidden />
       </span>
       <span className="font-mono text-xs font-medium whitespace-nowrap">{data.name}</span>
-      <span className="font-mono text-[0.6875rem] text-muted-foreground">{data.version}</span>
+      <span className="font-mono text-2xs text-muted-foreground">{data.version}</span>
       {data.dependencies ? <FlowHandle type="source" position={sourcePosition} isConnectable={false} /> : null}
     </div>
   );
@@ -209,7 +209,7 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -228,9 +228,14 @@ export function FlowDependencyGraph({ packages = PACKAGES, imports = IMPORTS, cl
         fitView
       >
         <FlowLayout engine="elk" direction="TB" spacing={32} rankSpacing={64}>
-          <FlowLayoutControls algorithms={["layered", "stress", "force"]} directions={["TB", "LR"]} />
+          <FlowLayoutControls
+            engines={[]}
+            algorithms={["layered", "stress", "force"]}
+            directions={["TB", "LR"]}
+            className="max-sm:hidden"
+          />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex flex-col gap-1 px-3 py-2 text-xs max-sm:top-16">
+        <FlowPanel position="top-left" className="flex flex-col gap-1 px-3 py-2 text-xs">
           {focus ? (
             <>
               <span className="font-mono font-medium">{packages.find((p) => p.id === focus)?.name}</span>

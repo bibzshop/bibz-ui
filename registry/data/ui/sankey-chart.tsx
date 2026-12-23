@@ -3,7 +3,7 @@
  * SankeyChart — interactive multi-column flow diagram rendered in pure SVG with
  * zero third-party charting dependencies. Auto-assigns topological columns,
  * relaxes crossings, highlights upstream/downstream paths on hover or keyboard
- * focus, supports animated flow glints and `mode="dot" | "dither"` pattern fills.
+ * focus. Flows are drawn in the page's render (or in `mode`), nodes stay solid.
  * The header above the diagram is the readout: hover a node or a flow and it
  * names it and rolls its value (NumberRoll) and share.
  *
@@ -12,7 +12,9 @@
 
 import * as React from "react";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import { type FillMode, hasRoom, useFillInk, useFillMode } from "@/registry/data/lib/effect-fill";
+import { RenderPattern } from "@/registry/data/lib/render-pattern";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 export type SankeyTone =
@@ -66,8 +68,8 @@ export interface SankeyLink {
 export interface SankeyChartProps extends Omit<React.ComponentProps<"div">, "children" | "title"> {
   nodes: readonly SankeyNode[];
   links: readonly SankeyLink[];
-  /** Fill style: solid translucent ribbons (`"default"`), dot matrix (`"dot"`) or ordered dither (`"dither"`). Follows the active effect when omitted. */
-  mode?: "default" | "dot" | "dither";
+  /** Flow fill: flat translucent ribbons (`"default"`) or a render's marks. Default: the page's render. */
+  mode?: FillMode;
   /** Material effect modifier (drives `mode` when `mode` is omitted). Default `"inherit"`. */
   effect?: EffectProp;
   /** Formats numeric values in the diagram labels. */
@@ -81,7 +83,7 @@ export interface SankeyChartProps extends Omit<React.ComponentProps<"div">, "chi
   locale?: string;
   /** Readout title when nothing is hovered. Default `"Total flow"`. */
   title?: React.ReactNode;
-  /** Animates a subtle pulse glint along active flow ribbons. Default true. */
+  /** Reveals the flows and runs a glint along the traced ones (flat fill only). Default true. */
   animated?: boolean;
   /** SVG viewport height in px. Default 320. */
   height?: number;
@@ -91,6 +93,8 @@ export interface SankeyChartProps extends Omit<React.ComponentProps<"div">, "chi
   nodePadding?: number;
   /** Accessible description for screen readers. */
   label?: string;
+  /** What stands in for the diagram when there is no node. Default "No flow to show yet". */
+  empty?: React.ReactNode;
   onNodeClick?: (node: SankeyNode) => void;
   onLinkClick?: (link: SankeyLink) => void;
 }
@@ -101,7 +105,6 @@ interface LayoutNode {
   col: number;
   value: number;
   color: string;
-  patternId: string;
   x: number;
   y: number;
   width: number;
@@ -126,7 +129,6 @@ interface LayoutLink {
   midX: number;
   midY: number;
   color: string;
-  patternId: string;
 }
 
 interface SankeyLayout {
@@ -138,17 +140,6 @@ interface SankeyLayout {
 
 const MIN_DRAW_WIDTH = 520;
 
-const BAYER: ReadonlyArray<readonly [number, number, number]> = [
-  [0, 0, 0.95],
-  [2, 0, 0.5],
-  [1, 1, 0.78],
-  [3, 1, 0.22],
-  [0, 2, 0.5],
-  [2, 2, 0.95],
-  [1, 3, 0.22],
-  [3, 3, 0.78],
-];
-
 const defaultFormat = (n: number) => n.toLocaleString("en", { maximumFractionDigits: 1 });
 
 function computeSankeyLayout(
@@ -158,7 +149,6 @@ function computeSankeyLayout(
   height: number,
   nodeWidth: number,
   nodePadding: number,
-  uid: string,
 ): SankeyLayout {
   if (!rawNodes.length) {
     return { nodes: [], links: [], columns: [], totalFlow: 0 };
@@ -233,7 +223,6 @@ function computeSankeyLayout(
       col,
       value: nodeValues[i]!,
       color,
-      patternId: `${uid}-sankey-dot-${i}`,
       x,
       y: padY,
       width: nodeWidth,
@@ -391,7 +380,6 @@ function computeSankeyLayout(
       midX: cx,
       midY: (y0Mid + y1Mid) / 2,
       color: src.color,
-      patternId: src.patternId,
     };
   });
 
@@ -482,13 +470,14 @@ function SankeyChart({
   nodeWidth = 12,
   nodePadding = 16,
   label = "Sankey flow diagram",
+  empty = "No flow to show yet",
   onNodeClick,
   onLinkClick,
   className,
   ...props
 }: SankeyChartProps) {
-  const activeEffect = useActiveEffect(effect);
-  const mode = modeProp ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
+  const mode = useFillMode(modeProp, effect);
+  const ink = useFillInk();
   const { reduced } = useMotionPreset();
   const [revealed, setRevealed] = React.useState(false);
   const uid = React.useId().replace(/:/g, "");
@@ -531,8 +520,8 @@ function SankeyChart({
 
   const drawWidth = Math.max(width, MIN_DRAW_WIDTH);
   const layout = React.useMemo(
-    () => computeSankeyLayout(nodes, links, drawWidth, height, nodeWidth, nodePadding, uid),
-    [nodes, links, drawWidth, height, nodeWidth, nodePadding, uid],
+    () => computeSankeyLayout(nodes, links, drawWidth, height, nodeWidth, nodePadding),
+    [nodes, links, drawWidth, height, nodeWidth, nodePadding],
   );
 
   const highlight = React.useMemo(
@@ -613,14 +602,31 @@ function SankeyChart({
     };
   }, [active, layout, title]);
 
-  const patternFill = (id: string) => `url(#${id})`;
+  // One pattern per colour: flows of a same source share it.
+  const colors = [...new Set(layout.links.map((ll) => ll.color))];
+
+  if (!nodes.length)
+    return (
+      <div
+        data-slot="sankey-chart"
+        data-empty=""
+        style={{ height }}
+        className={cn(
+          "grid w-full place-items-center rounded-(--card-radius) border bg-card p-4 text-center text-sm text-muted-foreground shadow-(--card-shadow) surface-card",
+          className,
+        )}
+        {...props}
+      >
+        {empty}
+      </div>
+    );
 
   return (
     <div
       data-slot="sankey-chart"
       data-mode={mode}
       className={cn(
-        "@container relative flex w-full select-none flex-col gap-3 overflow-hidden rounded-(--card-radius) bg-surface-raised surface-raised p-4 text-card-foreground shadow-[0_0_0_1px_var(--color-line)] @md:p-5",
+        "@container relative flex w-full select-none flex-col gap-3 overflow-hidden rounded-(--card-radius) border bg-card p-4 text-card-foreground shadow-(--card-shadow) @md:p-5 surface-card",
         className,
       )}
       onMouseLeave={() => setActive(null)}
@@ -641,35 +647,40 @@ function SankeyChart({
           )}
           <span className="truncate">{readout?.title}</span>
           {readout?.subtitle && (
-            <span className="hidden truncate text-muted-foreground/70 @sm:inline">· {readout.subtitle}</span>
+            <span className="hidden truncate text-muted-foreground @sm:inline">· {readout.subtitle}</span>
           )}
         </p>
         <div className="mt-1 flex items-center gap-2.5">
           <span className="text-[22px] leading-none font-medium tracking-[-0.03em] text-foreground @md:text-[26px]">
-            <NumberRoll
-              value={readout?.value ?? 0}
-              locale={locale}
-              format={valueFormat ?? { maximumFractionDigits: 1 }}
-              prefix={valuePrefix}
-              suffix={
-                valueSuffix ? (
-                  <span className="ml-1 text-[12px] font-normal tracking-normal text-muted-foreground">
-                    {valueSuffix}
-                  </span>
-                ) : undefined
-              }
-              from={0}
-              duration={700}
-            />
+            {/* A number written by the caller is shown as written: its digits cannot roll. */}
+            {formatValue !== defaultFormat && !valueFormat && !valuePrefix && !valueSuffix ? (
+              formatValue(readout?.value ?? 0)
+            ) : (
+              <NumberRoll
+                value={readout?.value ?? 0}
+                locale={locale}
+                format={valueFormat ?? { maximumFractionDigits: 1 }}
+                prefix={valuePrefix}
+                suffix={
+                  valueSuffix ? (
+                    <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
+                      {valueSuffix}
+                    </span>
+                  ) : undefined
+                }
+                from={0}
+                duration={420}
+              />
+            )}
           </span>
           {readout?.share && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
               <NumberRoll
                 value={readout.share.pct}
                 locale={locale}
                 format={{ maximumFractionDigits: 1 }}
                 suffix="%"
-                duration={500}
+                duration={420}
               />
               <span className="hidden font-normal @sm:inline">{readout.share.of}</span>
             </span>
@@ -678,7 +689,7 @@ function SankeyChart({
       </div>
       <div ref={containerRef} className="overflow-x-auto overflow-y-hidden overscroll-x-contain">
         <svg
-          role="img"
+          role="group"
           aria-label={label}
           width={drawWidth}
           height={height}
@@ -686,57 +697,42 @@ function SankeyChart({
           className="block max-w-none overflow-visible"
         >
           <defs>
-            {mode === "dot" &&
-              layout.nodes.map((ln) => (
-                <pattern key={ln.patternId} id={ln.patternId} width={6} height={6} patternUnits="userSpaceOnUse">
-                  <rect width={6} height={6} fill={ln.color} fillOpacity={0.14} />
-                  <circle cx={3} cy={3} r={1.45} fill={ln.color} />
-                </pattern>
-              ))}
-            {mode === "dither" &&
-              layout.nodes.map((ln) => (
-                <pattern key={ln.patternId} id={ln.patternId} width={6} height={6} patternUnits="userSpaceOnUse">
-                  <rect width={6} height={6} fill={ln.color} fillOpacity={0.1} />
-                  {BAYER.map(([cx, cy, opacity], i) => (
-                    <rect
-                      key={i}
-                      x={cx * 1.5}
-                      y={cy * 1.5}
-                      width={1.5}
-                      height={1.5}
-                      fill={ln.color}
-                      fillOpacity={opacity}
-                      shapeRendering="crispEdges"
-                    />
-                  ))}
-                </pattern>
+            {mode !== "default" &&
+              colors.map((color, i) => (
+                <RenderPattern
+                  key={color}
+                  id={`${uid}-flow-${i}`}
+                  render={mode}
+                  color={color}
+                  density={0.42 * ink}
+                  tint={0.16}
+                />
               ))}
           </defs>
 
           {/* Flow ribbons */}
           <g
             data-slot="sankey-chart-links"
-            className="transition-[clip-path] duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none"
+            className="transition-[clip-path] duration-[720ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduced:transition-none"
             style={{ clipPath: revealed ? "inset(-4px -4px -4px -4px)" : "inset(-4px 100% -4px 0)" }}
           >
             {layout.links.map((ll) => {
               const isHighlighted = !highlight || highlight.links.has(ll.index);
               const isDirect = active?.kind === "link" && active.index === ll.index;
-              const fillValue = mode !== "default" ? patternFill(ll.patternId) : ll.color;
-              const baseOpacity =
-                mode !== "default"
-                  ? isDirect
-                    ? 0.95
-                    : isHighlighted
-                      ? 0.78
-                      : 0.14
-                  : isDirect
-                    ? 0.56
-                    : isHighlighted
-                      ? highlight
-                        ? 0.44
-                        : 0.28
-                      : 0.07;
+              // Two marks across are not a texture: a thin flow stays flat.
+              const textured = mode !== "default" && hasRoom(mode, ll.thickness);
+              const fillValue = textured ? `url(#${uid}-flow-${colors.indexOf(ll.color)})` : ll.color;
+              const baseOpacity = textured
+                ? isHighlighted
+                  ? 1
+                  : 0.2
+                : isDirect
+                  ? 0.56
+                  : isHighlighted
+                    ? highlight
+                      ? 0.44
+                      : 0.28
+                    : 0.07;
 
               return (
                 <g
@@ -753,7 +749,7 @@ function SankeyChart({
                     fillOpacity={baseOpacity}
                     className="transition-[fill-opacity] duration-fast motion-reduced:transition-none"
                   />
-                  {animated && highlight && isHighlighted && (
+                  {animated && !textured && highlight && isHighlighted && (
                     <path
                       d={ll.centerPath}
                       fill="none"
@@ -782,7 +778,6 @@ function SankeyChart({
               const isLastCol = ln.col === layout.columns.length - 1 && layout.columns.length > 1;
               const labelX = isLastCol ? ln.x - 8 : ln.x + ln.width + 8;
               const textAnchor = isLastCol ? "end" : "start";
-              const fillValue = mode !== "default" ? patternFill(ln.patternId) : ln.color;
 
               return (
                 <g
@@ -793,7 +788,7 @@ function SankeyChart({
                   }}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${ln.node.label}: ${formatValue(ln.value)}`}
+                  aria-label={`${ln.node.label} ${formatValue(ln.value)}`}
                   data-slot="sankey-chart-node"
                   data-active={isFocused ? "true" : undefined}
                   className={cn(
@@ -813,9 +808,9 @@ function SankeyChart({
                     width={ln.width}
                     height={ln.height}
                     rx={3}
-                    fill={fillValue}
-                    stroke={isFocused ? "var(--ring)" : ln.color}
-                    strokeWidth={isFocused ? 2 : mode !== "default" ? 1 : 0}
+                    fill={ln.color}
+                    stroke="var(--ring)"
+                    strokeWidth={isFocused ? 2 : 0}
                   />
                   <text
                     x={labelX}
@@ -825,12 +820,13 @@ function SankeyChart({
                     className="pointer-events-none fill-foreground text-xs font-medium"
                     style={{
                       paintOrder: "stroke",
-                      stroke: "var(--color-surface-raised)",
-                      strokeWidth: 3,
+                      stroke: "var(--card)",
+                      strokeWidth: 5,
                       strokeLinejoin: "round",
                     }}
                   >
-                    {ln.node.label}
+                    {/* The space keeps the two lines apart in the spoken text. */}
+                    {`${ln.node.label} `}
                   </text>
                   {ln.height > 26 && (
                     <text
@@ -838,11 +834,11 @@ function SankeyChart({
                       y={ln.y + ln.height / 2 + 9}
                       dy="0.35em"
                       textAnchor={textAnchor}
-                      className="pointer-events-none fill-muted-foreground font-mono text-[10px] tabular-nums"
+                      className="pointer-events-none fill-muted-foreground text-2xs tabular-nums"
                       style={{
                         paintOrder: "stroke",
-                        stroke: "var(--color-surface-raised)",
-                        strokeWidth: 3,
+                        stroke: "var(--card)",
+                        strokeWidth: 5,
                         strokeLinejoin: "round",
                       }}
                     >

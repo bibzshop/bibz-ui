@@ -16,12 +16,28 @@ const today = new Date(2026, 11, 8);
 
 export default function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | null>(today);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  // Shown open, except in a copy that is hidden or inert (the catalogue's miniatures).
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen(true);
+  }, []);
   return (
-    <Field className="w-64">
-      <FieldLabel htmlFor="date-picker-due">Due date</FieldLabel>
-      <DatePicker id="date-picker-due" value={date} onValueChange={setDate} presets={datePickerPresets.single(today)} />
-      <FieldDescription>Click to pick a day, or press T for today.</FieldDescription>
-    </Field>
+    <div ref={stage} className="flex h-[27rem] w-full items-start justify-center">
+      <Field className="w-64">
+        <FieldLabel htmlFor="date-picker-due">Due date</FieldLabel>
+        <DatePicker
+          open={open}
+          onOpenChange={setOpen}
+          id="date-picker-due"
+          locale="en-US"
+          value={date}
+          onValueChange={setDate}
+          presets={datePickerPresets.single(today)}
+        />
+        <FieldDescription>Click to pick a day, or press T for today.</FieldDescription>
+      </Field>
+    </div>
   );
 }
 
@@ -38,6 +54,7 @@ export const variants = {
             <div key={effect} className="grid gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">{label}</span>
               <DatePicker
+                locale="en-US"
                 aria-label={label}
                 effect={effect}
                 defaultValue={today}
@@ -54,6 +71,7 @@ export const variants = {
     return (
       <div className="w-64">
         <DatePicker
+          locale="en-US"
           aria-label="Scheduled date"
           value={date}
           onValueChange={setDate}
@@ -68,6 +86,7 @@ export const variants = {
     return (
       <div className="w-full max-w-80">
         <DatePicker
+          locale="en-US"
           mode="range"
           aria-label="Period"
           value={range}
@@ -80,6 +99,7 @@ export const variants = {
   "Presets, min and max": () => (
     <div className="w-64">
       <DatePicker
+        locale="en-US"
         aria-label="Delivery"
         min={today}
         max={new Date(2027, 2, 31)}
@@ -94,7 +114,7 @@ export const variants = {
     </div>
   ),
   "Own trigger": () => (
-    <DatePicker aria-label="Reschedule" defaultValue={today}>
+    <DatePicker locale="en-US" aria-label="Reschedule" defaultValue={today}>
       <DatePickerTrigger asChild>
         <Button variant="outline">
           <CalendarIcon />
@@ -117,6 +137,12 @@ export const props = [
     description: "Field text, caption, weekdays and week start, with Intl.",
   },
   {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
+  {
     name: "presets",
     type: "{ label, value }[]",
     description: "datePickerPresets.single() or .range() for quick-select pills.",
@@ -133,7 +159,12 @@ export const props = [
     default: "true",
     description: "Show keyboard hints in the popover footer.",
   },
+  { name: "todayLabel", type: "string", default: '"Today"', description: "The footer's button; T does the same." },
   { name: "clearable", type: "boolean", default: "true" },
-  { name: "numberOfMonths", type: "number", description: "Default: 2 for a range from 768 px, else 1." },
+  {
+    name: "numberOfMonths",
+    type: "number",
+    description: "Default: 2 for a range from 768 px, else 1. While the end is pending, the range follows the pointer.",
+  },
   { name: "calendarProps", type: "Calendar props", description: "Passed to the calendar (e.g. a date-fns locale)." },
 ];

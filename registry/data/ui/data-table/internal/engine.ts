@@ -149,6 +149,23 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
   const [expanded, setExpanded] = React.useState<ExpandedState>(defaultExpanded ?? {});
   const [density, setDensity] = React.useState<GridDensity>(initialState?.density ?? config.density);
 
+  // Page resets are explicit: TanStack's own also fire when the DATA changes, which
+  // would send whoever edits a cell on page 3 back to page 1.
+  const { onSortingChange, onColumnFiltersChange, changeSearch } = React.useMemo(() => {
+    const first = () => setPagination((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 }));
+    const thenFirst =
+      <A>(set: (value: A) => void) =>
+      (value: A) => {
+        set(value);
+        first();
+      };
+    return {
+      onSortingChange: thenFirst(setSorting),
+      onColumnFiltersChange: thenFirst(setColumnFilters),
+      changeSearch: thenFirst((value: string) => setGlobalFilter(value)),
+    };
+  }, []);
+
   const columnDefs = React.useMemo(() => buildColumnDefs<T>(config.columns), [config.columns]);
 
   const table = useReactTable<T>({
@@ -166,8 +183,8 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
       pagination,
       expanded,
     },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onSortingChange,
+    onColumnFiltersChange,
     onGlobalFilterChange: setGlobalFilter,
     onRowSelectionChange: setRowSelection,
     onColumnVisibilityChange: setColumnVisibility,
@@ -176,6 +193,10 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     onPaginationChange: setPagination,
     onExpandedChange: setExpanded,
     enableRowSelection: selectable ?? false,
+    autoResetPageIndex: false,
+    autoResetExpanded: false,
+    // The rows are memoised, so a live resize only re-renders the header.
+    columnResizeMode: "onChange",
     ...(getSubRows ? { getSubRows, getExpandedRowModel: getExpandedRowModel(), filterFromLeafRows: true } : {}),
     manualSorting: manual,
     manualFiltering: manual,
@@ -196,17 +217,26 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
         }),
   });
 
+  // Rows left (a delete, a stricter server): step back to the last page that exists.
+  const pageCount = table.getPageCount();
+  React.useEffect(() => {
+    if (paginate && pageCount > 0 && pagination.pageIndex >= pageCount) {
+      setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }));
+    }
+  }, [paginate, pageCount, pagination.pageIndex]);
+
   // Hand the user-mutable layout out for the caller to persist; skip the mount.
   const onLayoutChangeRef = React.useRef(onLayoutChange);
   onLayoutChangeRef.current = onLayoutChange;
-  const mounted = React.useRef(false);
+  const reported = React.useRef([columnSizing, columnVisibility, columnOrder, density] as const);
+  const resizing = !!table.getState().columnSizingInfo.isResizingColumn;
   React.useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
+    // Mid-drag widths are noise to whoever persists them: report the one it ends on.
+    const layout = [columnSizing, columnVisibility, columnOrder, density] as const;
+    if (resizing || layout.every((part, i) => part === reported.current[i])) return;
+    reported.current = layout;
     onLayoutChangeRef.current?.({ widths: columnSizing, visibility: columnVisibility, order: columnOrder, density });
-  }, [columnSizing, columnVisibility, columnOrder, density]);
+  }, [columnSizing, columnVisibility, columnOrder, density, resizing]);
 
   // Server-mode query lift.
   const onQueryChangeRef = React.useRef(onQueryChange);
@@ -230,5 +260,5 @@ export function useGridEngine<T>(opts: UseGridEngineOpts<T>) {
     });
   }, [manual, globalFilter, sorting, columnFilters, pagination, config.columns]);
 
-  return { table, globalFilter, setGlobalFilter, density, setDensity };
+  return { table, globalFilter, setGlobalFilter: changeSearch, density, setDensity };
 }

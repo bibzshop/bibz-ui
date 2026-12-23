@@ -14,7 +14,7 @@ import {
 } from "@/registry/ai/ui/message";
 import { Copy, RefreshCw } from "@/registry/core/lib/icons";
 
-const answer = `Here is a debounced search hook:
+const answer = `Keep the raw value for the field, and search with a copy that follows it **300 ms** later:
 
 \`\`\`ts
 export function useDebounced<T>(value: T, ms = 300) {
@@ -27,8 +27,26 @@ export function useDebounced<T>(value: T, ms = 300) {
 }
 \`\`\`
 
-- It waits **300 ms** after the last keystroke.
-- The cleanup cancels the pending update.`;
+- Each keystroke clears the timer of the one before it, so only the last one gets through.
+- Pass \`useDebounced(query)\` to your fetch, never to the \`<input>\`: the field must stay instant.`;
+
+const report = `### What slowed the page down
+
+The home page went from **1.2 s** to **3.8 s** on Tuesday, for two reasons:
+
+1. The hero image is served at 4,200 px wide, uncompressed.
+2. \`/api/recommendations\` is awaited before the first byte:
+   - 900 ms at the median
+   - 2.4 s for one visitor in twenty
+
+> Both landed with release 418. The image alone accounts for 60% of the difference.
+
+| Fix | Gain | Effort |
+| --- | ---: | --- |
+| Serve the hero as AVIF, 1,600 px | 1.6 s | 1 hour |
+| Stream the recommendations | 0.9 s | half a day |
+
+I would ship the image today and plan the second one.`;
 
 export default function MessageDemo() {
   return (
@@ -54,6 +72,13 @@ export default function MessageDemo() {
 }
 
 export const variants = {
+  "A long answer": () => (
+    <Message from="assistant" className="max-w-2xl">
+      <MessageContent>
+        <MessageResponse>{report}</MessageResponse>
+      </MessageContent>
+    </Message>
+  ),
   Branches: () => (
     <Message from="assistant" className="max-w-xl">
       <MessageBranch>

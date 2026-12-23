@@ -40,7 +40,7 @@ function elapsedPercent(start: Date, end: Date, now: Date = new Date()): number 
 }
 
 /**
- * Judges `percent` (of the target) against `elapsed` (of the period). Past 100 %
+ * Judges `percent` (of the target) against `elapsed` (of the period). Past 100%
  * is `over` whatever the date. The tolerance band keeps the verdict from
  * flickering: progress arrives in lumps.
  */
@@ -60,13 +60,13 @@ const TEXT: Record<PaceKind, Record<PaceVerdict, string>> = {
   limit: {
     ahead: "text-success",
     "on-track": "text-muted-foreground",
-    behind: "text-warning-ink dark:text-warning",
+    behind: "text-warning",
     over: "text-destructive",
   },
   goal: {
     ahead: "text-success",
     "on-track": "text-muted-foreground",
-    behind: "text-warning-ink dark:text-warning",
+    behind: "text-warning",
     over: "text-success",
   },
 };
@@ -76,11 +76,13 @@ const DEFAULT_LABELS = {
     limit: { ahead: "Under pace", "on-track": "On track", behind: "Faster than pace", over: "Over the limit" },
     goal: { ahead: "Ahead of pace", "on-track": "On track", behind: "Behind pace", over: "Target reached" },
   } satisfies Record<PaceKind, Record<PaceVerdict, string>>,
-  used: (percent: number, kind: PaceKind) => `${percent} % ${kind === "limit" ? "used" : "done"}`,
-  elapsed: (percent: number) => `${percent} % of the period`,
+  used: (percent: number, kind: PaceKind) => `${percent}% ${kind === "limit" ? "used" : "done"}`,
+  elapsed: (percent: number) => `${percent}% of the period`,
   remaining: (amount: string) => `${amount} left`,
   exceeded: (amount: string) => `${amount} over`,
   today: "Today",
+  /** The bar's name for screen readers, when `label` is not given. */
+  bar: "Pace",
 };
 export type PaceBarLabels = typeof DEFAULT_LABELS;
 
@@ -95,6 +97,8 @@ export interface PaceBarProps extends React.ComponentProps<"div"> {
   tolerance?: number;
   size?: "default" | "sm";
   format?(value: number): string;
+  /** What is measured ("Groceries"): the bar's accessible name. */
+  label?: string;
   labels?: Partial<PaceBarLabels>;
   /** Material surface effect modifier. */
   effect?: EffectProp;
@@ -108,7 +112,7 @@ interface PaceBarContextValue {
   elapsed: number;
   verdict: PaceVerdict;
   size: "default" | "sm";
-  effect?: EffectProp;
+  label?: string;
   format(value: number): string;
   labels: PaceBarLabels;
 }
@@ -134,6 +138,7 @@ function PaceBar({
   tolerance = 10,
   size = "default",
   format = defaultFormat,
+  label,
   labels: labelsProp,
   effect,
   className,
@@ -145,7 +150,7 @@ function PaceBar({
   const verdict = paceVerdict(percent, elapsed, kind, tolerance);
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   return (
-    <PaceBarContext.Provider value={{ value, target, kind, percent, elapsed, verdict, size, effect, format, labels }}>
+    <PaceBarContext.Provider value={{ value, target, kind, percent, elapsed, verdict, size, label, format, labels }}>
       <div
         data-slot="pace-bar"
         data-verdict={verdict}
@@ -178,9 +183,11 @@ function PaceBarHeader({ className, children, ...props }: React.ComponentProps<"
     >
       {children ?? (
         <>
-          <p className="text-lg font-semibold tracking-tight tabular-nums">
+          <p className="type-display text-xl leading-tight tabular-nums">
             {format(value)}
-            <span className="ml-1 text-sm font-normal text-muted-foreground">/ {format(target)}</span>
+            <span className="ml-1 font-sans text-sm font-normal tracking-normal text-muted-foreground">
+              / {format(target)}
+            </span>
           </p>
           <p className={cn("text-xs font-medium tabular-nums", TEXT[kind][verdict])}>
             {left < 0 ? labels.exceeded(format(-left)) : labels.remaining(format(left))}
@@ -193,44 +200,27 @@ function PaceBarHeader({ className, children, ...props }: React.ComponentProps<"
 
 /** The fill (the library's `progress`, coloured by the verdict) and the notch where "today" is. */
 function PaceBarTrack({ className, ...props }: React.ComponentProps<"div">) {
-  const { percent, elapsed, kind, verdict, size, labels } = usePaceBar();
+  const { percent, elapsed, kind, verdict, size, label, labels } = usePaceBar();
   const verdictLabel = labels.verdicts[kind][verdict];
   const clamped = Math.min(100, Math.max(0, percent));
-  const pulse = verdict === "over" || verdict === "ahead";
-  const trackRing =
-    verdict === "over" && kind === "limit"
-      ? "ring-1 ring-destructive/30"
-      : pulse
-        ? "ring-1 ring-success/30"
-        : undefined;
+  const trackRing = verdict === "over" && kind === "limit" && "ring-1 ring-destructive/30";
 
   return (
     <div data-slot="pace-bar-track" className={cn("relative", className)} {...props}>
       <Progress
         value={clamped}
+        aria-label={label ?? labels.bar}
         getValueLabel={() => `${labels.used(Math.round(percent), kind)}, ${verdictLabel}`}
-        className={cn("bg-muted", size === "sm" ? "h-1.5" : "h-2.5", trackRing)}
-        indicatorClassName={cn(
-          "transition-[width,transform,background-color] duration-slow ease-enter motion-reduced:transition-none",
-          FILL[kind][verdict],
-        )}
+        size={size === "sm" ? "md" : "lg"}
+        className={cn("bg-foreground/10", trackRing)}
+        indicatorClassName={cn(FILL[kind][verdict])}
       />
-      {pulse && clamped > 0 ? (
-        <span
-          aria-hidden
-          data-slot="pace-bar-pulse"
-          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-full transition-[width] duration-slow ease-enter motion-reduced:transition-none"
-          style={{ width: `${clamped}%` }}
-        >
-          <span className="block size-full animate-pulse bg-background/20 motion-reduced:animate-none" />
-        </span>
-      ) : null}
       {elapsed > 0 && elapsed < 100 ? (
         <span
           data-slot="pace-bar-notch"
           title={labels.today}
           aria-hidden
-          className="absolute -inset-y-0.5 w-0.5 rounded-full bg-foreground ring-2 ring-background transition-[left] duration-slow ease-enter motion-reduced:transition-none"
+          className="absolute -inset-y-1 w-0.5 rounded-full bg-foreground ring-2 ring-background in-data-[slot=card]:ring-card"
           style={{ left: `calc(${elapsed}% - 1px)` }}
         />
       ) : null}
@@ -248,7 +238,7 @@ function PaceBarVerdict({ className, children, ...props }: React.ComponentProps<
   );
 }
 
-/** "62 % used · 40 % of the period · Faster than pace". */
+/** "62% used · 40% of the period · Faster than pace". */
 function PaceBarCaption({ className, children, ...props }: React.ComponentProps<"p">) {
   const { percent, elapsed, kind, labels } = usePaceBar();
   return (

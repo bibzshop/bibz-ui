@@ -1,29 +1,23 @@
 import { Input } from "@/registry/base/ui/input";
-import { Blank, INLINE_EDITOR } from "./shared";
+import { Blank, editorProps } from "./shared";
 
 interface TextTypeProps {
   value: string | number | null | undefined;
+  /** The column's name: what the field is called. */
+  label: string;
   isEditing: boolean;
   onChange: (val: string) => void;
   onSave: () => void;
   onCancel: () => void;
 }
 
-export function TextType({ value, isEditing, onChange, onSave, onCancel }: TextTypeProps) {
+export function TextType({ value, label, isEditing, onChange, onSave, onCancel }: TextTypeProps) {
   if (isEditing) {
     return (
       <Input
-        autoFocus
-        onFocus={(e) => e.target.select()}
+        {...editorProps(label, onSave, onCancel)}
         value={value == null ? "" : String(value)}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onSave}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onSave();
-          if (e.key === "Escape") onCancel();
-        }}
-        onClick={(e) => e.stopPropagation()}
-        className={INLINE_EDITOR}
       />
     );
   }

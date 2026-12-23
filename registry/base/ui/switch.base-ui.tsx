@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Switch — an on/off toggle with elastic spring thumb motion and optional material effects.
+ * Switch — an on/off setting that applies at once; the thumb stretches under the press, then slides.
  * Props: `checked`, `defaultChecked`, `onCheckedChange`, `effect`, `disabled`.
  *
  * Base UI twin of `switch.tsx` (docs/primitives.md): same props, parts and classes, with Radix's
@@ -10,6 +10,7 @@
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type * as React from "react";
 
+import { switchPress, switchThumb, switchTrack } from "@/registry/base/lib/control-styles";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -48,19 +49,13 @@ function Switch({ className, effect, onCheckedChange, ...props }: SwitchProps) {
       render={renderPart("button", {}, checkedState)}
       onCheckedChange={(checked) => onCheckedChange?.(checked)}
       {...effectProps(effect)}
-      className={cn(
-        "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent px-px shadow-(--field-shadow) transition-[background-color,border-color,box-shadow] duration-base ease-standard outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
-        "[&:active:not(:disabled)_[data-slot=switch-thumb]]:w-5 [&:active:not(:disabled)_[data-slot=switch-thumb][data-state=checked]]:translate-x-3 motion-reduced:[&:active:not(:disabled)_[data-slot=switch-thumb]]:w-4 motion-reduced:[&:active:not(:disabled)_[data-slot=switch-thumb][data-state=checked]]:translate-x-4",
-        effect && SWITCH_EFFECT_POLISH[effect],
-        effectClass(effect),
-        className,
-      )}
+      className={cn(switchTrack, switchPress, effect && SWITCH_EFFECT_POLISH[effect], effectClass(effect), className)}
       {...(props as SwitchPrimitive.Root.Props)}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         render={renderPart("span", {}, checkedState)}
-        className="pointer-events-none block size-4 rounded-full bg-background shadow-control ring-0 transition-[transform,width] duration-base ease-spring motion-reduced:transition-none data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"
+        className={switchThumb}
       />
     </SwitchPrimitive.Root>
   );

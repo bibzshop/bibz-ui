@@ -36,6 +36,7 @@ import {
 } from "react";
 import { Slot, Slottable } from "@/registry/core/lib/slot";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import type { FillMode } from "@/registry/data/lib/effect-fill";
 import { type GanttI18nConfig, type GanttI18nOverrides, mergeGanttI18n } from "@/registry/gantt/ui/gantt/gantt-i18n";
 import {
   buildEventIndex,
@@ -141,6 +142,7 @@ interface GanttCallbacks<TData = unknown> {
    * reject; apply the move by adopting proposal.resources into your
    * `resources` state (controlled - the calendar never self-mutates).
    */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing accepts the move
   onResourceReorder?: (proposal: GanttResourceReorder) => void | false;
   /** Live validity predicate while a resource row is being dragged. */
   canReorderResource?: (proposal: GanttResourceReorder) => boolean;
@@ -464,7 +466,7 @@ function createGanttStore<TData>(initial: UseGanttStateOptions<TData>): GanttSto
       invalidate();
     }
     if (!controlled) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: the key picks the value's type
       (internal as any)[key] = value;
       invalidate();
     }
@@ -825,7 +827,7 @@ function useGanttState<TData = unknown>(options: UseGanttStateOptions<TData> = {
 }
 
 const GanttContext =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: a context cannot be generic; its hook gives the type back
   createContext<GanttInstance<any> | null>(null);
 
 /** The stable calendar instance; throws outside <Gantt>. */
@@ -1318,11 +1320,11 @@ interface GanttViewConfig<TData = unknown> {
    */
   barLabel: "inside" | "outside" | "auto";
   /**
-   * Bar fill treatment, like `ChartContainer`'s: "default" (tint), "dot"
-   * (dot matrix) or "dither" (ordered screen). Unset follows the theme's
-   * live effect (`useActiveEffect()`).
+   * What the done part of a bar is drawn with, like `ChartContainer`'s:
+   * "default" (tint) or one of the page's renders ("dot", "dither",
+   * "halftone", "lines"…). Unset follows the live effect, then the page's render.
    */
-  mode?: "default" | "dot" | "dither";
+  mode?: FillMode;
   /** Material effect modifier (also propagates to bar fills when `mode` is unset). Default `"inherit"`. */
   effect?: EffectProp;
   /** Edge chips that scroll to bars outside the visible timeline. Default true. */
@@ -1487,7 +1489,7 @@ const DEFAULT_VIEW_CONFIG: GanttViewConfig = {
 
 const GanttViewConfigContext =
   createContext<
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: a context cannot be generic; its hook gives the type back
     GanttViewConfig<any>
   >(DEFAULT_VIEW_CONFIG);
 
@@ -1701,7 +1703,7 @@ function Gantt<TData = unknown>({
           // --gantt-surface paints the sticky header, rails and controls: the
           // card the gantt sits on, overridable when it sits on another plane
           className={cn(
-            "text-foreground @container/gantt flex min-h-0 min-w-0 flex-col text-xs [--gantt-surface:var(--color-surface-raised)]",
+            "text-foreground @container/gantt flex min-h-0 min-w-0 flex-col text-xs [--gantt-bar-radius:min(var(--chart-bar-radius),0.5rem)] [--gantt-surface:var(--color-surface-raised)]",
             effectClass(resolvedEffect),
             className,
           )}

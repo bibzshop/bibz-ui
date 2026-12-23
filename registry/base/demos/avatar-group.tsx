@@ -1,25 +1,21 @@
+import { PEOPLE } from "@/registry/base/demos/shared/photos";
 import { AvatarGroup } from "@/registry/base/ui/avatar";
 import { AvatarGroupItem, AvatarGroupOverflow, AvatarStack } from "@/registry/base/ui/avatar-group";
 import { TooltipProvider } from "@/registry/base/ui/tooltip";
 
-const portrait = (from: string, to: string) =>
-  `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><circle cx="32" cy="26" r="11" fill="rgba(255,255,255,.85)"/><path d="M10 64c2-14 12-21 22-21s20 7 22 21z" fill="rgba(255,255,255,.85)"/></svg>`,
-  )}`;
-
 const TEAM = [
-  { name: "Ada Lovelace", src: portrait("#6366f1", "#ec4899") },
-  { name: "Grace Hopper", src: portrait("#0ea5e9", "#22c55e") },
-  { name: "Alan Turing" },
-  { name: "Katherine Johnson" },
-  { name: "Linus Torvalds" },
-  { name: "Margaret Hamilton" },
-  { name: "Dennis Ritchie" },
-  { name: "Barbara Liskov" },
+  { name: "Camille Durand", src: PEOPLE.camille },
+  { name: "Idris Bah", src: PEOPLE.idris },
+  { name: "Yuna Park", src: PEOPLE.yuna },
+  { name: "Marcus Holt", src: PEOPLE.marcus },
+  { name: "Inès Moreau", src: PEOPLE.ines },
+  { name: "Lena Fischer" },
+  { name: "Sam Okafor" },
+  { name: "Hugo Bernard" },
 ];
 
 export default function AvatarGroupDemo() {
-  return <AvatarStack people={TEAM} max={4} />;
+  return <AvatarStack people={TEAM} size="lg" max={4} />;
 }
 
 export const variants = {
@@ -34,9 +30,9 @@ export const variants = {
   Composed: () => (
     <TooltipProvider>
       <AvatarGroup size="lg">
-        <AvatarGroupItem name="Ada Lovelace" src={portrait("#6366f1", "#ec4899")} />
-        <AvatarGroupItem name="Grace Hopper" fallback="GH" />
-        <AvatarGroupOverflow count={12} names={["Alan Turing", "and 11 others"]} />
+        <AvatarGroupItem name="Yuna Park" src={PEOPLE.yuna} />
+        <AvatarGroupItem name="Lena Fischer" fallback="LF" />
+        <AvatarGroupOverflow count={12} names={["Sam Okafor", "and 11 others"]} />
       </AvatarGroup>
     </TooltipProvider>
   ),

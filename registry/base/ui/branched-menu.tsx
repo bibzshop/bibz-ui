@@ -16,6 +16,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { Slot } from "@/registry/core/lib/slot";
@@ -196,7 +197,7 @@ function BranchedMenuTrigger({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group/trigger flex w-full items-center gap-2 rounded-(--button-radius) px-2 py-1.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-fast ease-standard",
+        "group/trigger flex w-full items-center gap-2 rounded-(--nav-radius) px-2 py-1.5 text-left text-sm font-medium text-foreground outline-none transition-colors duration-fast ease-standard",
         "hover:bg-accent/60 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
@@ -224,7 +225,7 @@ function BranchedMenuTrigger({
           ) : null}
           <span className="min-w-0 flex-1 truncate">{children}</span>
           {badge !== undefined ? (
-            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-[11px] leading-none font-medium text-muted-foreground tabular-nums">
+            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums">
               {badge}
             </span>
           ) : null}
@@ -234,11 +235,10 @@ function BranchedMenuTrigger({
   );
 }
 
-function buildElbowPath(y: number, fromTop: boolean): string {
+/** The bend that leaves the trunk at height `y` for a row. */
+function buildElbowPath(y: number): string {
   const r = Math.min(ELBOW_RADIUS, Math.max(0, y));
-  const cornerY = Math.max(0, y - r);
-  const startY = fromTop ? 0 : cornerY;
-  return `M ${TRUNK_X} ${startY} L ${TRUNK_X} ${cornerY} Q ${TRUNK_X} ${y} ${TRUNK_X + r} ${y} L ${BRANCH_END_X} ${y}`;
+  return `M ${TRUNK_X} ${y - r} Q ${TRUNK_X} ${y} ${TRUNK_X + r} ${y} L ${BRANCH_END_X} ${y}`;
 }
 
 export interface BranchedMenuBranchProps extends React.ComponentProps<"div"> {}
@@ -306,7 +306,7 @@ function BranchedMenuBranch({ className, children, ...props }: BranchedMenuBranc
   const focusY = geometry.highlightedY ?? geometry.activeY;
   const lastY = geometry.ys.at(-1) ?? 0;
   const trunkEndY = Math.max(0, lastY - ELBOW_RADIUS);
-  const elbowTransition = m.reduced ? { duration: 0 } : m.spring.snappy;
+  const glide = "transition-transform duration-(--nerve-lead) ease-(--nerve-ease-lead) motion-reduced:transition-none";
 
   return (
     <AnimatePresence initial={false}>
@@ -324,8 +324,9 @@ function BranchedMenuBranch({ className, children, ...props }: BranchedMenuBranc
           <BranchedMenuBranchContext.Provider value={ctx}>
             <div
               ref={listRef}
+              data-slot="branched-menu-list"
               onMouseLeave={() => setHighlightedId(null)}
-              className={cn("relative flex flex-col gap-0.5 py-0.5 pl-6", className)}
+              className={cn("relative flex flex-col gap-0.5 pt-0.5 pr-1 pb-1 pl-6", className)}
               {...props}
             >
               {geometry.height > 0 && geometry.ys.length > 0 ? (
@@ -352,7 +353,7 @@ function BranchedMenuBranch({ className, children, ...props }: BranchedMenuBranc
                   {geometry.ys.map((y, index) => (
                     <path
                       key={index}
-                      d={buildElbowPath(y, false)}
+                      d={buildElbowPath(y)}
                       stroke="currentColor"
                       strokeWidth={1.25}
                       strokeLinecap="round"
@@ -363,32 +364,37 @@ function BranchedMenuBranch({ className, children, ...props }: BranchedMenuBranc
                   {/* Active / hovered animated elbow */}
                   {focusY !== null ? (
                     <>
-                      <motion.path
-                        d={buildElbowPath(focusY, true)}
-                        initial={false}
-                        animate={{ d: buildElbowPath(focusY, true), opacity: 1 }}
-                        transition={elbowTransition}
-                        stroke="currentColor"
-                        strokeWidth={1.75}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-primary"
+                      {/* Two pieces moved by transforms alone: a line that stretches down the trunk, and
+                          a bend that slides with the row. */}
+                      <rect
+                        x={TRUNK_X - 0.875}
+                        y={0}
+                        width={1.75}
+                        height={1}
+                        style={{ transform: `scaleY(${Math.max(0, focusY - ELBOW_RADIUS)})` }}
+                        className={cn("fill-primary", glide)}
                       />
-                      <motion.circle
-                        cx={BRANCH_END_X}
-                        initial={false}
-                        animate={{ cy: focusY }}
-                        transition={elbowTransition}
-                        r={2.25}
-                        fill="currentColor"
-                        className="text-primary"
-                      />
+                      <g style={{ transform: `translateY(${focusY}px)` }} className={cn("text-primary", glide)}>
+                        <path
+                          d={`M ${TRUNK_X} ${-ELBOW_RADIUS} Q ${TRUNK_X} 0 ${TRUNK_X + ELBOW_RADIUS} 0 L ${BRANCH_END_X} 0`}
+                          stroke="currentColor"
+                          strokeWidth={1.75}
+                          strokeLinecap="round"
+                        />
+                        <circle cx={BRANCH_END_X} cy={0} r={2.25} className="fill-primary" />
+                      </g>
                     </>
                   ) : null}
                 </svg>
               ) : (
                 <span aria-hidden className="pointer-events-none absolute top-0 bottom-3 left-2.5 w-px bg-line" />
               )}
+              <SelectionMark
+                data-slot="branched-menu-indicator"
+                active='[data-slot="branched-menu-item"][data-active]'
+                follow={false}
+                className="rounded-(--nav-radius) bg-selected shadow-(--nav-shadow-active)"
+              />
               {children}
             </div>
           </BranchedMenuBranchContext.Provider>
@@ -465,9 +471,10 @@ function BranchedMenuItem({
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative flex w-full items-center gap-2 rounded-(--button-radius) px-2.5 py-1.5 text-left text-sm text-muted-foreground outline-none transition-colors duration-fast ease-standard",
+        "relative flex w-full items-center gap-2 rounded-(--nav-radius) px-2.5 py-1.5 text-left text-sm text-muted-foreground outline-none transition-colors duration-fast ease-standard",
         "hover:bg-accent/60 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "data-[active]:bg-selected data-[active]:font-medium data-[active]:text-selected-foreground",
+        "in-[[data-slot=branched-menu-list][data-indicator]]:data-active:bg-transparent!",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
@@ -482,7 +489,7 @@ function BranchedMenuItem({
               aria-hidden
               className={cn(
                 "flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-3.5",
-                active ? "text-primary" : "text-muted-foreground",
+                active ? "text-current" : "text-muted-foreground",
               )}
             >
               {icon}
@@ -490,7 +497,7 @@ function BranchedMenuItem({
           ) : null}
           <span className="min-w-0 flex-1 truncate">{children}</span>
           {badge !== undefined ? (
-            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-[11px] leading-none font-medium text-muted-foreground tabular-nums">
+            <span className="ml-auto shrink-0 rounded-(--badge-radius) bg-muted px-1.5 py-0.5 text-2xs leading-none font-medium text-muted-foreground tabular-nums">
               {badge}
             </span>
           ) : null}

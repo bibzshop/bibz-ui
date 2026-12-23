@@ -89,29 +89,29 @@ const GALLERY_ITEMS: ImageViewerItem[] = [
   {
     src: OBSERVATORY_ART,
     alt: "High-altitude observatory dome beneath a warm moonlit horizon",
-    title: "Plate 01 · Summit Observatory",
-    caption: "Altitude 2,840m — Dusk calibration exposure",
-    metadata: { Lens: "50mm f/1.4", Format: "RAW 16-bit", Ratio: "16:10" },
+    title: "Summit observatory",
+    caption: "First exposure at dusk, 2,840 m",
+    metadata: { Lens: "50 mm", Aperture: "f/1.4", ISO: "800" },
   },
   {
     src: ATRIUM_ART,
     alt: "Sunlit brutalist stone atrium with arched colonnade shadows",
-    title: "Plate 02 · Solar Atrium",
-    caption: "Midday zenith shaft across cast concrete arches",
-    metadata: { Lens: "35mm f/2.0", ISO: "100", Ratio: "16:10" },
+    title: "Solar atrium",
+    caption: "Midday light across the arches",
+    metadata: { Lens: "35 mm", Aperture: "f/2", ISO: "100" },
   },
   {
     src: TOPOGRAPHY_ART,
     alt: "Concentric bathymetric elevation rings plotted on a dark maritime grid",
-    title: "Plate 03 · Contour Grid",
-    caption: "Elevation survey vector plate with 20m contour intervals",
-    metadata: { Scale: "1:25,000", Datum: "WGS84", Grid: "UTM" },
+    title: "Contour map",
+    caption: "Sea floor survey, one line every 20 m",
+    metadata: { Scale: "1:25,000", Datum: "WGS84" },
   },
 ];
 
 export default function ImageViewerDemo() {
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-xl">
       <ImageViewer images={GALLERY_ITEMS} aspectRatio="16 / 10" />
     </div>
   );
@@ -120,38 +120,39 @@ export default function ImageViewerDemo() {
 export const layout = "center";
 
 export const variants = {
-  SinglePlate: () => (
+  "Single image": () => (
     <div className="w-full max-w-xl">
       <ImageViewer
         src={ATRIUM_ART}
         alt="Sunlit brutalist stone atrium with arched colonnade shadows"
         title="Solar Atrium"
-        caption="Double-click to zoom or enable the Loupe to inspect fine edges"
-        metadata={["35mm", "f/2.0", "ISO 100"]}
+        caption="Double-click to zoom, or turn the loupe on"
+        metadata={["35 mm", "f/2", "ISO 100"]}
         aspectRatio="16 / 10"
       />
     </div>
   ),
-  DitherInspector: () => (
+  "Rendering modes": () => (
     <div className="w-full max-w-xl">
       <ImageViewer
         src={OBSERVATORY_ART}
         alt="Observatory dome inspected in live Bayer dither mode"
-        title="Bayer Halftone Inspector"
-        caption="Live 8×8 Bayer dither mode with magnifying loupe"
+        title="Summit observatory"
+        caption="The same photo, drawn with dots"
         defaultMediaMode="dither"
+        showMediaModes
         effect="dither"
         aspectRatio="16 / 10"
       />
     </div>
   ),
-  GlassFrame: () => (
+  "Glass frame": () => (
     <div className="w-full max-w-xl">
       <ImageViewer
         src={TOPOGRAPHY_ART}
         alt="Bathymetric contour rings framed in frosted specular glass"
-        title="Specular Glass Frame"
-        caption="Frosted rim framing with floating glass HUD controls"
+        title="Contour map"
+        caption="A frosted frame around the picture"
         defaultMediaMode="glass"
         effect="glass"
         aspectRatio="16 / 10"
@@ -188,7 +189,13 @@ export const props = [
     name: "defaultMediaMode",
     type: '"auto" | "original" | "dither" | "glass"',
     default: '"auto"',
-    description: "Initial HUD media mode selection.",
+    description: "How the image is drawn at first.",
+  },
+  {
+    name: "showMediaModes",
+    type: "boolean",
+    default: "false",
+    description: "Shows a switch between the drawing modes on the image.",
   },
   {
     name: "allowFullscreen",

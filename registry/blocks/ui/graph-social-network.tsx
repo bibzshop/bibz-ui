@@ -12,7 +12,7 @@
 "use client";
 
 import * as React from "react";
-
+import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { cn } from "@/registry/core/lib/utils";
 import {
   Graph,
@@ -146,13 +146,26 @@ export function GraphSocialNetwork({
     applyLayout(g, "force", { iterations: 120 });
     return g;
   }, [nodes, edges]);
+  const phone = useIsMobile();
   const [found, setFound] = React.useState<{ count: number; modularity: number } | null>(null);
+  // Louvain only numbers its groups: each one goes by the person everyone in it knows.
+  const [leaders, setLeaders] = React.useState<Record<string, string>>({});
+  const onDetect = (result: { count: number; modularity: number }) => {
+    const best = new Map<string, { degree: number; label: string }>();
+    graph.forEachNode((id, a) => {
+      const group = String(a.community);
+      const degree = graph.degree(id);
+      if (degree > (best.get(group)?.degree ?? -1)) best.set(group, { degree, label: String(a.label ?? id) });
+    });
+    setLeaders(Object.fromEntries([...best].map(([group, b]) => [group, b.label])));
+    setFound(result);
+  };
 
   return (
     <section data-slot="graph-social-network" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
-        <p className="text-muted-foreground text-sm tabular-nums">
+        <h2 className="type-display text-lg">{title}</h2>
+        <p className="text-balance text-muted-foreground text-sm tabular-nums">
           {graph.order} people · {graph.size} ties
           {found ? ` · ${found.count} communities · modularity ${found.modularity.toFixed(2)}` : ""}
         </p>
@@ -160,16 +173,18 @@ export function GraphSocialNetwork({
       <Graph
         graph={graph}
         colorBy="community"
+        // Only the best connected grow past the size that earns a label.
+        nodeSize={{ by: "degree", range: phone ? [1.5, 7] : [2.5, 8] }}
         edgeSize={{ by: "weight", range: [0.4, 2] }}
-        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)]"
+        className="h-[clamp(28rem,calc(100dvh-9rem),52rem)] max-sm:h-[30rem]"
       >
-        <GraphCommunities resolution={resolution} onDetect={setFound} />
+        <GraphCommunities resolution={resolution} onDetect={onDetect} />
         <GraphLayout defaultType="circlepack" types={["circlepack", "force", "circular"]} duration={6000} />
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Find someone…" />
         </GraphPanel>
         <GraphPanel position="top-right" className="max-h-[50%] overflow-auto max-sm:hidden">
-          <GraphLegend title="Communities" />
+          <GraphLegend title="Communities around" labels={leaders} />
         </GraphPanel>
         <GraphControls />
         <GraphMinimap className="max-sm:hidden" />

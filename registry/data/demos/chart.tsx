@@ -5,7 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ComposedChart,
   Line,
   LineChart,
@@ -22,7 +21,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { RENDERS } from "@/registry/core/lib/engine/render";
 import {
+  ChartArea,
+  ChartBar,
   type ChartConfig,
   ChartContainer,
   ChartLegend,
@@ -34,14 +36,16 @@ import {
   chartActiveDot,
   chartFill,
   chartWash,
-  DotBarShape,
+  useChartCurve,
   useChartMode,
   useChartMotion,
 } from "@/registry/data/ui/chart";
 import {
+  ChartAt,
   ChartCard,
   ChartCardHeader,
   ChartDelta,
+  ChartEmpty,
   ChartKey,
   ChartKeyItem,
   ChartReadout,
@@ -51,6 +55,7 @@ import {
   ChartReadoutValue,
   ChartScrub,
   ChartSwitch,
+  useChartIndex,
 } from "@/registry/data/ui/chart-parts";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
@@ -84,11 +89,7 @@ const compact = (style: "currency" | "decimal" = "decimal") =>
 const pct = (a: number, b: number) => (b === 0 ? 0 : ((a - b) / b) * 100);
 const sum = (xs: readonly number[]) => xs.reduce((s, x) => s + x, 0);
 
-const MODES: readonly { value: ChartMode; label: string }[] = [
-  { value: "default", label: "Default" },
-  { value: "dot", label: "Dot" },
-  { value: "dither", label: "Dither" },
-];
+const MODES = RENDERS.map((r) => ({ value: r.id as ChartMode, label: r.name }));
 
 const axisX = { tickLine: false, axisLine: false, tickMargin: 8, minTickGap: 14 } as const;
 const axisY = { tickLine: false, axisLine: false, width: 40, tickCount: 4 } as const;
@@ -132,39 +133,44 @@ const yoyConfig = {
 function YearOverYearChart({ mode: modeProp, compactCard = false }: { mode?: ChartMode; compactCard?: boolean }) {
   const mode = useChartMode(modeProp);
   const [metricId, setMetricId] = React.useState<MetricId>("revenue");
-  const [index, setIndex] = React.useState<number | null>(null);
+  const at = useChartIndex();
+  const curve = useChartCurve();
   const motion = useChartMotion();
   const metric = METRICS[metricId];
   const n = metric.current.length;
   const rows = MONTHS.map((month, i) => ({ month, current: metric.current[i], previous: metric.previous[i] }));
   const fold = (xs: number[]) => (metric.total === "sum" ? sum(xs) : sum(xs) / xs.length);
-
-  const now = index != null && index < n ? index : null;
-  const value = now != null ? metric.current[now]! : index != null ? metric.previous[index]! : fold(metric.current);
-  const before = now != null ? metric.previous[now]! : fold(metric.previous.slice(0, n));
-  const label =
-    index == null
-      ? `${metric.label}, year to date`
-      : now == null
-        ? `${metric.label} in ${MONTH_NAMES[index]}, last year`
-        : `${metric.label} in ${MONTH_NAMES[index]}`;
   const tick = compact(metric.format.style === "currency" ? "currency" : "decimal");
 
   return (
     <ChartCard>
       <ChartCardHeader>
-        <ChartReadout>
-          <ChartReadoutLabel>{label}</ChartReadoutLabel>
-          <ChartReadoutFigure>
-            <ChartReadoutValue value={value} format={metric.format} locale="en" from={0} />
-            {index == null || now != null ? <ChartDelta value={pct(value, before)} /> : null}
-          </ChartReadoutFigure>
-          <ChartReadoutCompare>
-            {index != null && now == null
-              ? "No data yet this year"
-              : `${new Intl.NumberFormat("en", metric.format).format(before)} ${now != null ? `in ${MONTH_NAMES[now]} last year` : "same period last year"}`}
-          </ChartReadoutCompare>
-        </ChartReadout>
+        <ChartAt index={at}>
+          {(index) => {
+            const now = index != null && index < n ? index : null;
+            const value =
+              now != null ? metric.current[now]! : index != null ? metric.previous[index]! : fold(metric.current);
+            const before = now != null ? metric.previous[now]! : fold(metric.previous.slice(0, n));
+            return (
+              <ChartReadout>
+                <ChartReadoutLabel>
+                  {index == null
+                    ? `${metric.label}, year to date`
+                    : `${metric.label} in ${MONTH_NAMES[index]}${now == null ? ", last year" : ""}`}
+                </ChartReadoutLabel>
+                <ChartReadoutFigure>
+                  <ChartReadoutValue value={value} format={metric.format} locale="en" from={0} />
+                  {index == null || now != null ? <ChartDelta locale="en" value={pct(value, before)} /> : null}
+                </ChartReadoutFigure>
+                <ChartReadoutCompare>
+                  {index != null && now == null
+                    ? "No data yet this year"
+                    : `${new Intl.NumberFormat("en", metric.format).format(before)} ${now != null ? `in ${MONTH_NAMES[now]} last year` : "same period last year"}`}
+                </ChartReadoutCompare>
+              </ChartReadout>
+            );
+          }}
+        </ChartAt>
         {!compactCard && (
           <ChartSwitch
             aria-label="Measure"
@@ -195,27 +201,24 @@ function YearOverYearChart({ mode: modeProp, compactCard = false }: { mode?: Cha
           <CartesianGrid vertical={false} />
           <XAxis dataKey="month" {...axisX} />
           <YAxis {...axisY} hide={compactCard} tickFormatter={(v: number) => tick.format(v)} />
-          <ChartScrub onIndexChange={setIndex} />
+          <ChartScrub onIndexChange={at.set} />
           <Line
             dataKey="previous"
-            type="monotone"
+            type={curve}
             stroke="var(--color-previous)"
-            strokeOpacity={0.3}
-            strokeWidth={2}
+            strokeOpacity={0.35}
+            strokeWidth={1.5}
             strokeDasharray="4 5"
-            strokeLinecap="round"
             dot={false}
             activeDot={{ ...chartActiveDot, fill: "var(--muted-foreground)" }}
             {...motion}
           />
           <Area
             dataKey="current"
-            type="monotone"
+            type={curve}
             stroke="var(--color-current)"
             strokeWidth={2}
-            strokeLinecap="round"
             fill={chartWash("current", mode)}
-            fillOpacity={mode === "default" ? 1 : 0.85}
             dot={(p: { cx?: number; cy?: number; index?: number }) =>
               p.index === n - 1 && p.cx != null && p.cy != null ? (
                 <circle key="last" cx={p.cx} cy={p.cy} r={3.5} fill="var(--color-current)" />
@@ -260,36 +263,39 @@ const PERIODS: Record<Period, { labels: string[]; values: number[]; unit: string
 const earningsConfig = { earnings: { label: "Earnings", color: "var(--chart-2)" } } satisfies ChartConfig;
 
 function EarningsChart({ mode: modeProp, compactCard = false }: { mode?: ChartMode; compactCard?: boolean }) {
-  const mode = useChartMode(modeProp);
   const [period, setPeriod] = React.useState<Period>("day");
-  const [index, setIndex] = React.useState<number | null>(null);
+  const at = useChartIndex();
   const motion = useChartMotion();
   const data = PERIODS[period];
   const rows = data.labels.map((label, i) => ({ label, earnings: data.values[i]! }));
-  const at = index ?? data.values.length - 1;
-  const value = index == null ? sum(data.values) : data.values[at]!;
-  const prev = index == null ? null : data.values[at - 1];
-  const fill = mode === "dither" ? chartFill("earnings", "dither") : "var(--color-earnings)";
 
   return (
     <ChartCard>
       <ChartCardHeader>
-        <ChartReadout>
-          <ChartReadoutLabel>
-            {index == null ? `Earnings, ${data.title}` : `Earnings, ${data.unit} of ${data.labels[at]}`}
-          </ChartReadoutLabel>
-          <ChartReadoutFigure>
-            <ChartReadoutValue value={value} format={EUR} locale="en" from={0} />
-            {prev != null ? <ChartDelta value={pct(value, prev)} /> : <ChartDelta value={14.2} />}
-          </ChartReadoutFigure>
-          <ChartReadoutCompare>
-            {index == null
-              ? `${new Intl.NumberFormat("en", EUR).format(sum(data.values) / data.values.length)} per ${data.unit} on average`
-              : prev != null
-                ? `vs ${new Intl.NumberFormat("en", EUR).format(prev)} the ${data.unit} before`
-                : `First ${data.unit} in view`}
-          </ChartReadoutCompare>
-        </ChartReadout>
+        <ChartAt index={at}>
+          {(index) => {
+            const value = index == null ? sum(data.values) : (data.values[index] ?? 0);
+            const prev = index == null ? null : data.values[index - 1];
+            return (
+              <ChartReadout>
+                <ChartReadoutLabel>
+                  {index == null ? `Earnings, ${data.title}` : `Earnings, ${data.unit} of ${data.labels[index]}`}
+                </ChartReadoutLabel>
+                <ChartReadoutFigure>
+                  <ChartReadoutValue value={value} format={EUR} locale="en" from={0} />
+                  <ChartDelta locale="en" value={prev != null ? pct(value, prev) : 14.2} />
+                </ChartReadoutFigure>
+                <ChartReadoutCompare>
+                  {index == null
+                    ? `${new Intl.NumberFormat("en", EUR).format(sum(data.values) / data.values.length)} per ${data.unit} on average`
+                    : prev != null
+                      ? `vs ${new Intl.NumberFormat("en", EUR).format(prev)} the ${data.unit} before`
+                      : `First ${data.unit} in view`}
+                </ChartReadoutCompare>
+              </ChartReadout>
+            );
+          }}
+        </ChartAt>
         {!compactCard && (
           <ChartSwitch
             aria-label="Period"
@@ -305,32 +311,21 @@ function EarningsChart({ mode: modeProp, compactCard = false }: { mode?: ChartMo
       </ChartCardHeader>
       <ChartContainer
         config={earningsConfig}
-        mode={mode}
+        mode={modeProp}
         reveal="rise"
         className={compactCard ? "aspect-auto h-40 w-full" : "aspect-auto h-52 w-full @md/chart-card:h-60"}
       >
-        <BarChart data={rows} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="22%">
-          <ChartPatternDefs />
+        <BarChart data={rows} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="24%">
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" {...axisX} />
           <YAxis {...axisY} hide={compactCard} tickFormatter={(v: number) => compact("currency").format(v)} />
-          <ChartScrub onIndexChange={setIndex} />
+          <ChartScrub onIndexChange={at.set} />
           <Bar
             dataKey="earnings"
-            fill={fill}
-            radius={[4, 4, 1, 1]}
-            background={mode === "dot" ? { fill: "transparent" } : undefined}
-            shape={mode === "dot" ? <DotBarShape dotSize={3.5} dotGap={2} ghostOpacity={0.1} /> : undefined}
+            fill="var(--color-earnings)"
+            shape={<ChartBar lead={rows.length - 1} />}
             {...motion}
-          >
-            {rows.map((row, i) => (
-              <Cell
-                key={row.label}
-                fillOpacity={i === at ? 1 : 0.38}
-                className="transition-[fill-opacity] duration-base"
-              />
-            ))}
-          </Bar>
+          />
         </BarChart>
       </ChartContainer>
     </ChartCard>
@@ -355,31 +350,36 @@ const WEEKS = Array.from({ length: 12 }, (_, i) => ({
 }));
 
 function StackedChart({ mode: modeProp }: { mode?: ChartMode }) {
-  const mode = useChartMode(modeProp);
   const [stack, setStack] = React.useState<"absolute" | "expand">("absolute");
   const [shown, setShown] = React.useState<Record<Channel, boolean>>({ organic: true, paid: true, referral: true });
-  const [index, setIndex] = React.useState<number | null>(null);
+  const at = useChartIndex();
   const motion = useChartMotion();
   const visible = CHANNEL_KEYS.filter((k) => shown[k]);
-  const row = WEEKS[index ?? WEEKS.length - 1]!;
-  const total = sum(visible.map((k) => row[k]));
 
   return (
     <ChartCard>
       <ChartCardHeader>
-        <ChartReadout>
-          <ChartReadoutLabel>
-            {index == null ? "Visits, this week" : `Visits, week ${row.week.slice(1)}`}
-          </ChartReadoutLabel>
-          <ChartReadoutFigure>
-            <ChartReadoutValue value={total} locale="en" from={0} />
-          </ChartReadoutFigure>
-          <ChartReadoutCompare>
-            {visible
-              .map((k) => `${channelConfig[k].label} ${Math.round((row[k] / (total || 1)) * 100)}%`)
-              .join(" · ") || "No channel selected"}
-          </ChartReadoutCompare>
-        </ChartReadout>
+        <ChartAt index={at}>
+          {(index) => {
+            const row = WEEKS[index ?? WEEKS.length - 1]!;
+            const total = sum(visible.map((k) => row[k]));
+            return (
+              <ChartReadout>
+                <ChartReadoutLabel>
+                  {index == null ? "Visits, this week" : `Visits, week ${row.week.slice(1)}`}
+                </ChartReadoutLabel>
+                <ChartReadoutFigure>
+                  <ChartReadoutValue value={total} locale="en" from={0} />
+                </ChartReadoutFigure>
+                <ChartReadoutCompare>
+                  {visible
+                    .map((k) => `${channelConfig[k].label} ${Math.round((row[k] / (total || 1)) * 100)}%`)
+                    .join(" · ") || "No channel selected"}
+                </ChartReadoutCompare>
+              </ChartReadout>
+            );
+          }}
+        </ChartAt>
         <ChartSwitch
           aria-label="Stacking"
           value={stack}
@@ -405,33 +405,20 @@ function StackedChart({ mode: modeProp }: { mode?: ChartMode }) {
       </ChartKey>
       <ChartContainer
         config={channelConfig}
-        mode={mode}
+        mode={modeProp}
         reveal="wipe"
         className="aspect-auto h-52 w-full @md/chart-card:h-64"
       >
         <AreaChart data={WEEKS} stackOffset={stack === "expand" ? "expand" : "none"} margin={{ top: 8, right: 8 }}>
-          <ChartPatternDefs />
           <CartesianGrid vertical={false} />
           <XAxis dataKey="week" {...axisX} />
           <YAxis
             {...axisY}
             tickFormatter={(v: number) => (stack === "expand" ? `${Math.round(v * 100)}%` : compact().format(v))}
           />
-          <ChartScrub onIndexChange={setIndex} />
+          <ChartScrub onIndexChange={at.set} />
           {CHANNEL_KEYS.map((k) => (
-            <Area
-              key={k}
-              dataKey={k}
-              type="monotone"
-              stackId="visits"
-              hide={!shown[k]}
-              stroke={`var(--color-${k})`}
-              strokeWidth={1.5}
-              fill={chartFill(k, mode)}
-              fillOpacity={mode === "dot" || mode === "dither" ? 0.9 : 0.22}
-              activeDot={chartActiveDot}
-              {...motion}
-            />
+            <ChartArea key={k} dataKey={k} stackId="visits" hide={!shown[k]} {...motion} />
           ))}
         </AreaChart>
       </ChartContainer>
@@ -473,7 +460,6 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
         <div className="relative aspect-square w-48 shrink-0 @md/chart-card:w-52">
           <ChartContainer config={spendConfig} mode={mode} className="aspect-square size-full">
             <PieChart>
-              <ChartPatternDefs />
               <ChartScrub onIndexChange={setIndex} />
               <Pie
                 data={SPEND}
@@ -494,8 +480,6 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
                       {...props}
                       outerRadius={props.isActive ? Number(props.outerRadius) + 4 : props.outerRadius}
                       fill={chartFill(key, mode)}
-                      stroke={mode === "default" ? "none" : `var(--color-${key})`}
-                      strokeWidth={1}
                       fillOpacity={index == null || props.isActive ? 1 : 0.35}
                       className="transition-[fill-opacity] duration-base"
                     />
@@ -506,7 +490,7 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
             </PieChart>
           </ChartContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center">
-            <span className="text-[11.5px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {focus ? spendConfig[focus.key as SpendKey].label : "Total"}
             </span>
             <NumberRoll
@@ -517,12 +501,12 @@ function DonutChart({ mode: modeProp }: { mode?: ChartMode }) {
               duration={700}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="text-[11px] text-muted-foreground tabular-nums">
+            <span className="text-2xs text-muted-foreground tabular-nums">
               {focus ? `${Math.round((focus.value / total) * 100)}% of spend` : "5 categories"}
             </span>
           </div>
         </div>
-        <ul className="grid w-full min-w-0 flex-1 gap-1 text-[13px]">
+        <ul className="grid w-full max-w-72 min-w-0 flex-1 gap-0.5 text-[13px]">
           {SPEND.map((s, i) => (
             <li
               key={s.key}
@@ -559,7 +543,8 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
   const mode = useChartMode(modeProp);
   const motion = useChartMotion(1100);
   const average = Math.round(sum(GOALS.map((g) => g.value)) / GOALS.length);
-  const rows = GOALS.map((g) => ({ ...g, fill: chartFill(g.key, mode) }));
+  // Recharts draws the first row inside: reversed, the list reads from the outer ring in.
+  const rows = GOALS.map((g) => ({ ...g, fill: chartFill(g.key, mode) })).reverse();
   return (
     <ChartCard>
       <ChartReadout>
@@ -574,9 +559,8 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
-              barSize={12}
+              barSize={14}
             >
-              <ChartPatternDefs />
               <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
               <RadialBar dataKey="value" background cornerRadius={6} {...motion} />
             </RadialBarChart>
@@ -588,7 +572,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
               from={0}
               className="text-[22px] leading-none font-medium tracking-[-0.03em]"
             />
-            <span className="mt-1 text-[11px] text-muted-foreground">on average</span>
+            <span className="mt-1 text-2xs text-muted-foreground">on average</span>
           </div>
         </div>
         <ChartKey className="flex-col items-start gap-2 text-[13px]">
@@ -604,7 +588,7 @@ function RadialChart({ mode: modeProp }: { mode?: ChartMode }) {
   );
 }
 
-/* ── combo ────────────────────────────────────────────────────────────── */
+/* ── two measures: one chart each, on the same months ─────────────────── */
 
 const COMBO = MONTHS.map((month, i) => ({
   month,
@@ -616,23 +600,30 @@ const comboConfig = {
   rate: { label: "Conversion", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
-function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
-  const mode = useChartMode(modeProp);
-  const [index, setIndex] = React.useState<number | null>(null);
+function TwoMeasuresChart({ mode: modeProp }: { mode?: ChartMode }) {
+  const at = useChartIndex();
+  const curve = useChartCurve();
   const motion = useChartMotion();
-  const row = COMBO[index ?? COMBO.length - 1]!;
-  const before = COMBO[(index ?? COMBO.length - 1) - 1];
   return (
     <ChartCard>
       <ChartCardHeader>
-        <ChartReadout>
-          <ChartReadoutLabel>{`Orders in ${MONTH_NAMES[index ?? COMBO.length - 1]}`}</ChartReadoutLabel>
-          <ChartReadoutFigure>
-            <ChartReadoutValue value={row.orders} locale="en" from={0} />
-            {before ? <ChartDelta value={pct(row.orders, before.orders)} /> : null}
-          </ChartReadoutFigure>
-          <ChartReadoutCompare>{`${row.rate.toFixed(2)}% of visits converted`}</ChartReadoutCompare>
-        </ChartReadout>
+        <ChartAt index={at}>
+          {(index) => {
+            const i = index ?? COMBO.length - 1;
+            const row = COMBO[i]!;
+            const before = COMBO[i - 1];
+            return (
+              <ChartReadout>
+                <ChartReadoutLabel>{`Orders in ${MONTH_NAMES[i]}`}</ChartReadoutLabel>
+                <ChartReadoutFigure>
+                  <ChartReadoutValue value={row.orders} locale="en" from={0} />
+                  {before ? <ChartDelta locale="en" value={pct(row.orders, before.orders)} /> : null}
+                </ChartReadoutFigure>
+                <ChartReadoutCompare>{`${row.rate.toFixed(2)}% of visits converted`}</ChartReadoutCompare>
+              </ChartReadout>
+            );
+          }}
+        </ChartAt>
         <ChartKey>
           <ChartKeyItem color="var(--chart-2)" swatch="bar">
             Orders
@@ -642,41 +633,35 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
       </ChartCardHeader>
       <ChartContainer
         config={comboConfig}
-        mode={mode}
+        mode={modeProp}
         reveal="rise"
-        className="aspect-auto h-52 w-full @md/chart-card:h-64"
+        className="aspect-auto h-40 w-full @md/chart-card:h-48"
       >
-        <ComposedChart data={COMBO} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="28%">
-          <ChartPatternDefs />
+        <BarChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" {...axisX} />
-          <YAxis yAxisId="orders" {...axisY} />
-          <YAxis yAxisId="rate" orientation="right" {...axisY} width={36} tickFormatter={(v: number) => `${v}%`} />
-          <ChartScrub onIndexChange={setIndex} />
-          <Bar
-            yAxisId="orders"
-            dataKey="orders"
-            fill={mode === "dither" ? chartFill("orders", "dither") : "var(--color-orders)"}
-            radius={[4, 4, 1, 1]}
-            background={mode === "dot" ? { fill: "transparent" } : undefined}
-            shape={mode === "dot" ? <DotBarShape dotSize={3.5} dotGap={2} ghostOpacity={0.08} /> : undefined}
-            {...motion}
-          >
-            {COMBO.map((r, i) => (
-              <Cell key={r.month} fillOpacity={index == null || index === i ? 0.9 : 0.35} />
-            ))}
-          </Bar>
+          <XAxis dataKey="month" hide />
+          <YAxis {...axisY} />
+          <ChartScrub onIndexChange={at.set} />
+          <Bar dataKey="orders" fill="var(--color-orders)" shape={<ChartBar />} {...motion} />
+        </BarChart>
+      </ChartContainer>
+      <ChartContainer config={comboConfig} mode={modeProp} reveal="wipe" className="aspect-auto h-28 w-full">
+        <LineChart data={COMBO} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} />
+          {/* `scale="band"` puts each point under the middle of its bar. */}
+          <XAxis dataKey="month" scale="band" {...axisX} />
+          <YAxis {...axisY} tickCount={3} tickFormatter={(v: number) => `${v}%`} />
+          <ChartScrub onIndexChange={at.set} />
           <Line
-            yAxisId="rate"
             dataKey="rate"
-            type="monotone"
+            type={curve}
             stroke="var(--color-rate)"
             strokeWidth={2}
             dot={false}
             activeDot={chartActiveDot}
             {...motion}
           />
-        </ComposedChart>
+        </LineChart>
       </ChartContainer>
     </ChartCard>
   );
@@ -685,14 +670,19 @@ function ComboChart({ mode: modeProp }: { mode?: ChartMode }) {
 /* ── demos ────────────────────────────────────────────────────────────── */
 
 export default function ChartDemo() {
-  const [mode, setMode] = React.useState<ChartMode>("default");
+  const [mode, setMode] = React.useState<ChartMode | "page">("page");
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12.5px] text-muted-foreground">Render mode</span>
-        <ChartSwitch aria-label="Chart render mode" value={mode} onValueChange={setMode} options={MODES} />
+        <span className="text-[13px] text-muted-foreground">Drawn in</span>
+        <ChartSwitch
+          aria-label="Render of the chart"
+          value={mode}
+          onValueChange={setMode}
+          options={[{ value: "page" as const, label: "Page" }, ...MODES]}
+        />
       </div>
-      <YearOverYearChart mode={mode} />
+      <YearOverYearChart mode={mode === "page" ? undefined : mode} />
     </div>
   );
 }
@@ -725,12 +715,22 @@ export const variants = {
   "Stacked areas": () => <StackedChart />,
   Donut: () => <DonutChart />,
   Radial: () => <RadialChart />,
-  Combo: () => <ComboChart />,
+  "Two measures": () => <TwoMeasuresChart />,
+  Empty: () => (
+    <ChartCard>
+      <ChartCardHeader>
+        <ChartReadout>
+          <ChartReadoutLabel>Revenue</ChartReadoutLabel>
+        </ChartReadout>
+      </ChartCardHeader>
+      <ChartEmpty className="aspect-auto h-56">No sale yet. The first one draws the chart.</ChartEmpty>
+    </ChartCard>
+  ),
   "Every mode": () => (
     <div className="@container flex w-full flex-col gap-5">
       {MODES.map((m) => (
         <section key={m.value} className="flex min-w-0 flex-col gap-2">
-          <span className="text-[12.5px] text-muted-foreground">{m.label}</span>
+          <span className="text-[13px] text-muted-foreground">{m.label}</span>
           <div className="grid gap-3 @2xl:grid-cols-2">
             <YearOverYearChart mode={m.value} compactCard />
             <EarningsChart mode={m.value} compactCard />
@@ -753,19 +753,20 @@ export const variants = {
     </ChartContainer>
   ),
   Radar: () => (
-    <ChartContainer config={telemetryConfig} mode="dot" className="mx-auto aspect-square h-72">
-      <RadarChart data={TELEMETRY}>
-        <ChartPatternDefs />
+    <ChartContainer config={telemetryConfig} mode="halftone" className="mx-auto aspect-auto h-80 w-full max-w-md">
+      <RadarChart data={TELEMETRY} outerRadius="78%">
         <PolarGrid />
         <PolarAngleAxis dataKey="metric" />
         <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
         <Radar
-          dataKey="baseline"
-          fill={chartFill("baseline", "dot")}
-          stroke="var(--color-baseline)"
-          fillOpacity={0.7}
+          dataKey="current"
+          fill={chartFill("current", "halftone")}
+          stroke="var(--color-current)"
+          strokeWidth={2}
+          fillOpacity={1}
         />
-        <Radar dataKey="current" fill={chartFill("current", "dot")} stroke="var(--color-current)" fillOpacity={0.9} />
+        {/* The reference is an outline on top: two fills would hide each other. */}
+        <Radar dataKey="baseline" fill="none" stroke="var(--color-baseline)" strokeWidth={2} strokeDasharray="4 4" />
         <ChartLegend content={<ChartLegendContent />} />
       </RadarChart>
     </ChartContainer>
@@ -781,9 +782,9 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot" | "dither"',
-    default: "the active effect",
-    description: "Render mode exposed via `useChart()` and `data-chart-mode`; follows `useActiveEffect()` when unset.",
+    type: '"default" | "dot" | "pixel" | "dither" | "halftone" | "lines" | "noise"',
+    default: "the page's render",
+    description: "What the marks are made of. Solid fills become marks by themselves; `useChartMode()` reads it.",
   },
   {
     name: "reveal",
@@ -794,18 +795,23 @@ export const props = [
   {
     name: "useChartMotion",
     type: "(duration?: number) => props",
-    description: "Recharts animation props that tween data changes in 640 ms; off under reduced motion.",
+    description: "Recharts animation props that tween data changes in 420 ms; off under reduced motion.",
   },
   {
     name: "chartWash / chartFill",
     type: "(key: string, mode?: ChartMode) => string",
     description:
-      "Fill under a line (14 % → 0 % gradient, or the pattern) / solid or pattern fill. Need `<ChartPatternDefs />`.",
+      "Fill under a line, fading by colour or by density (needs `<ChartPatternDefs />`) / a series' colour or its marks.",
   },
   {
     name: "ChartCard / ChartCardHeader",
     type: "component",
-    description: "Hairline card that is its own container query; header row for readout and actions.",
+    description: "A card in the style's card roles, its own container query; header row for readout and actions.",
+  },
+  {
+    name: "ChartEmpty",
+    type: "component",
+    description: "Stands in for `ChartContainer` when there is no data; give it the same size.",
   },
   {
     name: "ChartReadout…",
@@ -821,7 +827,7 @@ export const props = [
   {
     name: "ChartSwitch",
     type: "{ options, value, onValueChange }",
-    description: "Pill radiogroup with a sliding indicator.",
+    description: "The segmented control as a radiogroup: same tray, same travelling mark.",
   },
   {
     name: "ChartKeyItem",
@@ -830,8 +836,18 @@ export const props = [
   },
   { name: "chartActiveDot", type: "object", description: "Active dot ringed in the card surface." },
   {
-    name: "ChartPatternDefs / DotBarShape / DotArea",
+    name: "ChartBar",
+    type: "{ lead?: number, horizontal?: boolean }",
+    description: "A Bar's `shape`: the style's corner, a solid cap in a render, neighbours that step back on hover.",
+  },
+  {
+    name: "ChartArea / ChartPatternDefs / DotBarShape",
     type: "component",
-    description: "Pattern and wash defs, dot-matrix bar shape, mode-aware area.",
+    description: "An Area in the style's hand, the defs of `chartWash`, an LED column for a Bar's `shape`.",
+  },
+  {
+    name: "useChartIndex / ChartAt",
+    type: "() => ChartIndex",
+    description: "The hovered index outside React: `ChartScrub` writes it, only the `ChartAt` that reads it renders.",
   },
 ];

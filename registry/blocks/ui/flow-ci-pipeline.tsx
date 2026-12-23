@@ -19,6 +19,7 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Clock, GitBranch, Hand, Play } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -49,7 +50,7 @@ const JOBS: PipelineJob[] = [
   { id: "lint", name: "lint", stage: "Build", duration: 21, needs: ["install"], status: "success" },
   { id: "typecheck", name: "typecheck", stage: "Build", duration: 44, needs: ["install"], status: "success" },
   { id: "compile", name: "build:web", stage: "Build", duration: 92, needs: ["install"], status: "success" },
-  { id: "unit", name: "unit · 1 204 tests", stage: "Test", duration: 73, needs: ["typecheck"], status: "success" },
+  { id: "unit", name: "unit tests", stage: "Test", duration: 73, needs: ["typecheck"], status: "success" },
   { id: "e2e-chrome", name: "e2e · chromium", stage: "Test", duration: 188, needs: ["compile"], status: "running" },
   { id: "e2e-webkit", name: "e2e · webkit", stage: "Test", duration: 214, needs: ["compile"], status: "error" },
   { id: "sast", name: "sast scan", stage: "Security", duration: 66, needs: ["install"], status: "success" },
@@ -87,14 +88,14 @@ const time = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${
 
 function Job({ data, sourcePosition = Position.Right, targetPosition = Position.Left }: NodeProps<JobNode>) {
   return (
-    <FlowNode status={data.status} index={data.index} className="w-48 min-w-0">
+    <FlowNode status={data.status} index={data.index} className="w-42 min-w-0">
       {data.needs?.length ? <FlowHandle type="target" position={targetPosition} isConnectable={false} /> : null}
       <div className="flex flex-col gap-1 px-3 py-2">
         <span className="flex items-center gap-1.5 font-mono text-xs font-medium">
-          {data.manual ? <Hand className="size-3.5 text-warning-ink" aria-label="Manual" /> : null}
+          {data.manual ? <Hand className="size-3.5 text-warning" aria-label="Manual" /> : null}
           {data.name}
         </span>
-        <span className="flex items-center justify-between text-[0.6875rem] text-muted-foreground">
+        <span className="flex items-center justify-between text-2xs text-muted-foreground">
           <span
             className={cn(
               data.status === "success" && "text-success",
@@ -123,6 +124,16 @@ function Stage({ data }: NodeProps<StageNode>) {
 
 const NODE_TYPES: NodeTypes = { job: Job, stage: Stage };
 const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
+
+/** The run in one word, the worst news first. */
+function verdict(states: FlowNodeStatus[], gate: boolean) {
+  const count = (s: FlowNodeStatus) => states.filter((x) => x === s).length;
+  if (count("error")) return { label: `${count("error")} failed`, tone: "danger" } as const;
+  if (gate) return { label: "Needs approval", tone: "warning" } as const;
+  if (count("running")) return { label: `${count("success")} of ${states.length} done`, tone: "info" } as const;
+  if (states.length > 0 && count("success") === states.length) return { label: "Passed", tone: "success" } as const;
+  return { label: "Waiting", tone: "outline" } as const;
+}
 
 const edgeStatus = (s: FlowNodeStatus) =>
   s === "success" ? "success" : s === "error" ? "error" : s === "running" ? "active" : "idle";
@@ -238,10 +249,15 @@ export function FlowCiPipeline({
     tick();
   };
 
+  const outcome = verdict(
+    nodes.flatMap((node) => (node.type === "job" ? [(node as JobNode).data.status] : [])),
+    gate !== null,
+  );
+
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(26rem,calc(100dvh-14rem),38rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -258,18 +274,21 @@ export function FlowCiPipeline({
         minZoom={0.15}
         fitView
       >
-        <FlowLayout engine="elk" direction="LR" spacing={20} rankSpacing={56} groupPadding={[48, 20, 20, 20]}>
-          <FlowLayoutControls engines={[]} algorithms={[]} directions={["LR", "TB"]} />
+        <FlowLayout engine="elk" direction="LR" spacing={16} rankSpacing={36} groupPadding={[44, 12, 12, 12]}>
+          <FlowLayoutControls engines={[]} algorithms={[]} directions={["LR", "TB"]} className="max-sm:hidden" />
         </FlowLayout>
-        <FlowPanel position="top-left" className="flex items-center gap-2 p-1.5 pl-3 text-xs max-sm:top-16">
+        <FlowPanel position="top-left" className="flex items-center gap-2 p-1.5 pl-3 text-xs">
           <GitBranch className="size-3.5 text-muted-foreground" aria-hidden />
           <span className="font-mono">{reference}</span>
-          <Button size="sm" onClick={run} disabled={running}>
+          <Badge variant={outcome.tone} size="sm" aria-live="polite">
+            {outcome.label}
+          </Badge>
+          <Button size="sm" variant={gate ? "ghost" : "outline"} onClick={run} disabled={running}>
             <Play />
-            {running ? "Running…" : "Run"}
+            {running ? "Running…" : "Run again"}
           </Button>
           {gate ? (
-            <Button size="sm" variant="outline" onClick={() => approve(gate)}>
+            <Button size="sm" onClick={() => approve(gate)}>
               <Hand />
               Approve
             </Button>

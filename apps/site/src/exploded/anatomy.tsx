@@ -124,7 +124,7 @@ export function PartsList({
                 <span
                   aria-hidden
                   className={cn(
-                    "grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full border px-1 text-[10px] tabular-nums",
+                    "grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full border px-1 text-2xs tabular-nums",
                     on ? "border-primary bg-primary text-primary-foreground" : "border-line-strong",
                   )}
                 >
@@ -163,7 +163,7 @@ function Facts({ part, onClose }: { part: ExplodedPart; onClose: () => void }) {
           <X />
         </Button>
       </div>
-      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-[11.5px]">
+      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-xs">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted-foreground">{k}</dt>
@@ -174,7 +174,7 @@ function Facts({ part, onClose }: { part: ExplodedPart; onClose: () => void }) {
       {f && f.tokens.length > 0 && (
         <ul aria-label="Style classes" className="mt-2 flex max-h-16 flex-wrap gap-1 overflow-y-auto">
           {f.tokens.map((t) => (
-            <li key={t} className="rounded-sm border border-line px-1 font-mono text-[10.5px] text-muted-foreground">
+            <li key={t} className="rounded-sm border border-line px-1 font-mono text-2xs text-muted-foreground">
               {t}
             </li>
           ))}
@@ -338,12 +338,12 @@ export function Anatomy({
           >
             {children}
           </ExplodedView>
-          <p className="pointer-events-none absolute bottom-2 left-3 hidden text-[11px] text-muted-foreground sm:block">
+          <p className="pointer-events-none absolute bottom-2 left-3 hidden text-2xs text-muted-foreground sm:block">
             Drag to turn · Shift-drag to move · Pinch or ⌘-scroll to zoom
           </p>
         </div>
       </div>
-      <div className="flex min-h-0 flex-col rounded-(--card-radius) border border-line lg:h-[calc(32rem+2.75rem)]">
+      <div className="flex min-h-0 flex-col rounded-(--card-radius) border border-line lg:h-0 lg:min-h-full">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <Label htmlFor="anatomy-open">Taken apart</Label>
           <Switch id="anatomy-open" checked={open} onCheckedChange={setOpen} />

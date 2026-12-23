@@ -16,25 +16,37 @@ export default function NumberFieldDemo() {
     <Field className="w-56">
       <FieldLabel htmlFor="number-field-guests">Guests</FieldLabel>
       <NumberField id="number-field-guests" value={value} onValueChange={setValue} min={1} max={12} />
-      <FieldDescription>Up to 12 guests per booking. Arrows step, Shift ×10.</FieldDescription>
+      <FieldDescription>Twelve at most. Children under two sleep for free.</FieldDescription>
     </Field>
   );
 }
 
 export const variants = {
   Currency: () => (
-    <NumberField
-      defaultValue={1499.5}
-      step={0.5}
-      min={0}
-      locale="en-US"
-      format={{ style: "currency", currency: "USD" }}
-      className="w-48"
-    >
-      <NumberFieldGroup>
-        <NumberFieldInput aria-label="Price" />
-      </NumberFieldGroup>
-    </NumberField>
+    <Field className="w-48">
+      <FieldLabel htmlFor="number-field-price">Price</FieldLabel>
+      <NumberField
+        id="number-field-price"
+        defaultValue={1499.5}
+        step={0.5}
+        min={0}
+        locale="en-US"
+        format={{ style: "currency", currency: "USD" }}
+      >
+        <NumberFieldGroup>
+          <NumberFieldInput />
+        </NumberFieldGroup>
+      </NumberField>
+    </Field>
+  ),
+  Sizes: () => (
+    <div className="flex flex-wrap items-center gap-3">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <div key={size} className="w-32">
+          <NumberField size={size} defaultValue={4} min={0} aria-label={`Copies, ${size}`} />
+        </div>
+      ))}
+    </div>
   ),
   Percent: () => (
     <NumberField
@@ -74,6 +86,12 @@ export const variants = {
 };
 
 export const props = [
+  {
+    name: "size",
+    type: '"sm" | "default" | "lg"',
+    default: '"default"',
+    description: "32, 36 or 40 px: the height every field and Button share.",
+  },
   { name: "value / defaultValue", type: "number | null", description: "The value; null when the field is empty." },
   {
     name: "onValueChange",

@@ -1,39 +1,36 @@
 "use client";
 
 /**
- * DashboardShell — a complete analytics & operations dashboard frame with a
- * collapsible `Sidebar`, top header carrying a period picker and live `ChartMode`
- * toggle (`Default` / `Dot` / `Dither`), animated KPI `StatCard`s with `NumberTicker`,
- * Recharts `ChartContainer` (`ChartPatternDefs`, `DotBarShape`, `DotArea`) responding
- * dynamically to the active chart mode, plus tabs for `SankeyChart` traffic/revenue
- * attribution and `StatusBars` service reliability.
+ * DashboardShell — a finished dashboard: a `sidebar` with the views, a top bar with the period, and
+ * three views. The overview is a line of figures; the one you choose is drawn large under it,
+ * against the period before. The others follow revenue from its source to the plan (`sankey-chart`)
+ * and the uptime of each service (`status-bars`).
  *
- *   <DashboardShell contained defaultChartMode="dot" />
+ *   <DashboardShell contained data={snapshots} sources={flow} uptime={health} onPeriodChange={load} />
  *
- * `sidebarAppearance` sets the sidebar's design and modes (`{ design: "flyout" }`);
- * the toggle and its separator hide when the sidebar cannot fold.
+ * With nothing it shows sample figures. Once it has `data` (or is `loading`), a view you give no `sources` or
+ * `uptime` for is left out.
+ *
+ * Props: `data` (metrics per period), `sources` (`{ nodes, links, title?, formatValue? }`), `uptime`
+ * (`{ services, title?, status?, sla? }`), `period` / `defaultPeriod`, `defaultView`, `defaultMetric`,
+ * `chartMode` (the page's render by default; `plain`, `dot`, `dither`… to pin one), `loading`, `onExport`, `locale`, `currency`.
+ * `sidebarAppearance` sets the sidebar's design and modes; the toggle hides when it cannot fold.
  */
 import * as React from "react";
-import { AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 
-import { Badge } from "@/registry/base/ui/badge";
-import { Button } from "@/registry/base/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/registry/base/ui/card";
-import { SegmentedControl } from "@/registry/base/ui/segmented-control";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
+import { IconButton } from "@/registry/base/ui/icon-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Separator } from "@/registry/base/ui/separator";
 import {
   Sidebar,
   type SidebarAppearance,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -41,217 +38,203 @@ import {
   SidebarTrigger,
   SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
-import {
-  StatCard,
-  StatCardDelta,
-  StatCardHeader,
-  StatCardHelper,
-  StatCardLabel,
-  StatCardValue,
-} from "@/registry/base/ui/stat-card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
-import {
-  Activity,
-  BarChart3,
-  Calendar,
-  Download,
-  Flame,
-  GitBranch,
-  Layers,
-  LayoutDashboard,
-  Server,
-  Settings,
-  ShieldCheck,
-  TrendingUp,
-  Users,
-} from "@/registry/core/lib/icons";
+import { Skeleton } from "@/registry/base/ui/skeleton";
+import { StatCardDelta } from "@/registry/base/ui/stat-card";
+import { Activity, BarChart3, Download, GitBranch, LayoutDashboard } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
+  ChartArea,
   type ChartConfig,
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   type ChartMode,
   ChartPatternDefs,
   ChartTooltip,
   ChartTooltipContent,
-  chartFill,
-  DotArea,
-  DotBarShape,
+  chartWash,
+  useChartCurve,
 } from "@/registry/data/ui/chart";
 import { SankeyChart, type SankeyLink, type SankeyNode } from "@/registry/data/ui/sankey-chart";
-import { StatusBars, StatusBarsGroup, type StatusDay } from "@/registry/data/ui/status-bars";
+import { type ServiceStatus, StatusBars, StatusBarsGroup, type StatusDay } from "@/registry/data/ui/status-bars";
 import { NumberTicker } from "@/registry/motion/ui/number-ticker";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export type DashboardPeriod = "7d" | "30d" | "90d" | "12m";
-export type DashboardTab = "overview" | "flow" | "uptime";
+export type DashboardView = "overview" | "sources" | "uptime";
+
+export interface DashboardPoint {
+  /** The day, the week or the month, as written on the axis. */
+  readonly label: string;
+  readonly value: number;
+  /** The same moment of the period before, drawn as a dashed line. */
+  readonly previous?: number;
+}
+
+export interface DashboardMetric {
+  readonly id: string;
+  readonly label: string;
+  readonly value: number;
+  /** Change against the period before, in percent. */
+  readonly delta?: number;
+  /** For a number that is better when it falls: latency, churn. */
+  readonly lowerIsBetter?: boolean;
+  readonly format?: "number" | "currency" | "percent" | "milliseconds";
+  readonly points: readonly DashboardPoint[];
+}
+
+/** The Sources view: where the revenue comes from, up to the plan. */
+export interface DashboardSources {
+  readonly nodes: readonly SankeyNode[];
+  readonly links: readonly SankeyLink[];
+  readonly title?: string;
+  readonly formatValue?: (value: number) => string;
+}
+
+/** The Uptime view: one line of days per service. */
+export interface DashboardUptime {
+  readonly services: readonly { readonly name: string; readonly days: readonly StatusDay[] }[];
+  /** The banner's sentence. Default: the one of `status`. */
+  readonly title?: string;
+  /** Default `"operational"`. */
+  readonly status?: ServiceStatus;
+  /** Of all the services, 0 to 100. */
+  readonly sla?: number;
+}
 
 export interface DashboardShellProps extends React.ComponentProps<"div"> {
-  /** Workspace brand label shown at the top of the sidebar. */
+  /** The name at the top of the sidebar. */
   readonly brand?: string;
-  /** Header page title. Default `"Executive Overview"`. */
-  readonly heading?: string;
-  /** Initial date window. Default `"30d"`. */
+  /** The metrics of each period, in reading order (four fit on a line). */
+  readonly data?: Partial<Record<DashboardPeriod, readonly DashboardMetric[]>> | undefined;
+  /** The Sources view; without it, no such view next to your `data`. */
+  readonly sources?: DashboardSources | undefined;
+  /** The Uptime view; without it, no such view next to your `data`. */
+  readonly uptime?: DashboardUptime | undefined;
+  readonly period?: DashboardPeriod;
+  /** Default `"30d"`. */
   readonly defaultPeriod?: DashboardPeriod;
-  /** Initial chart visual mode. Default `"default"`. */
-  readonly defaultChartMode?: ChartMode;
-  /** Initial active analytics panel. Default `"overview"`. */
-  readonly defaultTab?: DashboardTab;
-  /** Keep the sidebar contained inside its parent box (useful for previews). */
+  readonly onPeriodChange?: (period: DashboardPeriod) => void;
+  /** Default `"overview"`. */
+  readonly defaultView?: DashboardView;
+  /** The metric drawn first. Default: the first one. */
+  readonly defaultMetric?: string;
+  /** What the charts are drawn with. The page's render by default. */
+  readonly chartMode?: ChartMode | undefined;
+  readonly loading?: boolean;
+  /** Adds an export button to the top bar. */
+  readonly onExport?: (period: DashboardPeriod) => void;
+  /** Language of the numbers. Default `"en-US"`. */
+  readonly locale?: string;
+  /** Default `"USD"`. */
+  readonly currency?: string;
+  /** Keeps the sidebar inside this box rather than the viewport. */
   readonly contained?: boolean;
-  /** The sidebar's design, collapse mode, hover and mobile modes (controlled). Default: folds to icons. */
+  /** The sidebar's design, collapse, hover and mobile modes (controlled). Default: folds to icons. */
   readonly sidebarAppearance?: Partial<SidebarAppearance>;
   readonly onSidebarAppearanceChange?: (appearance: SidebarAppearance) => void;
-  /** Material effect modifier applied to dashboard cards & tiles. Default `"inherit"`. */
+  /** Material of the panels. Default `"inherit"`. */
   readonly effect?: EffectProp;
-  /** Called whenever the user toggles chart mode. */
-  readonly onChartModeChange?: (mode: ChartMode) => void;
-  /** Called whenever the user changes the reporting period. */
-  readonly onPeriodChange?: (period: DashboardPeriod) => void;
 }
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 
-interface PeriodSnapshot {
-  readonly label: string;
-  readonly mrr: number;
-  readonly mrrDelta: number;
-  readonly activeUsers: number;
-  readonly activeUsersDelta: number;
-  readonly conversionRate: number;
-  readonly conversionDelta: number;
-  readonly apiLatencyMs: number;
-  readonly latencyDelta: number;
-  readonly series: readonly { readonly bucket: string; readonly revenue: number; readonly usage: number }[];
-  readonly throughput: readonly { readonly bucket: string; readonly requests: number; readonly cached: number }[];
+const LAST_DAY = Date.UTC(2026, 11, 9);
+const SPANS: Record<DashboardPeriod, { points: number; days: number; format: Intl.DateTimeFormatOptions }> = {
+  "7d": { points: 7, days: 1, format: { weekday: "short" } },
+  "30d": { points: 30, days: 1, format: { month: "short", day: "numeric" } },
+  "90d": { points: 13, days: 7, format: { month: "short", day: "numeric" } },
+  "12m": { points: 12, days: 30.4, format: { month: "short" } },
+};
+
+/** A believable curve: a slope, a weekly beat and a little noise, always the same. */
+function curve(period: DashboardPeriod, from: number, to: number, swing: number): DashboardPoint[] {
+  const { points, days, format } = SPANS[period];
+  const label = new Intl.DateTimeFormat("en-US", { ...format, timeZone: "UTC" });
+  return Array.from({ length: points }, (_, index) => {
+    const at = index / (points - 1);
+    const beat = Math.sin(index * 0.9) * 0.6 + Math.sin(index * 2.3 + 1) * 0.4;
+    const value = from + (to - from) * at + beat * swing;
+    return {
+      label: label.format(LAST_DAY - (points - 1 - index) * days * 86_400_000),
+      value,
+      previous: from * 0.9 + (to - from) * 0.55 * at + Math.sin(index * 1.1 + 2) * swing * 0.7,
+    };
+  });
 }
 
-const PERIOD_DATA: Record<DashboardPeriod, PeriodSnapshot> = {
+type Fixture = readonly [value: number, delta: number, from: number, to: number, swing: number];
+const FIXTURES: Record<DashboardPeriod, Record<"revenue" | "customers" | "conversion" | "latency", Fixture>> = {
   "7d": {
-    label: "Last 7 days",
-    mrr: 84_250,
-    mrrDelta: 6.4,
-    activeUsers: 18_420,
-    activeUsersDelta: 9.2,
-    conversionRate: 0.048,
-    conversionDelta: 0.5,
-    apiLatencyMs: 38,
-    latencyDelta: -11.4,
-    series: [
-      { bucket: "Mon", revenue: 11_200, usage: 8_400 },
-      { bucket: "Tue", revenue: 12_800, usage: 9_600 },
-      { bucket: "Wed", revenue: 13_450, usage: 10_200 },
-      { bucket: "Thu", revenue: 11_900, usage: 9_100 },
-      { bucket: "Fri", revenue: 14_600, usage: 11_300 },
-      { bucket: "Sat", revenue: 10_100, usage: 7_800 },
-      { bucket: "Sun", revenue: 10_200, usage: 7_500 },
-    ],
-    throughput: [
-      { bucket: "Mon", requests: 420, cached: 310 },
-      { bucket: "Tue", requests: 485, cached: 365 },
-      { bucket: "Wed", requests: 510, cached: 392 },
-      { bucket: "Thu", requests: 470, cached: 358 },
-      { bucket: "Fri", requests: 560, cached: 438 },
-      { bucket: "Sat", requests: 380, cached: 298 },
-      { bucket: "Sun", requests: 395, cached: 312 },
-    ],
+    revenue: [84_250, 6.4, 11_200, 13_100, 1_300],
+    customers: [1_842, 9.2, 236, 284, 22],
+    conversion: [0.048, 0.5, 0.045, 0.049, 0.002],
+    latency: [138, -11.4, 152, 134, 7],
   },
   "30d": {
-    label: "Last 30 days",
-    mrr: 342_900,
-    mrrDelta: 14.8,
-    activeUsers: 64_180,
-    activeUsersDelta: 12.1,
-    conversionRate: 0.052,
-    conversionDelta: 0.9,
-    apiLatencyMs: 41,
-    latencyDelta: -8.2,
-    series: [
-      { bucket: "Wk 1", revenue: 76_400, usage: 54_200 },
-      { bucket: "Wk 2", revenue: 82_100, usage: 61_800 },
-      { bucket: "Wk 3", revenue: 88_900, usage: 67_500 },
-      { bucket: "Wk 4", revenue: 95_500, usage: 74_100 },
-    ],
-    throughput: [
-      { bucket: "Wk 1", requests: 1_840, cached: 1_320 },
-      { bucket: "Wk 2", requests: 2_120, cached: 1_590 },
-      { bucket: "Wk 3", requests: 2_380, cached: 1_840 },
-      { bucket: "Wk 4", requests: 2_690, cached: 2_140 },
-    ],
+    revenue: [342_900, 14.8, 9_400, 13_100, 1_100],
+    customers: [6_418, 12.1, 182, 251, 21],
+    conversion: [0.052, 0.9, 0.047, 0.054, 0.0024],
+    latency: [141, -8.2, 158, 136, 8],
   },
   "90d": {
-    label: "Last 90 days",
-    mrr: 986_400,
-    mrrDelta: 22.3,
-    activeUsers: 142_600,
-    activeUsersDelta: 18.7,
-    conversionRate: 0.055,
-    conversionDelta: 1.4,
-    apiLatencyMs: 44,
-    latencyDelta: -14.6,
-    series: [
-      { bucket: "Oct", revenue: 294_000, usage: 210_000 },
-      { bucket: "Nov", revenue: 331_500, usage: 248_000 },
-      { bucket: "Dec", revenue: 360_900, usage: 279_000 },
-    ],
-    throughput: [
-      { bucket: "Oct", requests: 6_420, cached: 4_790 },
-      { bucket: "Nov", requests: 7_310, cached: 5_640 },
-      { bucket: "Dec", requests: 8_190, cached: 6_510 },
-    ],
+    revenue: [986_400, 22.3, 61_000, 90_500, 5_200],
+    customers: [14_260, 18.7, 890, 1_310, 74],
+    conversion: [0.055, 1.4, 0.046, 0.057, 0.002],
+    latency: [144, -14.6, 171, 137, 8],
   },
   "12m": {
-    label: "Last 12 months",
-    mrr: 3_680_000,
-    mrrDelta: 41.2,
-    activeUsers: 418_900,
-    activeUsersDelta: 36.4,
-    conversionRate: 0.059,
-    conversionDelta: 2.1,
-    apiLatencyMs: 46,
-    latencyDelta: -21.0,
-    series: [
-      { bucket: "Q1", revenue: 710_000, usage: 510_000 },
-      { bucket: "Q2", revenue: 845_000, usage: 625_000 },
-      { bucket: "Q3", revenue: 985_000, usage: 745_000 },
-      { bucket: "Q4", revenue: 1_140_000, usage: 890_000 },
-    ],
-    throughput: [
-      { bucket: "Q1", requests: 16_800, cached: 12_100 },
-      { bucket: "Q2", requests: 19_400, cached: 14_500 },
-      { bucket: "Q3", requests: 22_900, cached: 17_800 },
-      { bucket: "Q4", requests: 27_200, cached: 21_900 },
-    ],
+    revenue: [3_680_000, 41.2, 218_000, 402_000, 16_000],
+    customers: [41_890, 36.4, 2_350, 4_620, 190],
+    conversion: [0.059, 2.1, 0.043, 0.061, 0.0018],
+    latency: [146, -21, 196, 138, 7],
   },
 };
 
-const REVENUE_CHART_CONFIG = {
-  revenue: { label: "Recurring revenue", color: "var(--chart-1)" },
-  usage: { label: "Usage-based", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+const PERIODS: readonly { readonly value: DashboardPeriod; readonly label: string }[] = [
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "12m", label: "Last 12 months" },
+];
 
-const THROUGHPUT_CHART_CONFIG = {
-  requests: { label: "Total req (k)", color: "var(--chart-3)" },
-  cached: { label: "Edge cached (k)", color: "var(--chart-4)" },
-} satisfies ChartConfig;
+const metric = (
+  period: DashboardPeriod,
+  id: keyof (typeof FIXTURES)["7d"],
+  rest: Pick<DashboardMetric, "label" | "format" | "lowerIsBetter">,
+): DashboardMetric => {
+  const [value, delta, from, to, swing] = FIXTURES[period][id];
+  return { id, value, delta, points: curve(period, from, to, swing), ...rest };
+};
+
+const metricsOf = (period: DashboardPeriod): readonly DashboardMetric[] => [
+  metric(period, "revenue", { label: "Revenue", format: "currency" }),
+  metric(period, "customers", { label: "New customers" }),
+  metric(period, "conversion", { label: "Trials that pay", format: "percent" }),
+  metric(period, "latency", { label: "Response time", format: "milliseconds", lowerIsBetter: true }),
+];
+
+export const DEFAULT_DASHBOARD_DATA: Record<DashboardPeriod, readonly DashboardMetric[]> = {
+  "7d": metricsOf("7d"),
+  "30d": metricsOf("30d"),
+  "90d": metricsOf("90d"),
+  "12m": metricsOf("12m"),
+};
 
 const SANKEY_NODES: readonly SankeyNode[] = [
-  { id: "organic", label: "Organic Search", column: 0, tone: "chart-1", description: "Docs & product landing pages" },
+  { id: "organic", label: "Search", column: 0, tone: "chart-1", description: "Docs and product pages" },
   {
     id: "direct",
-    label: "Direct & CLI",
+    label: "Direct",
     column: 0,
     tone: "chart-2",
-    description: "Returning workspaces & CLI installs",
+    description: "Typed the address",
   },
-  { id: "partners", label: "Integrations", column: 0, tone: "chart-3", description: "Marketplace & referral traffic" },
-  { id: "trial", label: "Workspace Trial", column: 1, tone: "info", description: "Activated 14-day sandboxes" },
-  { id: "self-serve", label: "Self-Serve Team", column: 1, tone: "chart-4", description: "Instant card checkout" },
-  { id: "pro", label: "Pro Tier", column: 2, tone: "success", description: "$49 / seat recurring" },
-  { id: "enterprise", label: "Enterprise", column: 2, tone: "primary", description: "Annual custom contracts" },
-  { id: "churn", label: "Unconverted", column: 2, tone: "muted", description: "Expired without upgrade" },
+  { id: "partners", label: "Integrations", column: 0, tone: "chart-3", description: "Marketplaces and links" },
+  { id: "trial", label: "Trial", column: 1, tone: "info", description: "14 days, no card" },
+  { id: "self-serve", label: "Paid at once", column: 1, tone: "chart-4", description: "No trial" },
+  { id: "pro", label: "Pro", column: 2, tone: "success", description: "$49 a seat" },
+  { id: "enterprise", label: "Enterprise", column: 2, tone: "primary", description: "Yearly contracts" },
+  { id: "churn", label: "Left", column: 2, tone: "muted", description: "Did not pay" },
 ];
 
 const SANKEY_LINKS: readonly SankeyLink[] = [
@@ -292,11 +275,11 @@ const API_DAYS = makeUptimeDays(30, {
     incidents: [
       {
         id: "inc-api-1",
-        title: "EU-West cache cold-start latency",
+        title: "Slow answers in Europe",
         status: "degraded",
         startedAt: "2026-11-24 14:12 UTC",
         duration: "19m",
-        summary: "Mitigated by enabling single-flight request coalescing on catalog edge workers.",
+        summary: "A cache started cold after a release.",
       },
     ],
   },
@@ -310,11 +293,11 @@ const INFERENCE_DAYS = makeUptimeDays(30, {
     incidents: [
       {
         id: "inc-inf-1",
-        title: "GPU pool kernel upgrade",
+        title: "Planned upgrade",
         status: "maintenance",
         startedAt: "2026-12-02 03:00 UTC",
         duration: "25m",
-        summary: "Rolling zero-drop drain completed across all inference shards.",
+        summary: "No request was lost.",
       },
     ],
   },
@@ -333,55 +316,266 @@ const WEBHOOK_DAYS = makeUptimeDays(30, {
   },
 });
 
-const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard, tab: "overview" as DashboardTab },
-  { id: "flow", label: "Attribution Flow", icon: GitBranch, tab: "flow" as DashboardTab },
-  { id: "uptime", label: "Service Uptime", icon: Activity, tab: "uptime" as DashboardTab, badge: "3" },
-] as const;
+const SAMPLE_SOURCES: DashboardSources = {
+  nodes: SANKEY_NODES,
+  links: SANKEY_LINKS,
+  title: "Yearly revenue, from the first visit to the plan",
+  formatValue: (value) => `$${value}k`,
+};
+const SAMPLE_UPTIME: DashboardUptime = {
+  title: "Everything is working",
+  sla: 99.94,
+  services: [
+    { name: "API", days: API_DAYS },
+    { name: "Assistant", days: INFERENCE_DAYS },
+    { name: "Webhooks", days: WEBHOOK_DAYS },
+  ],
+};
 
-const SECONDARY_NAV = [
-  { id: "revenue", label: "Revenue & Billing", icon: TrendingUp },
-  { id: "customers", label: "Active Teams", icon: Users },
-  { id: "clusters", label: "Edge Clusters", icon: Server },
-  { id: "security", label: "Audit & SLA", icon: ShieldCheck },
+const VIEWS = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "sources", label: "Sources", icon: GitBranch },
+  { id: "uptime", label: "Uptime", icon: Activity },
 ] as const;
-
-// ── Component ────────────────────────────────────────────────────────────────
 
 const SHELL_SIDEBAR: Partial<SidebarAppearance> = { collapsible: "icon" };
 
+function formatOptions(format: DashboardMetric["format"], currency: string): Intl.NumberFormatOptions {
+  if (format === "currency") return { style: "currency", currency, maximumFractionDigits: 0 };
+  if (format === "percent") return { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  if (format === "milliseconds") return { style: "unit", unit: "millisecond", maximumFractionDigits: 0 };
+  return { maximumFractionDigits: 0 };
+}
+
+const PANEL = "overflow-hidden rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card";
+
+// ── Views ────────────────────────────────────────────────────────────────────
+
+function Overview({
+  metrics,
+  defaultMetric,
+  chartMode,
+  loading,
+  locale,
+  currency,
+  effect,
+}: {
+  metrics: readonly DashboardMetric[];
+  defaultMetric: string | undefined;
+  chartMode: ChartMode | undefined;
+  loading: boolean;
+  locale: string;
+  currency: string;
+  effect: EffectProp;
+}) {
+  const [chosen, setChosen] = React.useState(defaultMetric ?? metrics[0]?.id);
+  const curve = useChartCurve();
+  const current = metrics.find((item) => item.id === chosen) ?? metrics[0];
+
+  if (loading)
+    return (
+      <div role="status" className={PANEL}>
+        <span className="sr-only">Loading the figures</span>
+        <div className="grid grid-cols-2 gap-6 border-b border-line p-5 @3xl/dash:grid-cols-4">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="space-y-3">
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-7 w-28" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="m-5 h-72" />
+      </div>
+    );
+  if (!current)
+    return <p className="py-24 text-center text-sm text-muted-foreground">Nothing was measured in this period.</p>;
+
+  const options = formatOptions(current.format, currency);
+  const full = new Intl.NumberFormat(locale, options);
+  const short = new Intl.NumberFormat(locale, {
+    ...options,
+    ...(current.format === "percent" ? { maximumFractionDigits: 1 } : { notation: "compact" as const }),
+  });
+  const config = {
+    value: { label: "This period", color: "var(--chart-1)" },
+    previous: { label: "Period before", color: "var(--muted-foreground)" },
+  } satisfies ChartConfig;
+
+  return (
+    <div {...effectProps(effect)} className={cn(PANEL, "flex flex-1 flex-col", effectClass(effect))}>
+      <div
+        role="group"
+        aria-label="Figure drawn below"
+        className="relative grid grid-cols-2 border-b border-line @3xl/dash:grid-cols-4"
+      >
+        <SelectionMark
+          active="[aria-pressed=true]"
+          className="z-1 before:absolute before:inset-x-0 before:bottom-0 before:h-(--underline-size) before:rounded-(--underline-radius) before:bg-(--underline-fill)"
+        />
+        {metrics.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.id === current.id}
+            onClick={() => setChosen(item.id)}
+            className="group/metric relative -ms-px -mt-px grid min-w-0 cursor-pointer content-start gap-2 border-s border-t border-line p-4 text-start transition-colors duration-fast outline-none hover:bg-accent/40 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @3xl/dash:p-5"
+          >
+            <span className="truncate text-sm text-muted-foreground group-aria-pressed/metric:text-foreground">
+              {item.label}
+            </span>
+            <span className="flex flex-col items-start gap-1 @3xl/dash:flex-row @3xl/dash:flex-wrap @3xl/dash:items-center @3xl/dash:gap-x-2">
+              <NumberTicker
+                value={item.value}
+                locale={locale}
+                format={formatOptions(item.format, currency)}
+                trigger="mount"
+                className="type-display text-2xl font-heading tabular-nums @3xl/dash:text-3xl"
+              />
+              {item.delta === undefined ? null : (
+                <StatCardDelta value={item.delta} invert={item.lowerIsBetter ?? false} locale={locale} />
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-1 flex-col gap-4 p-4 @3xl/dash:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <h2 className="type-display text-base font-heading">{current.label}, day by day</h2>
+          <ul className="flex gap-4 text-xs text-muted-foreground">
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="h-0.5 w-3 rounded-pill bg-chart-1" />
+              This period
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden className="w-3 border-t border-dashed border-muted-foreground" />
+              Period before
+            </li>
+          </ul>
+        </div>
+        <ChartContainer
+          config={config}
+          mode={chartMode}
+          reveal="wipe"
+          className="aspect-auto min-h-64 w-full flex-1 @3xl/dash:min-h-80"
+          role="group"
+          aria-label={`${current.label} over the period`}
+        >
+          <ComposedChart data={[...current.points]} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+            <ChartPatternDefs />
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} minTickGap={32} />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              width={48}
+              domain={[0, "auto"]}
+              tickFormatter={(value: number) => short.format(value)}
+            />
+            <ChartTooltip
+              content={
+                <ChartTooltipContent
+                  formatter={(value, name) => (
+                    <span className="flex flex-1 items-center justify-between gap-4">
+                      <span className="text-muted-foreground">
+                        {name === "previous" ? config.previous.label : config.value.label}
+                      </span>
+                      <span className="font-medium tabular-nums">{full.format(Number(value))}</span>
+                    </span>
+                  )}
+                />
+              }
+            />
+            <ChartArea dataKey="value" fill={chartWash("value", chartMode)} fillOpacity={1} />
+            <Line
+              dataKey="previous"
+              type={curve}
+              stroke="var(--color-previous)"
+              strokeWidth={1.5}
+              strokeDasharray="4 4"
+              dot={false}
+            />
+          </ComposedChart>
+        </ChartContainer>
+      </div>
+    </div>
+  );
+}
+
+function Sources({
+  sources: { nodes, links, title = "Revenue, from its source to the plan", formatValue },
+  chartMode,
+  locale,
+  effect,
+}: {
+  sources: DashboardSources;
+  chartMode: ChartMode | undefined;
+  locale: string;
+  effect: EffectProp;
+}) {
+  return (
+    <section {...effectProps(effect)} className={cn("space-y-4", effectClass(effect))}>
+      <h2 className="type-display text-xl font-heading text-balance">{title}</h2>
+      <SankeyChart
+        nodes={nodes}
+        links={links}
+        mode={chartMode}
+        formatValue={formatValue}
+        height={360}
+        locale={locale}
+        label={title}
+      />
+    </section>
+  );
+}
+
+function Uptime({ uptime: { services, ...group }, locale }: { uptime: DashboardUptime; locale: string }) {
+  return (
+    <StatusBarsGroup {...group} locale={locale}>
+      {services.map((service) => (
+        <StatusBars key={service.name} name={service.name} days={service.days} locale={locale} />
+      ))}
+    </StatusBarsGroup>
+  );
+}
+
+// ── Shell ────────────────────────────────────────────────────────────────────
+
 export function DashboardShell({
-  brand = "Halden Telemetry",
-  heading = "Executive Overview",
+  brand = "Halden",
+  data: dataProp,
+  sources: sourcesProp,
+  uptime: uptimeProp,
+  period: periodProp,
   defaultPeriod = "30d",
-  defaultChartMode = "default",
-  defaultTab = "overview",
+  onPeriodChange,
+  defaultView = "overview",
+  defaultMetric,
+  chartMode,
+  loading = false,
+  onExport,
+  locale = "en-US",
+  currency = "USD",
   contained = false,
   sidebarAppearance,
   onSidebarAppearanceChange,
   effect = "inherit",
-  onChartModeChange,
-  onPeriodChange,
   className,
   ...props
 }: DashboardShellProps) {
-  const [period, setPeriodState] = React.useState<DashboardPeriod>(defaultPeriod);
-  const [chartMode, setChartModeState] = React.useState<ChartMode>(defaultChartMode);
-  const [activeTab, setActiveTab] = React.useState<DashboardTab>(defaultTab);
-  const [activeNav, setActiveNav] = React.useState<string>(defaultTab);
-
+  const [innerPeriod, setInnerPeriod] = React.useState<DashboardPeriod>(defaultPeriod);
+  const period = periodProp ?? innerPeriod;
   const setPeriod = (next: DashboardPeriod) => {
-    setPeriodState(next);
+    if (periodProp === undefined) setInnerPeriod(next);
     onPeriodChange?.(next);
   };
-
-  const setChartMode = (next: ChartMode) => {
-    setChartModeState(next);
-    onChartModeChange?.(next);
-  };
-
-  const snapshot = PERIOD_DATA[period];
-  const isPatternMode = chartMode !== "default";
+  // Sample figures only ever stand together: never next to real ones, nor while those load.
+  const sample = dataProp === undefined && !loading;
+  const data = dataProp ?? DEFAULT_DASHBOARD_DATA;
+  const sources = sourcesProp ?? (sample ? SAMPLE_SOURCES : undefined);
+  const uptime = uptimeProp ?? (sample ? SAMPLE_UPTIME : undefined);
+  const views = VIEWS.filter(({ id }) => (id === "sources" ? sources : id === "uptime" ? uptime : true));
+  const [chosen, setView] = React.useState<DashboardView>(defaultView);
+  const view = views.some((item) => item.id === chosen) ? chosen : "overview";
 
   return (
     <div data-slot="dashboard-shell" className={cn("h-full w-full", className)} {...props}>
@@ -394,354 +588,90 @@ export function DashboardShell({
       >
         <Sidebar>
           <SidebarHeader>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="lg" tooltip={brand}>
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                    <BarChart3 className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-col leading-tight">
-                    <span className="truncate text-sm font-semibold">{brand}</span>
-                    <span className="truncate text-[11px] text-muted-foreground">Live ops console</span>
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+            <div className="flex h-10 items-center gap-2.5 px-1.5">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-(--button-radius) bg-primary text-primary-foreground group-data-[collapsible=icon]:-ms-1">
+                <BarChart3 aria-hidden className="size-4" />
+              </span>
+              <span className="truncate type-display text-sm font-heading group-data-[collapsible=icon]:hidden">
+                {brand}
+              </span>
+            </div>
           </SidebarHeader>
-
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Views</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {NAV_ITEMS.map((item) => (
-                    <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton
-                        isActive={activeNav === item.id}
-                        tooltip={item.label}
-                        onClick={() => {
-                          setActiveNav(item.id);
-                          setActiveTab(item.tab);
-                        }}
-                      >
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                      {"badge" in item && item.badge ? <SidebarMenuBadge>{item.badge}</SidebarMenuBadge> : null}
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            <SidebarGroup>
-              <SidebarGroupLabel>Streams</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {SECONDARY_NAV.map((item) => (
-                    <SidebarMenuItem key={item.id}>
-                      <SidebarMenuButton
-                        isActive={activeNav === item.id}
-                        tooltip={item.label}
-                        onClick={() => setActiveNav(item.id)}
-                      >
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
+              <SidebarMenu>
+                {views.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      isActive={view === item.id}
+                      aria-current={view === item.id ? "page" : undefined}
+                      tooltip={item.label}
+                      onClick={() => setView(item.id)}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
             </SidebarGroup>
           </SidebarContent>
-
-          <SidebarFooter>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Dashboard settings">
-                  <Settings />
-                  <span>Workspace settings</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarFooter>
           <SidebarRail />
         </Sidebar>
 
-        <SidebarInset>
-          {/* ── Top Header ─────────────────────────────────────────────── */}
+        <SidebarInset className="min-w-0">
           <header
             data-slot="dashboard-shell-header"
-            className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-surface-raised/60 surface-raised px-3 py-2.5 sm:px-5"
+            className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-4"
           >
-            <div className="flex items-center gap-2">
-              <SidebarTriggerGroup>
-                <SidebarTrigger className="-ms-1" />
-                <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
-              </SidebarTriggerGroup>
-              <div className="flex min-w-0 items-center gap-2">
-                <h1 className="type-display m-0 truncate text-sm font-semibold tracking-tight sm:text-base">
-                  {heading}
-                </h1>
-                <Badge variant="outline" className="hidden font-mono text-[11px] sm:inline-flex">
-                  {snapshot.label}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <SegmentedControl
-                label="Chart rendering mode"
-                size="sm"
-                value={chartMode}
-                onValueChange={setChartMode}
-                options={[
-                  { value: "default", label: "Default" },
-                  { value: "dot", label: "Dot" },
-                  { value: "dither", label: "Dither" },
-                ]}
-              />
-
-              <Select value={period} onValueChange={(v) => setPeriod(v as DashboardPeriod)}>
-                <SelectTrigger size="sm" aria-label="Reporting period" className="h-7 w-40 text-xs">
-                  <Calendar className="size-3.5 text-muted-foreground" />
+            <SidebarTriggerGroup>
+              <SidebarTrigger className="-ms-1" />
+              <Separator orientation="vertical" className="me-1 data-[orientation=vertical]:h-4" />
+            </SidebarTriggerGroup>
+            <h1 className="min-w-0 flex-1 truncate type-display text-sm font-heading">
+              {VIEWS.find((item) => item.id === view)?.label}
+            </h1>
+            {view === "overview" ? (
+              <Select value={period} onValueChange={(next) => setPeriod(next as DashboardPeriod)}>
+                <SelectTrigger size="sm" aria-label="Period" className="w-38">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7d">Last 7 days</SelectItem>
-                  <SelectItem value="30d">Last 30 days</SelectItem>
-                  <SelectItem value="90d">Last 90 days</SelectItem>
-                  <SelectItem value="12m">Last 12 months</SelectItem>
+                <SelectContent align="end">
+                  {PERIODS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-
-              <Button type="button" variant="outline" size="sm" className="hidden h-7 text-xs md:inline-flex">
-                <Download className="size-3.5" />
-                Export CSV
-              </Button>
-            </div>
+            ) : null}
+            {onExport ? (
+              <IconButton label="Export as CSV" onClick={() => onExport(period)}>
+                <Download />
+              </IconButton>
+            ) : null}
           </header>
-
-          {/* ── Main Content ───────────────────────────────────────────── */}
           <div
             data-slot="dashboard-shell-content"
-            className="@container/dash min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"
+            className="@container/dash flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6"
           >
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-              {/* KPI Stat Cards */}
-              <div className="grid gap-3.5 @lg/dash:grid-cols-2 @4xl/dash:grid-cols-4">
-                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-                  <StatCardHeader>
-                    <StatCardLabel>Net Revenue</StatCardLabel>
-                    <StatCardDelta value={snapshot.mrrDelta} />
-                  </StatCardHeader>
-                  <StatCardValue>
-                    <NumberTicker
-                      value={snapshot.mrr}
-                      format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
-                      trigger="mount"
-                    />
-                  </StatCardValue>
-                  <StatCardHelper>{snapshot.label} recognized</StatCardHelper>
-                </StatCard>
-
-                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-                  <StatCardHeader>
-                    <StatCardLabel>Workspaces</StatCardLabel>
-                    <StatCardDelta value={snapshot.activeUsersDelta} />
-                  </StatCardHeader>
-                  <StatCardValue>
-                    <NumberTicker value={snapshot.activeUsers} trigger="mount" />
-                  </StatCardValue>
-                  <StatCardHelper>Across 14 global PoPs</StatCardHelper>
-                </StatCard>
-
-                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-                  <StatCardHeader>
-                    <StatCardLabel>Trial Conversion</StatCardLabel>
-                    <StatCardDelta value={snapshot.conversionDelta} />
-                  </StatCardHeader>
-                  <StatCardValue>
-                    <NumberTicker
-                      value={snapshot.conversionRate}
-                      format={{ style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }}
-                      trigger="mount"
-                    />
-                  </StatCardValue>
-                  <StatCardHelper>14-day self-serve funnel</StatCardHelper>
-                </StatCard>
-
-                <StatCard {...effectProps(effect)} className={effectClass(effect)}>
-                  <StatCardHeader>
-                    <StatCardLabel>Edge P95 Latency</StatCardLabel>
-                    <StatCardDelta value={snapshot.latencyDelta} invert />
-                  </StatCardHeader>
-                  <StatCardValue>
-                    <NumberTicker value={snapshot.apiLatencyMs} trigger="mount" />
-                    <span className="ml-1 text-base font-normal text-muted-foreground">ms</span>
-                  </StatCardValue>
-                  <StatCardHelper>Target SLO &lt; 120 ms</StatCardHelper>
-                </StatCard>
-              </div>
-
-              {/* Panels Tabs */}
-              <Tabs
-                value={activeTab}
-                onValueChange={(v) => {
-                  const next = v as DashboardTab;
-                  setActiveTab(next);
-                  setActiveNav(next);
-                }}
-                className="gap-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <TabsList>
-                    <TabsTrigger value="overview">
-                      <Layers className="size-3.5" />
-                      Revenue & Usage
-                    </TabsTrigger>
-                    <TabsTrigger value="flow">
-                      <GitBranch className="size-3.5" />
-                      Revenue Flow
-                    </TabsTrigger>
-                    <TabsTrigger value="uptime">
-                      <Flame className="size-3.5" />
-                      Service Uptime
-                    </TabsTrigger>
-                  </TabsList>
-
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Mode: <strong className="text-foreground capitalize">{chartMode}</strong>
-                  </span>
-                </div>
-
-                {/* Tab 1: Recharts Bar + Area synced to ChartMode */}
-                <TabsContent value="overview" className="m-0">
-                  <div className="grid gap-4 @3xl/dash:grid-cols-2">
-                    <Card {...effectProps(effect)} className={effectClass(effect)}>
-                      <CardHeader>
-                        <CardTitle className="text-base">Revenue Mix</CardTitle>
-                        <CardDescription>
-                          Recurring vs usage-based billing ({snapshot.label.toLowerCase()})
-                        </CardDescription>
-                        <CardAction>
-                          <Badge variant="secondary" className="font-mono text-[11px] capitalize">
-                            {chartMode}
-                          </Badge>
-                        </CardAction>
-                      </CardHeader>
-                      <CardContent>
-                        <ChartContainer config={REVENUE_CHART_CONFIG} mode={chartMode} className="h-64 w-full">
-                          <BarChart data={[...snapshot.series]} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                            <ChartPatternDefs />
-                            <CartesianGrid vertical={false} />
-                            <XAxis dataKey="bucket" tickLine={false} axisLine={false} tickMargin={8} />
-                            <YAxis
-                              tickLine={false}
-                              axisLine={false}
-                              width={44}
-                              tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
-                            />
-                            <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
-                            <ChartLegend content={<ChartLegendContent />} />
-                            <Bar
-                              dataKey="revenue"
-                              fill={chartFill("revenue", chartMode)}
-                              radius={isPatternMode ? 0 : [4, 4, 0, 0]}
-                              background={isPatternMode ? { fill: "transparent" } : undefined}
-                              shape={
-                                isPatternMode ? (
-                                  <DotBarShape shape={chartMode === "dither" ? "square" : "circle"} />
-                                ) : undefined
-                              }
-                            />
-                            <Bar
-                              dataKey="usage"
-                              fill={chartFill("usage", chartMode)}
-                              radius={isPatternMode ? 0 : [4, 4, 0, 0]}
-                              background={isPatternMode ? { fill: "transparent" } : undefined}
-                              shape={
-                                isPatternMode ? (
-                                  <DotBarShape shape={chartMode === "dither" ? "square" : "circle"} />
-                                ) : undefined
-                              }
-                            />
-                          </BarChart>
-                        </ChartContainer>
-                      </CardContent>
-                    </Card>
-
-                    <Card {...effectProps(effect)} className={effectClass(effect)}>
-                      <CardHeader>
-                        <CardTitle className="text-base">Edge Throughput</CardTitle>
-                        <CardDescription>Total requests vs cache hits in thousands</CardDescription>
-                        <CardAction>
-                          <Badge variant="outline" className="font-mono text-[11px]">
-                            78% hit ratio
-                          </Badge>
-                        </CardAction>
-                      </CardHeader>
-                      <CardContent>
-                        <ChartContainer config={THROUGHPUT_CHART_CONFIG} mode={chartMode} className="h-64 w-full">
-                          <AreaChart data={[...snapshot.throughput]} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                            <ChartPatternDefs />
-                            <CartesianGrid vertical={false} />
-                            <XAxis dataKey="bucket" tickLine={false} axisLine={false} tickMargin={8} />
-                            <YAxis tickLine={false} axisLine={false} width={40} />
-                            <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
-                            <ChartLegend content={<ChartLegendContent />} />
-                            <DotArea dataKey="requests" type="monotone" strokeWidth={2} />
-                            <DotArea dataKey="cached" type="monotone" strokeWidth={2} />
-                          </AreaChart>
-                        </ChartContainer>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </TabsContent>
-
-                {/* Tab 2: Sankey Traffic / Revenue Flow */}
-                <TabsContent value="flow" className="m-0">
-                  <Card {...effectProps(effect)} className={effectClass(effect)}>
-                    <CardHeader>
-                      <CardTitle className="text-base">Acquisition to Revenue Flow</CardTitle>
-                      <CardDescription>
-                        Channel attribution through trial activation into paid tiers (in $k ARR)
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <SankeyChart
-                        nodes={SANKEY_NODES}
-                        links={SANKEY_LINKS}
-                        mode={chartMode === "default" ? "default" : "dot"}
-                        formatValue={(n) => `$${n}k`}
-                        height={320}
-                        label="Acquisition to revenue attribution flow"
-                      />
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                {/* Tab 3: StatusBars Service Uptime */}
-                <TabsContent value="uptime" className="m-0">
-                  <StatusBarsGroup title="Core Infrastructure · 30-day telemetry" status="operational" sla={99.94}>
-                    <StatusBars
-                      name="Edge API Gateway"
-                      description="eu-west-1 · us-east-1 · ap-southeast-1"
-                      days={API_DAYS}
-                    />
-                    <StatusBars
-                      name="AI Inference Cluster"
-                      description="Dedicated H100 & edge router pool"
-                      days={INFERENCE_DAYS}
-                    />
-                    <StatusBars
-                      name="Webhook Delivery Bus"
-                      description="Signed async event fanout"
-                      days={WEBHOOK_DAYS}
-                    />
-                  </StatusBarsGroup>
-                </TabsContent>
-              </Tabs>
+            {/* The panel takes the height the screen leaves it, up to a point. */}
+            <div className="mx-auto flex max-h-[52rem] w-full max-w-7xl flex-1 flex-col">
+              {view === "sources" && sources ? (
+                <Sources sources={sources} chartMode={chartMode} locale={locale} effect={effect} />
+              ) : view === "uptime" && uptime ? (
+                <Uptime uptime={uptime} locale={locale} />
+              ) : (
+                <Overview
+                  metrics={data[period] ?? []}
+                  defaultMetric={defaultMetric}
+                  chartMode={chartMode}
+                  loading={loading}
+                  locale={locale}
+                  currency={currency}
+                  effect={effect}
+                />
+              )}
             </div>
           </div>
         </SidebarInset>

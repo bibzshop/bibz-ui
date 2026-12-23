@@ -4,13 +4,14 @@ export const layout = "fullscreen";
 
 export default function PricingDemo() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-svh overflow-y-auto">
       <Pricing currentPlan="free" onSelectPlan={() => {}} />
     </div>
   );
 }
 
 export const variants = {
+  "Comparison open": () => <Pricing defaultComparisonOpen faq={[]} />,
   "Plans only, monthly": () => <Pricing defaultBilling="monthly" comparison={[]} faq={[]} />,
 };
 
@@ -24,11 +25,12 @@ export const props = [
   {
     name: "comparison",
     type: "{ group, label, values: { [planId]: boolean | string } }[]",
-    description: "The comparison table; `[]` hides it.",
+    description: "The comparison table, folded at first; `[]` hides it.",
   },
+  { name: "defaultComparisonOpen", type: "boolean", default: "false" },
   { name: "faq", type: "{ question, answer }[]", description: "The accordion; `[]` hides it." },
   { name: "billing / defaultBilling / onBillingChange", type: '"monthly" | "yearly"', default: '"yearly"' },
-  { name: "currentPlan", type: "string", description: "Its button reads “Current plan”, disabled." },
+  { name: "currentPlan", type: "string", description: "Its button reads “Your plan”, disabled." },
   { name: "onSelectPlan", type: "(planId, billing) => void" },
   { name: "currency", type: "string", default: '"€"' },
   { name: "title / description", type: "ReactNode" },

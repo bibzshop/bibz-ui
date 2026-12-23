@@ -2,7 +2,7 @@
 
 /**
  * Dialog — a modal window.
- * Parts: Dialog, Trigger, Content (`showCloseButton`), Header, Footer, Title, Description, Close.
+ * Parts: Dialog, Trigger, Content (`showCloseButton`), Header, Body (scrolls between the two), Footer, Title, Description, Close.
  *
  * UI SDK twin of `dialog.tsx` (docs/primitives.md): same parts, props and classes.
  * Radix's `data-state` and content handlers (`onOpenAutoFocus`, `onCloseAutoFocus`,
@@ -20,6 +20,15 @@ import {
   DialogTrigger as DialogTriggerPrimitive,
 } from "@ui-sdk/react/dialog";
 import * as React from "react";
+import {
+  ContainerContext,
+  ContainerPortal,
+  containedPanel,
+  ModalBody,
+  modalClose,
+  modalPanel,
+  modalScrim,
+} from "@/registry/base/lib/overlay";
 import { Button } from "@/registry/base/ui/button";
 import { XIcon } from "@/registry/core/lib/icons";
 import { renderPart } from "@/registry/core/lib/render-part";
@@ -76,13 +85,16 @@ function Dialog({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  modal = true,
+  container,
+  modal = container === undefined,
   children,
 }: {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   modal?: boolean;
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
   children?: React.ReactNode;
 }) {
   const trigger = React.useRef<HTMLElement | null>(null);
@@ -91,34 +103,36 @@ function Dialog({
   const open = openProp ?? uncontrolled;
   const context = React.useMemo(() => ({ open, trigger, dismiss }), [open]);
   return (
-    <DialogContext.Provider value={context}>
-      <DialogPrimitive
-        open={open}
-        // Into the body, as Radix's portal: nothing of the page around it is inherited.
-        container={typeof document === "undefined" ? undefined : document.body}
-        modal={modal}
-        closeOnOutsidePress
-        onOpenChange={(next, details) => {
-          if (!next) {
-            const { onEscapeKeyDown, onInteractOutside, onPointerDownOutside } = dismiss.current;
-            if (details.reason === "escape-key" && onEscapeKeyDown) {
-              onEscapeKeyDown(details.event as KeyboardEvent);
-              if ((details.event as KeyboardEvent).defaultPrevented) return details.cancel();
+    <ContainerContext.Provider value={container}>
+      <DialogContext.Provider value={context}>
+        <DialogPrimitive
+          open={open}
+          // Into the body, as Radix's portal: nothing of the page around it is inherited.
+          container={container || typeof document === "undefined" ? undefined : document.body}
+          modal={modal}
+          closeOnOutsidePress
+          onOpenChange={(next, details) => {
+            if (!next) {
+              const { onEscapeKeyDown, onInteractOutside, onPointerDownOutside } = dismiss.current;
+              if (details.reason === "escape-key" && onEscapeKeyDown) {
+                onEscapeKeyDown(details.event as KeyboardEvent);
+                if ((details.event as KeyboardEvent).defaultPrevented) return details.cancel();
+              }
+              if (details.reason === "outside-press") {
+                const event = dismissEvent(details.event as Event | undefined);
+                onPointerDownOutside?.(event);
+                onInteractOutside?.(event);
+                if (event.defaultPrevented) return details.cancel();
+              }
             }
-            if (details.reason === "outside-press") {
-              const event = dismissEvent(details.event as Event | undefined);
-              onPointerDownOutside?.(event);
-              onInteractOutside?.(event);
-              if (event.defaultPrevented) return details.cancel();
-            }
-          }
-          setUncontrolled(next);
-          onOpenChange?.(next);
-        }}
-      >
-        {children}
-      </DialogPrimitive>
-    </DialogContext.Provider>
+            setUncontrolled(next);
+            onOpenChange?.(next);
+          }}
+        >
+          {children}
+        </DialogPrimitive>
+      </DialogContext.Provider>
+    </ContainerContext.Provider>
   );
 }
 
@@ -145,7 +159,7 @@ function DialogTrigger({
 }
 
 function DialogPortal({ children }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {
-  return <>{children}</>;
+  return <ContainerPortal>{children}</ContainerPortal>;
 }
 
 function DialogClose({
@@ -165,12 +179,14 @@ function DialogClose({
 }
 
 function DialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
+  const contained = React.useContext(ContainerContext);
   return (
     <DialogBackdropPrimitive
       className={cn(
-        "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
+        modalScrim,
         // The scrim stays mounted until the panel has left: it holds its faded-out end.
         "data-[state=closed]:fill-mode-forwards",
+        contained && "absolute",
         className,
       )}
       render={renderPart("div", {}, (s: { open: boolean }) => ({
@@ -216,33 +232,43 @@ function DialogContent({
   handlers.current = { onOpenAutoFocus, onCloseAutoFocus };
   const ownsFocus = Boolean(onOpenAutoFocus || onCloseAutoFocus);
   const wasOpen = React.useRef(false);
+  const opener = React.useRef<Element | null>(null);
   React.useEffect(() => {
     if (!ownsFocus || open === wasOpen.current) return;
     wasOpen.current = open;
-    if (open)
+    if (open) {
+      opener.current = document.activeElement;
       autoFocus(
         handlers.current.onOpenAutoFocus,
         () => content.current?.querySelector<HTMLElement>(TABBABLE) ?? content.current,
       );
-    else autoFocus(handlers.current.onCloseAutoFocus, () => context?.trigger.current);
+    } else
+      autoFocus(
+        handlers.current.onCloseAutoFocus,
+        () => context?.trigger.current ?? (opener.current as HTMLElement | null),
+      );
   }, [open, ownsFocus, context]);
+  const contained = React.useContext(ContainerContext);
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogContentPrimitive
         ref={(node: HTMLDivElement | null) => setRefs(node, ref, content)}
         data-fx-surface=""
+        // Out of the top layer, or no frame could hold it.
+        inline={contained ? true : undefined}
         keepMounted={forceMount}
         initialFocus={ownsFocus ? "none" : undefined}
         finalFocus={ownsFocus ? "none" : undefined}
         {...effectProps(effect)}
         className={cn(
-          // Size caps, not just a width: a dialog is `sm:max-w-lg` (upstream
-          // shadcn's default — override with `sm:max-w-*`, NOT `max-w-*`, or
-          // the responsive class here wins) and never taller than the
-          // viewport. Past that cap the content scrolls inside the panel
-          // instead of bleeding off-screen with an unreachable footer.
-          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-(--overlay-radius) border bg-surface-floating p-6 shadow-floating surface-floating outline-none sm:max-w-lg data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          // Override the width with `sm:max-w-*`, not `max-w-*`: the responsive class wins.
+          // Too tall for the window, the panel scrolls; with a DialogBody only the body does.
+          modalPanel,
+          contained && containedPanel,
+          "grid gap-5 p-(--dialog-pad) [--dialog-pad:1.5rem] max-sm:[--dialog-pad:1.25rem] has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:flex-col has-data-[slot=dialog-body]:overflow-hidden sm:max-w-lg",
+          // On a phone it rests above the bottom edge, under the thumb.
+          "max-sm:top-auto max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:max-w-[calc(100%-1rem)] max-sm:translate-y-0",
           effectClass(effect),
           className,
         )}
@@ -253,7 +279,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogClosePrimitive
             data-slot="dialog-close"
-            className="absolute top-3 right-3 grid size-7 cursor-pointer place-items-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className={cn(modalClose, "top-[calc(var(--dialog-pad)-2px)] right-[calc(var(--dialog-pad)-6px)]")}
           >
             <XIcon />
             <span className="sr-only">Close</span>
@@ -265,12 +291,12 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5", className)} {...props} />;
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
-      {...props}
-    />
+    <ModalBody data-slot="dialog-body" className={cn("-mx-(--dialog-pad) px-(--dialog-pad)", className)} {...props} />
   );
 }
 
@@ -285,7 +311,7 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end", className)}
       {...props}
     >
       {children}
@@ -302,7 +328,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <DialogTitlePrimitive
       data-slot="dialog-title"
-      className={cn("type-display text-lg leading-none font-heading", className)}
+      className={cn("type-display pr-8 text-lg leading-snug font-heading text-balance", className)}
       {...props}
     />
   );
@@ -320,6 +346,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

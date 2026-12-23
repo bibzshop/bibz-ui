@@ -1,8 +1,6 @@
 import { useState } from "react";
 
-import type { SelectNotchPosition } from "@/registry/base/lib/select-notch";
-import { ImageSelect, type ImageSelectIndicator, type ImageSelectOption } from "@/registry/base/ui/image-select";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { ImageSelect, type ImageSelectOption } from "@/registry/base/ui/image-select";
 
 const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
@@ -103,70 +101,17 @@ const MOOD_OPTIONS: ImageSelectOption[] = [
   },
 ];
 
-const EFFECTS: readonly EffectProp[] = ["inherit", "none", "glass", "dither", "afterglow"];
-
-const INDICATORS: readonly { label: string; indicator: ImageSelectIndicator; position: SelectNotchPosition }[] = [
-  { label: "notch right", indicator: "notch", position: "top-right" },
-  { label: "notch left", indicator: "notch", position: "top-left" },
-  { label: "check", indicator: "check", position: "top-right" },
-];
-
-function Pick<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: readonly T[];
-  value: T;
-  onChange: (next: T) => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      {options.map((option) => (
-        <button
-          key={option}
-          type="button"
-          onClick={() => onChange(option)}
-          className={
-            value === option
-              ? "rounded-(--button-radius) bg-primary px-2.5 py-1 font-mono text-xs font-medium text-primary-foreground press"
-              : "rounded-(--button-radius) border border-line bg-surface-raised px-2.5 py-1 font-mono text-xs text-muted-foreground press hover:text-foreground"
-          }
-        >
-          {option}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function ImageSelectDemo() {
-  const [selected, setSelected] = useState<string>("alpine");
-  const [effect, setEffect] = useState<EffectProp>("inherit");
-  const [indicatorLabel, setIndicatorLabel] = useState("notch right");
-  const mode = INDICATORS.find((entry) => entry.label === indicatorLabel) ?? INDICATORS[0];
-
+  const [selected, setSelected] = useState("alpine");
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Pick options={INDICATORS.map((entry) => entry.label)} value={indicatorLabel} onChange={setIndicatorLabel} />
-        <span className="font-mono text-xs text-muted-foreground">
-          Selected: <strong className="text-foreground">{selected}</strong>
-        </span>
-      </div>
-      <Pick options={EFFECTS} value={effect} onChange={setEffect} />
-
+    <div className="w-full max-w-2xl">
       <ImageSelect
         options={TEMPLATE_OPTIONS}
         value={selected}
         onValueChange={(next) => {
           if (typeof next === "string") setSelected(next);
         }}
-        columns={3}
-        aspectRatio="video"
-        indicator={mode?.indicator}
-        indicatorPosition={mode?.position}
-        effect={effect}
+        indicator="notch"
         aria-label="Choose a cover theme"
       />
     </div>
@@ -178,9 +123,9 @@ function MultiSelectVariant() {
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Select up to 2 reference plates</span>
-        <span className="font-mono tabular-nums text-foreground">{values.length} / 2</span>
+      <div className="flex items-baseline justify-between text-sm leading-5">
+        <span className="font-medium">Two references at most</span>
+        <span className="text-muted-foreground tabular-nums">{values.length} of 2</span>
       </div>
       <ImageSelect
         options={MOOD_OPTIONS}

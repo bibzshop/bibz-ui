@@ -4,20 +4,20 @@ export const layout = "padded";
 
 export default function JobQueueDemo() {
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="mx-auto w-full max-w-3xl">
       <JobQueue />
     </div>
   );
 }
 
 export const variants = {
-  "Expanded error trace": () => (
-    <div className="mx-auto w-full max-w-5xl">
+  "Error open": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <JobQueue defaultExpandedId="job_94e8a" />
     </div>
   ),
-  "Healthy running pool": () => (
-    <div className="mx-auto w-full max-w-5xl">
+  "All good": () => (
+    <div className="mx-auto w-full max-w-3xl">
       <JobQueue
         defaultJobs={DEFAULT_QUEUE_JOBS.filter(
           (j) => j.status === "running" || j.status === "queued" || j.status === "completed",
@@ -25,9 +25,14 @@ export const variants = {
       />
     </div>
   ),
-  "Idle queue": () => (
-    <div className="mx-auto w-full max-w-5xl">
+  Empty: () => (
+    <div className="mx-auto w-full max-w-3xl">
       <JobQueue defaultJobs={[]} />
+    </div>
+  ),
+  Loading: () => (
+    <div className="mx-auto w-full max-w-3xl">
+      <JobQueue loading />
     </div>
   ),
 };
@@ -53,6 +58,12 @@ export const props = [
     name: "defaultExpandedId",
     type: "string | null",
     default: "null",
-    description: "Optional job ID whose JsonInspector drawer opens by default.",
+    description: "The job whose details are open at first.",
+  },
+  { name: "loading", type: "boolean", description: "Skeleton rows instead of the list." },
+  {
+    name: "error / onRetryLoad",
+    type: "ReactNode / () => void",
+    description: "Said instead of the list, with “Try again”.",
   },
 ];

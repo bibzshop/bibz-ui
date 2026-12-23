@@ -1,5 +1,7 @@
+"use client";
+
 /**
- * WeekdayPicker — seven day chips in the locale's week order, several chosen.
+ * WeekdayPicker — seven round days in the locale's week order, several chosen.
  * At least one day stays chosen: the last one cannot be cleared. Left/right
  * arrows move between chips.
  *
@@ -101,21 +103,22 @@ function WeekdayPicker({
       aria-label={label}
       data-slot="weekday-picker"
       onKeyDown={onKeyDown}
-      className={cn("inline-flex flex-wrap gap-1", className)}
+      className={cn("inline-flex flex-wrap gap-1.5", className)}
     >
       {orderedWeekdays(locale).map((day) => (
         <ToggleChip
           key={day}
           pressed={selected.has(day)}
-          tone="accent"
+          tone="primary"
           effect={effect}
           disabled={disabled}
-          aria-label={dayName(day, locale, "long")}
+          size="lg"
           data-value={day}
-          className="min-w-8"
+          className="size-9 border-transparent bg-muted p-0 text-[0.8125rem] aria-pressed:bg-[image:var(--button-sheen)] aria-pressed:bg-origin-border aria-pressed:shadow-(--button-shadow)"
           onClick={() => toggle(day)}
         >
-          {chipName(day, locale)}
+          <span aria-hidden>{chipName(day, locale)}</span>
+          <span className="sr-only">{dayName(day, locale, "long")}</span>
         </ToggleChip>
       ))}
     </div>

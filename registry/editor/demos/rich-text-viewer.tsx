@@ -8,9 +8,10 @@ import { RichTextViewer } from "@/registry/editor/ui/rich-text-viewer";
 export const layout = "padded";
 
 const ARTICLE = `<h2>How we cut build times in half</h2>
-<p>We moved the type check out of the bundler and cached <a href="https://example.com">every step</a>.</p>
-<div data-callout="success"><p>Median CI time went from <strong>14 min</strong> to <strong>6 min</strong>.</p></div>
-<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>Remote cache</p></li><li data-type="taskItem" data-checked="false"><p>Split the test shards</p></li></ul>
+<p>The type check used to run inside the bundler, once per package. We moved it out and cached <a href="https://example.com">every step</a>.</p>
+<div data-callout="success"><p>The median run went from <strong>14 minutes</strong> to <strong>6</strong>.</p></div>
+<h3>What is left</h3>
+<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>A remote cache, shared by the whole team</p></li><li data-type="taskItem" data-checked="false"><p>Shards that balance themselves</p></li></ul>
 <pre><code class="language-bash">pnpm turbo run build --cache-dir=.turbo</code></pre>`;
 
 export default function RichTextViewerDemo() {

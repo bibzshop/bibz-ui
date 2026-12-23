@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ActivityHeatmap, type ActivityHeatmapDay } from "@/registry/data/ui/activity-heatmap";
-
-export const layout = "padded";
+import { ChartSwitch } from "@/registry/data/ui/chart-parts";
 
 function buildActivityFixture(totalDays: number, endIso = "2026-06-30"): ActivityHeatmapDay[] {
   const [y = 2026, m = 6, d = 30] = endIso.split("-").map(Number);
@@ -44,27 +43,16 @@ export default function ActivityHeatmapDemo() {
             ? `Selected ${selected.date}: ${selected.count} contributions`
             : "Click or press Enter on any day to inspect"}
         </span>
-        <div
-          role="group"
+        <ChartSwitch
           aria-label="Heatmap cell shape"
-          className="inline-flex h-7 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
-        >
-          {(["square", "dot"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={shape === s}
-              onClick={() => setShape(s)}
-              className={
-                shape === s
-                  ? "h-full rounded-xs bg-surface-raised px-2.5 text-xs font-medium text-foreground capitalize shadow-xs"
-                  : "h-full rounded-xs px-2.5 text-xs text-muted-foreground capitalize hover:text-foreground"
-              }
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+          size="sm"
+          value={shape}
+          onValueChange={setShape}
+          options={[
+            { value: "square", label: "Square" },
+            { value: "dot", label: "Dot" },
+          ]}
+        />
       </div>
 
       <ActivityHeatmap
@@ -124,8 +112,8 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot" | "dither"',
-    default: "active effect",
+    type: '"default" | "dot" | "pixel" | "dither" | "halftone" | "lines"',
+    default: "the page's render",
     description: "Cell fill: flat levels mixed from the colour, a dot matrix or a dither screen.",
   },
   {

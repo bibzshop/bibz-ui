@@ -9,7 +9,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BoxGeometry, Color, Matrix4, PerspectiveCamera, Sphere, TorusKnotGeometry, Vector3 } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RELEASES } from "../apps/site/src/changelog";
 import { ColorPicker, parseColor } from "@/registry/base/ui/color-picker";
 import { NumberField } from "@/registry/base/ui/number-field";
 import { NumberField as BaseUiNumberField } from "@/registry/base/ui/number-field.base-ui";
@@ -41,6 +40,7 @@ import {
   snapParameter,
 } from "@/registry/three/ui/parameter-panel";
 import { applyPrintMaterial, createPrintMaterial, printMaterialKey } from "@/registry/three/ui/print-material";
+import { RELEASES } from "../apps/site/src/changelog";
 
 const root = join(import.meta.dirname, "..");
 // A plain .mjs script, loaded by path so the typechecker needs no declarations for it.

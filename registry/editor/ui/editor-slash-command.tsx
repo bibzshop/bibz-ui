@@ -45,6 +45,20 @@ function filterActions(actions: readonly EditorAction[], query: string): EditorA
     .map((x) => x.a);
 }
 
+/** The letters typed stand out in the label they found. */
+function Matched({ text, query }: { text: string; query: string }) {
+  const q = query.trim().toLowerCase();
+  const at = q ? text.toLowerCase().indexOf(q) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      <span className="text-muted-foreground">{text.slice(0, at)}</span>
+      <span className="font-medium">{text.slice(at, at + q.length)}</span>
+      <span className="text-muted-foreground">{text.slice(at + q.length)}</span>
+    </>
+  );
+}
+
 function EditorSlashMenu(props: EditorSuggestionMenuProps<EditorAction>) {
   return (
     <EditorSuggestionList
@@ -52,15 +66,14 @@ function EditorSlashMenu(props: EditorSuggestionMenuProps<EditorAction>) {
       getKey={(a) => a.id}
       getGroup={(a) => (props.query ? undefined : a.group)}
       empty="No matching block"
+      renderFooter={(a) => a.description ?? a.label}
       renderItem={(a) => (
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-sm border border-line-subtle bg-surface-raised surface-raised [&_svg]:size-4">
-            <a.icon />
+          <a.icon />
+          <span className="min-w-0 flex-1 truncate">
+            <Matched text={a.label} query={props.query} />
           </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm">{a.label}</span>
-            {a.description && <span className="truncate text-xs text-muted-foreground">{a.description}</span>}
-          </span>
+          {a.markdown && <span className="shrink-0 font-mono text-2xs text-muted-foreground">{a.markdown}</span>}
         </>
       )}
     />

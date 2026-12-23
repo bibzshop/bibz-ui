@@ -90,29 +90,34 @@ function useLook() {
   };
 }
 
+const labelOf = (items: DialItem[], value: string) => items.find((item) => item.value === value)?.label ?? value;
+
 function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }) {
   const color = ACCENTS.find((a) => a.value === look.accent)?.color;
   const pad = look.density === "compact" ? "p-3" : look.density === "roomy" ? "p-6" : "p-4";
   return (
     <div
-      className={`w-64 border border-line bg-card shadow-(--card-shadow) transition-[padding,border-radius] duration-base ${pad}`}
+      className={`w-64 border border-line bg-card shadow-(--card-shadow) surface-card transition-[padding,border-radius] duration-base ${pad}`}
       style={{ borderRadius: look.radius }}
     >
       <div className="mb-3 h-1.5 w-14 rounded-full transition-colors duration-base" style={{ background: color }} />
       <p className="text-sm font-semibold text-foreground">{hint}</p>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
-        <dt>accent</dt>
-        <dd className="text-foreground">{look.accent}</dd>
-        <dt>font</dt>
-        <dd className="text-foreground">{look.font}</dd>
-        <dt>density</dt>
-        <dd className="text-foreground">{look.density}</dd>
-        <dt>speed</dt>
-        <dd className="text-foreground">{look.speed}</dd>
-        <dt>mode</dt>
-        <dd className="text-foreground">{look.mode}</dd>
-        <dt>radius</dt>
-        <dd className="text-foreground">{look.radius}px</dd>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {(
+          [
+            ["Accent", labelOf(ACCENTS, look.accent)],
+            ["Font", labelOf(FONTS, look.font)],
+            ["Density", labelOf(DENSITY, look.density)],
+            ["Speed", look.speed],
+            ["Mode", labelOf(MODE, look.mode)],
+            ["Radius", `${look.radius}px`],
+          ] as const
+        ).map(([name, value]) => (
+          <React.Fragment key={name}>
+            <dt>{name}</dt>
+            <dd className="text-right text-foreground tabular-nums">{value}</dd>
+          </React.Fragment>
+        ))}
       </dl>
     </div>
   );
@@ -154,7 +159,8 @@ function Stage({
           />
         </div>
       ) : null}
-      <div className="relative grid h-full place-items-center p-6">
+      {/* Away from the rings, which open from the bottom right. */}
+      <div className="relative grid h-full content-start justify-items-start p-4 sm:p-6">
         <Card look={look} hint={hint} />
       </div>
       <Dial strategy="absolute" {...dial}>
@@ -204,7 +210,7 @@ function Setting({
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between">
         <Label>{label}</Label>
-        <span className="font-mono text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground tabular-nums">
           {value}
           {unit}
         </span>
@@ -408,7 +414,7 @@ function AnyEventDemo() {
           style={{ background: ACCENTS.find((a) => a.value === accent)?.color }}
         />
         <p className="text-sm font-semibold text-foreground">Double-click or right-click anywhere</p>
-        <p className="font-mono text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {accent} · {font}
         </p>
       </div>
@@ -448,7 +454,17 @@ function VeilDemo() {
 }
 
 export default function DialDemo() {
-  return <Stage variant="corner" appearance="segments" hint="Tap the cog, or hold it" />;
+  const stage = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState<DialProps["open"]>(null);
+  // Open at first sight, but not in a hidden or inert copy of the demo.
+  React.useEffect(() => {
+    if (stage.current?.offsetParent && !stage.current.closest("[inert]")) setOpen("tap");
+  }, []);
+  return (
+    <div ref={stage} className="w-full">
+      <Stage variant="corner" appearance="segments" hint="Tap the cog, or hold it" open={open} onOpenChange={setOpen} />
+    </div>
+  );
 }
 
 export const variants = {
@@ -597,5 +613,3 @@ export const props = [
     description: "DialSlider: a ring you drag a number along.",
   },
 ];
-
-export const layout = "padded";

@@ -14,7 +14,6 @@ import IconThermometer from "@tabler/icons-react/icons/IconThermometer";
 import IconTicket from "@tabler/icons-react/icons/IconTicket";
 import IconTimeline from "@tabler/icons-react/icons/IconTimeline";
 import IconStopwatch from "@tabler/icons-react/icons/IconStopwatch";
-import IconToggleLeft from "@tabler/icons-react/icons/IconToggleLeft";
 import IconToggleRight from "@tabler/icons-react/icons/IconToggleRight";
 import IconTornado from "@tabler/icons-react/icons/IconTornado";
 import IconTractor from "@tabler/icons-react/icons/IconTractor";
@@ -27,7 +26,7 @@ import IconTrendingUpDown from "@tabler/icons-react/icons/IconTrendingUpDown";
 import IconTriangle from "@tabler/icons-react/icons/IconTriangle";
 import IconTriangleDashed from "@tabler/icons-react/icons/IconTriangleDashed";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
-import IconTruck from "@tabler/icons-react/icons/IconTruck";
+import IconTrowel from "@tabler/icons-react/icons/IconTrowel";
 import IconDeviceTv from "@tabler/icons-react/icons/IconDeviceTv";
 import IconUmbrella from "@tabler/icons-react/icons/IconUmbrella";
 import IconUmbrellaOff from "@tabler/icons-react/icons/IconUmbrellaOff";
@@ -47,12 +46,12 @@ import IconUserShield from "@tabler/icons-react/icons/IconUserShield";
 import IconUserSquare from "@tabler/icons-react/icons/IconUserSquare";
 import IconUserStar from "@tabler/icons-react/icons/IconUserStar";
 import IconUsers from "@tabler/icons-react/icons/IconUsers";
-import IconVariable from "@tabler/icons-react/icons/IconVariable";
 import IconVault from "@tabler/icons-react/icons/IconVault";
 import IconVenus from "@tabler/icons-react/icons/IconVenus";
 import IconVideoOff from "@tabler/icons-react/icons/IconVideoOff";
 import IconVirus from "@tabler/icons-react/icons/IconVirus";
 import IconVirusOff from "@tabler/icons-react/icons/IconVirusOff";
+import IconVolcano from "@tabler/icons-react/icons/IconVolcano";
 import IconVolume from "@tabler/icons-react/icons/IconVolume";
 import IconWallet from "@tabler/icons-react/icons/IconWallet";
 import IconWallpaper from "@tabler/icons-react/icons/IconWallpaper";
@@ -64,6 +63,7 @@ import IconWeight from "@tabler/icons-react/icons/IconWeight";
 import IconWheat from "@tabler/icons-react/icons/IconWheat";
 import IconWheatOff from "@tabler/icons-react/icons/IconWheatOff";
 import IconWifi from "@tabler/icons-react/icons/IconWifi";
+import IconCircleX from "@tabler/icons-react/icons/IconCircleX";
 import IconBoltOff from "@tabler/icons-react/icons/IconBoltOff";
 import IconZodiacAquarius from "@tabler/icons-react/icons/IconZodiacAquarius";
 import IconZodiacAries from "@tabler/icons-react/icons/IconZodiacAries";
@@ -93,7 +93,6 @@ export const icons: Table = {
   Ticket: IconTicket,
   Timeline: IconTimeline,
   Timer: IconStopwatch,
-  ToggleLeft: IconToggleLeft,
   ToggleRight: IconToggleRight,
   Tornado: IconTornado,
   Tractor: IconTractor,
@@ -106,7 +105,7 @@ export const icons: Table = {
   Triangle: IconTriangle,
   TriangleDashed: IconTriangleDashed,
   TriangleExclamationPoint: IconAlertTriangle,
-  Truck: IconTruck,
+  Trowel: IconTrowel,
   Tv: IconDeviceTv,
   TvMinimal: IconDeviceTv,
   Umbrella: IconUmbrella,
@@ -118,7 +117,6 @@ export const icons: Table = {
   User2: IconUser,
   UserCog: IconUserCog,
   UserKey: IconUserKey,
-  UserRound: IconUser,
   UserRoundCheck: IconUserCheck,
   UserRoundCog: IconUserCog,
   UserRoundMinus: IconUserMinus,
@@ -130,12 +128,12 @@ export const icons: Table = {
   UserStar: IconUserStar,
   UserX: IconUserX,
   UsersRound: IconUsers,
-  Variable: IconVariable,
   Vault: IconVault,
   Venus: IconVenus,
   VideoOff: IconVideoOff,
   Virus: IconVirus,
   VirusOff: IconVirusOff,
+  Volcano: IconVolcano,
   Volume: IconVolume,
   VolumeOff: IconVolume,
   WalletMinimal: IconWallet,
@@ -149,6 +147,7 @@ export const icons: Table = {
   Wheat: IconWheat,
   WheatOff: IconWheatOff,
   Wifi: IconWifi,
+  XCircle: IconCircleX,
   ZapOff: IconBoltOff,
   ZodiacAquarius: IconZodiacAquarius,
   ZodiacAries: IconZodiacAries,

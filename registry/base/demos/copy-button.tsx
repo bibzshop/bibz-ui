@@ -14,9 +14,9 @@ export default function CopyButtonDemo() {
 function CustomTrigger() {
   const { copied, copy } = useCopy();
   return (
-    <Button variant="outline" size="sm" onClick={() => void copy("sk_live_51H…")}>
+    <Button variant="outline" size="sm" onClick={() => void copy("a1b2-c3d4-e5f6")}>
       {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? "Copied" : "Copy API key"}
+      {copied ? "Copied" : "Copy the invite code"}
     </Button>
   );
 }

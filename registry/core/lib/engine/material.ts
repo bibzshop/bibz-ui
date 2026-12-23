@@ -157,12 +157,12 @@ const lit = (lo: number, hi: number) =>
 function paperStack(sheets: number, gain: number): string {
   const ink = (x: number) =>
     `color-mix(in oklab, var(--foreground) ${Math.round(x * Math.min(1, gain) * 100)}%, transparent)`;
-  const out = [`0 1px 1px 0 ${ink(0.12)}`, `0 2px 3px 0 ${ink(0.06)}`];
+  const out = [`0 1px 1px 0 ${ink(0.14)}`, `0 2px 4px 0 ${ink(0.08)}`];
   for (let i = 1; i <= sheets; i++) {
     const sheet = `oklch(from var(--surface-raised) calc(l - ${(0.018 * i).toFixed(3)}) c h)`;
     out.push(`0 ${5 * i}px 0 ${-3 * i}px ${sheet}`, `0 ${5 * i}px 0 ${1 - 3 * i}px ${ink(0.2)}`);
   }
-  out.push(`0 ${6 + 6 * sheets}px ${14 + 10 * sheets}px -8px ${ink(0.18)}`);
+  out.push(`0 ${6 + 6 * sheets}px ${14 + 10 * sheets}px -8px ${ink(0.22)}`);
   return out.join(", ");
 }
 
@@ -287,12 +287,14 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
       const crystal = p.variant === "crystal";
       const frost = num("frost");
       const saturate = mercury ? 30 : 170;
-      // Crystal adds a sharp facet; mercury a chrome band: lit sky, a sharp dark horizon, a reflected floor.
+      const chrome = (x: number) => `oklch(from var(--primary) 1 0 0 / calc(l * ${x}))`;
+      // Crystal adds a sharp facet; mercury a satin sheen, lit at the top and
+      // the bottom edge only: a horizon across a card would cut its text.
       const facet = (k: number) =>
         crystal
           ? `linear-gradient(125deg, oklch(1 0 0 / ${a(0.4 * k * g)}), transparent 30%), `
           : mercury
-            ? `linear-gradient(to bottom, oklch(1 0 0 / ${a(0.24 * k * g)}), oklch(1 0 0 / ${a(0.07 * k * g)}) 40%, oklch(0 0 0 / ${a(0.16 * k * g)}) 46%, oklch(0 0 0 / ${a(0.05 * k * g)}) 70%, oklch(1 0 0 / ${a(0.12 * k * g)})), `
+            ? `linear-gradient(to bottom, oklch(1 0 0 / ${a(0.3 * k * g)}), oklch(1 0 0 / ${a(0.08 * k * g)}) 14%, transparent 42%, transparent 78%, oklch(1 0 0 / ${a(0.14 * k * g)})), `
             : "";
       const gloss = (k: number) =>
         `${facet(k)}radial-gradient(120% 90% at var(--mx, 20%) var(--my, 0%), oklch(1 0 0 / ${a(0.26 * k * g)}), transparent 55%)`;
@@ -307,10 +309,11 @@ export function materialVars(id: string, params: MaterialParams = {}, gain = 1):
         // Dark glass dims what it lets through: light text stays readable over a bright orb.
         "--mat-backdrop-dark": `blur(${frost + 8}px) saturate(${saturate}%) brightness(0.62)`,
         "--mat-lens-rest-dark": `blur(${frost + 2}px) saturate(${saturate}%) brightness(${mercury ? 0.78 : 0.66})`,
-        // The face of a filled button. Mercury is chrome: it mirrors a bright sky, a
-        // dark horizon just under the middle, a lighter ground, all over the accent.
+        // The face of a filled button. Mercury is chrome: a bright sky, then a dark horizon
+        // under the label, never through it. Its whites follow the accent's lightness, so a
+        // dark accent keeps its light label.
         "--mat-lens-face": mercury
-          ? "linear-gradient(to bottom, oklch(1 0 0 / 0.9), oklch(0.97 0 0 / 0.55) 30%, oklch(0.9 0 0 / 0.25) 47%, oklch(0.25 0.01 250 / 0.5) 50%, oklch(0.45 0.01 250 / 0.35) 64%, oklch(0.92 0 0 / 0.55) 100%)"
+          ? `linear-gradient(to bottom, ${chrome(0.9)}, ${chrome(0.4)} 34%, ${chrome(0.22)} 72%, oklch(0.25 0.01 250 / 0.42) 78%, oklch(0.45 0.01 250 / 0.2) 88%, ${chrome(0.6)})`
           : "linear-gradient(to bottom, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 52%, oklch(0 0 0 / 0.1))",
         "--mat-sheen": gloss(1),
         // On a dark pane the glass catches a little light of its own, so it reads as a lens, not a grey veil.

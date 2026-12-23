@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { type BotLook, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
 import { SessionList, type SessionSummary } from "@/registry/agents/ui/session-list/session-list";
+import { Card } from "@/registry/base/ui/card";
 
 const NOW = Date.now();
 const MIN = 60_000;
@@ -70,20 +71,19 @@ const SESSIONS: SessionSummary[] = [
   },
 ];
 
-export const layout = "padded";
-
 export default function SessionListDemo() {
   const [sessions, setSessions] = React.useState(SESSIONS);
   const [current, setCurrent] = React.useState("s1");
   return (
-    <SessionList
-      className="w-full max-w-sm"
-      sessions={sessions}
-      value={current}
-      onValueChange={setCurrent}
-      onRename={(id, title) => setSessions((all) => all.map((s) => (s.id === id ? { ...s, title } : s)))}
-      onDelete={(id) => setSessions((all) => all.filter((s) => s.id !== id))}
-    />
+    <Card className="w-full max-w-sm gap-0 p-2">
+      <SessionList
+        sessions={sessions}
+        value={current}
+        onValueChange={setCurrent}
+        onRename={(id, title) => setSessions((all) => all.map((s) => (s.id === id ? { ...s, title } : s)))}
+        onDelete={(id) => setSessions((all) => all.filter((s) => s.id !== id))}
+      />
+    </Card>
   );
 }
 

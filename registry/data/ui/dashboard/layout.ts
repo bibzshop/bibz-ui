@@ -148,6 +148,58 @@ export function placeAll(widgets: Catalogue, saved: readonly DashboardGridItem[]
   return cells;
 }
 
+/** Cells pulled up into the free space above them, top to bottom; `first` wins a shared row. */
+function settle(cells: readonly Cell[], first: string): Cell[] {
+  const order = [...cells].sort((a, b) => a.y - b.y || Number(b.i === first) - Number(a.i === first) || a.x - b.x);
+  const placed: Cell[] = [];
+  for (const cell of order) {
+    let y = 0;
+    for (const p of placed) {
+      if (cell.x < p.x + p.w && p.x < cell.x + cell.w) y = Math.max(y, p.y + p.h);
+    }
+    placed.push({ ...cell, y });
+  }
+  return cells.map((c) => placed.find((p) => p.i === c.i) ?? c);
+}
+
+/**
+ * One keyboard step: `key` moves by a column or past its neighbour above / below, or grows
+ * by a cell. Returns the same array when nothing can change.
+ */
+export function nudge(
+  cells: Cell[],
+  key: string,
+  step: { readonly x?: number; readonly y?: number; readonly w?: number; readonly h?: number },
+  bp: Breakpoint,
+): Cell[] {
+  const cell = cells.find((c) => c.i === key);
+  if (!cell) return cells;
+  const cols = COLS[bp];
+  const put = (next: Cell) =>
+    settle(
+      cells.map((c) => (c.i === key ? next : c)),
+      key,
+    );
+  const moved = (next: Cell[]) =>
+    next.some((c, i) => {
+      const o = cells[i];
+      return o !== undefined && (o.x !== c.x || o.y !== c.y || o.w !== c.w || o.h !== c.h);
+    });
+  if (step.y) {
+    // A single row changes nothing once tiles settle: go on until it passes a neighbour.
+    const bottom = cells.reduce((m, c) => Math.max(m, c.y + c.h), 0);
+    for (let y = cell.y + step.y; y >= 0 && y <= bottom; y += step.y) {
+      const next = put({ ...cell, y });
+      if (moved(next)) return next;
+    }
+    return cells;
+  }
+  const w = clamp(cell.w + (step.w ?? 0), cell.minW, Math.min(cell.maxW, cols - cell.x));
+  const h = clamp(cell.h + (step.h ?? 0), cell.minH, cell.maxH);
+  const next = put({ ...cell, w, h, x: clamp(cell.x + (step.x ?? 0), 0, cols - w) });
+  return moved(next) ? next : cells;
+}
+
 /** What the server stores of a cell: the placement only, no bounds. */
 export function strip(cells: readonly DashboardGridItem[]): DashboardGridItem[] {
   return cells.map(({ i, x, y, w, h }) => ({ i, x, y, w, h }));

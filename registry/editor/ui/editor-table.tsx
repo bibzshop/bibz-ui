@@ -21,6 +21,7 @@ import {
   BetweenHorizontalStart,
   BetweenVerticalEnd,
   BetweenVerticalStart,
+  Columns2,
   Merge,
   Rows2,
   Split,
@@ -28,7 +29,7 @@ import {
   Trash2,
 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { EditorToolbarActions, EditorToolbarSeparator } from "@/registry/editor/ui/editor-toolbar";
+import { EditorToolbarActions, EditorToolbarSeparator, editorFloatingBar } from "@/registry/editor/ui/editor-toolbar";
 import { type EditorAction, hasExtension } from "@/registry/editor/ui/rich-text-editor/actions";
 import { useRichTextEditor } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
@@ -38,7 +39,8 @@ export interface TableExtensionsOptions {
 }
 
 function tableExtensions({ resizable = true }: TableExtensionsOptions = {}) {
-  return [TableKit.configure({ table: { resizable, HTMLAttributes: { class: "bibz-table" } } })];
+  // Narrower than this a column breaks its words: on a phone the table scrolls instead.
+  return [TableKit.configure({ table: { resizable, cellMinWidth: 96, HTMLAttributes: { class: "bibz-table" } } })];
 }
 
 const inTable = (e: Editor) => hasExtension(e, "table");
@@ -102,6 +104,13 @@ export const tableColumnActions: EditorAction[] = [
     BetweenVerticalEnd,
     (e) => e.chain().focus().addColumnAfter().run(),
     (e) => e.can().addColumnAfter(),
+  ),
+  cell(
+    "deleteColumn",
+    "Delete column",
+    Columns2,
+    (e) => e.chain().focus().deleteColumn().run(),
+    (e) => e.can().deleteColumn(),
   ),
 ];
 
@@ -180,10 +189,7 @@ function EditorTableMenu({ className, children, ...props }: Omit<React.Component
     >
       <div
         data-slot="editor-table-menu"
-        className={cn(
-          "flex items-center rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay",
-          className,
-        )}
+        className={cn(editorFloatingBar, "origin-top-left [--pop-y:calc(var(--nerve-pop-y)*-1)]", className)}
         {...props}
       >
         {children ?? <EditorTableControls />}

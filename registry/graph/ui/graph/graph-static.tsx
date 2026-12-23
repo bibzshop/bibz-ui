@@ -3,7 +3,7 @@
  * DOM, without WebGL, or with `renderer="static"`. Same positions, colours
  * from the same roles (`var(--cat-n)` straight in the SVG, so the style
  * applies without JS), the largest labels, hidden categories and the
- * neighbour highlight around the selected node; a click selects.
+ * neighbour highlight around the hovered or selected node; a click selects.
  */
 "use client";
 
@@ -14,7 +14,21 @@ import { useGraph } from "@/registry/graph/ui/graph/graph";
 const MAX_LABELS = 12;
 
 export function GraphStatic() {
-  const { graph, colorBy, colorOf, hidden, selected, select, sizes, version, directed, setHover, root } = useGraph();
+  const {
+    graph,
+    colorBy,
+    colorOf,
+    hidden,
+    selected,
+    select,
+    sizes,
+    version,
+    directed,
+    hover,
+    setHover,
+    spotlight,
+    root,
+  } = useGraph();
   const [moved, setMoved] = React.useState(0);
   const arrowId = `graph-arrow-${React.useId().replace(/:/g, "")}`;
 
@@ -90,7 +104,15 @@ export function GraphStatic() {
   }, [graph, colorBy, colorOf, hidden, sizes, version, moved]);
 
   if (!scene) return null;
-  const near = selected && graph.hasNode(selected) ? new Set([selected, ...graph.neighbors(selected)]) : null;
+  const centre = hover?.node ?? (spotlight ? null : selected);
+  const near =
+    centre && graph.hasNode(centre)
+      ? new Set([centre, ...graph.neighbors(centre)])
+      : !hover && spotlight
+        ? new Set(graph.filterNodes((_, a) => spotlight.includes(String(a[colorBy] ?? ""))))
+        : null;
+  const lit = (s: string, t: string) => (centre ? s === centre || t === centre : near?.has(s) && near.has(t));
+  const fade = "transition-opacity duration-fast motion-reduced:transition-none";
   const { unit } = scene;
 
   return (
@@ -118,7 +140,12 @@ export function GraphStatic() {
             y1={e.y1}
             x2={e.x2}
             y2={e.y2}
-            opacity={near && !(e.s === selected || e.t === selected) ? 0.08 : 1}
+            className={fade}
+            style={
+              near && centre && lit(e.s, e.t) ? { stroke: colorOf(graph.getNodeAttribute(centre, colorBy)) } : undefined
+            }
+            strokeWidth={near && centre && lit(e.s, e.t) ? unit * 1.6 : undefined}
+            opacity={near && !lit(e.s, e.t) ? 0.08 : 1}
             markerEnd={directed ? `url(#${arrowId})` : undefined}
           />
         ))}
@@ -131,13 +158,13 @@ export function GraphStatic() {
             cx={n.x}
             cy={n.y}
             r={n.r * unit}
-            opacity={near && !near.has(n.key) ? 0.14 : 1}
+            opacity={near && !near.has(n.key) ? 0.16 : 1}
             style={{
               fill: n.color,
               stroke: n.key === selected ? "var(--primary)" : "var(--surface-sunken)",
             }}
-            strokeWidth={(n.key === selected ? 3 : 1) * unit}
-            className="cursor-pointer"
+            strokeWidth={(n.key === selected ? 3 : 1.25) * unit}
+            className={`cursor-pointer ${fade}`}
             onClick={() => select(n.key === selected ? null : n.key)}
             onPointerEnter={(event) => {
               const box = root.current?.getBoundingClientRect();
@@ -147,14 +174,19 @@ export function GraphStatic() {
           />
         ),
       )}
-      <g className="pointer-events-none" style={{ fill: "var(--text)" }} fontSize={12 * unit}>
+      <g className="pointer-events-none" style={{ fill: "var(--text)" }} fontSize={12 * unit} fontWeight={500}>
         {scene.nodes.map((n) =>
-          scene.labelled.has(n.key) || n.key === selected ? (
+          scene.labelled.has(n.key) || n.key === selected || n.key === centre ? (
             <text
               key={n.key}
               x={n.x + (n.r + 3) * unit}
               y={n.y}
               dominantBaseline="middle"
+              className={fade}
+              // The canvas's ground around the letters, so a link never crosses a name.
+              style={{ stroke: "var(--surface-sunken)", paintOrder: "stroke" }}
+              strokeWidth={3 * unit}
+              strokeLinejoin="round"
               opacity={near && !near.has(n.key) ? 0.2 : 1}
             >
               {n.label}

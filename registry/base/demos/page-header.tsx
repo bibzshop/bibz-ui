@@ -13,34 +13,34 @@ import {
   PageHeaderActions,
   PageHeaderBreadcrumb,
   PageHeaderDescription,
-  PageHeaderEyebrow,
   PageHeaderHeading,
   PageHeaderMeta,
   PageHeaderTabs,
   PageHeaderTitle,
 } from "@/registry/base/ui/page-header";
-import { Tabs, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
-import { ClockIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, UsersIcon } from "@/registry/core/lib/icons";
-
-export const layout = "padded";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { ClockIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, RocketIcon, UsersIcon } from "@/registry/core/lib/icons";
 
 export default function PageHeaderDemo() {
   return (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-background">
+    <Tabs
+      defaultValue="overview"
+      className="w-full max-w-4xl gap-0 overflow-hidden rounded-(--card-radius) border border-line bg-background"
+    >
       <PageHeader>
         <PageHeaderBreadcrumb>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#workspaces">Workspaces</BreadcrumbLink>
+                <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="#core">Core</BreadcrumbLink>
+                <BreadcrumbLink href="#web">Web</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>Design System</BreadcrumbPage>
+                <BreadcrumbPage>Checkout</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -48,10 +48,9 @@ export default function PageHeaderDemo() {
 
         <PageHeaderHeading>
           <div className="flex min-w-0 flex-col gap-1">
-            <PageHeaderEyebrow>Production · v7.0</PageHeaderEyebrow>
-            <PageHeaderTitle>Design System</PageHeaderTitle>
+            <PageHeaderTitle>Checkout</PageHeaderTitle>
             <PageHeaderDescription>
-              Shared primitives, semantic tokens, and motion presets shipped across every Bibz application.
+              Cart, address and payment, in one page. Ships to production every weekday.
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
@@ -60,13 +59,16 @@ export default function PageHeaderDemo() {
               Preview
             </Button>
             <Button size="sm">
-              <PlusIcon />
-              New release
+              <RocketIcon />
+              Deploy
             </Button>
           </PageHeaderActions>
         </PageHeaderHeading>
 
         <PageHeaderMeta>
+          <Badge variant="success" dot>
+            Live
+          </Badge>
           <span className="inline-flex items-center gap-1.5">
             <GitBranchIcon aria-hidden />
             main
@@ -76,45 +78,47 @@ export default function PageHeaderDemo() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <ClockIcon aria-hidden />
-            Updated 14m ago
+            Deployed 14 minutes ago
           </span>
-          <Badge variant="secondary">Healthy</Badge>
         </PageHeaderMeta>
 
         <PageHeaderTabs>
-          <Tabs defaultValue="overview">
-            <TabsList variant="line">
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="components">Components</TabsTrigger>
-              <TabsTrigger value="tokens">Tokens</TabsTrigger>
-              <TabsTrigger value="changelog">Changelog</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <TabsList variant="line">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="logs">Logs</TabsTrigger>
+            <TabsTrigger value="deploys">Deploys</TabsTrigger>
+          </TabsList>
         </PageHeaderTabs>
       </PageHeader>
-      <div className="grid gap-3 bg-background p-4 sm:grid-cols-3 sm:p-6">
+      <TabsContent value="overview" className="grid grid-cols-3 divide-x divide-line">
         {[
-          ["Components", "184"],
-          ["Tokens", "1,260"],
-          ["Open issues", "7"],
+          ["Orders today", "1,284"],
+          ["Conversion", "3.9%"],
+          ["Errors", "2"],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-(--card-radius) border border-line bg-surface-raised p-4">
+          <div key={label} className="p-4 sm:px-6">
             <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+            <p className="mt-1 type-display text-xl font-heading tabular-nums">{value}</p>
           </div>
         ))}
-      </div>
-    </div>
+      </TabsContent>
+      <TabsContent value="logs" className="p-4 text-sm text-muted-foreground sm:px-6">
+        Two warnings in the last hour, both from the address lookup.
+      </TabsContent>
+      <TabsContent value="deploys" className="p-4 text-sm text-muted-foreground sm:px-6">
+        Deployed by Inès 14 minutes ago, from main.
+      </TabsContent>
+    </Tabs>
   );
 }
 
 export const variants = {
   "Minimal (title + actions)": () => (
-    <div className="w-full overflow-hidden rounded-(--card-radius) border border-line bg-background">
-      <PageHeader>
+    <div className="w-full max-w-4xl overflow-hidden rounded-(--card-radius) border border-line bg-background">
+      <PageHeader bordered={false}>
         <PageHeaderHeading>
           <div className="flex min-w-0 flex-col gap-1">
-            <PageHeaderTitle>API Keys</PageHeaderTitle>
+            <PageHeaderTitle>API keys</PageHeaderTitle>
             <PageHeaderDescription>Create and revoke scoped tokens for automated deployments.</PageHeaderDescription>
           </div>
           <PageHeaderActions>

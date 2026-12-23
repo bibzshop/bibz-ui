@@ -177,7 +177,7 @@ export function CanvasEditor({
 
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <div className="relative w-full max-w-[440px] aspect-square overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken shadow-inner select-none">
+      <div className="relative w-full max-w-[440px] aspect-square overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken select-none">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${size} ${size}`}
@@ -302,7 +302,7 @@ export function CanvasEditor({
       </div>
 
       {/* Subtle status HUD */}
-      <div className="flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+      <div className="flex w-full max-w-[440px] flex-wrap items-center justify-between gap-2 font-mono text-2xs text-muted-foreground">
         <span>
           {hoverCell ? `x:${hoverCell[0]} y:${hoverCell[1]}` : `${size}×${size} grid`}
           {" · "}

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * NumberScrubber — Hairline-inspired horizontal drag-to-scrub numeric input.
+ * NumberScrubber — a number dragged sideways, like a slider with no track.
  * Drag the label or handle left/right to scrub smoothly (`Shift` = 10× coarse,
  * `Alt` = 0.1× precision), click the value or double-click anywhere to type
  * directly, or use arrow keys. Shows an animated progress fill when `min` and
@@ -15,22 +15,15 @@
  *
  *   <NumberScrubber label="Width" value={width} onValueChange={setWidth} min={64} max={640} unit="px" />
  */
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { fieldHeight, fieldStates, fieldSurface, fieldText } from "@/registry/base/lib/field-styles";
 import { addExact, clamp, decimalsOf, normalizeNumber, parseDecimal } from "@/registry/base/lib/number-math";
 import { MoveHorizontal } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type NumberScrubberSize = "sm" | "default" | "lg";
-
-const SIZE_CLASS: Record<NumberScrubberSize, string> = {
-  sm: "h-8 text-xs px-2.5",
-  default: "h-9 text-sm px-3",
-  lg: "h-10 text-sm px-3.5",
-};
 
 export interface NumberScrubberProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" | "prefix"> {
   value?: number;
@@ -97,7 +90,6 @@ function NumberScrubber({
   "aria-invalid": ariaInvalid,
   ...rest
 }: NumberScrubberProps) {
-  const m = useMotionPreset();
   const [value, setValue] = useControllableState<number>({
     value: valueProp,
     defaultValue: clamp(defaultValue, min, max),
@@ -107,7 +99,6 @@ function NumberScrubber({
   const [scrubbing, setScrubbing] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState("");
-  const [stepDir, setStepDir] = React.useState<1 | -1>(1);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const dragRef = React.useRef<{
     pointerId: number;
@@ -151,20 +142,14 @@ function NumberScrubber({
     if (parsed === undefined) return;
     const normalized = normalizeNumber(parsed, { step: undefined, min, max });
     const rounded = roundTo(normalized, Math.max(baseDecimals, decimalsOf(parsed)));
-    if (rounded !== value) {
-      setStepDir(rounded > value ? 1 : -1);
-      setValue(rounded);
-    }
+    if (rounded !== value) setValue(rounded);
   };
 
   const nudge = (direction: 1 | -1, multiplier = 1) => {
     if (disabled) return;
     const delta = roundTo(direction * step * multiplier, baseDecimals + (multiplier < 1 ? 2 : 0));
     const next = clamp(addExact(value, delta), min, max);
-    if (next !== value) {
-      setStepDir(direction);
-      setValue(next);
-    }
+    if (next !== value) setValue(next);
   };
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -199,10 +184,7 @@ function NumberScrubber({
     const precisionDigits = baseDecimals + (event.altKey ? 1 : 0);
     const rawNext = roundTo(drag.startValue + steps * step * multiplier, precisionDigits);
     const next = clamp(rawNext, min, max);
-    if (next !== value) {
-      setStepDir(next > value ? 1 : -1);
-      setValue(next);
-    }
+    if (next !== value) setValue(next);
   };
 
   const endPointer = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
@@ -239,11 +221,9 @@ function NumberScrubber({
       nudge(-1, 10);
     } else if (event.key === "Home" && min !== undefined) {
       event.preventDefault();
-      setStepDir(-1);
       setValue(min);
     } else if (event.key === "End" && max !== undefined) {
       event.preventDefault();
-      setStepDir(1);
       setValue(max);
     } else if (event.key === "Enter" || event.key === "F2") {
       event.preventDefault();
@@ -269,6 +249,8 @@ function NumberScrubber({
       aria-disabled={disabled || undefined}
       aria-invalid={ariaInvalid}
       data-slot="number-scrubber"
+      data-size={size}
+      data-field=""
       data-scrubbing={scrubbing ? "true" : undefined}
       data-editing={editing ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
@@ -280,60 +262,48 @@ function NumberScrubber({
       onKeyDown={handleKeyDown}
       {...effectProps(effect)}
       className={cn(
-        "group/scrubber relative isolate flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) select-none outline-none transition-[border-color,box-shadow,background-color]",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "data-[scrubbing=true]:border-primary/70 data-[scrubbing=true]:ring-[3px] data-[scrubbing=true]:ring-primary/20",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-        !disabled && !editing && "cursor-ew-resize touch-none",
-        disabled && "pointer-events-none cursor-not-allowed opacity-50",
-        SIZE_CLASS[size],
+        "group/scrubber relative isolate flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden px-3 select-none",
+        fieldSurface,
+        fieldStates,
+        fieldText,
+        fieldHeight[size],
+        "data-[scrubbing=true]:border-ring data-[scrubbing=true]:ring-[3px] data-[scrubbing=true]:ring-ring/50",
+        !disabled && !editing && "cursor-ew-resize touch-pan-y",
+        disabled && "pointer-events-none opacity-50",
         effectClass(effect),
         className,
       )}
       {...rest}
     >
-      {/* Animated hairline progress fill behind value when min & max are provided */}
       {bounded && showProgress ? (
-        <motion.div
+        <div
           aria-hidden
           data-slot="number-scrubber-fill"
-          initial={false}
-          animate={{ width: `${(progressRatio * 100).toFixed(2)}%` }}
-          transition={scrubbing ? { duration: 0.03, ease: "linear" } : m.spring.snappy}
+          style={{ "--fill": `${(progressRatio * 100).toFixed(2)}%` } as React.CSSProperties}
           className={cn(
-            "pointer-events-none absolute inset-y-0 start-0 -z-10 border-e transition-colors",
+            // A wash with its level drawn along the foot: no edge ever crosses the label or the number.
+            "pointer-events-none absolute inset-0 -z-10 -translate-x-[calc(100%-var(--fill))] bg-primary/6 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary/40 after:transition-[background-color] after:duration-fast group-hover/scrubber:after:bg-primary/70 rtl:translate-x-[calc(100%-var(--fill))]",
             scrubbing
-              ? "border-primary/60 bg-primary/18"
-              : "border-primary/30 bg-primary/10 group-hover/scrubber:bg-primary/14",
+              ? "bg-primary/12 after:bg-primary!"
+              : "transition-[translate,background-color] duration-(--nerve-trail) ease-(--nerve-ease-lead) motion-reduced:transition-none",
           )}
         />
       ) : null}
 
-      {/* Left: Drag handle & inline label */}
       <div
         data-slot="number-scrubber-handle"
-        className="flex min-w-0 items-center gap-1.5 text-muted-foreground transition-colors group-hover/scrubber:text-foreground group-data-[scrubbing=true]/scrubber:text-primary"
+        className="flex min-w-0 items-center gap-1.5 text-muted-foreground transition-colors duration-fast group-hover/scrubber:text-foreground"
       >
-        <MoveHorizontal
-          className={cn(
-            "size-3.5 shrink-0 opacity-60 transition-all group-hover/scrubber:opacity-100",
-            scrubbing && "scale-110 opacity-100 text-primary",
-          )}
-          aria-hidden
-        />
-        {label ? <span className="truncate text-xs font-medium">{label}</span> : null}
+        <MoveHorizontal className="size-3.5 shrink-0" aria-hidden />
+        {label ? <span className="truncate">{label}</span> : null}
       </div>
 
-      {/* Right: Prefix + Value (rolling readout or inline text input) + Suffix/Unit */}
       <div
         data-slot="number-scrubber-value"
-        className={cn(
-          "ms-auto flex shrink-0 items-center gap-1 font-mono tabular-nums",
-          !disabled && !editing && "cursor-text",
-        )}
+        className={cn("ms-auto flex shrink-0 items-center gap-1 tabular-nums", !disabled && !editing && "cursor-text")}
       >
         {prefix ? (
-          <span className="text-xs text-muted-foreground select-none" aria-hidden>
+          <span className="text-muted-foreground" aria-hidden>
             {prefix}
           </span>
         ) : null}
@@ -358,37 +328,20 @@ function NumberScrubber({
                 setEditing(false);
               }
             }}
-            className="h-6 w-16 rounded-xs border border-primary/50 bg-background/90 px-1 text-end font-mono text-foreground tabular-nums outline-none"
+            className="-me-px h-6 w-20 bg-transparent text-end text-foreground tabular-nums outline-none select-text selection:bg-primary selection:text-primary-foreground"
           />
         ) : (
-          <span className="relative inline-flex h-5 items-center overflow-hidden font-medium text-foreground">
-            {scrubbing ? (
-              <span className="leading-none tabular-nums">{formatted}</span>
-            ) : (
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={formatted}
-                  initial={{ opacity: 0.35, y: m.reduced ? 0 : stepDir * 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: m.reduced ? 0 : -stepDir * 5 }}
-                  transition={{ duration: m.duration.instant }}
-                  className="block leading-none tabular-nums"
-                >
-                  {formatted}
-                </motion.span>
-              </AnimatePresence>
-            )}
-          </span>
+          <span className="font-medium text-foreground">{formatted}</span>
         )}
 
         {trailing ? (
-          <span className="text-xs text-muted-foreground select-none" aria-hidden>
+          <span className="text-muted-foreground" aria-hidden>
             {trailing}
           </span>
         ) : null}
       </div>
 
-      {name ? <input type="hidden" name={name} value={String(value)} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={String(value)} /> : null}
     </div>
   );
 }

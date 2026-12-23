@@ -1,6 +1,6 @@
 /**
  * AgentRoster — a team list: agents grouped by team, each group collapsible
- * with its counts, and a dot for the most urgent state when it is folded.
+ * with its count; folded, it says how many are active and shows the most urgent state.
  * The rows are compact `AgentCard`s; one agent can be selected. Adapted from
  * Maestro (`features/sidebar/team-block.tsx`, `state-dot.tsx`,
  * `features/agents/agent-row.tsx`), Leo's own code.
@@ -24,8 +24,9 @@ import * as React from "react";
 
 import { AgentCardSummary, type AgentSummary } from "@/registry/agents/ui/agent-card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/base/ui/input-group";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
-import { ChevronDown, Search, Users } from "@/registry/core/lib/icons";
+import { ChevronDown, Search } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 /** Most urgent first: what blocks an agent, what stopped, what moves. */
@@ -134,11 +135,11 @@ function AgentRosterTeam({
       <CollapsibleTrigger
         data-slot="agent-roster-team-trigger"
         disabled={!collapsible}
-        aria-label={`${name}: ${labels.toggle(name)}`}
+        title={collapsible ? labels.toggle(name) : undefined}
         className={cn(
-          "group/team flex h-8 w-full min-w-0 items-center gap-1.5 rounded-(--field-radius) border-0 bg-transparent px-2 text-start text-xs text-muted-foreground outline-none transition-colors duration-fast",
+          "group/team flex h-8 w-full min-w-0 items-center gap-1.5 rounded-(--nav-radius) border-0 bg-transparent px-2 text-start text-xs text-muted-foreground outline-none transition-colors duration-fast",
           collapsible
-            ? "cursor-pointer hover:bg-accent/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            ? "cursor-pointer hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             : "cursor-default",
         )}
       >
@@ -148,11 +149,13 @@ function AgentRosterTeam({
             className="size-3 shrink-0 transition-transform duration-fast group-data-[state=closed]/team:-rotate-90"
           />
         ) : null}
-        <span aria-hidden="true" className="shrink-0 [&_svg]:size-3.5">
-          {icon ?? <Users />}
-        </span>
-        <span className="min-w-0 truncate font-medium text-foreground">{name}</span>
-        {active > 0 ? (
+        {icon ? (
+          <span aria-hidden="true" className="shrink-0 [&_svg]:size-3.5">
+            {icon}
+          </span>
+        ) : null}
+        <span className="min-w-0 truncate">{name}</span>
+        {active > 0 && !isOpen ? (
           <span data-slot="agent-roster-team-active" className="shrink-0 tabular-nums" title={labels.active(active)}>
             · {labels.active(active)}
           </span>
@@ -166,12 +169,12 @@ function AgentRosterTeam({
               {...(labels.status ? { labels: labels.status } : {})}
             />
           ) : null}
-          <span data-slot="agent-roster-team-count" className="font-mono tabular-nums">
+          <span data-slot="agent-roster-team-count" className="tabular-nums">
             {agents.length}
           </span>
         </span>
       </CollapsibleTrigger>
-      <CollapsibleContent data-slot="agent-roster-team-content" className="flex flex-col ps-3">
+      <CollapsibleContent data-slot="agent-roster-team-content" className="flex flex-col gap-px">
         {children ?? agents.map((agent) => <AgentRosterAgent key={agent.id} agent={agent} />)}
       </CollapsibleContent>
     </Collapsible>
@@ -205,7 +208,7 @@ function AgentRosterEmpty({ className, children, ...props }: React.ComponentProp
   return (
     <p
       data-slot="agent-roster-empty"
-      className={cn("m-0 px-2 py-3 text-sm text-muted-foreground", className)}
+      className={cn("m-0 px-2 py-6 text-center text-sm text-muted-foreground", className)}
       {...props}
     >
       {children ?? labels.empty}
@@ -291,20 +294,18 @@ function AgentRoster({
     <RosterContext.Provider value={ctx}>
       <AgentRosterRoot effect={effect} {...props}>
         {searchable ? (
-          <div className="relative mb-1">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
+          <InputGroup size="sm" className="mb-1">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="h-8 w-full rounded-(--field-radius) border border-input bg-field ps-8 pe-2.5 text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
             />
-          </div>
+          </InputGroup>
         ) : null}
         {visibleTeams.map((team) => (
           <AgentRosterTeam

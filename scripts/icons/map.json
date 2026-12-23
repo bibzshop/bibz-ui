@@ -2373,14 +2373,14 @@
   },
   "ZoomIn": {
     "tabler": "IconZoomIn",
-    "phosphor": "MagnifyingGlassMinus",
+    "phosphor": "MagnifyingGlassPlus",
     "hugeicons": "ZoomInAreaIcon",
-    "remix": "RiSearchEyeLine"
+    "remix": "RiZoomInLine"
   },
   "ZoomOut": {
     "tabler": "IconZoomOut",
-    "phosphor": "MagnifyingGlassPlus",
+    "phosphor": "MagnifyingGlassMinus",
     "hugeicons": "ZoomOutAreaIcon",
-    "remix": "RiZoomInLine"
+    "remix": "RiZoomOutLine"
   }
 }

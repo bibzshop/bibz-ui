@@ -103,9 +103,9 @@ export interface AgentCardProps extends Omit<React.ComponentProps<"div">, "color
   color?: string;
   /** A shared-layout id: the same id on an editor animates the card into it. */
   layoutId?: string;
-  /** The faint glow and the top hairline in the agent's colour. Default true. */
+  /** A faint glow and a top hairline in the agent's colour. Default false: the face has the colour. */
   glow?: boolean;
-  /** Lift the card on pointer hover (non-compact variants). Default true. */
+  /** Lift the card on pointer hover (non-compact variants). Default false. */
   interactive?: boolean;
   /** Material effect modifier. Default `"inherit"`. */
   effect?: EffectProp;
@@ -122,8 +122,8 @@ function AgentCard({
   disabled = false,
   color,
   layoutId,
-  glow = true,
-  interactive = true,
+  glow = false,
+  interactive = false,
   effect = "inherit",
   asChild = false,
   className,
@@ -148,15 +148,15 @@ function AgentCard({
   };
   const classes = cn(
     "group/agent relative isolate min-w-0 outline-none",
-    "has-[[data-slot=agent-card-trigger]:focus-visible]:ring-[3px] has-[[data-slot=agent-card-trigger]:focus-visible]:ring-ring/50",
-    "data-disabled:[&>*:not([data-slot=agent-card-actions]):not([data-slot=agent-card-glow])]:opacity-55",
+    "has-[[data-slot=agent-card-trigger]:focus-visible]:ring-2 has-[[data-slot=agent-card-trigger]:focus-visible]:ring-ring",
+    // Dimmed by its colours, never by fading its text.
+    "data-disabled:[&_[data-slot=agent-card-title]]:text-muted-foreground data-disabled:[&_[data-slot=agent-avatar]]:opacity-60 data-disabled:[&_[data-slot=agent-avatar]]:grayscale",
     compact
-      ? "flex items-center gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-sm transition-colors duration-fast ease-standard hover:bg-accent/60 data-selected:bg-[color-mix(in_oklab,var(--agent-color)_10%,var(--accent))]"
+      ? "flex items-center gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-sm transition-colors duration-fast ease-standard hover:bg-accent/60 data-selected:bg-accent data-selected:text-accent-foreground"
       : cn(
-          "gap-3 overflow-hidden p-4 transition-[border-color,box-shadow] duration-base ease-standard",
-          "hover:border-[color-mix(in_oklab,var(--agent-color)_32%,var(--border))]",
-          "hover:shadow-[0_1px_2px_0_color-mix(in_oklab,var(--foreground)_6%,transparent),0_16px_32px_-18px_color-mix(in_oklab,var(--agent-color)_55%,transparent)]",
-          "data-selected:border-[color-mix(in_oklab,var(--agent-color)_50%,var(--border))] data-selected:ring-2 data-selected:ring-[color-mix(in_oklab,var(--agent-color)_14%,transparent)]",
+          "gap-3 overflow-hidden p-4 transition-[border-color] duration-fast ease-standard",
+          "hover:border-line-strong",
+          "data-selected:border-[color-mix(in_oklab,var(--agent-color)_60%,var(--border))] data-selected:ring-1 data-selected:ring-[color-mix(in_oklab,var(--agent-color)_60%,var(--border))]",
           variant === "feature" && "gap-3.5 p-3 pb-4",
         ),
     effectClass(effect),
@@ -331,8 +331,8 @@ function AgentCardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="agent-card-title"
       className={cn(
-        "truncate font-semibold tracking-tight",
-        variant === "compact" && "max-w-44 shrink-0 text-sm font-medium",
+        "truncate",
+        variant === "compact" ? "max-w-44 shrink-0 text-sm font-medium" : "type-display",
         variant === "default" && "text-[0.9375rem] leading-tight",
         variant === "feature" && "text-lg leading-tight",
         className,
@@ -361,7 +361,7 @@ function AgentCardDescription({ className, ...props }: React.ComponentProps<"p">
       data-slot="agent-card-description"
       className={cn(
         "pointer-events-none relative m-0 min-w-0 text-sm text-muted-foreground",
-        variant === "compact" ? "truncate" : "line-clamp-2 min-h-[2lh] leading-relaxed text-pretty",
+        variant === "compact" ? "truncate" : "line-clamp-2 text-pretty",
         variant === "feature" && "px-1",
         className,
       )}
@@ -443,12 +443,10 @@ function AgentCardActivity({
   const compact = variant === "compact";
   const tone =
     status === "waiting"
-      ? "bg-[color-mix(in_oklab,var(--warning)_12%,transparent)] text-warning-ink dark:text-warning"
-      : status === "done"
-        ? "bg-[color-mix(in_oklab,var(--success)_10%,transparent)] text-foreground"
-        : status === "error" || shown === "error"
-          ? "bg-[color-mix(in_oklab,var(--destructive)_9%,transparent)] text-destructive"
-          : "bg-[color-mix(in_oklab,var(--agent-color)_7%,var(--muted))] text-foreground";
+      ? "text-warning"
+      : status === "error" || shown === "error"
+        ? "text-destructive"
+        : "text-muted-foreground";
   const key = `${shown ?? "none"}:${typeof words === "string" ? words : ""}`;
   return (
     <div
@@ -458,7 +456,7 @@ function AgentCardActivity({
       aria-live="polite"
       className={cn(
         "pointer-events-none relative flex min-w-0 items-center overflow-hidden text-xs",
-        compact ? "max-w-[45%] shrink" : cn("h-8 gap-2 rounded-(--field-radius) px-2.5", tone),
+        compact ? "max-w-[45%] shrink" : cn("min-h-5 gap-2", tone),
         variant === "feature" && "mx-1",
         className,
       )}
@@ -485,7 +483,7 @@ function AgentCardActivity({
             <span className="inline-flex min-w-0 items-center gap-2 text-muted-foreground">
               {status === "waiting" ? <Bell aria-hidden="true" className="size-3.5" /> : null}
               {!compact && status === "idle" ? (
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-current opacity-60" />
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-line-strong" />
               ) : null}
               <span className="truncate">{words}</span>
             </span>
@@ -493,9 +491,7 @@ function AgentCardActivity({
         </motion.span>
       </AnimatePresence>
       {trailing && !compact ? (
-        <span className="ms-auto shrink-0 ps-2 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
-          {trailing}
-        </span>
+        <span className="ms-auto shrink-0 ps-2 font-mono text-2xs text-muted-foreground tabular-nums">{trailing}</span>
       ) : null}
     </div>
   );
@@ -524,7 +520,7 @@ function AgentCardStage({
     <div
       data-slot="agent-card-stage"
       className={cn(
-        "pointer-events-none relative grid h-44 place-items-center overflow-hidden rounded-[calc(var(--card-radius)-0.25rem)]",
+        "pointer-events-none relative grid h-44 place-items-center overflow-hidden rounded-[max(var(--shape-sm),calc(var(--card-radius)-0.75rem))]",
         className,
       )}
       style={{
@@ -533,19 +529,6 @@ function AgentCardStage({
       }}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="absolute bottom-6 left-1/2 h-4 w-40 -translate-x-1/2 rounded-[50%] blur-md"
-        style={{ background: "color-mix(in oklab, var(--agent-color) 22%, transparent)" }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-px"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, color-mix(in oklab, var(--agent-color) 35%, transparent), transparent)",
-        }}
-      />
       {persona ? (
         <Persona
           look={persona}
@@ -572,8 +555,7 @@ function AgentCardStage({
 
 /** A tool, skill or connector: a name, or a name and its icon. */
 export type AgentCardAsset =
-  | string
-  | { name: string; kind?: "tool" | "skill" | "connector"; icon?: React.ReactNode; label?: string };
+  string | { name: string; kind?: "tool" | "skill" | "connector"; icon?: React.ReactNode; label?: string };
 
 const TOOL_ICON: Record<string, React.ComponentType<{ className?: string }>> = {
   read: FileText,
@@ -597,7 +579,7 @@ export function agentToolIcon(name: string, kind: "tool" | "skill" | "connector"
   return TOOL_ICON[name.toLowerCase()] ?? Wrench;
 }
 
-/** Tools, skills and connectors as small icon chips; past `max`, a "+N" chip. */
+/** Tools, skills and connectors as small icons; past `max`, a "+N". */
 function AgentCardTools({
   items,
   max = 5,
@@ -613,42 +595,36 @@ function AgentCardTools({
   moreLabel?: (hidden: number) => string;
 }) {
   const all = items.map((item) => (typeof item === "string" ? { name: item, kind } : { kind, ...item }));
-  const shown = all.slice(0, max);
-  const hidden = all.slice(max);
-  const chip =
-    "inline-grid size-6 shrink-0 place-items-center rounded-[calc(var(--field-radius)-0.125rem)] border border-line bg-background/70 text-muted-foreground [&_svg]:size-3.5";
+  // Two servers without a mark of their own are one plug with two names, not the same icon twice.
+  const icons = new Map<unknown, { icon: React.ReactNode; kind: string; names: string[] }>();
+  for (const item of all) {
+    const Icon = agentToolIcon(item.name, item.kind);
+    const key = item.icon ? `${item.kind}:${item.name}` : Icon;
+    const name = item.label ?? item.name;
+    const same = icons.get(key);
+    if (same) same.names.push(name);
+    else icons.set(key, { icon: item.icon ?? <Icon aria-hidden="true" />, kind: item.kind, names: [name] });
+  }
+  const marks = [...icons.values()];
+  const shown = marks.slice(0, max);
+  const hidden = marks.slice(max).flatMap((mark) => mark.names);
+  const chip = "inline-grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-3.5";
   return (
     <ul
       data-slot="agent-card-tools"
-      className={cn("pointer-events-none relative m-0 flex min-w-0 list-none items-center gap-1 p-0", className)}
+      className={cn("pointer-events-none relative m-0 flex min-w-0 list-none items-center gap-2 p-0", className)}
       {...props}
     >
-      {shown.map((item) => {
-        const Icon = agentToolIcon(item.name, item.kind);
-        return (
-          <li
-            key={`${item.kind}:${item.name}`}
-            data-kind={item.kind}
-            title={item.label ?? item.name}
-            className={cn(
-              chip,
-              item.kind === "connector" &&
-                "border-[color-mix(in_oklab,var(--agent-color)_30%,var(--border))] text-[color-mix(in_oklab,var(--agent-color)_70%,var(--foreground))]",
-              item.kind === "skill" && "border-dashed",
-            )}
-          >
-            {item.icon ?? <Icon aria-hidden="true" />}
-            <span className="sr-only">{item.label ?? item.name}</span>
-          </li>
-        );
-      })}
+      {shown.map((mark) => (
+        <li key={mark.names[0]} data-kind={mark.kind} title={mark.names.join(", ")} className={chip}>
+          {mark.icon}
+          <span className="sr-only">{mark.names.join(", ")}</span>
+        </li>
+      ))}
       {hidden.length > 0 ? (
-        <li
-          title={hidden.map((h) => h.label ?? h.name).join(", ")}
-          className={cn(chip, "w-auto px-1.5 font-mono text-[0.6875rem] font-medium tabular-nums")}
-        >
+        <li title={hidden.join(", ")} className={cn(chip, "w-auto text-2xs tabular-nums")}>
           {moreLabel(hidden.length)}
-          <span className="sr-only">: {hidden.map((h) => h.label ?? h.name).join(", ")}</span>
+          <span className="sr-only">: {hidden.join(", ")}</span>
         </li>
       ) : null}
     </ul>
@@ -684,14 +660,10 @@ function AgentCardMeta({
     >
       {harness ? <AgentIcon agent={harness} size="xs" {...(name ? { label: name } : {})} /> : null}
       {name && (showName || !model) && variant !== "compact" ? <span className="shrink-0">{name}</span> : null}
-      {name && model && showName && variant !== "compact" ? (
-        <span aria-hidden="true" className="opacity-50">
-          ·
-        </span>
-      ) : null}
-      {model ? <span className="truncate font-mono text-[0.6875rem]">{model}</span> : null}
+      {name && model && showName && variant !== "compact" ? <span aria-hidden="true">·</span> : null}
+      {model ? <span className="truncate font-mono text-2xs">{model}</span> : null}
       {effort && variant !== "compact" ? (
-        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-px text-[0.625rem] leading-none">
+        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-(--badge-radius) border border-line px-1.5 py-0.5 text-2xs leading-none">
           <Gauge aria-hidden="true" className="size-2.5" />
           {effort}
         </span>
@@ -806,7 +778,7 @@ function AgentCardStat({
 }: Omit<React.ComponentProps<"div">, "children"> & { label: React.ReactNode; value: React.ReactNode }) {
   return (
     <div data-slot="agent-card-stat" className={cn("flex flex-col-reverse", className)} {...props}>
-      <dt className="text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dt className="text-2xs text-muted-foreground">{label}</dt>
       <dd className="m-0 text-sm font-medium tabular-nums">{value}</dd>
     </div>
   );
@@ -845,7 +817,7 @@ function AgentCardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="agent-card-footer"
       className={cn(
-        "relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-subtle pt-3",
+        "relative mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2",
         variant === "feature" && "mx-1",
         className,
       )}
@@ -974,14 +946,27 @@ function AgentCardSummary({
             ) : null}
           </AgentCardHeading>
           {live ? strip : null}
-          {agent.provider ? (
-            <AgentIcon agent={agent.provider} size="xs" tinted={false} className="shrink-0 text-muted-foreground" />
-          ) : null}
-          {agent.status && !live ? (
-            <AgentCardStatus status={agent.status} {...(statusLabels ? { labels: statusLabels } : {})} />
-          ) : null}
+          {/* The actions take the place of these marks on hover: nothing is held empty for them. */}
+          <span
+            className={cn(
+              "flex shrink-0 items-center gap-2",
+              actions &&
+                "transition-opacity duration-fast group-hover/agent:opacity-0 group-focus-within/agent:opacity-0 group-has-data-[state=open]/agent:opacity-0 [@media(hover:none)]:opacity-100!",
+            )}
+          >
+            {agent.provider ? (
+              <AgentIcon agent={agent.provider} size="xs" tinted={false} className="shrink-0 text-muted-foreground" />
+            ) : null}
+            {agent.status && !live ? (
+              <AgentCardStatus status={agent.status} {...(statusLabels ? { labels: statusLabels } : {})} />
+            ) : null}
+          </span>
         </AgentCardHeader>
-        {actions ? <AgentCardActions reveal>{actions}</AgentCardActions> : null}
+        {actions ? (
+          <AgentCardActions reveal className="absolute end-1.5 [@media(hover:none)]:static">
+            {actions}
+          </AgentCardActions>
+        ) : null}
       </AgentCard>
     );
 
@@ -1016,9 +1001,6 @@ function AgentCardSummary({
           <AgentCardTitle>{agent.name}</AgentCardTitle>
           {agent.role ? <AgentCardRole>{agent.role}</AgentCardRole> : null}
         </AgentCardHeading>
-        {feature && agent.status ? (
-          <AgentCardStatus status={agent.status} {...(statusLabels ? { labels: statusLabels } : {})} />
-        ) : null}
         {!feature && actions ? <AgentCardActions reveal>{actions}</AgentCardActions> : null}
       </AgentCardHeader>
       {strip}

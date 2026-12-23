@@ -11,24 +11,30 @@
  * Favicons come from `faviconUrl(domain)` — point it at your own proxy so the
  * browser never tells a third party which sites a conversation read. Without it,
  * or when the image fails, a lettered tile stands in. Each domain keeps one accent
- * (`sourceTintClass`): its tile, its number, its citation pill.
+ * (`sourceTintClass`) on its tile; numbers are neutral (`sourceNumberClass`).
  * `SourcesStrip` and `SourceCards` take `effect` (inherits the global effect).
  */
 import * as React from "react";
 
 import { domainOf, type Source, sourceTint } from "@/registry/ai/lib/source-utils";
+import { buttonVariants } from "@/registry/base/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
 import { ExternalLink } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
-/** The accent classes a source wears, by `sourceTint`: tokens only. */
+/** The accent a source's tile wears, by `sourceTint`. The ink is the tint pulled to the text colour: a
+    chart colour alone does not read at 11px. */
 const SOURCE_TINTS = [
-  "bg-chart-1/15 text-chart-1 hover:bg-chart-1/25 hover:text-chart-1",
-  "bg-info/15 text-info hover:bg-info/25 hover:text-info",
-  "bg-chart-2/15 text-chart-2 hover:bg-chart-2/25 hover:text-chart-2",
-  "bg-chart-3/18 text-chart-3 hover:bg-chart-3/28 hover:text-chart-3",
-  "bg-chart-5/18 text-chart-5 hover:bg-chart-5/28 hover:text-chart-5",
+  "bg-chart-1/15 text-[color-mix(in_oklab,var(--chart-1)_40%,var(--foreground))]",
+  "bg-info/15 text-[color-mix(in_oklab,var(--info)_40%,var(--foreground))]",
+  "bg-chart-2/15 text-[color-mix(in_oklab,var(--chart-2)_40%,var(--foreground))]",
+  "bg-chart-3/15 text-[color-mix(in_oklab,var(--chart-3)_40%,var(--foreground))]",
+  "bg-chart-5/15 text-[color-mix(in_oklab,var(--chart-5)_40%,var(--foreground))]",
 ] as const;
+
+/** A source's number, the same in the answer, the cards and the sheet: neutral, the tile has the colour. */
+export const sourceNumberClass =
+  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-(--badge-radius) bg-secondary px-1 font-medium text-2xs text-secondary-foreground tabular-nums";
 
 /** A domain's accent (tinted background and ink), stable across every source surface. */
 export const sourceTintClass = (url: string): string => SOURCE_TINTS[sourceTint(url)] ?? SOURCE_TINTS[0];
@@ -72,7 +78,7 @@ export function SourceIcon({
   return (
     <span
       aria-hidden
-      className={cn(box, "font-semibold text-[9px] uppercase leading-none", sourceTintClass(url))}
+      className={cn(box, "font-semibold text-2xs uppercase leading-none", sourceTintClass(url))}
       style={style}
     >
       {domain.charAt(0)}
@@ -85,12 +91,15 @@ export function SourceFaces({
   sources,
   faviconUrl,
   className,
+  counted = true,
 }: {
   readonly sources: readonly Source[];
   readonly faviconUrl?: FaviconUrl;
   readonly className?: string | undefined;
+  /** "+N" after the faces; off when the text beside them gives the number. */
+  readonly counted?: boolean | undefined;
 }) {
-  const rest = sources.length - SHOWN;
+  const rest = counted ? sources.length - SHOWN : 0;
   return (
     <span className={cn("inline-flex items-center", className)}>
       <span className="flex -space-x-1">
@@ -105,7 +114,7 @@ export function SourceFaces({
         ))}
       </span>
       {rest > 0 ? (
-        <span key={rest} className="ml-1 animate-enter text-[10px] text-muted-foreground tabular-nums">
+        <span key={rest} aria-hidden className="ml-1 animate-enter text-2xs text-muted-foreground tabular-nums">
           +{rest}
         </span>
       ) : null}
@@ -141,16 +150,17 @@ export function SourcesStrip({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Show ${text}`}
+      aria-haspopup="dialog"
       {...effectProps(effect)}
       className={cn(
-        "not-prose inline-flex w-fit items-center gap-2 rounded-full border border-transparent bg-muted/60 py-1 pr-2.5 pl-1.5 pointer-coarse:min-h-11 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        buttonVariants({ variant: "outline", size: "sm" }),
+        "not-prose h-7 w-fit gap-2 pr-2.5 pl-1.5 font-normal text-muted-foreground text-xs pointer-coarse:h-10",
         effectClass(fx),
         className,
       )}
     >
-      <SourceFaces sources={sources} faviconUrl={faviconUrl} />
-      <span>{text}</span>
+      <SourceFaces sources={sources} faviconUrl={faviconUrl} counted={false} />
+      <span className="font-normal normal-case tracking-normal">{text}</span>
     </button>
   );
 }
@@ -188,12 +198,12 @@ export function SourceCards({
   const shown = onOpen && sources.length > max ? sources.slice(0, max - 1) : sources.slice(0, max);
   const rest = sources.slice(shown.length);
   const card = cn(
-    "flex min-h-[5.25rem] w-40 shrink-0 snap-start flex-col justify-between gap-1 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised p-2.5 text-left shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,translate] duration-fast hover:-translate-y-px hover:bg-accent hover:shadow-[0_0_0_1px_var(--color-line-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @lg/sources:w-auto @lg/sources:min-w-0 @lg/sources:flex-1",
+    "flex min-h-16 w-40 shrink-0 snap-start flex-col justify-between gap-1.5 rounded-(--shape-lg) border border-line bg-surface-raised surface-raised px-2.5 py-2 text-left transition-[background-color,border-color] duration-fast hover:border-line-strong hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @lg/sources:w-auto @lg/sources:min-w-0 @lg/sources:flex-1",
     effectClass(fx),
   );
   return (
     <div data-slot="source-cards" className={cn("not-prose @container/sources w-full min-w-0", className)}>
-      <ol className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] @max-lg/sources:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">
+      <ol className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] scroll-fade-x">
         {shown.map((s, i) => (
           <li
             key={s.url}
@@ -209,17 +219,10 @@ export function SourceCards({
               title={s.title ?? s.url}
             >
               <span className="line-clamp-2 text-foreground text-xs leading-snug">{s.title ?? domainOf(s.url)}</span>
-              <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
                 <SourceIcon url={s.url} faviconUrl={faviconUrl} className="size-3.5 ring-0" />
                 <span className="truncate">{domainOf(s.url)}</span>
-                <span
-                  className={cn(
-                    "ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 font-medium text-[10px] tabular-nums",
-                    sourceTintClass(s.url),
-                  )}
-                >
-                  {i + 1}
-                </span>
+                <span className={cn(sourceNumberClass, "ml-auto")}>{i + 1}</span>
               </span>
             </a>
           </li>
@@ -231,7 +234,7 @@ export function SourceCards({
           >
             <button type="button" onClick={onOpen} {...effectProps(effect)} className={card}>
               <SourceFaces sources={rest} faviconUrl={faviconUrl} />
-              <span className="text-[11px] text-muted-foreground">{moreLabel(rest.length)}</span>
+              <span className="text-2xs text-muted-foreground">{moreLabel(rest.length)}</span>
             </button>
           </li>
         ) : null}
@@ -271,16 +274,9 @@ export function SourcesSheet({
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-w-0 gap-3 rounded-md p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex min-w-0 gap-3 rounded-md p-3 transition-colors duration-fast hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 font-medium text-[11px] tabular-nums",
-                    sourceTintClass(s.url),
-                  )}
-                >
-                  {i + 1}
-                </span>
+                <span className={sourceNumberClass}>{i + 1}</span>
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
                     <SourceIcon url={s.url} faviconUrl={faviconUrl} className="ring-0" />

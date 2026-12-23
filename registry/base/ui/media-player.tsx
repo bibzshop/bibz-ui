@@ -12,13 +12,13 @@
  * to 0–90 %.
  *
  * Ready-made: `VideoPlayer` (`src`, `poster`, `tracks`) and `AudioPlayer`
- * (`src`, `title`, `artist`: a compact row). Props of both: `labels`,
+ * (`src`, `title`, `artist`, `artwork`: a compact row). Props of both: `labels`,
  * `speeds` (default 0.5–2), `onEnded`… and the media element's own
  * (`autoPlay`, `loop`, `preload`, `crossOrigin`).
  *
  * Parts: MediaPlayer (the root and its keyboard), MediaPlayerVideo,
  * MediaPlayerAudio, MediaPlayerControls, MediaPlayerPlay, MediaPlayerSeek,
- * MediaPlayerTime, MediaPlayerVolume, MediaPlayerSpeed, MediaPlayerCaptions,
+ * MediaPlayerStart (the large play button over a video that has not started), MediaPlayerTime, MediaPlayerVolume, MediaPlayerSpeed, MediaPlayerCaptions,
  * MediaPlayerPip, MediaPlayerFullscreen, `useMediaPlayer()`, `formatMediaTime`.
  *
  *   <VideoPlayer src="/talk.mp4" poster="/talk.jpg" tracks={[{ src: "/talk.vtt", srclang: "en", label: "English" }]} />
@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { IconButton } from "@/registry/base/ui/icon-button";
+import { Picture } from "@/registry/base/ui/picture";
 import { Slider } from "@/registry/base/ui/slider";
 import {
   Captions,
@@ -388,6 +389,31 @@ function MediaPlayerPlay(props: Omit<React.ComponentProps<typeof IconButton>, "l
   );
 }
 
+/** Over the poster until the first play, then it steps back. The bar below carries the same action for the keyboard. */
+function MediaPlayerStart({ className, ...props }: React.ComponentProps<"button">) {
+  const { state, toggle, labels } = useMediaPlayer();
+  const started = state.playing || state.current > 0;
+  return (
+    <button
+      type="button"
+      data-slot="media-player-start"
+      aria-label={labels.play}
+      aria-hidden={started || undefined}
+      tabIndex={-1}
+      inert={started}
+      onClick={toggle}
+      className={cn(
+        "absolute top-1/2 left-1/2 flex size-14 -translate-1/2 cursor-pointer items-center justify-center rounded-full border border-(--button-line) bg-primary text-primary-foreground shadow-floating outline-none transition-[scale,opacity] duration-(--nerve-release) ease-(--nerve-ease-release) hover:scale-105 active:scale-95 active:duration-(--nerve-press) focus-visible:ring-[3px] focus-visible:ring-ring/50 inert:scale-90 inert:opacity-0 motion-reduced:transition-none [&_svg]:size-6 [&_svg]:fill-current",
+        className,
+      )}
+      {...props}
+    >
+      {/* A triangle weighs to the left: half a pixel per 12 puts it in the middle of the disc. */}
+      <Play aria-hidden className="translate-x-px" />
+    </button>
+  );
+}
+
 /** The scrubber, on `slider`. */
 function MediaPlayerSeek({
   className,
@@ -428,7 +454,7 @@ function MediaPlayerTime({ className, ...props }: React.ComponentProps<"span">) 
       className={cn("shrink-0 px-1 text-xs text-muted-foreground tabular-nums", className)}
       {...props}
     >
-      {formatMediaTime(state.current)} / {formatMediaTime(state.duration)}
+      <span className="text-foreground">{formatMediaTime(state.current)}</span> / {formatMediaTime(state.duration)}
     </span>
   );
 }
@@ -472,7 +498,7 @@ function MediaPlayerSpeed({ className, ...props }: React.ComponentProps<"button"
           data-slot="media-player-speed"
           aria-label={`${labels.speed}: ${state.rate}×`}
           className={cn(
-            "inline-flex h-8 min-w-10 shrink-0 items-center justify-center rounded-(--button-radius) px-1.5 text-xs font-medium tabular-nums outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "inline-flex h-8 min-w-10 shrink-0 items-center justify-center rounded-(--button-radius) cursor-pointer px-1.5 text-xs font-medium tabular-nums outline-none press hover:bg-accent data-[state=open]:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
             className,
           )}
           {...props}
@@ -574,19 +600,22 @@ function VideoPlayer({
   ...props
 }: VideoPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
-      <MediaPlayerVideo
-        src={src}
-        poster={poster}
-        tracks={tracks}
-        autoPlay={autoPlay}
-        loop={loop}
-        muted={muted}
-        preload={preload}
-        crossOrigin={crossOrigin}
-        onEnded={onEnded}
-        onError={onError}
-      />
+    <MediaPlayer className={cn("border bg-card shadow-(--card-shadow) surface-card", className)} {...props}>
+      <div className="relative">
+        <MediaPlayerVideo
+          src={src}
+          poster={poster}
+          tracks={tracks}
+          autoPlay={autoPlay}
+          loop={loop}
+          muted={muted}
+          preload={preload}
+          crossOrigin={crossOrigin}
+          onEnded={onEnded}
+          onError={onError}
+        />
+        {autoPlay ? null : <MediaPlayerStart />}
+      </div>
       <div className="grid gap-1 border-t border-line px-2 pt-2 pb-1">
         <MediaPlayerSeek className="px-1" />
         <MediaPlayerControls className="px-0 py-0">
@@ -608,6 +637,8 @@ export interface AudioPlayerProps extends Omit<MediaPlayerProps, "onEnded" | "on
   src: string;
   title?: React.ReactNode;
   artist?: React.ReactNode;
+  /** The cover: a square image before the controls, drawn in the page's render. */
+  artwork?: string;
 }
 
 /** A compact row: play, title, scrubber, time, volume, speed. */
@@ -615,6 +646,7 @@ function AudioPlayer({
   src,
   title,
   artist,
+  artwork,
   autoPlay,
   loop,
   muted,
@@ -626,7 +658,7 @@ function AudioPlayer({
   ...props
 }: AudioPlayerProps) {
   return (
-    <MediaPlayer className={cn("border border-line bg-surface-raised surface-raised", className)} {...props}>
+    <MediaPlayer className={cn("border bg-card shadow-(--card-shadow) surface-card", className)} {...props}>
       <MediaPlayerAudio
         src={src}
         autoPlay={autoPlay}
@@ -637,8 +669,17 @@ function AudioPlayer({
         onEnded={onEnded}
         onError={onError}
       />
-      <MediaPlayerControls className="gap-2 py-2">
-        <MediaPlayerPlay variant="secondary" className="rounded-full" />
+      <MediaPlayerControls className="gap-3 p-2.5">
+        {artwork ? (
+          <Picture
+            src={artwork}
+            alt=""
+            ratio={1}
+            radius="none"
+            className="w-12 shrink-0 rounded-[max(4px,calc(var(--card-radius)-0.625rem))]"
+          />
+        ) : null}
+        <MediaPlayerPlay variant="default" />
         <div className="grid min-w-0 flex-1 gap-1">
           {title || artist ? (
             <p className="flex min-w-0 items-baseline gap-2 truncate text-sm">
@@ -670,6 +711,7 @@ export {
   MediaPlayerPlay,
   MediaPlayerSeek,
   MediaPlayerSpeed,
+  MediaPlayerStart,
   MediaPlayerTime,
   MediaPlayerVideo,
   MediaPlayerVolume,

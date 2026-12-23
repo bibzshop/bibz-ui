@@ -28,16 +28,20 @@
     color-scheme: inherit;
     --xy-background-color: transparent;
     --xy-background-pattern-color: var(--line-strong);
-    --xy-edge-stroke: var(--line-strong);
-    --xy-edge-stroke-width: 1.5;
+    /* A link is read at arm's length and at half zoom: a tone between the line and the quiet text,
+       at the weight the style gives a chart's line. */
+    --flow-line: clamp(1.25px, calc(var(--chart-line-width) * 0.75), 3px);
+    --xy-edge-stroke: color-mix(in oklab, var(--text-subtle) 60%, var(--line-strong));
+    --xy-edge-stroke-width: var(--flow-line);
     --xy-edge-stroke-selected: var(--primary);
     --xy-connectionline-stroke: var(--primary);
-    --xy-connectionline-stroke-width: 1.5;
+    --xy-connectionline-stroke-width: var(--flow-line);
     --xy-selection-background-color: color-mix(in oklab, var(--primary) 8%, transparent);
     --xy-selection-border: 1px dashed color-mix(in oklab, var(--primary) 70%, transparent);
     --xy-minimap-background-color: var(--surface-overlay);
-    --xy-minimap-mask-background-color: color-mix(in oklab, var(--surface-sunken) 70%, transparent);
-    --xy-minimap-node-background-color: var(--line);
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--surface-sunken) 78%, transparent);
+    --xy-minimap-node-background-color: var(--flow-map-node);
+    --flow-map-node: color-mix(in oklab, var(--text) 26%, var(--surface-overlay));
     --xy-handle-background-color: var(--surface-raised);
     --xy-edge-label-background-color: var(--surface-overlay);
     --xy-edge-label-color: var(--text);
@@ -122,6 +126,14 @@
   }
   :is(.react-flow__node-default, .react-flow__node-input, .react-flow__node-output):has(> .flow-node) {
     border: 0;
+  }
+
+  /* A first automatic layout: nothing shows until the nodes have a place. */
+  .react-flow__viewport {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-enter);
+  }
+  .react-flow[data-placing] .react-flow__viewport {
+    opacity: 0;
   }
 
   /* ── nodes ────────────────────────────────────────────────────────────── */
@@ -359,7 +371,7 @@
     background: var(--surface-overlay);
     color: var(--text-muted);
     font-family: var(--type-code);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 1.4;
     white-space: nowrap;
     pointer-events: none;
@@ -445,7 +457,7 @@
   .react-flow__edge.selected .react-flow__edge-path,
   .react-flow__edge.selectable:focus-visible .react-flow__edge-path {
     stroke: var(--xy-edge-stroke-selected);
-    stroke-width: 2;
+    stroke-width: calc(var(--flow-line) + 0.75px);
   }
   /* React Flow's own `animated` edges: the dash marches at the style's tempo. */
   .react-flow__edge.animated .react-flow__edge-path,
@@ -491,14 +503,19 @@
     stroke: var(--flow-edge-tone);
   }
   .react-flow__edge:is(.selected, :focus-visible) .flow-edge-root .react-flow__edge-path {
-    stroke-width: 2.25;
+    stroke-width: calc(var(--flow-line) + 0.75px);
+  }
+  /* Under a current the wire goes quiet: what moves is what one sees. */
+  .react-flow__edge .flow-edge-root[data-current] .react-flow__edge-path {
+    stroke: color-mix(in oklab, var(--flow-edge-tone) 32%, transparent);
+    stroke-dasharray: none;
   }
   .flow-edge-root[data-dash="dashed"] .react-flow__edge-path {
     stroke-dasharray: 6 5;
   }
   .flow-edge-root[data-dash="dotted"] .react-flow__edge-path {
-    stroke-dasharray: 0 5;
-    stroke-width: 2.25;
+    stroke-dasharray: 0 calc(var(--flow-line) * 2.5 + 1px);
+    stroke-width: calc(var(--flow-line) + 0.75px);
   }
 
   .flow-edge-marker > * {
@@ -527,9 +544,9 @@
   .flow-edge-current {
     fill: none;
     stroke: var(--flow-edge-tone);
-    stroke-width: 2;
+    stroke-width: calc(var(--flow-line) + 0.25px);
     stroke-linecap: round;
-    stroke-dasharray: 2 10;
+    stroke-dasharray: 6 10;
     pointer-events: none;
     animation: flow-current calc(var(--motion-duration-slower) * 2) linear infinite;
   }
@@ -559,6 +576,16 @@
     -webkit-backdrop-filter: var(--surface-overlay-backdrop);
     backdrop-filter: var(--surface-overlay-backdrop);
   }
+  /* On a phone-sized canvas a full minimap runs under the controls: it shrinks beside them. */
+  .react-flow {
+    container: flow-canvas / inline-size;
+  }
+  @container flow-canvas (width < 30rem) {
+    .react-flow__minimap-svg {
+      width: 7rem;
+      height: 5.25rem;
+    }
+  }
   .react-flow__minimap-mask {
     fill: var(--xy-minimap-mask-background-color);
   }
@@ -576,7 +603,7 @@
 }
 @keyframes flow-current {
   to {
-    stroke-dashoffset: -24;
+    stroke-dashoffset: -32;
   }
 }
 @keyframes flow-edge-draw {

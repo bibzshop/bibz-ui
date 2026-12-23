@@ -13,7 +13,7 @@ import * as React from "react";
 
 import { ChartLine, Database, Layers, Sparkles, Table } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { Flow, FlowControls, FlowMiniMap } from "@/registry/flow/ui/flow/flow";
+import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
 import { FlowEdge, type FlowEdgeType } from "@/registry/flow/ui/flow/flow-edge";
 import { FlowLayout, FlowLayoutControls } from "@/registry/flow/ui/flow/flow-layout";
 import type { FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
@@ -301,7 +301,7 @@ export function FlowDataLineage({ tables = TABLES, links = LINKS, onSelect, clas
   return (
     <div
       className={cn(
-        "h-[clamp(30rem,calc(100dvh-6rem),56rem)] w-full overflow-hidden rounded-(--card-radius) border",
+        "h-[clamp(28rem,calc(100dvh-6rem),46rem)] w-full overflow-hidden rounded-(--card-radius) border border-line",
         className,
       )}
     >
@@ -320,10 +320,9 @@ export function FlowDataLineage({ tables = TABLES, links = LINKS, onSelect, clas
         fitView
       >
         <FlowLayout engine="elk" direction="LR" spacing={28} rankSpacing={80}>
-          <FlowLayoutControls engines={[]} algorithms={[]} directions={[]} />
+          <FlowLayoutControls engines={[]} algorithms={[]} directions={[]} className="max-sm:hidden" />
         </FlowLayout>
         <FlowControls showLock={false} />
-        <FlowMiniMap className="max-sm:hidden" />
       </Flow>
     </div>
   );

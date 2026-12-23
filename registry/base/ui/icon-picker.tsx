@@ -399,7 +399,7 @@ function IconPickerTrigger({
         variant="outline"
         size="icon"
         effect={root.effect}
-        aria-label={value.icon ? `${labels.trigger}: ${value.icon}` : labels.trigger}
+        aria-label={value.icon ? `${labels.trigger}: ${value.icon.replaceAll("-", " ")}` : labels.trigger}
         disabled={root.disabled}
         className={className}
         {...props}
@@ -423,6 +423,7 @@ function IconPickerContent({ className, children, ...props }: React.ComponentPro
   const search = React.useRef<HTMLInputElement>(null);
   return (
     <PopoverContent
+      aria-label={labels.trigger}
       align="start"
       sideOffset={6}
       collisionPadding={8}
@@ -437,13 +438,13 @@ function IconPickerContent({ className, children, ...props }: React.ComponentPro
     >
       {children ?? (
         <>
-          <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-            <span className="text-xs font-medium">{labels.icons}</span>
+          <div className="-mb-1 flex h-6 items-center justify-between gap-2">
+            <span className="text-sm font-semibold">{labels.icons}</span>
             {value.icon || value.color ? (
               <Button
                 size="xs"
                 variant="ghost"
-                className="text-muted-foreground"
+                className="-me-1 text-muted-foreground"
                 onClick={() => {
                   setValue(EMPTY);
                   setOpen(false);
@@ -482,7 +483,7 @@ function IconPickerColors({ className, ...props }: React.ComponentProps<"div">) 
         aria-label={labels.defaultColor}
         title={labels.defaultColor}
         onClick={() => setValue({ ...value, color: null })}
-        className="flex size-6 shrink-0 self-start items-center justify-center rounded-(--badge-radius) border border-line text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:ring-2 aria-pressed:ring-ring aria-pressed:ring-offset-1 aria-pressed:ring-offset-background [&_svg]:size-3"
+        className="relative flex size-6 shrink-0 self-start items-center justify-center rounded-(--badge-radius) text-muted-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--text)_18%,transparent)] outline-none press after:absolute after:-inset-[3px] after:rounded-[calc(var(--badge-radius)+3px)] after:border-2 after:border-foreground after:opacity-0 after:transition-opacity after:duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:scale-[0.82] aria-pressed:text-foreground aria-pressed:after:opacity-100 [&_svg]:size-3"
       >
         <X aria-hidden />
       </button>
@@ -501,7 +502,7 @@ function IconPickerColors({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-function IconPickerSearch({ className, ...props }: React.ComponentProps<"input">) {
+function IconPickerSearch({ className, ...props }: Omit<React.ComponentProps<"input">, "size">) {
   const { query, setQuery, labels } = useIconPicker();
   return (
     <div data-slot="icon-picker-search" className={cn("relative", className)}>
@@ -515,7 +516,16 @@ function IconPickerSearch({ className, ...props }: React.ComponentProps<"input">
         onChange={(event) => setQuery(event.target.value)}
         placeholder={labels.search}
         aria-label={labels.search}
-        className="h-8 pl-7 text-sm md:text-sm"
+        size="sm"
+        className="pl-7"
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowDown") return;
+          event.preventDefault();
+          event.currentTarget
+            .closest("[data-slot=icon-picker-content]")
+            ?.querySelector<HTMLElement>('[data-icon-id][tabindex="0"]')
+            ?.focus();
+        }}
         {...props}
       />
     </div>
@@ -564,14 +574,16 @@ function IconPickerGrid({ className, ...props }: React.ComponentProps<"div">) {
       aria-label={labels.icons}
       data-slot="icon-picker-grid"
       onKeyDown={onKeyDown}
-      className={cn("max-h-60 overflow-y-auto pr-1", className)}
+      className={cn("-m-1 max-h-60 overflow-y-auto overscroll-contain p-1", className)}
       {...props}
     >
       {categories.map((category) => (
-        <div key={category.name} className="mb-2.5 last:mb-0 [content-visibility:auto]">
-          <p className="mb-1 text-[0.65rem] font-medium tracking-wider text-muted-foreground uppercase">
-            {category.name}
-          </p>
+        <div
+          key={category.name}
+          // The picked icon keeps its own colour, so it sits on a tint any colour reads on.
+          className="[--picked:color-mix(in_oklab,var(--primary)_10%,transparent)] mb-2.5 last:mb-0 [content-visibility:auto]"
+        >
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{category.name}</p>
           <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {category.items.map(({ id, icon: Icon }) => (
               <button
@@ -580,14 +592,14 @@ function IconPickerGrid({ className, ...props }: React.ComponentProps<"div">) {
                 role="radio"
                 data-icon-id={id}
                 aria-checked={value.icon === id}
-                aria-label={id}
-                title={id}
+                aria-label={id.replaceAll("-", " ")}
+                title={id.replaceAll("-", " ")}
                 tabIndex={id === focusable ? 0 : -1}
                 onClick={() => {
                   setValue({ ...value, icon: id });
                   if (root.closeOnPick ?? true) setOpen(false);
                 }}
-                className="flex aspect-square items-center justify-center rounded-(--button-radius) outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:bg-accent aria-checked:ring-1 aria-checked:ring-ring"
+                className="flex aspect-square items-center justify-center rounded-(--button-radius) outline-none press hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-checked:bg-(--picked) aria-checked:shadow-[inset_0_0_0_1.5px_var(--primary)]"
               >
                 <Icon aria-hidden className="size-4" style={value.color ? { color: value.color } : undefined} />
               </button>

@@ -45,14 +45,14 @@ import {
   modelBounds,
 } from "@/registry/three/ui/model-viewer/model-geometry";
 import {
-  ModelViewerContext,
-  type ModelViewerLabelsInput,
-  type ModelPick,
-  modelViewerLabels,
-  type ModelViewerApi,
-  type ModelViewerContextValue,
   type ModelOverlays,
+  type ModelPick,
   type ModelSection,
+  type ModelViewerApi,
+  ModelViewerContext,
+  type ModelViewerContextValue,
+  type ModelViewerLabelsInput,
+  modelViewerLabels,
   useModelViewer,
 } from "@/registry/three/ui/model-viewer/model-viewer-context";
 import { ModelViewerScene } from "@/registry/three/ui/model-viewer/model-viewer-scene";
@@ -349,7 +349,7 @@ function ModelViewerDimensionLabels() {
             dimensionLabels.current[i] = el;
           }}
           data-slot="model-viewer-dimension"
-          className="absolute top-0 left-0 rounded-(--badge-radius) border border-line bg-popover/90 px-1 py-px font-mono text-[10px] leading-none whitespace-nowrap text-muted-foreground tabular-nums opacity-0 shadow-overlay"
+          className="absolute top-0 left-0 rounded-(--badge-radius) border border-line bg-popover/90 px-1 py-px font-mono text-2xs leading-none whitespace-nowrap text-muted-foreground tabular-nums opacity-0 shadow-overlay"
         >
           {label.text}
         </span>

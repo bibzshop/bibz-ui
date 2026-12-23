@@ -12,7 +12,15 @@ import { type Editor, ReactRenderer } from "@tiptap/react";
 import type { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion";
 import * as React from "react";
 
-import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from "@/registry/base/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@/registry/base/ui/command";
+import { Kbd } from "@/registry/base/ui/kbd";
 import { cn } from "@/registry/core/lib/utils";
 
 export interface EditorSuggestionHandle {
@@ -53,6 +61,8 @@ export interface EditorSuggestionListProps<I> extends EditorSuggestionMenuProps<
   /** Groups consecutive items under a heading. */
   getGroup?: (item: I) => string | undefined;
   empty?: React.ReactNode;
+  /** A line under the list about the lit row. */
+  renderFooter?: (item: I) => React.ReactNode;
   className?: string;
   /** Lay the items out in a grid of this many columns (emoji). */
   columns?: number;
@@ -66,6 +76,7 @@ function EditorSuggestionList<I>({
   renderItem,
   getGroup,
   empty = "No results",
+  renderFooter,
   className,
   columns,
   ref,
@@ -112,7 +123,8 @@ function EditorSuggestionList<I>({
     else groups.push({ heading, entries: [{ item, i }] });
   });
 
-  const selectedKey = items[index] !== undefined ? getKey(items[index] as I) : "";
+  const current = items[index];
+  const selectedKey = current !== undefined ? getKey(current) : "";
   return (
     <Command
       shouldFilter={false}
@@ -120,17 +132,15 @@ function EditorSuggestionList<I>({
       loop
       data-slot="editor-suggestion-list"
       className={cn(
-        "h-auto w-72 max-w-[calc(100vw-1rem)] rounded-(--overlay-radius) border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay animate-in fade-in-0 zoom-in-95 duration-fast ease-enter",
+        "h-auto w-72 max-w-[calc(100vw-1rem)] rounded-(--overlay-radius) border bg-popover text-popover-foreground shadow-(--overlay-shadow) surface-overlay",
+        // TipTap mounts it at the caret: it grows from there, with the nerves of the style.
+        "origin-top-left [transition:opacity_calc(var(--nerve-pop)*0.6)_var(--nerve-ease-pop),scale_var(--nerve-pop)_var(--nerve-ease-pop),translate_var(--nerve-pop)_var(--nerve-ease-pop)] starting:-translate-y-(--nerve-pop-y) starting:scale-(--nerve-pop-scale) starting:opacity-0",
         className,
       )}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <CommandList ref={listRef} className="max-h-80">
-        {!items.length && (
-          <CommandEmpty className="py-4 text-center text-sm text-muted-foreground">
-            {loading ? "Loading…" : empty}
-          </CommandEmpty>
-        )}
+      <CommandList ref={listRef} className="max-h-76">
+        {!items.length && <CommandEmpty className="py-5">{loading ? "Searching…" : empty}</CommandEmpty>}
         {groups.map((g, gi) => (
           <CommandGroup key={`${g.heading ?? ""}-${gi}`} heading={g.heading}>
             <div
@@ -152,6 +162,12 @@ function EditorSuggestionList<I>({
           </CommandGroup>
         ))}
       </CommandList>
+      {renderFooter && current !== undefined && (
+        <CommandFooter className="h-9 gap-2 bg-[color-mix(in_oklab,var(--text)_2.5%,transparent)]">
+          <span className="min-w-0 flex-1 truncate">{renderFooter(current)}</span>
+          <Kbd aria-hidden>↵</Kbd>
+        </CommandFooter>
+      )}
     </Command>
   );
 }

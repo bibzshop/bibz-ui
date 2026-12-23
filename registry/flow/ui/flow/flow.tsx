@@ -20,6 +20,7 @@ import {
   BackgroundVariant,
   type Edge,
   type FitViewOptions,
+  getViewportForBounds,
   MiniMap,
   type MiniMapProps,
   type Node,
@@ -27,6 +28,7 @@ import {
   type PanelProps,
   ReactFlow,
   type ReactFlowProps,
+  useNodesInitialized,
   useOptionsStore,
   useReactFlow,
   useReactFlowStoreApi,
@@ -74,17 +76,77 @@ const DEFAULT_GAP: Record<Exclude<FlowBackground, "none">, number> = {
   texture: 16,
 };
 
-const FIT_PADDING = "48px";
-/** Fitting never shrinks a graph past legible text: a big graph on a phone opens readable and pans. */
-const FIT_MIN_ZOOM = 0.45;
+/** A canvas narrower than this is a phone: a thinner margin, and a zoom that keeps the text legible. */
+const PHONE = 480;
+/** Fitting never shrinks a graph past legible text: a big graph opens readable, on its first nodes, and pans. */
+const fitDefaults = (width: number): { padding: "24px" | "48px"; minZoom: number } =>
+  width < PHONE ? { padding: "24px", minZoom: 0.75 } : { padding: "48px", minZoom: 0.45 };
 
-const FitContext = React.createContext<FitViewOptions>({ padding: FIT_PADDING });
+/** Set while a first automatic layout runs: the graph stays hidden until its nodes have a place. */
+const FlowPlacingContext = React.createContext<(placing: boolean) => void>(() => {});
+
+const FitContext = React.createContext<FitViewOptions | undefined>(undefined);
 
 /** The fit-view options of the canvas, merged with the style's tempo. */
 function useFitOptions(override?: FitViewOptions): FitViewOptions {
   const m = useMotionPreset();
   const base = React.useContext(FitContext);
   return { duration: m.duration.slower * 1000, ...base, ...override };
+}
+
+export type FlowFitOptions = FitViewOptions & {
+  /** The edge kept in view when the graph is too big to fit: `"start"` (default) or `"end"`, per axis. */
+  anchor?: { x?: "start" | "end"; y?: "start" | "end" };
+};
+
+/**
+ * Fits the graph like React Flow's `fitView`, but a graph too big for its legible minimum
+ * opens on its first nodes and pans from there, instead of on its middle with both ends cut.
+ */
+function useFlowFit() {
+  const { fitView, getNodes, getNodesBounds, setViewport } = useReactFlow();
+  const { viewportStore, optionsStore } = useReactFlowStoreApi();
+  return React.useCallback(
+    ({ anchor, ...given }: FlowFitOptions = {}) => {
+      const { width, height } = viewportStore.getState();
+      const options = { ...fitDefaults(width), ...given };
+      const nodes = getNodes().filter((n) => !n.hidden);
+      if (options.nodes || !width || !height || nodes.length === 0) return fitView(options);
+      const limits = optionsStore.getState();
+      const bounds = getNodesBounds(nodes);
+      const minZoom = Math.max(options.minZoom, limits.minZoom);
+      const maxZoom = Math.min(options.maxZoom ?? limits.maxZoom, limits.maxZoom);
+      const view = getViewportForBounds(bounds, width, height, minZoom, maxZoom, options.padding);
+      const place = (at: number, from: number, size: number, room: number, side: "start" | "end" = "start") => {
+        const span = size * view.zoom;
+        const edge = 24;
+        if (span <= room) return at;
+        return side === "start" ? edge - from * view.zoom : room - edge - span - from * view.zoom;
+      };
+      return setViewport(
+        {
+          zoom: view.zoom,
+          x: place(view.x, bounds.x, bounds.width, width, anchor?.x),
+          y: place(view.y, bounds.y, bounds.height, height, anchor?.y),
+        },
+        { duration: options.duration },
+      );
+    },
+    [fitView, getNodes, getNodesBounds, setViewport, viewportStore, optionsStore],
+  );
+}
+
+/** The first fit of a `fitView` canvas, once its nodes are measured. */
+function FlowInitialFit({ options }: { options?: FitViewOptions }) {
+  const fitNow = useFlowFit();
+  const ready = useNodesInitialized();
+  const done = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!ready || done.current) return;
+    done.current = true;
+    void fitNow({ ...options, duration: 0 });
+  }, [ready, fitNow, options]);
+  return null;
 }
 
 function Flow<N extends Node = Node, E extends Edge = Edge>({
@@ -106,13 +168,10 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
 }: FlowProps<N, E>) {
   const m = useMotionPreset();
   const container = React.useRef<HTMLDivElement | null>(null);
+  const [placing, setPlacing] = React.useState(false);
   const roles = useFlowRolesProbe(container);
   const step = snap === true ? 16 : typeof snap === "number" ? snap : undefined;
   const gap = backgroundGap ?? step ?? (background === "none" ? 0 : DEFAULT_GAP[background]);
-  const fit = React.useMemo<FitViewOptions>(
-    () => ({ padding: FIT_PADDING, minZoom: FIT_MIN_ZOOM, ...fitViewOptions }),
-    [fitViewOptions],
-  );
 
   const setRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -125,13 +184,14 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
 
   return (
     <FlowRolesContext value={roles}>
-      <FitContext value={fit}>
+      <FitContext value={fitViewOptions}>
         <ReactFlow<N, E>
           ref={setRef}
           data-slot="flow"
           data-background={background}
+          data-placing={placing || undefined}
           className={cn("bg-surface-sunken surface-sunken text-foreground", className)}
-          fitViewOptions={{ duration: m.duration.slower * 1000, ...fit }}
+          fitViewOptions={{ duration: m.duration.slower * 1000, ...fitDefaults(PHONE), ...fitViewOptions }}
           proOptions={{ hideAttribution: true, ...proOptions }}
           connectionLineComponent={connectionLineComponent}
           snapToGrid={snapToGrid ?? step !== undefined}
@@ -143,7 +203,8 @@ function Flow<N extends Node = Node, E extends Edge = Edge>({
           <FlowGround pattern={background} gap={gap} trame={roles.trame} />
           {controls ? <FlowControls {...(controls === true ? {} : controls)} /> : null}
           {minimap ? <FlowMiniMap {...(minimap === true ? {} : minimap)} /> : null}
-          {children}
+          {props.fitView ? <FlowInitialFit options={fitViewOptions} /> : null}
+          <FlowPlacingContext value={setPlacing}>{children}</FlowPlacingContext>
         </ReactFlow>
       </FitContext>
     </FlowRolesContext>
@@ -231,7 +292,9 @@ function FlowTexture({ gap, trame }: { gap: number; trame: EffectPattern }) {
 const panelVariants = cva("m-3 text-sm animate-enter", {
   variants: {
     variant: {
-      floating: "rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay",
+      // The corner of a bar 40px tall at most, and its keys nested inside it.
+      floating:
+        "rounded-[min(var(--overlay-radius),1.375rem)] border bg-popover shadow-(--overlay-shadow) surface-overlay [--button-radius:max(0px,calc(min(var(--overlay-radius),1.375rem)-5px))]",
       raised: "rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card",
       plain: "",
     },
@@ -283,9 +346,9 @@ function FlowControlSeparator({ className, ...props }: React.ComponentProps<"spa
       aria-hidden
       data-slot="flow-control-separator"
       className={cn(
-        "shrink-0 bg-border",
-        "group-data-[orientation=horizontal]/controls:mx-0.5 group-data-[orientation=horizontal]/controls:h-5 group-data-[orientation=horizontal]/controls:w-px",
-        "group-data-[orientation=vertical]/controls:my-0.5 group-data-[orientation=vertical]/controls:h-px group-data-[orientation=vertical]/controls:w-5",
+        "shrink-0 bg-line",
+        "group-data-[orientation=horizontal]/controls:mx-1.5 group-data-[orientation=horizontal]/controls:h-4 group-data-[orientation=horizontal]/controls:w-px",
+        "group-data-[orientation=vertical]/controls:my-1.5 group-data-[orientation=vertical]/controls:h-px group-data-[orientation=vertical]/controls:w-4",
         className,
       )}
       {...props}
@@ -331,7 +394,8 @@ function FlowControls({
 }: FlowControlsProps) {
   const m = useMotionPreset();
   const fit = useFitOptions(fitViewOptions);
-  const { zoomIn, zoomOut, zoomTo, fitView } = useReactFlow();
+  const { zoomIn, zoomOut, zoomTo } = useReactFlow();
+  const fitGraph = useFlowFit();
   const { optionsStore } = useReactFlowStoreApi();
   const zoom = useViewportStore((s) => s.transform[2]);
   const minZoom = useOptionsStore((s) => s.minZoom);
@@ -387,27 +451,17 @@ function FlowControls({
             onClick={() => zoomTo(1, { duration })}
             aria-label={`Zoom ${percent}%, reset to 100%`}
             className={cn(
-              "relative h-8 overflow-hidden rounded-(--button-radius) font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              vertical ? "w-8 text-[0.625rem]" : "w-12",
+              "h-8 rounded-(--button-radius) font-mono text-xs text-muted-foreground tabular-nums press outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              vertical ? "w-8 text-2xs" : "w-12",
             )}
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={percent}
-                className="absolute inset-0 grid place-items-center"
-                initial={{ opacity: 0, y: m.distance * 0.75 }}
-                animate={{ opacity: 1, y: 0, transition: m.transition.fast }}
-                exit={{ opacity: 0, y: -m.distance * 0.75, transition: m.transition.fast }}
-              >
-                {percent}%
-              </motion.span>
-            </AnimatePresence>
+            {percent}%
           </button>
         ) : null}
         {vertical ? zoomOutButton : zoomInButton}
         {showFitView || showLock || children ? <FlowControlSeparator /> : null}
         {showFitView ? (
-          <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitView(fit)}>
+          <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitGraph(fit)}>
             <Maximize />
           </FlowControlButton>
         ) : null}
@@ -417,7 +471,7 @@ function FlowControls({
             tooltipSide={side}
             aria-pressed={!interactive}
             onClick={toggleLock}
-            className={cn(!interactive && "text-primary")}
+            className={cn(!interactive && "text-(--primary-ink)")}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
@@ -455,7 +509,8 @@ function FlowZoomSlider({
 }: FlowZoomSliderProps) {
   const m = useMotionPreset();
   const fit = useFitOptions(fitViewOptions);
-  const { zoomIn, zoomOut, zoomTo, fitView } = useReactFlow();
+  const { zoomIn, zoomOut, zoomTo } = useReactFlow();
+  const fitGraph = useFlowFit();
   const zoom = useViewportStore((s) => s.transform[2]);
   const minZoom = useOptionsStore((s) => s.minZoom);
   const maxZoom = useOptionsStore((s) => s.maxZoom);
@@ -518,7 +573,7 @@ function FlowZoomSlider({
         >
           {percent}%
         </button>
-        <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitView(fit)}>
+        <FlowControlButton label="Fit view" tooltipSide={side} onClick={() => fitGraph(fit)}>
           <Maximize />
         </FlowControlButton>
       </TooltipProvider>
@@ -540,7 +595,7 @@ const statusNodeColor = (node: Node): string => {
   const status = (node.data as { status?: string } | undefined)?.status;
   if (status && MINIMAP_TONE[status]) return MINIMAP_TONE[status];
   if (node.selected) return "var(--primary)";
-  return "var(--line-strong)";
+  return "var(--flow-map-node)";
 };
 
 /** React Flow's minimap on an overlay surface; nodes take their status tone and the style's corner. */
@@ -549,6 +604,7 @@ function FlowMiniMap({
   position = "bottom-right",
   nodeColor = statusNodeColor,
   nodeBorderRadius,
+  style,
   ...props
 }: MiniMapProps) {
   const roles = useFlowRoles();
@@ -560,12 +616,13 @@ function FlowMiniMap({
       zoomable
       nodeBorderRadius={nodeBorderRadius ?? roles.radius}
       nodeColor={nodeColor}
-      nodeStrokeColor="var(--surface-floating)"
-      nodeStrokeWidth={2}
-      maskStrokeColor="var(--primary)"
-      maskStrokeWidth={1.5}
+      nodeStrokeColor="transparent"
+      // The view's frame is a hint, not a second border around the map.
+      maskStrokeColor="color-mix(in oklab, var(--primary) 65%, transparent)"
+      maskStrokeWidth={1}
+      style={{ width: 168, height: 112, ...style }}
       className={cn(
-        "m-3! overflow-hidden rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay animate-enter",
+        "m-3! max-sm:hidden overflow-hidden rounded-[min(var(--overlay-radius),1rem)] border bg-popover shadow-(--overlay-shadow) surface-overlay animate-enter",
         className,
       )}
       {...props}
@@ -573,4 +630,15 @@ function FlowMiniMap({
   );
 }
 
-export { Flow, FlowControlButton, FlowControlSeparator, FlowControls, FlowMiniMap, FlowPanel, FlowZoomSlider };
+export {
+  Flow,
+  FlowControlButton,
+  FlowControlSeparator,
+  FlowControls,
+  FlowMiniMap,
+  FlowPanel,
+  FlowPlacingContext,
+  FlowZoomSlider,
+  useFitOptions,
+  useFlowFit,
+};

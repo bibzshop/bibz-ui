@@ -4,17 +4,20 @@ import { EditorDragHandle } from "@/registry/editor/ui/editor-drag-handle";
 import { SlashCommand } from "@/registry/editor/ui/editor-slash-command";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-export const layout = "padded";
-
-const BLOCKS = `<h2>Reorder me</h2>
-<p>Hover a block: drag the grip to move it, click the grip for its menu, press + to add a block below.</p>
-<ul><li><p>First point</p></li><li><p>Second point</p></li></ul>
-<blockquote><p>A quote to move around.</p></blockquote>
-<p>The last paragraph.</p>`;
+const BLOCKS = `<h2>Sourdough, day two</h2>
+<p>Hover a block for its grip: drag it, or click it for what the block can become.</p>
+<ul><li><p>Fold four times, thirty minutes apart</p></li><li><p>Shape it when it trembles</p></li></ul>
+<blockquote><p>The dough tells you the time, not the clock.</p></blockquote>
+<p>Bake at 250 °C, twenty minutes under a lid and twenty without.</p>`;
 
 export default function EditorDragHandleDemo() {
   return (
-    <RichTextEditor variant="ghost" defaultValue={BLOCKS} extensions={[SlashCommand]} className="mx-auto max-w-2xl">
+    <RichTextEditor
+      variant="ghost"
+      defaultValue={BLOCKS}
+      extensions={[SlashCommand]}
+      className="mx-auto w-full max-w-2xl"
+    >
       <RichTextEditorContent className="min-h-64 pl-14" />
       <EditorDragHandle />
     </RichTextEditor>

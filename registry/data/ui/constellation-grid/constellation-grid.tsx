@@ -1306,8 +1306,9 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
       data-shape={tileShape}
       data-fallback={usingFallback2d ? "canvas2d" : "webgl2"}
       {...effectProps(effect)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the stage itself takes the arrow keys
       tabIndex={0}
-      role="listbox"
+      role="group"
       aria-label={`Spatial ${mode} explorer`}
       onKeyDown={handleKeyDown}
       className={cn(
@@ -1403,7 +1404,7 @@ export const ConstellationGrid = React.forwardRef(function ConstellationGrid<
                 <div className="flex items-center gap-1.5">
                   <p className="truncate text-sm font-semibold text-foreground">{hudItem.title}</p>
                   {hudItem.badge ? (
-                    <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+                    <span className="shrink-0 rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-2xs font-medium text-primary">
                       {hudItem.badge}
                     </span>
                   ) : null}

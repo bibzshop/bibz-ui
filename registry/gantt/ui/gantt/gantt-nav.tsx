@@ -6,18 +6,17 @@
 "use client";
 
 import { differenceInCalendarDays, format } from "date-fns";
-import { motion } from "motion/react";
 import {
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Calendar } from "@/registry/base/ui/calendar";
 import {
@@ -38,7 +37,6 @@ import {
   ChevronRightIcon,
   PanelLeftIcon,
 } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { Slot } from "@/registry/core/lib/slot";
 import { cn } from "@/registry/core/lib/utils";
 import {
@@ -411,23 +409,21 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
       className={cn("min-w-0", className)}
       {...props}
     >
-      <div className="text-muted-foreground truncate text-[0.75rem] leading-5 @md/gantt:text-[0.8125rem]">
-        {heading}
-      </div>
+      <div className="text-muted-foreground truncate text-xs leading-5 @md/gantt:text-[0.8125rem]">{heading}</div>
       <div className="flex items-center gap-2">
         <NumberRoll
           value={value}
           suffix={suffix}
           from={0}
-          className="text-foreground items-center text-[1.375rem] leading-8 font-medium tracking-[-0.03em] @md/gantt:text-[1.625rem]"
+          className="text-foreground items-center type-display text-[1.375rem] leading-8 @md/gantt:text-[1.625rem]"
         />
         {delta !== null && (
           <span
             data-slot="gantt-readout-delta"
             data-trend={delta >= 0 ? "up" : "down"}
             className={cn(
-              "inline-flex h-5 items-center gap-0.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums transition-colors duration-slow",
-              delta >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
+              "inline-flex h-5 items-center gap-0.5 rounded-(--badge-radius) px-1.5 text-2xs font-medium tabular-nums transition-colors duration-slow",
+              delta >= 0 ? "bg-success/12 text-(--success-ink)" : "bg-destructive/12 text-(--destructive-ink)",
             )}
           >
             <ArrowUpIcon
@@ -441,9 +437,7 @@ function GanttReadout({ className, label, ...props }: GanttReadoutProps) {
           </span>
         )}
       </div>
-      <div className="text-muted-foreground truncate text-[0.6875rem] leading-5 tabular-nums @md/gantt:text-[0.75rem]">
-        {line}
-      </div>
+      <div className="text-muted-foreground truncate text-2xs leading-5 tabular-nums @md/gantt:text-xs">{line}</div>
     </div>
   );
 }
@@ -460,8 +454,6 @@ interface GanttScaleTabsProps extends HTMLAttributes<HTMLDivElement> {
 function GanttScaleTabs({ className, scales = GANTT_SCALES, ...props }: GanttScaleTabsProps) {
   const { scale, setScale } = useGanttScale();
   const labels = useGanttSettings().i18n.labels;
-  const preset = useMotionPreset();
-  const pill = `${useId()}-scale`;
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -496,11 +488,16 @@ function GanttScaleTabs({ className, scales = GANTT_SCALES, ...props }: GanttSca
       data-slot="gantt-scale-tabs"
       onKeyDown={onKeyDown}
       className={cn(
-        "bg-muted/60 relative inline-flex h-7 shrink-0 items-center rounded-full p-0.5 shadow-[inset_0_0_0_1px_var(--color-line-subtle)]",
+        "relative inline-flex h-8 shrink-0 items-stretch gap-(--tray-gap) rounded-(--tray-radius) border border-(--tray-line) bg-(--tray-fill) p-[max(0px,calc(var(--tray-pad)-1px))] shadow-(--tray-shadow)",
         className,
       )}
       {...props}
     >
+      <SelectionMark
+        active='[aria-checked="true"]'
+        watch={["aria-checked"]}
+        className="rounded-(--mark-radius) border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)"
+      />
       {scales.map((value, index) => {
         const active = value === scale;
         return (
@@ -516,20 +513,11 @@ function GanttScaleTabs({ className, scales = GANTT_SCALES, ...props }: GanttSca
             data-active={active || undefined}
             onClick={() => setScale(value)}
             className={cn(
-              "text-muted-foreground hover:text-foreground relative h-6 rounded-full px-2.5 text-[0.71875rem] font-medium transition-colors duration-base outline-none",
-              "focus-visible:ring-ring/50 focus-visible:ring-2 data-active:text-foreground",
-              "pointer-coarse:h-6 pointer-coarse:px-3",
+              "text-muted-foreground hover:text-foreground relative z-10 rounded-(--mark-radius) px-2.5 text-xs font-medium transition-colors duration-fast outline-none",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-active:text-(--mark-text)! pointer-coarse:px-3",
             )}
           >
-            {active && (
-              <motion.span
-                aria-hidden
-                layoutId={pill}
-                className="absolute inset-0 rounded-full bg-(--gantt-surface,var(--color-background)) shadow-[0_0_0_1px_var(--color-line)]"
-                transition={preset.reduced ? { duration: 0 } : preset.spring.snappy}
-              />
-            )}
-            <span className="relative">{labels.scales[value]}</span>
+            {labels.scales[value]}
           </button>
         );
       })}

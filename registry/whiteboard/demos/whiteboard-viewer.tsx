@@ -1,7 +1,5 @@
 import { WhiteboardViewer } from "@/registry/whiteboard/ui/whiteboard-viewer";
 
-export const layout = "padded";
-
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
@@ -33,26 +31,50 @@ const LOGIN = {
   ],
 };
 
-const MAP = {
+const LAUNCH = {
   skeleton: [
-    { type: "ellipse" as const, x: 0, y: 0, width: 160, height: 80, label: { text: "Launch" } },
-    { type: "text" as const, x: 200, y: -40, text: "• Pricing\n• Docs\n• Blog post", fontSize: 18 },
+    {
+      type: "ellipse" as const,
+      id: "launch",
+      x: 0,
+      y: 40,
+      width: 180,
+      height: 90,
+      backgroundColor: "#a5d8ff",
+      fillStyle: "solid" as const,
+      label: { text: "14 March" },
+    },
+    { type: "text" as const, x: 290, y: 0, text: "Pricing page", fontSize: 22 },
+    { type: "text" as const, x: 290, y: 72, text: "Migration guide", fontSize: 22 },
+    { type: "text" as const, x: 290, y: 144, text: "Changelog post", fontSize: 22 },
+    { type: "line" as const, x: 184, y: 74, width: 92, height: -58 },
+    { type: "line" as const, x: 186, y: 86, width: 90, height: 0 },
+    { type: "line" as const, x: 184, y: 98, width: 92, height: 58 },
   ],
 };
 
 export default function WhiteboardViewerDemo() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid w-full gap-4 sm:grid-cols-2">
       {[
-        { title: "Login flow", scene: LOGIN },
-        { title: "Launch map", scene: MAP },
-      ].map(({ title, scene }) => (
+        { title: "Login flow", meta: "Edited by Ines, yesterday", scene: LOGIN },
+        { title: "Launch map", meta: "Edited by Marcus, 2 March", scene: LAUNCH },
+      ].map(({ title, meta, scene }) => (
         <figure
           key={title}
           className="overflow-hidden rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow)"
         >
-          <WhiteboardViewer assetPath={ASSETS} scene={scene} label={title} className="aspect-video bg-surface-sunken" />
-          <figcaption className="border-t border-line px-3 py-2 text-sm font-medium">{title}</figcaption>
+          <WhiteboardViewer
+            assetPath={ASSETS}
+            scene={scene}
+            label={title}
+            padding={28}
+            className="aspect-video bg-surface-sunken"
+          />
+          <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-line-subtle px-(--card-inset,1rem) py-3 text-sm">
+            <span className="font-medium">{title}</span>
+            <span className="text-xs text-muted-foreground">{meta}</span>
+          </figcaption>
         </figure>
       ))}
     </div>

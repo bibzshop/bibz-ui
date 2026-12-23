@@ -5,11 +5,7 @@ import { Sparkles } from "@/registry/core/lib/icons";
 
 export default function QrCodeDemo() {
   return (
-    <QrCode
-      value="https://bibz.dev/components/qr-code"
-      label="Link to the QR code page"
-      className="[&_[data-slot=qr-code-plate]]:bg-white [&_[data-slot=qr-code-plate]]:text-black"
-    >
+    <QrCode value="https://bibz.dev/components/qr-code" label="Link to the QR code page">
       <figcaption className="text-sm text-muted-foreground">Scan to open the docs</figcaption>
       <QrCodeDownload filename="bibz-qr" />
     </QrCode>
@@ -29,7 +25,7 @@ function LiveQrVariant() {
       refreshInterval={15}
       onRefresh={() => setTick((n) => n + 1)}
     >
-      <figcaption className="font-mono text-xs text-muted-foreground">{token}</figcaption>
+      <figcaption className="text-xs text-muted-foreground tabular-nums">{token}</figcaption>
     </QrCode>
   );
 }
@@ -51,18 +47,13 @@ export const variants = {
   "Error correction levels": () => (
     <div className="flex flex-wrap justify-center gap-4">
       {(["L", "M", "Q", "H"] as const).map((level) => (
-        <QrCode
-          key={level}
-          value="otpauth://totp/Bibz:ada@example.com?secret=JBSWY3DPEHPK3PXP"
-          level={level}
-          size={120}
-        >
+        <QrCode key={level} value="https://example.com/invoices/2026-0142" level={level} size={120}>
           <figcaption className="text-xs text-muted-foreground">Level {level}</figcaption>
         </QrCode>
       ))}
     </div>
   ),
-  "No margin, small": () => <QrCode value="WIFI:T:WPA;S:Studio;P:correct-horse;;" size={96} margin={1} />,
+  "No margin, small": () => <QrCode value="https://example.com/menu" size={96} margin={1} />,
 };
 
 export const props = [

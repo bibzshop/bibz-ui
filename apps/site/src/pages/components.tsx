@@ -1,199 +1,187 @@
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/registry/base/ui/native-select";
 import { Search } from "@/registry/core/lib/icons";
-import { COMPONENTS, type Entry, matchesShelfCategory, SHELVES, shelfCategories, shelfItems } from "../catalog";
-import { matchesEntry } from "../components-sidebar";
-import { Miniature } from "../demo";
-import { Page, PageHeader, Panel } from "../page";
+import { LOOSE } from "../browse-layout";
+import { type Entry, SECTIONS, SHELVES, type Shelf, shelfItems } from "../catalog";
+import { SiteLink } from "../link";
+import { Meta } from "../meta";
+import { closest, search } from "../search";
+import { TILES, Tile } from "../tile";
 
-function subLabel(item: Entry): string | undefined {
-  if (item.family === "base") return item.categories?.[2];
-  return item.categories?.[1];
+const loose = (e: Entry) => e.family !== "blocks";
+const IDEAS = ["a list", "pick a date", "chat", "chart", "upload", "tooltip"];
+
+function Grid({ items }: { items: readonly Entry[] }) {
+  return (
+    <div className={TILES}>
+      {items.map((e) => (
+        <Tile key={e.name} item={e} />
+      ))}
+    </div>
+  );
 }
 
-function Tile({ item, shelf }: { item: Entry; shelf: string }) {
-  const sub = subLabel(item);
+function ShelfSection({ shelf, alone }: { shelf: Shelf; alone: boolean }) {
   return (
-    // The link is the title, stretched over the tile: a demo may hold links of its own.
-    <article className="group relative flex flex-col overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-line-strong">
-      <Miniature item={item} className="h-44 border-b border-line" />
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-medium group-hover:text-primary">
-            <Link to={`/components/${item.name}`} className="outline-none after:absolute after:inset-0">
-              {item.title ?? item.name}
-            </Link>
-          </h3>
-          <span className="shrink-0 font-mono text-xs text-muted-foreground">{sub ? `${shelf} / ${sub}` : shelf}</span>
-        </div>
-        <p className="line-clamp-1 text-sm text-muted-foreground">{item.description}</p>
+    <section aria-labelledby={`shelf-${shelf.id}`}>
+      <div className="mb-5 flex flex-wrap items-baseline gap-x-3">
+        <h2 id={`shelf-${shelf.id}`} className="text-lg type-display">
+          {alone ? (
+            shelf.name
+          ) : (
+            <SiteLink to={`/components?shelf=${shelf.id}`} className="underline-offset-4 hover:underline">
+              {shelf.name}
+            </SiteLink>
+          )}
+        </h2>
+        <p className="text-sm text-muted-foreground">{shelf.blurb}</p>
       </div>
-    </article>
+      <Grid items={shelfItems(shelf)} />
+    </section>
+  );
+}
+
+/** A search that found nothing still leads somewhere. */
+function Nothing({ query, shelf, onQuery }: { query: string; shelf: Shelf | undefined; onQuery: (q: string) => void }) {
+  const elsewhere = shelf ? search(query, loose).length : 0;
+  const blocks = search(query, (e) => !loose(e)).slice(0, 3);
+  const like = closest(query).filter(loose);
+  return (
+    <div className="py-6">
+      <p className="text-lg font-medium">
+        Nothing for “{query.trim()}”{shelf && ` in ${shelf.name}`}.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {elsewhere > 0 ? (
+          <Button asChild size="sm" variant="outline">
+            <SiteLink to={`/components?q=${encodeURIComponent(query.trim())}`}>
+              See the {elsewhere} on the other shelves
+            </SiteLink>
+          </Button>
+        ) : (
+          <>
+            {like.length > 0 ? "Close to it, below. Or try:" : "Say what it does:"}
+            {IDEAS.map((idea) => (
+              <Button key={idea} size="sm" variant="outline" onClick={() => onQuery(idea)}>
+                {idea}
+              </Button>
+            ))}
+          </>
+        )}
+      </div>
+      {(like.length > 0 || blocks.length > 0) && elsewhere === 0 && (
+        <div className="mt-8">
+          <Grid items={[...like, ...blocks]} />
+        </div>
+      )}
+    </div>
   );
 }
 
 export function ComponentsPage() {
   const [params, setParams] = useSearchParams();
-  const query = params.get("q") ?? "";
-  const only = SHELVES.find((s) => s.id === params.get("shelf"))?.id ?? "all";
-  const categoryShelfId = only === "all" ? "blocks" : only;
-  const activeCategories = shelfCategories(categoryShelfId);
-  const rawCategory = params.get("category");
-  const selectedCategory = activeCategories.find((c) => c.id === rawCategory)?.id ?? "all";
-  const showCategories = activeCategories.length > 0;
-  const categoryShelf = useMemo(() => SHELVES.find((s) => s.id === categoryShelfId), [categoryShelfId]);
-
-  const update = (key: string, value: string) =>
-    setParams(
-      (p) => {
-        if (value && value !== "all") p.set(key, value);
-        else p.delete(key);
-        if (key === "shelf") {
-          const nextShelfId = value === "all" || !value ? "blocks" : value;
-          const nextCats = shelfCategories(nextShelfId);
-          const curCat = p.get("category");
-          if (!curCat || !nextCats.some((c) => c.id === curCat)) {
-            p.delete("category");
-          }
-        }
-        return p;
-      },
-      { replace: true, preventScrollReset: true },
+  const shelf = SHELVES.find((s) => s.id === params.get("shelf") && s.id !== "blocks");
+  const asked = params.get("q") ?? "";
+  const [query, setQuery] = useState(asked);
+  // A link or the back button changed the address: the field follows it.
+  const [last, setLast] = useState(asked);
+  if (asked !== last) {
+    setLast(asked);
+    if (asked !== query.trim()) setQuery(asked);
+  }
+  useEffect(() => {
+    const q = query.trim();
+    if (q === asked) return;
+    const t = window.setTimeout(
+      () =>
+        setParams(
+          (p) => {
+            if (q) p.set("q", q);
+            else p.delete("q");
+            return p;
+          },
+          { replace: true, preventScrollReset: true },
+        ),
+      300,
     );
+    return () => window.clearTimeout(t);
+  }, [query, asked, setParams]);
 
-  const categoryCounts = useMemo(() => {
-    const items = categoryShelf ? shelfItems(categoryShelf).filter((e) => matchesEntry(query, e)) : [];
-    const counts = new Map<string, number>();
-    for (const c of activeCategories) {
-      counts.set(c.id, items.filter((e) => matchesShelfCategory(categoryShelfId, c.id, e)).length);
-    }
-    return counts;
-  }, [activeCategories, categoryShelf, categoryShelfId, query]);
-
-  const groups = useMemo(() => {
-    const filterToCategoryShelf = showCategories && selectedCategory !== "all";
-    return SHELVES.filter((s) => {
-      if (filterToCategoryShelf) return s.id === categoryShelfId;
-      return only === "all" || s.id === only;
-    })
-      .map((shelf) => {
-        const items = shelfItems(shelf).filter((e) => {
-          if (!matchesEntry(query, e)) return false;
-          if (shelf.id === categoryShelfId && selectedCategory !== "all") {
-            return matchesShelfCategory(categoryShelfId, selectedCategory, e);
-          }
-          return true;
-        });
-        return { shelf, items };
-      })
-      .filter((g) => g.items.length > 0);
-  }, [only, query, selectedCategory, showCategories, categoryShelfId]);
-
-  const shown = groups.reduce((n, g) => n + g.items.length, 0);
+  const shown = useDeferredValue(query);
+  const searching = shown.trim() !== "";
+  const found = useMemo(
+    () => (searching ? search(shown, (e) => loose(e) && (!shelf || shelf.has(e))) : []),
+    [searching, shown, shelf],
+  );
+  const count = searching ? found.length : shelf ? shelfItems(shelf).length : LOOSE.length;
 
   return (
-    <Page>
-      <PageHeader
-        title="Components"
-        lead={
-          <>
-            {COMPONENTS.length} components on {SHELVES.length} shelves. Every tile is the component itself, live, in the
-            style you are wearing. Open one for its install line, usage, anatomy and code.
-          </>
+    <main tabIndex={-1} className="min-w-0 flex-1 pt-6 pb-16 outline-none sm:pt-8">
+      <Meta
+        title={shelf ? shelf.name : "Components"}
+        description={
+          shelf ? shelf.blurb : `${LOOSE.length} React components, live, sorted by what you are looking for.`
         }
       />
-      <Panel className="z-20 flex flex-col gap-3 border-b border-line py-3 sm:py-3 md:sticky md:top-12">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              aria-label="Search components"
-              placeholder="Search by name, tag or what it does"
-              value={query}
-              onChange={(e) => update("q", e.target.value)}
-              className="pl-9"
-            />
-          </div>
-          <p className="font-mono text-[13px] text-muted-foreground" aria-live="polite">
-            <span className="text-foreground">{shown}</span> of {COMPONENTS.length}
-          </p>
+      <h1 className="text-3xl type-display">Components</h1>
+      <div className="sticky top-12 z-20 -mx-4 mt-2 mb-6 flex flex-wrap items-center gap-2 bg-background px-4 py-3 sm:-mx-2 sm:px-2">
+        <div className="relative min-w-0 flex-1 basis-56 sm:max-w-md">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label="Search components"
+            placeholder="A name, or what it does"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="pl-9"
+          />
         </div>
-        <div className="-mx-1 overflow-x-auto px-1 pb-1">
-          <ToggleGroup
-            type="single"
-            size="sm"
-            spacing={1}
-            value={only}
-            onValueChange={(v) => update("shelf", v || "all")}
+        <div className="w-full sm:w-56 lg:hidden">
+          <NativeSelect
             aria-label="Shelf"
-            className="w-max"
+            className="w-full"
+            value={shelf?.id ?? ""}
+            onChange={(e) => {
+              const id = e.target.value;
+              setParams((p) => {
+                if (id) p.set("shelf", id);
+                else p.delete("shelf");
+                return p;
+              });
+            }}
           >
-            <ToggleGroupItem value="all">All</ToggleGroupItem>
-            {SHELVES.map((s) => (
-              <ToggleGroupItem key={s.id} value={s.id}>
-                {s.name}
-                <span className="font-mono text-xs text-muted-foreground">{shelfItems(s).length}</span>
-              </ToggleGroupItem>
+            <NativeSelectOption value="">All shelves</NativeSelectOption>
+            {SECTIONS.map((s) => (
+              <NativeSelectOptGroup key={s.id} label={s.label}>
+                {SHELVES.filter((x) => x.section === s.id).map((x) => (
+                  <NativeSelectOption key={x.id} value={x.id}>
+                    {x.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelectOptGroup>
             ))}
-          </ToggleGroup>
+          </NativeSelect>
         </div>
-        {showCategories && (
-          <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-0.5">
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
-              {categoryShelf?.name ?? categoryShelfId}
-            </span>
-            <ToggleGroup
-              type="single"
-              size="sm"
-              spacing={1}
-              value={selectedCategory}
-              onValueChange={(v) => update("category", v || "all")}
-              aria-label={`${categoryShelf?.name ?? categoryShelfId} category`}
-              className="w-max"
-            >
-              {activeCategories.map((c) => (
-                <ToggleGroupItem key={c.id} value={c.id}>
-                  {c.label}
-                  <span className="font-mono text-xs text-muted-foreground">{categoryCounts.get(c.id) ?? 0}</span>
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-        )}
-      </Panel>
-      {groups.length === 0 && (
-        <Panel>
-          <p className="text-muted-foreground">
-            No component matches
-            {query.trim() ? ` “${query.trim()}”` : " these filters"}
-            {only !== "all" && " on this shelf"}
-            {selectedCategory !== "all" &&
-              ` in ${activeCategories.find((c) => c.id === selectedCategory)?.label ?? selectedCategory}`}
-            . Try another word, or clear the filters.
-          </p>
-        </Panel>
+        <p className="font-mono text-xs text-muted-foreground tabular-nums max-sm:sr-only" aria-live="polite">
+          {count} {searching ? "found" : "live"}
+        </p>
+      </div>
+      {searching ? (
+        found.length > 0 ? (
+          <Grid items={found} />
+        ) : (
+          <Nothing query={shown} shelf={shelf} onQuery={setQuery} />
+        )
+      ) : (
+        <div className="flex flex-col gap-14">
+          {(shelf ? [shelf] : SHELVES.filter((s) => s.id !== "blocks")).map((s) => (
+            <ShelfSection key={s.id} shelf={s} alone={shelf !== undefined} />
+          ))}
+        </div>
       )}
-      {groups.map(({ shelf, items }) => (
-        <Panel key={shelf.id} id={shelf.id} aria-labelledby={`shelf-${shelf.id}`} className="scroll-mt-40">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id={`shelf-${shelf.id}`} className="text-2xl font-semibold type-display">
-              {shelf.name}
-            </h2>
-            <span className="font-mono text-[13px] text-muted-foreground">
-              {shelf.section} / {items.length}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">{shelf.blurb}</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {items.map((e) => (
-              <Tile key={e.name} item={e} shelf={shelf.name} />
-            ))}
-          </div>
-        </Panel>
-      ))}
-    </Page>
+    </main>
   );
 }

@@ -22,11 +22,11 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/fi
 import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { PasswordInput } from "@/registry/base/ui/password-input";
-import { Fingerprint, KeyRound, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
+import { Fingerprint, GitBranch, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
-  AuthAside,
   AuthBrand,
   AuthDescription,
   AuthDivider,
@@ -50,7 +50,7 @@ function Monogram({ letter }: { letter: string }) {
   return (
     <span
       aria-hidden
-      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-[0.6rem] font-bold text-background"
+      className="flex size-4 items-center justify-center rounded-sm bg-foreground text-2xs font-bold text-background"
     >
       {letter}
     </span>
@@ -59,26 +59,15 @@ function Monogram({ letter }: { letter: string }) {
 
 const PROVIDERS: AuthProviderOption[] = [
   { id: "google", label: "Google", icon: <Monogram letter="G" /> },
-  { id: "github", label: "GitHub", icon: <Monogram letter="H" /> },
+  { id: "github", label: "GitHub", icon: <GitBranch aria-hidden /> },
 ];
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
 const ASIDE = (
-  <AuthAside
-    eyebrow="Fieldnote for teams"
-    headline="Every decision, written down once."
-    tagline="Meeting notes, specs and decisions in one searchable place, linked to the work they shaped."
-    meta={["SOC 2 Type II", "EU data residency", "99.95% uptime"]}
-    footer={
-      <figure className="mt-4 max-w-md rounded-(--card-radius) border border-line bg-background/70 p-4 text-sm">
-        <blockquote className="text-pretty">
-          “We stopped re-arguing last quarter’s decisions. The answer is one search away.”
-        </blockquote>
-        <figcaption className="mt-2 text-xs text-muted-foreground">Inès Moreau, Head of Product at Halden</figcaption>
-      </figure>
-    }
-  />
+  <AuthScene scene="cabin" title="“We stopped re-arguing last quarter. The answer is one search away.”">
+    Inès Moreau, head of product at Halden
+  </AuthScene>
 );
 
 const FOOTER = (
@@ -99,6 +88,7 @@ export interface AuthLoginValues {
 }
 
 export interface AuthLoginLabels {
+  /** A short line above the title; empty by default. */
   step: string;
   title: string;
   description: string;
@@ -129,9 +119,9 @@ export interface AuthLoginLabels {
 }
 
 export const AUTH_LOGIN_LABELS: AuthLoginLabels = {
-  step: "Welcome back",
+  step: "",
   title: "Sign in to Fieldnote",
-  description: "Use your work email, or continue with your provider.",
+  description: "",
   email: "Email",
   password: "Password",
   remember: "Keep me signed in for 30 days",
@@ -143,7 +133,7 @@ export const AUTH_LOGIN_LABELS: AuthLoginLabels = {
   magicSubmit: "Email me a link",
   magicSubmitting: "Sending…",
   usePassword: "Use a password instead",
-  useMagicLink: "Email me a sign-in link instead",
+  useMagicLink: "Email me a link instead",
   passkey: "Sign in with a passkey",
   continueWith: (provider) => `Continue with ${provider}`,
   divider: "or",
@@ -269,13 +259,13 @@ export function AuthLogin({
         aside={aside}
         footer={footer}
         data-effect={scopedEffect}
-        className={className}
+        className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
       >
         <div
           data-slot="auth-login-sent"
           {...effectProps(effect)}
           className={cn(
-            "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+            "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised",
             effectClass(effect),
           )}
         >
@@ -314,12 +304,14 @@ export function AuthLogin({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       <AuthHeader>
-        <AuthStep>{l.step}</AuthStep>
+        {l.step ? <AuthStep>{l.step}</AuthStep> : null}
         <AuthTitle>{magic ? l.magicTitle : l.title}</AuthTitle>
-        <AuthDescription>{magic ? l.magicDescription : l.description}</AuthDescription>
+        {magic || l.description ? (
+          <AuthDescription>{magic ? l.magicDescription : l.description}</AuthDescription>
+        ) : null}
       </AuthHeader>
 
       {providers.length > 0 || onPasskey ? (
@@ -412,17 +404,7 @@ export function AuthLogin({
         </AuthSubmit>
         {onMagicLink ? (
           <AuthLink className="self-center" onClick={() => setMode(magic ? "password" : "magic-link")}>
-            {magic ? (
-              <span className="inline-flex items-center gap-1.5">
-                <KeyRound aria-hidden className="size-3.5" />
-                {l.usePassword}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5">
-                <Mail aria-hidden className="size-3.5" />
-                {l.useMagicLink}
-              </span>
-            )}
+            {magic ? l.usePassword : l.useMagicLink}
           </AuthLink>
         ) : null}
       </form>

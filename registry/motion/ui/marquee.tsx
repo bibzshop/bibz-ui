@@ -31,6 +31,7 @@ export function Marquee({
   fade = true,
   gap = "gap-6",
   className,
+  style,
   children,
   ...props
 }: MarqueeProps) {
@@ -43,48 +44,53 @@ export function Marquee({
       const copy = track?.firstElementChild as HTMLElement | null;
       if (!track || !copy) return;
       const reverse = direction === "right" || direction === "down";
-      // One copy plus the gap that follows it: shifting by that is seamless.
-      // Measured again when the copy resizes (fonts, images, viewport).
-      const make = () => {
+      const axis = vertical ? "Y" : "X";
+      const measure = () => {
         const style = getComputedStyle(track);
         const space = Number.parseFloat(vertical ? style.rowGap : style.columnGap) || 0;
-        const length = (vertical ? copy.offsetHeight : copy.offsetWidth) + space;
-        return ctx.animate(
-          track,
-          {
-            [vertical ? "translateY" : "translateX"]: reverse ? [-length, 0] : [0, -length],
-            duration: Math.max(1000, (length / speed) * 1000),
-            ease: "linear",
-            loop: true,
-          },
-          { reduced: "skip", whileVisible: true },
-        );
+        return (vertical ? copy.offsetHeight : copy.offsetWidth) + space;
       };
-      let loop = make();
-      let size = copy.offsetWidth + copy.offsetHeight;
+      // One copy plus the gap that follows it: shifting by that is seamless.
+      const make = (length: number) =>
+        ctx.loop(track, [{ transform: `translate${axis}(0)` }, { transform: `translate${axis}(${-length}px)` }], {
+          duration: Math.max(1000, (length / speed) * 1000),
+          direction: reverse ? "reverse" : "normal",
+        });
+      let length = measure();
+      let loop = make(length);
+      if (!loop) return;
+      let hovered = false;
+      let focused = false;
+      const hold = () => loop?.hold(pauseOnHover && (hovered || focused));
+      // Built again when the copy resizes (fonts, images, viewport), from the same place.
       const ro = new ResizeObserver(() => {
-        const next = copy.offsetWidth + copy.offsetHeight;
-        if (next === size) return;
-        size = next;
-        const paused = loop.paused;
-        loop.revert();
-        loop = ctx.run(make);
-        if (paused) loop.pause();
+        const next = measure();
+        if (next === length || !loop) return;
+        const { progress } = loop.animation.effect?.getComputedTiming() ?? {};
+        loop.cancel();
+        length = next;
+        loop = make(length);
+        if (loop)
+          loop.animation.currentTime = (reverse ? 1 - (progress ?? 0) : (progress ?? 0)) * (length / speed) * 1000;
+        hold();
       });
       ro.observe(copy);
-      if (!pauseOnHover) return () => ro.disconnect();
-      const pause = () => loop.pause();
-      const play = () => loop.play();
-      ctx.root.addEventListener("pointerenter", pause);
-      ctx.root.addEventListener("pointerleave", play);
-      ctx.root.addEventListener("focusin", pause);
-      ctx.root.addEventListener("focusout", play);
+      const on: [string, () => void][] = [
+        ["pointerenter", () => (hovered = true)],
+        ["pointerleave", () => (hovered = false)],
+        ["focusin", () => (focused = true)],
+        ["focusout", () => (focused = false)],
+      ].map(([type, set]) => [
+        type as string,
+        () => {
+          (set as () => void)();
+          hold();
+        },
+      ]);
+      for (const [type, fn] of on) ctx.root.addEventListener(type, fn);
       return () => {
         ro.disconnect();
-        ctx.root.removeEventListener("pointerenter", pause);
-        ctx.root.removeEventListener("pointerleave", play);
-        ctx.root.removeEventListener("focusin", pause);
-        ctx.root.removeEventListener("focusout", play);
+        for (const [type, fn] of on) ctx.root.removeEventListener(type, fn);
       };
     },
     [speed, direction, pauseOnHover, count, vertical],
@@ -99,7 +105,7 @@ export function Marquee({
       ref={ref}
       data-slot="marquee"
       className={cn("overflow-hidden", vertical && "h-full", className)}
-      style={fade ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+      style={fade ? { maskImage: mask, WebkitMaskImage: mask, ...style } : style}
       {...props}
     >
       <div data-track className={cn("flex w-max", gap, vertical && "w-auto flex-col")}>

@@ -4,6 +4,7 @@ import IconPackage from "@tabler/icons-react/icons/IconPackage";
 import IconPackageImport from "@tabler/icons-react/icons/IconPackageImport";
 import IconPackageExport from "@tabler/icons-react/icons/IconPackageExport";
 import IconLayoutBottombar from "@tabler/icons-react/icons/IconLayoutBottombar";
+import IconLayoutSidebarLeftCollapse from "@tabler/icons-react/icons/IconLayoutSidebarLeftCollapse";
 import IconLayout from "@tabler/icons-react/icons/IconLayout";
 import IconPaperBag from "@tabler/icons-react/icons/IconPaperBag";
 import IconParentheses from "@tabler/icons-react/icons/IconParentheses";
@@ -43,7 +44,6 @@ import IconRadar from "@tabler/icons-react/icons/IconRadar";
 import IconRadioOff from "@tabler/icons-react/icons/IconRadioOff";
 import IconAntenna from "@tabler/icons-react/icons/IconAntenna";
 import IconRainbow from "@tabler/icons-react/icons/IconRainbow";
-import IconReceipt from "@tabler/icons-react/icons/IconReceipt";
 import IconReceiptEuro from "@tabler/icons-react/icons/IconReceiptEuro";
 import IconRectangle from "@tabler/icons-react/icons/IconRectangle";
 import IconRecycle from "@tabler/icons-react/icons/IconRecycle";
@@ -67,6 +67,7 @@ export const icons: Table = {
   PackagePlus: IconPackageImport,
   PackageSearch: IconPackageExport,
   PanelBottom: IconLayoutBottombar,
+  PanelLeftClose: IconLayoutSidebarLeftCollapse,
   PanelsTopLeft: IconLayout,
   PaperBag: IconPaperBag,
   Parentheses: IconParentheses,
@@ -107,7 +108,6 @@ export const icons: Table = {
   RadioOff: IconRadioOff,
   RadioTower: IconAntenna,
   Rainbow: IconRainbow,
-  Receipt: IconReceipt,
   ReceiptEuro: IconReceiptEuro,
   RectangleHorizontal: IconRectangle,
   Recycle: IconRecycle,

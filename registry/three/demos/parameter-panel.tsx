@@ -1,6 +1,6 @@
 import * as React from "react";
-import { blockPart } from "./fixtures";
-import { ModelViewer } from "@/registry/three/ui/model-viewer/model-viewer";
+import { prefersReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
+import { ModelViewer, ModelViewerCanvas } from "@/registry/three/ui/model-viewer/model-viewer";
 import {
   type ParameterDef,
   ParameterPanel,
@@ -8,6 +8,7 @@ import {
   type ParameterValues,
   parameterDefaults,
 } from "@/registry/three/ui/parameter-panel";
+import { blockPart, VASE, type VaseShape, vasePart } from "./fixtures";
 
 const PARAMETERS: ParameterDef[] = [
   { key: "length", label: "Length", unit: "mm", min: 30, max: 200, step: 1, default: 80, description: "Outer length" },
@@ -44,32 +45,90 @@ const PARAMETERS: ParameterDef[] = [
   { key: "text", label: "Engraving", type: "text", default: "VIS M3", maxLength: 24, group: "Lid" },
 ];
 
-const PRESETS: ParameterPreset[] = [
-  { id: "small", name: "Small (cards)", values: { length: 95, width: 65, height: 24 } },
-  { id: "tall", name: "Tall", values: { height: 80, wall: 2.4 } },
-  { id: "tight", name: "Tight lid", values: { clearance: 0.1, lip: 4 } },
+const VASE_PARAMETERS: ParameterDef[] = [
+  { key: "height", label: "Height", unit: "mm", min: 50, max: 140, step: 1, default: VASE.height },
+  { key: "radius", label: "Foot", unit: "mm", min: 12, max: 32, step: 0.5, default: VASE.radius },
+  { key: "belly", label: "Belly", min: -0.2, max: 1, step: 0.01, default: VASE.belly },
+  { key: "flutes", label: "Count", min: 3, max: 32, step: 1, default: VASE.flutes, group: "Flutes" },
+  { key: "depth", label: "Depth", unit: "mm", min: 0, max: 6, step: 0.1, default: VASE.depth, group: "Flutes" },
+  {
+    key: "twist",
+    label: "Twist",
+    unit: "°",
+    min: -360,
+    max: 360,
+    step: 5,
+    default: VASE.twist,
+    group: "Flutes",
+    description: "How far a flute turns from the foot to the lip.",
+  },
 ];
 
-/** A box's parameters: drag, type, reset, apply or save a preset; commits show below. */
+const VASE_PRESETS: ParameterPreset[] = [
+  { name: "Tulip", values: { ...VASE } },
+  { name: "Column", values: { height: 130, radius: 20, belly: 0.05, flutes: 18, depth: 1.6, twist: 0 } },
+  { name: "Shell", values: { height: 70, radius: 18, belly: 0.95, flutes: 9, depth: 4.6, twist: -110 } },
+  { name: "Drill", values: { height: 120, radius: 20, belly: 0.2, flutes: 4, depth: 5.4, twist: 330 } },
+];
+
+/** The shape drawn, on its way to `to` when it jumps (a preset, a reset). */
+function useMorph(to: VaseShape, jump: boolean): VaseShape {
+  const [shape, setShape] = React.useState(to);
+  const at = React.useRef(to);
+  React.useEffect(() => {
+    const from = at.current;
+    const settle = (next: VaseShape) => {
+      at.current = next;
+      setShape(next);
+    };
+    if (!jump || prefersReducedMotion()) return settle(to);
+    let frame = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 420);
+      const k = 1 - (1 - t) ** 4;
+      const mix = (key: keyof VaseShape) => from[key] + (to[key] - from[key]) * k;
+      // The number of flutes cannot glide: it changes while they are flat.
+      const dip = from.flutes === to.flutes ? 1 : Math.abs(2 * k - 1);
+      settle({
+        height: mix("height"),
+        radius: mix("radius"),
+        belly: mix("belly"),
+        twist: mix("twist"),
+        depth: mix("depth") * dip,
+        flutes: k < 0.5 ? from.flutes : to.flutes,
+      });
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to, jump]);
+  return shape;
+}
+
+/** A vase as six numbers: move one, or pick a preset, and it takes shape. */
 export default function ParameterPanelDemo() {
-  const [values, setValues] = React.useState<ParameterValues>(() => parameterDefaults(PARAMETERS));
-  const [presets, setPresets] = React.useState(PRESETS);
-  const [commits, setCommits] = React.useState(0);
+  const [{ values, jump }, setState] = React.useState({ values: parameterDefaults(VASE_PARAMETERS), jump: false });
+  const target = React.useMemo(() => ({ ...VASE, ...(values as Partial<VaseShape>) }), [values]);
+  // The slider first, the vase when there is time.
+  const shape = React.useDeferredValue(useMorph(target, jump));
+  const parts = React.useMemo(
+    () => [vasePart({ color: "#d9724a", finish: "matte", layerHeight: 0.6 }, shape)],
+    [shape],
+  );
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
+    <div className="grid w-full items-stretch gap-4 md:grid-cols-[1fr_20rem]">
+      <ModelViewer parts={parts} className="h-80 md:h-full">
+        <ModelViewerCanvas />
+      </ModelViewer>
       <ParameterPanel
-        parameters={PARAMETERS}
+        parameters={VASE_PARAMETERS}
         values={values}
-        onChange={setValues}
-        onCommit={() => setCommits((n) => n + 1)}
-        presets={presets}
-        onSavePreset={(name, v) => setPresets((list) => [...list, { name, values: v }])}
-        title="Box"
+        onChange={(next, key) => setState({ values: next, jump: key === null })}
+        presets={VASE_PRESETS}
+        title="Vase"
         className="rounded-(--card-radius) border bg-card surface-card"
       />
-      <p className="px-1 text-xs text-muted-foreground tabular-nums">
-        {commits} {commits === 1 ? "commit" : "commits"} · {values.length} × {values.width} × {values.height} mm
-      </p>
     </div>
   );
 }
@@ -156,7 +215,7 @@ function French() {
 }
 
 export const variants = {
-  "Some values modified": Modified,
+  "Every kind of field": Modified,
   "Driving a model viewer": WithViewer,
   "French labels and digits": French,
 };
@@ -204,4 +263,4 @@ export const props = [
   },
 ];
 
-export const layout = "center";
+export const layout = "padded";

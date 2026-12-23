@@ -1,16 +1,45 @@
 import type { ReactNode } from "react";
 
+import { Button } from "@/registry/base/ui/button";
 import type { EffectEngine, EffectPattern, EffectSlot } from "@/registry/core/lib/roles";
 import { Effect } from "@/registry/fx/ui/effect/effect";
 
-function Tile({ label, children }: { label: string; children: ReactNode }) {
+const CARD =
+  "relative overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)";
+
+/** Places on a screen, named: the style decides what paints them (the hero is told, so that every style shows something). */
+export default function EffectDemo() {
   return (
-    <div className="relative h-28 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised p-3 shadow-(--card-shadow)">
-      {children}
-      <span className="relative font-mono text-xs">{label}</span>
+    <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-3">
+      <div className={`${CARD} sm:col-span-3`}>
+        {/* On a phone the words cross the drawing: it steps back. */}
+        <div className="absolute inset-0 max-sm:opacity-25">
+          <Effect slot="hero" engine="dither" gain={2} shape="side-right" />
+        </div>
+        <div className="relative max-w-sm p-6 sm:p-8">
+          <h3 className="text-4xl text-balance type-display">Good morning, Noor</h3>
+          <p className="mt-2 text-sm text-muted-foreground">Two reviews and one release are waiting.</p>
+          <Button className="mt-6">Open the queue</Button>
+        </div>
+      </div>
+      {[
+        ["Revenue", "$48,210"],
+        ["Seats", "1,284"],
+        ["Uptime", "99.98%"],
+      ].map(([label, value]) => (
+        <div key={label} className={CARD}>
+          <Effect slot="card-corner" gain={1.8} />
+          <div className="relative p-5">
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="mt-6 text-2xl tabular-nums type-display">{value}</p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
+
+export const layout = "center";
 
 const SLOTS: EffectSlot[] = [
   "page",
@@ -22,47 +51,44 @@ const SLOTS: EffectSlot[] = [
   "activity",
   "chat-backdrop",
 ];
-const ENGINES: EffectEngine[] = ["dither", "ascii", "gradient", "solid", "liquid-glass"];
+const ENGINES: EffectEngine[] = ["dither", "ascii", "gradient", "liquid-glass"];
 const PATTERNS: EffectPattern[] = ["dot", "block", "led", "ascii"];
 
-/** Every slot, painted by whatever the current style assigns to it. */
-export default function EffectDemo() {
+function Tile({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-4">
-      {SLOTS.map((slot) => (
-        <Tile key={slot} label={slot}>
-          <Effect slot={slot} active={slot === "activity"} />
-        </Tile>
-      ))}
-    </div>
+    <figure className="min-w-0">
+      <div className={`${CARD} h-28`}>{children}</div>
+      <figcaption className="mt-2 text-sm text-muted-foreground">{name}</figcaption>
+    </figure>
   );
 }
 
-export const layout = "padded";
-
 export const variants = {
-  Engines: () => (
-    <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-3">
+  "Every place, as the style paints it": () => (
+    <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-4">
+      {SLOTS.map((slot) => (
+        <Tile key={slot} name={slot}>
+          <Effect slot={slot} active={slot === "activity"} gain={1.6} />
+        </Tile>
+      ))}
+    </div>
+  ),
+  "One place, four engines": () => (
+    <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-4">
       {ENGINES.map((engine) => (
-        <Tile key={engine} label={engine}>
-          <Effect slot="hero" engine={engine} gain={engine === "solid" ? 0.3 : 1} />
+        <Tile key={engine} name={engine}>
+          <Effect slot="hero" engine={engine} gain={1.8} shape="full" />
         </Tile>
       ))}
     </div>
   ),
-  Trames: () => (
-    <div className="grid w-full grid-cols-2 gap-3">
+  "One engine, four trames": () => (
+    <div className="grid w-full grid-cols-2 gap-4 md:grid-cols-4">
       {PATTERNS.map((pattern) => (
-        <Tile key={pattern} label={pattern}>
-          <Effect slot="card-corner" engine="dither" pattern={pattern} gain={1.6} />
+        <Tile key={pattern} name={pattern}>
+          <Effect slot="card-corner" engine="dither" pattern={pattern} gain={2} shape="full" />
         </Tile>
       ))}
-    </div>
-  ),
-  "Work in flight": () => (
-    <div className="relative w-full overflow-hidden rounded-(--card-radius) border border-line p-4 text-sm">
-      <Effect slot="activity" active />
-      <span className="relative">Thinking…</span>
     </div>
   ),
 };

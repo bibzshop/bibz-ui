@@ -10,17 +10,6 @@
 /* Streamdown (ai/message) styles its markdown with Tailwind classes. */
 @source "../../../node_modules/streamdown/dist/*.js";
 
-/* Shiki dual themes: the dark colours ride on CSS variables. */
-/* The block's own surface shows through: only the ink changes. */
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark) !important;
-}
-.shiki,
-.shiki span {
-  background-color: transparent !important;
-}
-
 /* An atmosphere is the page's ground: the site's own panels let it through. */
 html[data-backdrop] {
   & [data-site-frame],
@@ -46,6 +35,80 @@ html[data-backdrop] {
 }
 ::view-transition-group(site-bar) {
   animation: none;
+}
+
+/* A change of page is a short fade; it never makes anyone wait, and it is instant when motion is reduced. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+html[data-motion="reduced"] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The line under the bar while a page loads. It waits a beat: most pages are there before it. */
+.site-pending {
+  opacity: 0;
+  animation:
+    site-pending 1100ms cubic-bezier(0.4, 0, 0.2, 1) 150ms infinite,
+    site-appear 100ms 150ms forwards;
+}
+@keyframes site-pending {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}
+@keyframes site-appear {
+  to { opacity: 1; }
+}
+@variant motion-reduced {
+  .site-pending {
+    width: 100%;
+    animation: site-appear 100ms 150ms forwards;
+  }
+}
+
+/* A grid of hundreds of tiles: the browser lays out and paints the ones near the screen. */
+.site-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20rem;
+}
+
+/* A demo alone on the screen grows out of the page, and leaves faster than it came. */
+.site-fullscreen {
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity 120ms ease-in,
+    transform 120ms ease-in,
+    display 120ms allow-discrete,
+    overlay 120ms allow-discrete;
+  &[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @variant motion-reduced {
+    transition: none;
+  }
 }
 
 /* Phone: a swipe slides the next component in from the side it came from. */

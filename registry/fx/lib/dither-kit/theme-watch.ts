@@ -1,24 +1,11 @@
 "use client";
 
-/**
- * When the dither repaints: reduced motion (the Bibz rule, from fx-core) and
- * theme changes. Replaces Maestro's settings context and `maestro:themechange`
- * event (`effects/context.tsx`): Bibz writes the theme as attributes and
- * inline variables on <html>, so a MutationObserver is the event.
- */
+/** When the dither repaints: reduced motion (the Bibz rule) and theme changes, both watched by fx-core. */
 import { type RefObject, useEffect, useState } from "react";
 
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
+import { prefersReducedMotion, watchReducedMotion, watchTheme } from "@/registry/fx/lib/fx-core/liveness";
 
-/** What a theme change touches on <html>: mode, style, palette, inline variables (texture, custom hue). */
-const THEME_ATTRIBUTES = ["class", "style", "data-theme", "data-skin", "data-palette", "data-pattern"];
-
-/** Calls `onChange` when the theme on <html> changes. Returns the cleanup. */
-export function watchTheme(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
-  return () => observer.disconnect();
-}
+export { watchTheme };
 
 /** Whether motion is allowed for `el`: not the OS reduced setting, not `data-motion="reduced"`. */
 export function motionAllowed(el: Element | null): boolean {
@@ -36,9 +23,9 @@ export function useMotionAllowed(ref?: RefObject<Element | null>): boolean {
   return allowed;
 }
 
-/** A counter bumped on every theme change: colours are re-read on the next render. */
-export function useThemeTick(): number {
+/** A counter bumped on every theme change `ref` sees: colours are re-read on the next render. */
+export function useThemeTick(ref?: RefObject<Element | null>): number {
   const [tick, setTick] = useState(0);
-  useEffect(() => watchTheme(() => setTick((n) => n + 1)), []);
+  useEffect(() => watchTheme(() => setTick((n) => n + 1), ref?.current), [ref]);
   return tick;
 }

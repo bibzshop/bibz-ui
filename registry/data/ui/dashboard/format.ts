@@ -6,50 +6,43 @@ import type { WidgetNumberFormat, WidgetTone } from "./types";
 
 export const LOCALE = "en-US";
 
-/** A widget number in its declared format. `duration` is minutes. */
-export function formatValue(value: number, format: WidgetNumberFormat | undefined, currency?: string): string {
-  switch (format) {
-    case "currency":
-      return new Intl.NumberFormat(LOCALE, {
-        style: "currency",
-        currency: currency ?? "EUR",
-        maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2,
-      }).format(value);
-    case "percent":
-      return new Intl.NumberFormat(LOCALE, {
-        style: "percent",
-        maximumFractionDigits: 0,
-      }).format(value);
-    case "duration": {
-      const minutes = Math.round(value);
-      const h = Math.floor(minutes / 60);
-      const m = minutes % 60;
-      if (h === 0) return `${m}m`;
-      return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
-    }
-    default:
-      return new Intl.NumberFormat(LOCALE, {
-        maximumFractionDigits: Number.isInteger(value) ? 0 : 1,
-      }).format(value);
-  }
-}
-
-/** The Intl options `formatValue` uses, for a rolling figure; `null` for durations (not a number format). */
+/** The Intl options of a widget number; `null` for durations (not a number format). */
 export function numberFormatOf(
   value: number,
   format: WidgetNumberFormat | undefined,
   currency?: string,
+  decimals?: number,
 ): Intl.NumberFormatOptions | null {
+  const digits = (fallback: number): Intl.NumberFormatOptions =>
+    decimals === undefined
+      ? { maximumFractionDigits: fallback }
+      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
   switch (format) {
     case "currency":
-      return { style: "currency", currency: currency ?? "EUR", maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2 };
+      return { style: "currency", currency: currency ?? "EUR", ...digits(Math.abs(value) >= 100 ? 0 : 2) };
     case "percent":
-      return { style: "percent", maximumFractionDigits: 0 };
+      return { style: "percent", ...digits(0) };
     case "duration":
       return null;
     default:
-      return { maximumFractionDigits: Number.isInteger(value) ? 0 : 1 };
+      return digits(Number.isInteger(value) ? 0 : 1);
   }
+}
+
+/** A widget number in its declared format. `duration` is minutes. */
+export function formatValue(
+  value: number,
+  format: WidgetNumberFormat | undefined,
+  currency?: string,
+  decimals?: number,
+): string {
+  const options = numberFormatOf(value, format, currency, decimals);
+  if (options) return new Intl.NumberFormat(LOCALE, options).format(value);
+  const minutes = Math.round(value);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m}m`;
+  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
 /** `2:30 PM` in the user's zone. */

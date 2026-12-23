@@ -1,22 +1,29 @@
 "use client";
 /**
- * Chart — shadcn's chart kit on Recharts 3: `ChartContainer` (sizes the chart,
- * maps a `ChartConfig` of series to `--color-<key>` variables per theme, and
- * supports `mode="default" | "dot" | "dither"`), `ChartPatternDefs`,
- * `chartFill`, `chartWash`, `DotBarShape`, `DotArea`, `ChartTooltip` /
- * `ChartTooltipContent` and `ChartLegend` / `ChartLegendContent`.
+ * Chart — shadcn's chart kit on Recharts 3: `ChartContainer` (sizes the chart, maps
+ * a `ChartConfig` of series to `--color-<key>` per theme), `ChartBar`, `ChartArea`,
+ * `ChartPatternDefs`, `chartFill`, `chartWash`, `ChartTooltip` / `ChartTooltipContent`
+ * and `ChartLegend` / `ChartLegendContent`.
  *
- * Hairline by default: 1px grid in `--color-line-subtle`, 11px tabular ticks,
- * a hairline cursor. `reveal="wipe" | "rise"` draws the chart in the first time
- * it scrolls into view; `useChartMotion()` gives the Recharts animation props
- * that tween data changes (both stand still under reduced motion). The card,
+ * **Render.** A chart is drawn in the page's render (`data-render`: dots, pixels,
+ * dither, halftone, lines, grain), or in its own `mode`. Bars, slices and areas
+ * filled with `var(--color-<key>)` or `chartFill(key, mode)` become marks by
+ * themselves, always inside a solid contour; the axes, the grid and the labels stay
+ * plain. Under a line, `chartWash(key, mode)` with `<ChartPatternDefs />` fades by
+ * density. Patterns are scoped to their chart and only the active mode is drawn.
+ *
+ * **Style.** The line (`stroke` = `var(--color-<key>)`, width 2), its cap and halo,
+ * the grid's dash, a bar's corner and outline come from the `--chart-*` roles;
+ * `useChartCurve()` gives the curve, which SVG cannot read from CSS.
+ *
+ * `reveal="wipe" | "rise"` draws the chart in the first time it scrolls into view;
+ * `useChartMotion()` gives the Recharts props that tween data changes. The card,
  * readout, switch, key and gliding cursor live in `chart-parts.tsx`.
  *
- *   <ChartContainer config={config} mode="dot">
- *     <AreaChart data={rows}>
- *       <ChartPatternDefs />
- *       <DotArea dataKey="visits" />
- *     </AreaChart>
+ *   <ChartContainer config={config}>
+ *     <BarChart data={rows}>
+ *       <Bar dataKey="visits" fill="var(--color-visits)" shape={<ChartBar />} />
+ *     </BarChart>
  *   </ChartContainer>
  */
 
@@ -24,17 +31,28 @@ import * as React from "react";
 import type { TooltipValueType } from "recharts";
 import * as RechartsPrimitive from "recharts";
 
+import { renderCell } from "@/registry/core/lib/engine/render";
+import { useThemeRole } from "@/registry/core/lib/live-theme";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
+import {
+  type FillMark,
+  type FillMode,
+  hasRoom,
+  seriesDensity,
+  useFillInk,
+  useFillMode,
+} from "@/registry/data/lib/effect-fill";
+import { markColumn, RenderPattern } from "@/registry/data/lib/render-pattern";
 
-/** The chart family's two curves: `out` lands, `throw` overshoots a hair (cursor, switch). */
+/** The chart family's two curves: `out` lands, `throw` overshoots a hair (an arrow that turns). */
 export const CHART_EASE = {
   out: "cubic-bezier(0.16,1,0.3,1)",
   throw: "cubic-bezier(0.34,1.36,0.64,1)",
 } as const;
 
-/** Milliseconds: first draw, data tween, cursor glide, switch indicator. */
-export const CHART_TIMING = { reveal: 1200, tween: 640, cursor: 260, switch: 460 } as const;
+/** Milliseconds: first draw, data tween, cursor glide. */
+export const CHART_TIMING = { reveal: 720, tween: 420, cursor: 140 } as const;
 
 /** Recharts animation props for a series: tween data changes, none under reduced motion. */
 function useChartMotion(duration: number = CHART_TIMING.tween) {
@@ -51,48 +69,49 @@ export const chartActiveDot = { r: 4, strokeWidth: 2, stroke: "var(--color-surfa
 
 export type ChartReveal = "wipe" | "rise" | false;
 
+const CLOSED = { wipe: "inset(0 100% 0 0)", rise: "inset(100% 0 0 0)" } as const;
+
 /**
- * Hides the chart behind a clip until it is first in view, then opens the clip
- * (left to right for `wipe`, up from the baseline for `rise`) and drops it once
- * done, so tooltips can escape the box again.
+ * Hides the plot behind a clip until it is first in view, then opens the clip
+ * (left to right for `wipe`, up from the baseline for `rise`) and drops it, so
+ * tooltips can leave the box. Written on the element: the chart never renders for it.
+ * Marks on a coarse lattice come in by whole columns, like a screen being drawn.
  */
-function useReveal(reveal: ChartReveal) {
+function useReveal(reveal: ChartReveal, mode: FillMark) {
   const { reduced } = useMotionPreset();
-  const ref = React.useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = React.useState<"hidden" | "open" | "done">(reveal ? "hidden" : "done");
+  const box = React.useRef<HTMLDivElement>(null);
+  const plot = React.useRef<HTMLDivElement>(null);
+  // The first render hides the plot (on the server too); after that the style is ours.
+  const [initial] = React.useState<React.CSSProperties | undefined>(() =>
+    reveal ? { clipPath: CLOSED[reveal] } : undefined,
+  );
+  const live = React.useRef({ reveal, mode });
+  live.current = { reveal, mode };
   React.useEffect(() => {
-    if (phase !== "hidden") return;
-    const el = ref.current;
-    if (reduced || !el || typeof IntersectionObserver === "undefined") {
-      setPhase("done");
+    const el = plot.current;
+    const { reveal: how } = live.current;
+    if (!el?.style.clipPath || !how) return;
+    if (reduced || !box.current || typeof IntersectionObserver === "undefined" || !el.animate) {
+      el.style.clipPath = "";
       return;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          io.disconnect();
-          requestAnimationFrame(() => setPhase("open"));
-        }
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const coarse = live.current.mode === "pixel" || live.current.mode === "dot";
+        el.style.clipPath = "";
+        el.animate([{ clipPath: CLOSED[how] }, { clipPath: "inset(0 0 0 0)" }], {
+          duration: CHART_TIMING.reveal,
+          easing: coarse ? "steps(24, end)" : CHART_EASE.out,
+        });
       },
-      { threshold: 0.25 },
+      { threshold: 0.2 },
     );
-    io.observe(el);
+    io.observe(box.current);
     return () => io.disconnect();
-  }, [phase, reduced]);
-  React.useEffect(() => {
-    if (phase !== "open") return;
-    const id = window.setTimeout(() => setPhase("done"), CHART_TIMING.reveal + 50);
-    return () => window.clearTimeout(id);
-  }, [phase]);
-  const closed = reveal === "rise" ? "inset(100% 0 0 0)" : "inset(0 100% 0 0)";
-  const style: React.CSSProperties | undefined =
-    phase === "done"
-      ? undefined
-      : {
-          clipPath: phase === "hidden" ? closed : "inset(0 0 0 0)",
-          transition: phase === "open" ? `clip-path ${CHART_TIMING.reveal}ms ${CHART_EASE.out}` : undefined,
-        };
-  return [ref, style, phase] as const;
+  }, [reduced]);
+  return [box, plot, initial] as const;
 }
 
 // Format: { THEME_NAME: CSS_SELECTOR }
@@ -101,7 +120,8 @@ const THEMES = { light: "", dark: ".dark" } as const;
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
 type TooltipNameType = number | string;
 
-export type ChartMode = "default" | "dot" | "dither";
+/** A render of the page's list (`dot`, `pixel`, `dither`, `halftone`, `lines`, `noise`), or `default` = plain. */
+export type ChartMode = FillMode;
 
 export type ChartConfig = Record<
   string,
@@ -113,7 +133,11 @@ export type ChartConfig = Record<
 
 type ChartContextProps = {
   config: ChartConfig;
-  mode: ChartMode;
+  mode: FillMark;
+  /** Prefix of this chart's pattern ids. */
+  uid: string;
+  /** Share of ink left to the marks (dark mode takes less). */
+  ink: number;
 };
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
@@ -128,49 +152,84 @@ function useChart() {
   return context;
 }
 
+const isPlain = (mode: ChartMode) => mode === "default" || mode === "plain";
+
 /**
- * Returns the SVG fill string for a series key under the given chart mode:
- * - `"dot"` -> `url(#chart-dot-<key>)`
- * - `"dither"` -> `url(#chart-dither-<key>)`
- * - `"default"` -> `var(--color-<key>)`
+ * The fill of a series: its colour, or its marks when `mode` is a render. The
+ * marks are looked up in the chart around it (`--chart-fill-<key>`), so two charts
+ * with the same keys never share a pattern.
  */
 function chartFill(key: string, mode: ChartMode = "default"): string {
-  if (mode === "dot") return `url(#chart-dot-${key})`;
-  if (mode === "dither") return `url(#chart-dither-${key})`;
-  return `var(--color-${key})`;
+  return isPlain(mode) ? `var(--color-${key})` : `var(--chart-fill-${key}, var(--color-${key}))`;
 }
 
 /**
- * The fill under a line: a 14 % → 0 % gradient (`chart-wash-<key>`) in
- * `default`, the dot or dither pattern otherwise. Needs `<ChartPatternDefs />`.
+ * The fill under a line, fading from the top of the plot to its foot: a wash of
+ * colour (`--chart-wash`), or fewer and fewer marks. Needs `<ChartPatternDefs />`.
  */
-function chartWash(key: string, mode: ChartMode = "default"): string {
-  return mode === "default" ? `url(#chart-wash-${key})` : chartFill(key, mode);
+function chartWash(key: string, _mode?: ChartMode): string {
+  return `var(--chart-wash-${key}, transparent)`;
 }
 
-/**
- * Resolves a series indicator color when the Recharts item carries an SVG
- * pattern reference (`url(#chart-dot-<key>)`) so CSS swatches still paint solid.
- */
+/** The solid colour behind a fill, so a CSS swatch never tries to paint a pattern. */
 function resolveIndicatorColor(rawColor: string | undefined, key: string, config: ChartConfig): string | undefined {
-  if (rawColor && !rawColor.startsWith("url(")) {
-    return rawColor;
-  }
-  if (key in config) {
-    return `var(--color-${key})`;
-  }
-  const patternMatch = rawColor ? /^url\(#chart-(?:dot|dither)-([^)]+)\)$/.exec(rawColor) : null;
-  if (patternMatch?.[1]) {
-    return `var(--color-${patternMatch[1]})`;
-  }
-  return rawColor;
+  const series = rawColor ? /^var\(--chart-(?:fill|wash)-([^,)]+)/.exec(rawColor)?.[1] : undefined;
+  if (series) return `var(--color-${series})`;
+  if (rawColor && !rawColor.startsWith("url(")) return rawColor;
+  return key in config ? `var(--color-${key})` : rawColor;
 }
 
-/** The mode a chart draws in: `mode` when given, else the active effect (`dot`, `dither`) or `default`. */
-function useChartMode(mode?: ChartMode, effect?: EffectProp): ChartMode {
-  const activeEffect = useActiveEffect(effect);
-  return mode ?? (activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default");
+/** The mode a chart draws in: `mode` when given, else an effect that is a render, else the page's render. */
+function useChartMode(mode?: ChartMode, effect?: EffectProp): FillMark {
+  return useFillMode(mode, effect);
 }
+
+const CURVES = ["monotone", "linear", "step", "natural"] as const;
+export type ChartCurve = (typeof CURVES)[number];
+
+/** The style's curve (`--chart-curve`), for the `type` of a Line or an Area. */
+function useChartCurve(): ChartCurve {
+  const role = useThemeRole("--chart-curve", "monotone");
+  return CURVES.find((c) => c === role) ?? "monotone";
+}
+
+/** Where each series finds its patterns; the colour after `url()` is SVG's own fallback. */
+function paintsOf(config: ChartConfig, uid: string, mode: FillMark): React.CSSProperties {
+  const vars: Record<string, string> = {};
+  for (const key of Object.keys(config)) {
+    vars[`--chart-wash-${key}`] = `url(#${uid}-wash-${key}) transparent`;
+    if (mode === "default") continue;
+    vars[`--chart-fill-${key}`] = `url(#${uid}-fill-${key}) var(--color-${key})`;
+    vars[`--chart-quiet-${key}`] = `url(#${uid}-quiet-${key}) var(--color-${key})`;
+  }
+  return vars as React.CSSProperties;
+}
+
+/** The flat tones of a chart, one per series. Outside the plot: any mark of the chart can use them. */
+const ChartFills = React.memo(function ChartFills({
+  config,
+  uid,
+  mode,
+  ink,
+}: Pick<ChartContextProps, "config" | "uid" | "ink"> & { mode: Exclude<FillMark, "default"> }) {
+  const keys = Object.keys(config);
+  return (
+    <svg aria-hidden data-slot="chart-fills" className="pointer-events-none absolute size-0">
+      <defs>
+        {keys.map((key, i) => {
+          const density = seriesDensity(i, keys.length) * ink;
+          const paint = { render: mode, color: `var(--color-${key})` };
+          return (
+            <React.Fragment key={key}>
+              <RenderPattern id={`${uid}-fill-${key}`} density={density} {...paint} />
+              <RenderPattern id={`${uid}-quiet-${key}`} density={density * 0.5} tint={0.07} {...paint} />
+            </React.Fragment>
+          );
+        })}
+      </defs>
+    </svg>
+  );
+});
 
 function ChartContainer({
   id,
@@ -197,20 +256,24 @@ function ChartContainer({
     height: number;
   };
 }) {
-  const uniqueId = React.useId();
-  const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
+  const uid = `chart${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const chartId = id ? `chart-${id}` : uid;
   const mode = useChartMode(modeProp, effect);
-  const [revealRef, revealStyle, revealPhase] = useReveal(reveal);
+  const ink = useFillInk();
+  // A halo costs a filter on every line: only the styles that ask for one pay it.
+  const glow = Number.parseFloat(useThemeRole("--chart-glow", "0px")) > 0;
+  const [boxRef, plotRef, revealStyle] = useReveal(reveal, mode);
+  const context = React.useMemo(() => ({ config, mode, uid, ink }), [config, mode, uid, ink]);
 
   return (
-    <ChartContext.Provider value={{ config, mode }}>
+    <ChartContext.Provider value={context}>
       <div
-        ref={revealRef}
+        ref={boxRef}
         data-slot="chart"
         data-chart={chartId}
         data-chart-mode={mode}
-        data-reveal={reveal ? revealPhase : undefined}
-        style={style}
+        data-glow={glow || undefined}
+        style={{ ...paintsOf(config, uid, mode), ...style }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           // Escape leaves the plot: Recharts drops the active point on blur.
@@ -219,18 +282,20 @@ function ChartContainer({
           }
         }}
         className={cn(
-          "flex aspect-video touch-pan-y justify-center text-[11px] [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground/80 [&_.recharts-text]:tabular-nums [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-line-subtle [&_.recharts-curve.recharts-tooltip-cursor]:stroke-line [&_.recharts-surface:focus-visible]:rounded-sm [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-4 [&_.recharts-surface:focus-visible]:outline-ring/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden", // style-debt-ok: selectors match recharts' own default stroke attributes, not a colour we paint
-          mode === "dot" &&
-            "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:1_4] [&_.recharts-polar-grid_line]:[stroke-dasharray:1_3] [&_.recharts-polar-grid_path]:[stroke-dasharray:1_3] [&_.recharts-line-curve]:[stroke-linecap:round]",
-          mode === "dither" &&
-            "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:2_2] [&_.recharts-bar-rectangle_path]:[shape-rendering:crispEdges] [&_.recharts-sector]:[shape-rendering:crispEdges]",
+          // Recharts lays out left to right: in a right-to-left page, `text-anchor` would flip the labels onto the marks.
+          "flex aspect-video touch-pan-y justify-center text-2xs [&_.recharts-surface]:[direction:ltr] [&_.recharts-text[fill='#666']]:fill-muted-foreground! [&_.recharts-text]:tabular-nums [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-line-subtle [&_.recharts-curve.recharts-tooltip-cursor]:stroke-line [&_.recharts-surface:focus-visible]:rounded-sm [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-4 [&_.recharts-surface:focus-visible]:outline-ring/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden", // style-debt-ok: selectors match recharts' own default stroke attributes, not a colour we paint
+          // The style's hand: 2 is the kit's own line width, any other is the caller's and stays.
+          "[&_.recharts-cartesian-grid_line]:[stroke-dasharray:var(--chart-grid)] [&_.recharts-curve[stroke-width='2']]:[stroke-width:var(--chart-line-width)] [&_.recharts-curve:not([stroke-linecap])]:[stroke-linecap:var(--chart-line-cap)] [&_.recharts-curve]:[stroke-linejoin:round]",
+          glow &&
+            "[&_.recharts-curve:is(.recharts-line-curve,.recharts-area-curve):not([stroke-dasharray])]:[filter:drop-shadow(0_0_var(--chart-glow)_currentcolor)]",
           className,
         )}
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
+        {mode !== "default" && <ChartFills config={config} uid={uid} mode={mode} ink={ink} />}
         {/* The clip sits on an inner box: an observed element clipped to nothing never "intersects". */}
-        <div data-slot="chart-plot" className="flex size-full min-w-0 justify-center" style={revealStyle}>
+        <div ref={plotRef} data-slot="chart-plot" className="flex size-full min-w-0 justify-center" style={revealStyle}>
           <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
             {children}
           </RechartsPrimitive.ResponsiveContainer>
@@ -239,6 +304,23 @@ function ChartContainer({
     </ChartContext.Provider>
   );
 }
+
+const SOLIDS = ":is(.recharts-rectangle,.recharts-sector,.recharts-trapezoid,.recharts-area-area)";
+
+/**
+ * What a series' marks look like, whoever wrote them: a line gives its colour to its
+ * halo (`currentcolor`); in a render, a solid fill becomes marks inside its outline.
+ */
+const inkRules = (id: string, key: string) => {
+  const chart = `[data-chart=${id}]`;
+  const marked = `${chart}:not([data-chart-mode="default"])`;
+  const ink = `var(--color-${key})`;
+  return `
+${chart} .recharts-curve[stroke="${ink}"] { color: ${ink}; }
+${chart} [fill^="var(--chart-wash-${key},"] { fill-opacity: 1; }
+${marked} ${SOLIDS}[fill="${ink}"] { fill: var(--chart-fill-${key}); fill-opacity: 1; }
+${marked} ${SOLIDS}:not(.recharts-area-area):is([fill="${ink}"], [fill^="var(--chart-fill-${key},"]) { stroke: ${ink}; stroke-width: 1px; }`;
+};
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(([, config]) => config.theme ?? config.color);
@@ -264,6 +346,7 @@ ${colorConfig
 }
 `,
           )
+          .concat(colorConfig.map(([key]) => inkRules(id, key)))
           .join("\n"),
       }}
     />
@@ -273,90 +356,147 @@ ${colorConfig
 export interface ChartPatternDefsProps {
   /** Override the config from `ChartContainer`. */
   config?: ChartConfig;
-  /** Dot radius in SVG user units for `dot` mode. Default 1.5. */
+  /** @deprecated Marks sit on the page's lattice (`lib/engine/render.ts`): no effect. */
   dotRadius?: number;
-  /** Spacing between dot centers in SVG user units. Default 6. */
+  /** @deprecated No effect. */
   dotSpacing?: number;
-  /** Ordered Bayer tile size (4x4 grid scaled by pixelSize). Default 1.5. */
+  /** @deprecated No effect. */
   ditherPixel?: number;
-  /** Subtle tint behind pattern dots/dither so filled regions hold crisp silhouettes. Default 0.08. */
+  /** @deprecated The style's `--chart-wash`: no effect. */
   washOpacity?: number;
 }
 
 /**
- * Renders SVG `<defs>` for every series: patterns `chart-dot-<key>` and
- * `chart-dither-<key>`, and the gradient `chart-wash-<key>` (14 % → 0 %), in `ChartConfig`, painted strictly with `var(--color-<key>)`.
+ * What `chartWash` paints with, one per series: a gradient of colour, or marks that
+ * thin out down the height of the plot. Put it first inside the Recharts chart.
  */
-function ChartPatternDefs({
-  config: configProp,
-  dotRadius = 1.5,
-  dotSpacing = 6,
-  ditherPixel = 1.5,
-  washOpacity = 0.08,
-}: ChartPatternDefsProps) {
-  const ctx = React.useContext(ChartContext);
-  const config = configProp ?? ctx?.config;
-
-  if (!config) {
-    return null;
-  }
-
-  const keys = Object.keys(config);
-  if (!keys.length) {
-    return null;
-  }
-
-  const bayerTile = ditherPixel * 4;
-  const washTop = 0.14;
-  // 4x4 ordered Bayer screen coordinates: [col, row, opacity]
-  const bayerCells: ReadonlyArray<readonly [number, number, number]> = [
-    [0, 0, 0.95],
-    [2, 0, 0.5],
-    [1, 1, 0.78],
-    [3, 1, 0.22],
-    [0, 2, 0.5],
-    [2, 2, 0.95],
-    [1, 3, 0.22],
-    [3, 3, 0.78],
-  ];
-
+function ChartPatternDefs({ config: configProp }: ChartPatternDefsProps) {
+  const chart = React.useContext(ChartContext);
+  const plot = RechartsPrimitive.usePlotArea();
+  const wash = Number.parseFloat(useThemeRole("--chart-wash", "0.18"));
+  const config = configProp ?? chart?.config;
+  if (!config || !chart) return null;
+  const { uid, mode, ink } = chart;
+  const top = Math.round(plot?.y ?? 0);
+  const height = Math.round(plot?.height ?? 200);
   return (
     <defs>
-      {keys.map((key) => {
-        const seriesColor = `var(--color-${key})`;
-        return (
-          <React.Fragment key={key}>
-            <linearGradient id={`chart-wash-${key}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={seriesColor} stopOpacity={washTop} />
-              <stop offset="100%" stopColor={seriesColor} stopOpacity={0} />
-            </linearGradient>
-            <pattern id={`chart-dot-${key}`} width={dotSpacing} height={dotSpacing} patternUnits="userSpaceOnUse">
-              {washOpacity > 0 && (
-                <rect width={dotSpacing} height={dotSpacing} fill={seriesColor} fillOpacity={washOpacity} />
-              )}
-              <circle cx={dotSpacing / 2} cy={dotSpacing / 2} r={dotRadius} fill={seriesColor} />
-            </pattern>
-            <pattern id={`chart-dither-${key}`} width={bayerTile} height={bayerTile} patternUnits="userSpaceOnUse">
-              {washOpacity > 0 && (
-                <rect width={bayerTile} height={bayerTile} fill={seriesColor} fillOpacity={washOpacity * 0.75} />
-              )}
-              {bayerCells.map(([cx, cy, opacity], i) => (
-                <rect
-                  key={i}
-                  x={cx * ditherPixel}
-                  y={cy * ditherPixel}
-                  width={ditherPixel}
-                  height={ditherPixel}
-                  fill={seriesColor}
-                  fillOpacity={opacity}
-                  shapeRendering="crispEdges"
-                />
-              ))}
-            </pattern>
-          </React.Fragment>
+      {Object.keys(config).map((key) => {
+        const id = `${uid}-wash-${key}`;
+        const color = `var(--color-${key})`;
+        return mode === "default" ? (
+          <linearGradient key={key} id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} style={{ stopOpacity: "var(--chart-wash)" }} />
+            <stop offset="0.55" stopColor={color} style={{ stopOpacity: "calc(var(--chart-wash) * 0.32)" }} />
+            <stop offset="1" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        ) : (
+          <RenderPattern
+            key={key}
+            id={id}
+            render={mode}
+            color={color}
+            density={Math.min(0.72, wash * 3.6) * ink}
+            ramp={{ top, height }}
+          />
         );
       })}
     </defs>
+  );
+}
+
+export interface ChartBarProps {
+  /** The bar that stands out at rest (the current month); the others step back. */
+  lead?: number;
+  /** Bars that grow sideways (`layout="vertical"`): the value is at the right end. */
+  horizontal?: boolean;
+  /** Solid colour. Default: the bar's `fill`. */
+  color?: string;
+  /** The rest comes from Recharts. */
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  fill?: string;
+  index?: number;
+  dataKey?: unknown;
+}
+
+/** Rounded on the value's side only; `r` never exceeds what the bar can hold. */
+function barPath(w: number, h: number, r: number, horizontal: boolean): string {
+  const c = Math.max(0, Math.min(r, horizontal ? h / 2 : w / 2, horizontal ? w : h));
+  return horizontal
+    ? `M0 0H${w - c}Q${w} 0 ${w} ${c}V${h - c}Q${w} ${h} ${w - c} ${h}H0Z`
+    : `M0 0V${c - h}Q0 ${-h} ${c} ${-h}H${w - c}Q${w} ${-h} ${w} ${c - h}V0Z`;
+}
+
+/**
+ * The bar of the kit, for a Bar's `shape`. It wears the style's corner and outline;
+ * in a render it is drawn from its own foot on whole cells, under a solid cap, so
+ * the value stays exact and no mark is cut in half. Under the cursor its neighbours
+ * step back, without a render of the chart.
+ */
+function ChartBar({
+  lead,
+  horizontal = false,
+  color,
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  fill,
+  index,
+  dataKey,
+}: ChartBarProps) {
+  const chart = React.useContext(ChartContext);
+  const role = Number.parseFloat(useThemeRole("--chart-bar-radius", "4px"));
+  if (![x, y, width, height].every(Number.isFinite) || width === 0 || height === 0) return null;
+
+  const key = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
+  const solid = color ?? resolveIndicatorColor(fill, key, chart?.config ?? {}) ?? "var(--primary)";
+  const series = /^var\(--color-(.+)\)$/.exec(solid)?.[1];
+  const mode = chart?.mode ?? "default";
+  const across = Math.abs(horizontal ? height : width);
+  const along = Math.abs(horizontal ? width : height);
+  const known = mode !== "default" && series !== undefined && series in (chart?.config ?? {});
+  // An ordered pixel tone needs two of its periods across to read as a tone: below, whole pixels.
+  const scatter = mode === "pixel" && !horizontal && across < 40;
+  const marks = known && !scatter && hasRoom(mode, across) && along > 4;
+  // Too narrow for a texture: a column of whole marks, or plain where the render has none that size.
+  const column = known && !marks && !horizontal ? markColumn(mode, 0, 0, across, along) : undefined;
+
+  // Whole cells across, centred on the bar's own axis; a pixel's trailing gap is dropped.
+  const cell = marks ? renderCell(mode) : 1;
+  const wide = marks ? Math.round(across / cell) * cell - (mode === "pixel" ? 1 : 0) : across;
+  const shift = (across - wide) / 2;
+  const down = !horizontal && height < 0;
+  const ox = horizontal ? Math.min(x, x + width) : Math.min(x, x + width) + shift;
+  const oy = horizontal ? Math.min(y, y + height) + shift : down ? y : y + height;
+  const at = marks ? `translate(${Math.round(ox)} ${Math.round(oy)})` : `translate(${ox} ${oy})`;
+  const shape =
+    column ??
+    barPath(horizontal ? along : wide, horizontal ? wide : along, marks ? Math.min(role, 2) : role, horizontal);
+  return (
+    <g
+      data-slot="chart-bar"
+      data-index={index}
+      data-quiet={(lead !== undefined && index !== lead) || undefined}
+      transform={down ? `${at} scale(1 -1)` : at}
+      style={
+        {
+          "--bar-dense": marks ? `var(--chart-fill-${series})` : solid,
+          "--bar-quiet": marks ? `var(--chart-quiet-${series})` : `color-mix(in oklab, ${solid} 38%, transparent)`,
+        } as React.CSSProperties
+      }
+    >
+      <path data-slot="chart-bar-fill" d={shape} />
+      {marks &&
+        (horizontal ? (
+          <rect x={along - 2} width={2} height={wide} fill={solid} />
+        ) : (
+          <rect y={-along} width={wide} height={2} fill={solid} />
+        ))}
+    </g>
   );
 }
 
@@ -384,13 +524,13 @@ export interface DotBarShapeProps {
   showGhost?: boolean;
   /** Opacity of unlit ghost dots. Default 0.16. */
   ghostOpacity?: number;
-  /** Dot cell geometry. Defaults to `"square"` when chart mode is `"dither"`, else `"circle"`. */
+  /** Dot cell geometry. Defaults to `"square"` in the `dither` and `pixel` modes, else `"circle"`. */
   shape?: "circle" | "square";
 }
 
 /**
- * Custom Recharts `<Bar shape={<DotBarShape />} />` renderer that draws each
- * bar as a stacked matrix of discrete dots with unlit ghost dots behind it.
+ * An LED column, for a Bar's `shape` whatever the render: lit dots up to the value,
+ * unlit ones above it. Two paths per bar. For a bar that follows the page, use `ChartBar`.
  */
 function DotBarShape({
   x = 0,
@@ -408,120 +548,84 @@ function DotBarShape({
   ghostOpacity = 0.16,
   shape,
 }: DotBarShapeProps) {
-  const ctx = React.useContext(ChartContext);
-  const resolvedShape = shape ?? (ctx?.mode === "dither" ? "square" : "circle");
+  const chart = React.useContext(ChartContext);
+  const square = shape ? shape === "square" : chart?.mode === "dither" || chart?.mode === "pixel";
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0) return null;
 
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0) {
-    return null;
-  }
-
-  const barBottom = height >= 0 ? y + height : y;
-  const barTop = height >= 0 ? y : y + height;
-  const absHeight = Math.abs(height);
-
-  const bgTop =
-    showGhost && background && typeof background.y === "number" && Number.isFinite(background.y)
-      ? Math.min(background.y, barTop)
-      : barTop;
-  const bgBottom =
-    showGhost &&
-    background &&
-    typeof background.y === "number" &&
-    typeof background.height === "number" &&
-    Number.isFinite(background.y + background.height)
-      ? Math.max(background.y + background.height, barBottom)
-      : barBottom;
+  const top = Math.min(y, y + height);
+  const foot = Math.max(y, y + height);
+  const ground = showGhost && Number.isFinite(background?.y) && Number.isFinite(background?.height);
+  const from = ground ? Math.min(background?.y ?? top, top) : top;
+  const to = ground ? Math.max((background?.y ?? 0) + (background?.height ?? 0), foot) : foot;
 
   const pitch = dotSize + dotGap;
   const cols = Math.max(1, Math.floor((width + dotGap) / pitch));
-  const gridWidth = cols * dotSize + (cols - 1) * dotGap;
-  const startX = x + (width - gridWidth) / 2;
+  const rows = Math.max(0, Math.floor((to - from + dotGap) / pitch));
+  if (rows === 0) return null;
+  const left = x + (width - (cols * pitch - dotGap)) / 2;
+  const r = dotSize / 2;
 
-  const totalSpan = Math.max(0, bgBottom - bgTop);
-  const rows = Math.max(0, Math.floor((totalSpan + dotGap) / pitch));
-
-  if (rows === 0) {
-    return null;
-  }
-
-  const keyStr = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
-  const litFill = color ?? resolveIndicatorColor(fill, keyStr, ctx?.config ?? {}) ?? stroke ?? "var(--primary)";
-  const radius = dotSize / 2;
-
-  const dots: React.ReactNode[] = [];
+  let lit = "";
+  let unlit = "";
   for (let row = 0; row < rows; row++) {
-    const cy = bgBottom - row * pitch - radius;
-    const isLit = absHeight > 0 && cy >= barTop - 0.5 && cy <= barBottom + 0.5;
-    if (!isLit && !showGhost) continue;
-
+    const cy = to - row * pitch - r;
+    let line = "";
     for (let col = 0; col < cols; col++) {
-      const cx = startX + col * pitch + radius;
-      const key = `${row}-${col}`;
-      if (resolvedShape === "square") {
-        dots.push(
-          <rect
-            key={key}
-            x={cx - radius}
-            y={cy - radius}
-            width={dotSize}
-            height={dotSize}
-            rx={0.5}
-            fill={isLit ? litFill : "var(--muted-foreground)"}
-            fillOpacity={isLit ? 1 : ghostOpacity}
-          />,
-        );
-      } else {
-        dots.push(
-          <circle
-            key={key}
-            cx={cx}
-            cy={cy}
-            r={radius}
-            fill={isLit ? litFill : "var(--muted-foreground)"}
-            fillOpacity={isLit ? 1 : ghostOpacity}
-          />,
-        );
-      }
+      const cx = left + col * pitch;
+      line += square
+        ? `M${cx} ${cy - r}h${dotSize}v${dotSize}h${-dotSize}z`
+        : `M${cx} ${cy}a${r} ${r} 0 1 0 ${dotSize} 0a${r} ${r} 0 1 0 ${-dotSize} 0`;
     }
+    if (foot > top && cy >= top - 0.5 && cy <= foot + 0.5) lit += line;
+    else unlit += line;
   }
-
-  return <g data-slot="chart-dot-bar">{dots}</g>;
+  const key = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
+  const ink = color ?? resolveIndicatorColor(fill, key, chart?.config ?? {}) ?? stroke ?? "var(--primary)";
+  return (
+    <g data-slot="chart-dot-bar">
+      {ground && unlit && <path d={unlit} fill="var(--muted-foreground)" fillOpacity={ghostOpacity} />}
+      <path d={lit} fill={ink} />
+    </g>
+  );
 }
 
-export type DotAreaProps = React.ComponentPropsWithoutRef<typeof RechartsPrimitive.Area> & {
-  /** Override the `mode` from `ChartContainer`. */
+export type ChartAreaProps = React.ComponentPropsWithoutRef<typeof RechartsPrimitive.Area> & {
+  /** Override the mode of the chart. */
   mode?: ChartMode;
 };
 
 /**
- * Mode-aware Recharts `<Area />` companion: automatically switches fill between
- * solid/tinted (`default`), dot-matrix (`dot`), and Bayer dither (`dither`).
+ * An Area in the style's hand: its curve, its line, an even tone under it (22 % of
+ * the colour, or marks). For stacked series; under a single line, prefer `chartWash`.
  */
-function DotArea({ mode: modeProp, dataKey, fill, stroke, fillOpacity, dot, activeDot, ...props }: DotAreaProps) {
-  const ctx = React.useContext(ChartContext);
-  const mode = modeProp ?? ctx?.mode ?? "default";
-  const keyStr = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
-  const seriesStroke = stroke ?? (keyStr ? `var(--color-${keyStr})` : undefined);
-  const seriesFill = fill ?? (keyStr ? chartFill(keyStr, mode) : undefined);
-  const resolvedOpacity = fillOpacity ?? (mode === "default" ? 0.2 : mode === "dot" ? 0.95 : 0.9);
-  const resolvedDot =
-    dot !== undefined ? dot : mode === "dot" && seriesStroke ? { r: 2.5, fill: seriesStroke, strokeWidth: 0 } : false;
-  const resolvedActiveDot = activeDot !== undefined ? activeDot : { r: 4 };
-
+function ChartArea({ mode: modeProp, dataKey, fill, fillOpacity, ...props }: ChartAreaProps) {
+  const chart = React.useContext(ChartContext);
+  const curve = useChartCurve();
+  const mode = modeProp ?? chart?.mode ?? "default";
+  const key = typeof dataKey === "string" || typeof dataKey === "number" ? String(dataKey) : "";
   return (
     <RechartsPrimitive.Area
       dataKey={dataKey}
-      fill={seriesFill}
-      stroke={seriesStroke}
-      fillOpacity={resolvedOpacity}
-      dot={resolvedDot}
-      activeDot={resolvedActiveDot}
+      type={curve}
+      stroke={key ? `var(--color-${key})` : undefined}
+      strokeWidth={2}
+      fill={fill ?? (key ? chartFill(key, mode) : undefined)}
+      fillOpacity={fillOpacity ?? (isPlain(mode) ? 0.22 : 1)}
+      dot={false}
+      activeDot={chartActiveDot}
       {...props}
     />
   );
 }
 
-const ChartTooltip = RechartsPrimitive.Tooltip;
+/** The former name of `ChartArea`. */
+const DotArea = ChartArea;
+export type DotAreaProps = ChartAreaProps;
+
+/** Recharts' tooltip, following the hand: a short glide instead of its 400 ms. */
+function ChartTooltip(props: React.ComponentProps<typeof RechartsPrimitive.Tooltip>) {
+  return <RechartsPrimitive.Tooltip animationDuration={CHART_TIMING.cursor} animationEasing="ease-out" {...props} />;
+}
 
 function ChartTooltipContent({
   active,
@@ -537,8 +641,11 @@ function ChartTooltipContent({
   color,
   nameKey,
   labelKey,
+  locale,
 }: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
   React.ComponentProps<"div"> & {
+    /** Locale of the values. Default: the browser's. */
+    locale?: string;
     hideLabel?: boolean;
     hideIndicator?: boolean;
     indicator?: "line" | "dot" | "dashed";
@@ -580,7 +687,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "grid min-w-[8rem] items-start gap-1.5 rounded-(--overlay-radius) bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-[0_0_0_1px_var(--color-line),0_6px_16px_-8px_color-mix(in_oklab,var(--color-foreground)_18%,transparent)] surface-overlay",
+        "grid min-w-[8rem] items-start gap-1.5 rounded-[min(var(--overlay-radius),0.75rem)] border bg-popover px-2.5 py-2 text-xs text-popover-foreground shadow-(--overlay-shadow) surface-overlay",
         className,
       )}
     >
@@ -643,7 +750,7 @@ function ChartTooltipContent({
                       </div>
                       {item.value != null && (
                         <span className="font-mono font-medium text-foreground tabular-nums">
-                          {typeof item.value === "number" ? item.value.toLocaleString() : String(item.value)}
+                          {typeof item.value === "number" ? item.value.toLocaleString(locale) : String(item.value)}
                         </span>
                       )}
                     </div>
@@ -742,6 +849,8 @@ function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key:
 }
 
 export {
+  ChartArea,
+  ChartBar,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
@@ -754,6 +863,7 @@ export {
   DotArea,
   DotBarShape,
   useChart,
+  useChartCurve,
   useChartMode,
   useChartMotion,
 };

@@ -6,7 +6,7 @@
       "type": "registry:component",
       "title": "Poster card",
       "description": "A card led by a tall image, for a film, a book or an album: media frame, corner slot, hover overlay.",
-      "registryDependencies": ["@bibz/utils", "@bibz/card", "@bibz/aspect-ratio"],
+      "registryDependencies": ["@bibz/picture", "@bibz/utils", "@bibz/card", "@bibz/aspect-ratio"],
       "files": [
         {
           "path": "ui/poster-card.tsx",
@@ -59,7 +59,8 @@
         "@bibz/button",
         "@bibz/select",
         "@bibz/spinner",
-        "@bibz/use-controllable-state"
+        "@bibz/use-controllable-state",
+        "@bibz/selection-mark"
       ],
       "files": [
         {
@@ -99,15 +100,16 @@
       "title": "Workspace switcher",
       "description": "An organisation or space dropdown for a sidebar header: list with shortcuts, invitations to join, a create dialog.",
       "registryDependencies": [
-        "@bibz/utils",
-        "@bibz/icons",
         "@bibz/button",
         "@bibz/dialog",
         "@bibz/dropdown-menu",
+        "@bibz/icons",
         "@bibz/input",
+        "@bibz/kbd",
         "@bibz/label",
         "@bibz/spinner",
-        "@bibz/use-controllable-state"
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
       ],
       "files": [
         {

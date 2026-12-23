@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   Bell,
   Bot,
@@ -150,7 +151,7 @@ function PipelineNode({ id, data }: NodeProps<PipelineNodeType>) {
         <FlowNodeContent>
           <p className="text-xs leading-relaxed text-muted-foreground">{data.detail}</p>
         </FlowNodeContent>
-        <FlowNodeFooter className="justify-between font-mono text-[0.6875rem]">
+        <FlowNodeFooter className="justify-between font-mono text-2xs">
           <span>{data.badge}</span>
           <span>{data.meta}</span>
         </FlowNodeFooter>
@@ -369,17 +370,20 @@ export default function FlowNodeDemo() {
       >
         <FlowPanel position="top-left" className="flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 p-1.5">
           <span className="px-1.5 text-xs font-medium text-muted-foreground">AI Enricher</span>
-          {STATUSES.map((item) => (
-            <Button
-              key={item.value}
-              size="xs"
-              variant={featuredStatus === item.value ? "default" : "ghost"}
-              aria-pressed={featuredStatus === item.value}
-              onClick={() => setNodeStatus(FEATURED_ID, item.value)}
-            >
-              {item.label}
-            </Button>
-          ))}
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label="Status of AI Enricher"
+            value={featuredStatus}
+            onValueChange={(next) => next && setNodeStatus(FEATURED_ID, next as FlowNodeStatus)}
+            className="max-w-full overflow-x-auto [scrollbar-width:none]"
+          >
+            {STATUSES.map((item) => (
+              <ToggleGroupItem key={item.value} value={item.value} className="px-2 text-xs">
+                {item.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </FlowPanel>
       </Flow>
     </div>
@@ -723,7 +727,7 @@ function SlotsNodeView() {
             </FlowNodeBadge>
             <FlowNodeBadge>json</FlowNodeBadge>
           </div>
-          <span className="font-mono text-[0.6875rem]">84 ms</span>
+          <span className="font-mono text-2xs">84 ms</span>
         </FlowNodeFooter>
         <FlowHandle type="source" position={Position.Right} />
       </FlowNode>

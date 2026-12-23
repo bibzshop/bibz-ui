@@ -2,14 +2,34 @@
 
 /**
  * Drawer — a panel that slides in from an edge and can be dragged away (Vaul).
- * Props: `direction` (top | bottom | left | right). Parts: Drawer, Trigger, Content, Header, Footer, Title, Description, Close.
+ * Props: `direction` (top | bottom | left | right). Parts: Drawer, Trigger, Content, Header, Body (scrolls between the two), Footer, Title, Description, Close.
  */
-import type * as React from "react";
+import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
+import {
+  ContainerContext,
+  containedEdge,
+  drawerHandle,
+  drawerPanel,
+  ModalBody,
+  modalScrim,
+  useReturnFocus,
+} from "@/registry/base/lib/overlay";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
-function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+function Drawer({
+  container,
+  modal = container === undefined,
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Root> & {
+  /** Keeps it inside this `relative` element instead of the window; the page around stays usable. */
+  container?: HTMLElement | null;
+}) {
+  return (
+    <ContainerContext.Provider value={container}>
+      <DrawerPrimitive.Root data-slot="drawer" container={container} modal={modal} {...props} />
+    </ContainerContext.Provider>
+  );
 }
 
 function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
@@ -25,27 +45,32 @@ function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.C
 }
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Overlay>) {
-  return (
-    <DrawerPrimitive.Overlay
-      data-slot="drawer-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-scrim surface-scrim data-[state=closed]:animate-out data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:duration-base data-[state=open]:ease-enter data-[state=open]:fade-in-0",
-        className,
-      )}
-      {...props}
-    />
-  );
+  // Vaul draws no scrim around a panel that is not modal; one kept in a container still wants it.
+  if (React.useContext(ContainerContext))
+    return (
+      <div
+        data-slot="drawer-overlay"
+        data-state="open"
+        data-contained=""
+        className={cn(modalScrim, "absolute", className)}
+        {...props}
+      />
+    );
+  return <DrawerPrimitive.Overlay data-slot="drawer-overlay" className={cn(modalScrim, className)} {...props} />;
 }
 
 function DrawerContent({
   className,
   children,
   effect,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content> & {
   /** Material surface effect modifier. */
   effect?: EffectProp;
 }) {
+  const contained = React.useContext(ContainerContext);
+  const focus = useReturnFocus(onCloseAutoFocus);
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
@@ -54,17 +79,18 @@ function DrawerContent({
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col bg-surface-floating shadow-floating surface-floating",
-          "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-(--overlay-radius) data-[vaul-drawer-direction=top]:border-b",
-          "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-(--overlay-radius) data-[vaul-drawer-direction=bottom]:border-t",
-          "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm",
-          "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
+          drawerPanel,
+          contained && containedEdge,
+          // Vaul runs its slide over 500 ms.
+          "[animation-duration:var(--motion-duration-slow)]!",
           effectClass(effect),
           className,
         )}
+        onCloseAutoFocus={focus.onCloseAutoFocus}
         {...props}
       >
-        <div className="mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+        {focus.focusOrigin}
+        <div aria-hidden className={drawerHandle} />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
@@ -76,7 +102,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left",
+        "flex shrink-0 flex-col gap-1 p-5 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:text-left",
         className,
       )}
       {...props}
@@ -84,15 +110,21 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
+  return <ModalBody data-slot="drawer-body" className={cn("px-5 py-1", className)} {...props} />;
+}
+
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="drawer-footer" className={cn("mt-auto flex flex-col gap-2 p-4", className)} {...props} />;
+  return (
+    <div data-slot="drawer-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-5", className)} {...props} />
+  );
 }
 
 function DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Title>) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("font-semibold text-foreground", className)}
+      className={cn("type-display text-base leading-snug font-heading text-balance text-foreground", className)}
       {...props}
     />
   );
@@ -102,7 +134,7 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<typeof 
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm text-pretty text-muted-foreground", className)}
       {...props}
     />
   );
@@ -110,6 +142,7 @@ function DrawerDescription({ className, ...props }: React.ComponentProps<typeof 
 
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,

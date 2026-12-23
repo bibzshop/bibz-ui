@@ -62,16 +62,18 @@ function EditorLinkEditor({ onDone, autoFocus = true, className, ...props }: Edi
           onDone?.();
         }
       }}
-      className={cn("flex items-center gap-1", className)}
+      className={cn("flex items-center gap-0.5", className)}
       {...props}
     >
+      <Link aria-hidden className="ml-2 size-4 shrink-0 text-muted-foreground" />
       <Input
         value={url}
         onChange={(e) => setUrl(e.target.value)}
         placeholder="Paste or type a link"
         aria-label="Link URL"
         autoFocus={autoFocus}
-        className="h-8 min-w-48 flex-1"
+        // The pane around it is the field: a frame inside a frame says nothing more.
+        className="h-8 min-w-56 flex-1 border-transparent bg-transparent! px-2 shadow-none hover:border-transparent focus-visible:border-transparent focus-visible:ring-0"
       />
       <Button type="submit" size="icon-sm" variant="ghost" aria-label="Apply link">
         <Check />
@@ -110,7 +112,7 @@ function EditorLinkPopover({ trigger, className, ...props }: EditorLinkPopoverPr
             tooltip="Link"
             disabled={!state.enabled}
             data-active={state.active || undefined}
-            className="data-active:bg-accent data-active:text-accent-foreground"
+            className="data-active:bg-selected data-active:text-selected-foreground"
           >
             <Link />
           </EditorToolbarButton>
@@ -119,7 +121,7 @@ function EditorLinkPopover({ trigger, className, ...props }: EditorLinkPopoverPr
       <PopoverContent
         data-slot="editor-link-popover"
         align="start"
-        className={cn("w-auto p-1.5", className)}
+        className={cn("w-auto p-1", className)}
         onCloseAutoFocus={(e) => e.preventDefault()}
         {...props}
       >

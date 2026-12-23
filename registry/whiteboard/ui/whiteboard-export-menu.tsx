@@ -17,6 +17,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
 import { Braces, Download, FileCode, FileImage } from "@/registry/core/lib/icons";
@@ -80,9 +81,9 @@ function useWhiteboardExport(options: WhiteboardExportOptions = {}) {
 const ExportContext = React.createContext<ReturnType<typeof useWhiteboardExport> | null>(null);
 
 const ITEMS: Record<WhiteboardExportFormat, { label: string; icon: React.ReactNode }> = {
-  png: { label: "PNG image", icon: <FileImage /> },
-  svg: { label: "SVG vector", icon: <FileCode /> },
-  json: { label: "Excalidraw JSON", icon: <Braces /> },
+  png: { label: "Image", icon: <FileImage /> },
+  svg: { label: "Vector", icon: <FileCode /> },
+  json: { label: "Editable drawing", icon: <Braces /> },
 };
 
 export interface WhiteboardExportMenuProps extends WhiteboardExportOptions {
@@ -115,8 +116,8 @@ function WhiteboardExportMenu({
             </Button>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={align} data-slot="whiteboard-export-menu" className={cn("min-w-44", className)}>
-          <DropdownMenuLabel className="text-xs text-muted-foreground">Export as</DropdownMenuLabel>
+        <DropdownMenuContent align={align} data-slot="whiteboard-export-menu" className={cn("min-w-56", className)}>
+          <DropdownMenuLabel>Export as</DropdownMenuLabel>
           {items ?? formats.map((format) => <WhiteboardExportMenuItem key={format} format={format} />)}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -142,6 +143,7 @@ function WhiteboardExportMenuItem({ format, children, ...props }: WhiteboardExpo
         <>
           {ITEMS[format].icon}
           {ITEMS[format].label}
+          <DropdownMenuShortcut className="tracking-normal">.{EXTENSION[format]}</DropdownMenuShortcut>
         </>
       )}
     </DropdownMenuItem>

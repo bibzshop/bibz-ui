@@ -1,194 +1,289 @@
 /*
  * @id supabase
  * @name Supabase
- * @description Supabase Studio console — low-glare studio canvas, deep charcoal dark mode, sharp 1px technical borders and disciplined 6px/8px geometry.
- * @swatch oklch(0.145 0.004 160) oklch(0.185 0.005 160) oklch(0.96 0.003 160)
+ * @description A database console: small dense type, neutral planes ruled by visible hairlines, and a brand line around what matters.
+ * @swatch oklch(0.185 0.002 160) oklch(0.3 0.003 160) oklch(0.75 0.15 157)
  * @kind brand
  * @palette forest
  * @icons lucide regular
- * @font-body inter
- * @font-display inter
- * @font-code jetbrains-mono
+ * @font-body figtree
+ * @font-display figtree
+ * @font-code source-code-pro
+ * @nerves ink
  * @texture 0
  *
- * Supabase Studio developer console:
+ * An editor beside a table. Everything is small, quiet and ruled.
  *
- *  - Crisp low-glare light canvas (`oklch(0.98 0.002 160)`) and signature
- *    dark charcoal studio mode (`oklch(0.145 0.004 160)` page /
- *    `oklch(0.185 0.005 160)` raised cards).
- *  - Sharp 1px technical borders carry the layout cleanly with zero decorative
- *    bloat; subtle tight shadows appear strictly on floating menus and modals.
- *  - Modest, utilitarian 6px controls and 8px cards built for tables, SQL
- *    editors and dense developer workflows.
+ *  - Planes are neutral and close in tone; the hairline is what you see. Fields
+ *    are wells, panes have no gloss and nearly no shadow.
+ *  - The accent is a line before it is a fill: the main button is a tint of the
+ *    brand in a brand line with a text label, the open tab a 1 px brand rule, the
+ *    slider's handle a ring. Large areas of brand colour do not exist.
+ *  - Dense: 13 px controls, narrow padding, 2 px tracks, 4 px meters, a 14 px box.
+ *  - Titles are only a little heavier than the text.
+ *  - Charts are telemetry: a 1 px stepped line.
+ *  - The mark is drawn from one place to the next at a constant hand.
  */
 [data-skin="supabase"][data-skin] {
-  --supabase-shade: oklch(0.14 0.006 160);
-
-  --surface-page: oklch(0.98 0.002 160);
-  --surface-sunken: oklch(0.955 0.003 160);
-  --surface-base: oklch(0.968 0.003 160);
-  --surface-raised: oklch(1 0 0);
+  --surface-page: oklch(0.985 0.001 160);
+  --surface-sunken: oklch(0.965 0.002 160);
+  --surface-base: oklch(0.975 0.001 160);
+  --surface-raised: oklch(0.997 0 0);
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-shadow: 0 1px 1px 0 color-mix(in oklab, var(--supabase-shade) 3%, transparent);
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--supabase-shade) 7%, transparent),
-    0 6px 16px -4px color-mix(in oklab, var(--supabase-shade) 10%, transparent);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--supabase-shade) 8%, transparent),
-    0 16px 36px -10px color-mix(in oklab, var(--supabase-shade) 16%, transparent);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
+  --text: oklch(0.225 0.004 160);
+  --text-muted: oklch(0.475 0.005 160);
+  --text-subtle: oklch(0.53 0.005 160);
 
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0.12 0.004 160 / 0.45);
-  --scrim-backdrop: none;
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+  --line-subtle: oklch(0.925 0.002 160);
+  --line: oklch(0.885 0.003 160);
+  --line-strong: oklch(0.72 0.005 160);
+  --line-control: oklch(0.845 0.004 160);
 
-  --text: oklch(0.17 0.006 160);
-  --text-muted: oklch(0.45 0.007 160);
-  --text-subtle: oklch(0.57 0.006 160);
-
-  --line-subtle: oklch(0.935 0.003 160);
-  --line: oklch(0.895 0.004 160);
-  --line-strong: oklch(0.76 0.006 160);
-  --line-control: oklch(0.84 0.005 160);
-
-  --fill-secondary: oklch(0.946 0.004 160);
-  --fill-muted: oklch(0.952 0.004 160);
-  --fill-hover: color-mix(in oklab, var(--text) 5.5%, transparent);
+  --fill-secondary: oklch(0.955 0.002 160);
+  --fill-muted: oklch(0.955 0.002 160);
+  --fill-hover: color-mix(in oklab, var(--text) 5%, transparent);
   --fill-hover-text: var(--text);
-  --fill-selected: oklch(0.935 0.006 160);
-  --fill-selected-text: var(--text);
+  --fill-selected: oklch(0.94 0.003 160);
   --fill-thumb: oklch(1 0 0);
-  --field-fill: oklch(1 0 0);
+  --field-fill: oklch(0.978 0.001 160);
   --control-fill-outline: oklch(1 0 0);
-  --control-fill-outline-hover: oklch(0.958 0.003 160);
-  --fill-destructive: var(--destructive);
-
-  --surface-inverse: oklch(0.17 0.006 160);
-  --text-inverse: oklch(0.98 0.002 160);
+  --control-fill-outline-hover: oklch(0.965 0.002 160);
 
   --shape-sm: 4px;
   --shape-md: 6px;
-  --shape-lg: 8px;
-  --shape-xl: 8px;
-  --shape-2xl: 10px;
-  --shape-pill: 9999px;
-
-  --card-radius: 8px;
-  --overlay-radius: 8px;
-  --button-radius: 6px;
-  --field-radius: 6px;
+  --shape-lg: 7px;
+  --shape-xl: 7px;
+  --shape-2xl: 9px;
+  --shape-pill: 6px;
   --badge-radius: 9999px;
-  --nav-radius: 6px;
 
-  --control-shadow: 0 1px 1px 0 color-mix(in oklab, var(--supabase-shade) 5%, transparent);
-  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--supabase-shade) 12%, transparent);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: 0 0 0 0 transparent;
-  --badge-shadow: 0 0 0 0 transparent;
-  --field-shadow: 0 0 0 0 transparent;
-  --rail-shadow: 0 0 0 0 transparent;
-
-  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --type-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-tracking: -0.005em;
-  --type-tracking-display: -0.022em;
-  --type-case-display: none;
-  --type-weight-display: 600;
-}
-
-/* Dark: signature Supabase Studio charcoal canvas with crisp technical borders. */
-:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="supabase"][data-skin] {
-  --supabase-shade: oklch(0.04 0.003 160);
-
-  --surface-page: oklch(0.145 0.004 160);
-  --surface-sunken: oklch(0.12 0.004 160);
-  --surface-base: oklch(0.135 0.004 160);
-  --surface-raised: oklch(0.185 0.005 160);
-  --surface-overlay: oklch(0.21 0.006 160);
-  --surface-floating: oklch(0.21 0.006 160);
-
-  --text: oklch(0.96 0.003 160);
-  --text-muted: oklch(0.72 0.007 160);
-  --text-subtle: oklch(0.58 0.007 160);
-
-  --line-subtle: oklch(1 0 0 / 0.065);
-  --line: oklch(1 0 0 / 0.11);
-  --line-strong: oklch(1 0 0 / 0.22);
-  --line-control: oklch(1 0 0 / 0.16);
-
-  --fill-secondary: oklch(0.235 0.006 160);
-  --fill-muted: oklch(0.215 0.005 160);
-  --fill-hover: oklch(1 0 0 / 0.07);
-  --fill-hover-text: var(--text);
-  --fill-selected: oklch(0.245 0.007 160);
-  --fill-selected-text: var(--text);
-  --fill-thumb: oklch(0.27 0.006 160);
-  --field-fill: oklch(0.165 0.005 160);
-  --control-fill-outline: oklch(0.185 0.005 160);
-  --control-fill-outline-hover: oklch(0.225 0.006 160);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
-
-  --surface-inverse: oklch(0.96 0.003 160);
-  --text-inverse: oklch(0.145 0.004 160);
-
-  --surface-raised-shadow: 0 1px 1px 0 oklch(0 0 0 / 0.25);
   --surface-overlay-shadow:
-    0 0 0 1px oklch(1 0 0 / 0.1),
-    0 12px 28px -8px oklch(0 0 0 / 0.6);
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 8px 16px -6px color-mix(in oklab, var(--shade) 12%, transparent);
   --surface-floating-shadow:
-    0 0 0 1px oklch(1 0 0 / 0.12),
-    0 24px 52px -14px oklch(0 0 0 / 0.72);
-  --scrim: oklch(0 0 0 / 0.64);
-  --control-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.3);
-  --control-shadow-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.45);
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 20px 40px -14px color-mix(in oklab, var(--shade) 22%, transparent);
+  --scrim: oklch(0.2 0.003 160 / 0.4);
+
+  --button-px: 0.75;
+  --button-weight: 450;
+  --button-tracking: 0em;
+  --button-sheen: none;
+  /* The main button (recipe): a tint of the brand in a brand line. */
+  --supabase-tint: color-mix(in oklab, var(--primary) 38%, var(--surface-raised));
+  --supabase-tint-hover: color-mix(in oklab, var(--primary) 48%, var(--surface-raised));
+  --supabase-line: color-mix(in oklab, var(--primary) 78%, var(--surface-raised));
+
+  --tray-fill: var(--field-fill);
+  --tray-line: var(--line-control);
+  --tray-radius: 6px;
+  --tray-pad: 3px;
+  --tray-gap: 0px;
+  --mark-radius: 4px;
+  --mark-line: var(--line-control);
+  --mark-shadow: 0 0 0 0 transparent;
+  --underline-size: 1px;
+  --underline-radius: 0px;
+  --underline-fill: var(--primary);
+
+  /* A ring on a thread. */
+  --slider-track: 2px;
+  --slider-track-radius: 1px;
+  --slider-track-fill: oklch(0.84 0.004 160);
+  --slider-thumb-w: 12px;
+  --slider-thumb-h: 12px;
+  --slider-thumb-fill: var(--surface-raised);
+  --slider-thumb-line: var(--primary);
+  --slider-thumb-line-width: 1.5px;
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+  --slider-thumb-press: 1.2;
+
+  --switch-w: 34px;
+  --switch-h: 20px;
+  --switch-pad: 3px;
+  --switch-radius: 9999px;
+  --switch-line-width: 1px;
+  --switch-line: color-mix(in oklab, var(--text) 14%, transparent);
+  --switch-fill: oklch(0.9 0.003 160);
+  --switch-thumb-w: 14px;
+  --switch-thumb-h: 14px;
+  --switch-thumb-radius: 9999px;
+  --switch-thumb-shadow: 0 1px 1px 0 color-mix(in oklab, var(--shade) 16%, transparent);
+  --switch-thumb-stretch: 7px;
+
+  --check-size: 14px;
+  --check-radius: 3px;
+  --check-line: oklch(0.7 0.005 160);
+
+  --progress-size: 4px;
+  --progress-radius: 1px;
+
+  --badge-weight: 450;
+  --badge-tracking: 0.01em;
+  --badge-line: color-mix(in oklab, var(--text) 13%, transparent);
+
+  --chart-line-width: 1px;
+  --chart-line-cap: butt;
+  --chart-curve: step;
+  --chart-wash: 0.12;
+  --chart-bar-radius: 1px;
+
+  --type-body: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-code: "Source Code Pro Variable", "Source Code Pro", ui-monospace, "SF Mono", Menlo, monospace;
+  --type-tracking: 0em;
+  --type-tracking-display: -0.012em;
+  --type-weight-display: 500;
 }
 
-/* Motion — utilitarian, brisk developer console responsiveness. */
+/* Dark: charcoal, no blue, every plane ruled. */
+:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="supabase"][data-skin] {
+  --surface-page: oklch(0.185 0.002 160);
+  --surface-sunken: oklch(0.16 0.002 160);
+  --surface-base: oklch(0.2 0.002 160);
+  --surface-raised: oklch(0.215 0.002 160);
+  --surface-overlay: oklch(0.24 0.003 160);
+  --surface-floating: oklch(0.25 0.003 160);
+
+  --text: oklch(0.965 0.002 160);
+  --text-muted: oklch(0.73 0.004 160);
+  --text-subtle: oklch(0.665 0.004 160);
+
+  --line-subtle: oklch(0.265 0.003 160);
+  --line: oklch(0.31 0.003 160);
+  --line-strong: oklch(0.47 0.004 160);
+  --line-control: oklch(0.355 0.003 160);
+
+  --fill-secondary: oklch(0.285 0.003 160);
+  --fill-muted: oklch(0.27 0.003 160);
+  --fill-hover: oklch(1 0 0 / 0.055);
+  --fill-selected: oklch(0.295 0.003 160);
+  --fill-thumb: oklch(0.31 0.003 160);
+  --field-fill: oklch(0.19 0.002 160);
+  --control-fill-outline: oklch(0.255 0.003 160);
+  --control-fill-outline-hover: oklch(0.295 0.003 160);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 62%, var(--shade));
+
+  --surface-overlay-shadow: 0 8px 20px -6px color-mix(in oklab, var(--shade) 75%, transparent);
+  --surface-floating-shadow: 0 24px 48px -12px color-mix(in oklab, var(--shade) 88%, transparent);
+  --scrim: oklch(0.08 0.002 160 / 0.62);
+
+  --button-sheen: none;
+  --supabase-tint: color-mix(in oklab, var(--primary) 32%, var(--surface-page));
+  --supabase-tint-hover: color-mix(in oklab, var(--primary) 42%, var(--surface-page));
+  --supabase-line: color-mix(in oklab, var(--primary) 58%, var(--surface-page));
+
+  --mark-line: var(--line-strong);
+  --mark-shadow: 0 0 0 0 transparent;
+  --slider-track-fill: oklch(0.36 0.003 160);
+  --slider-thumb-fill: var(--surface-page);
+  --switch-fill: oklch(0.29 0.003 160);
+  --switch-thumb-fill: oklch(0.72 0.004 160);
+  --switch-thumb-shadow: 0 0 0 0 transparent;
+  --check-line: oklch(0.47 0.004 160);
+  --chart-wash: 0.16;
+}
+
+/* The tint keeps the brand's hue at a lightness that carries text; the mixes above are for a
+   browser without relative colours. */
+@supports (color: oklch(from red l c h)) {
+  [data-skin="supabase"][data-skin] {
+    --supabase-tint: oklch(from var(--primary) 0.87 calc(c * 0.82) h);
+    --supabase-tint-hover: oklch(from var(--primary) 0.83 calc(c * 0.95) h);
+    --supabase-line: oklch(from var(--primary) 0.66 c h);
+  }
+  :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="supabase"][data-skin] {
+    --supabase-tint: oklch(from var(--primary) 0.4 calc(c * 0.56) h);
+    --supabase-tint-hover: oklch(from var(--primary) 0.45 calc(c * 0.62) h);
+    --supabase-line: oklch(from var(--primary) 0.58 calc(c * 0.75) h);
+  }
+}
+
+/* Motion: a line drawn at one speed. */
 [data-skin="supabase"][data-skin] {
-  --motion-duration-instant: 50ms;
-  --motion-duration-fast: 95ms;
-  --motion-duration-base: 140ms;
-  --motion-duration-slow: 200ms;
-  --motion-duration-slower: 280ms;
-  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 110ms;
+  --motion-duration-base: 160ms;
+  --motion-duration-slow: 230ms;
+  --motion-duration-slower: 320ms;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.25, 0.1, 0.25, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-spring: cubic-bezier(0.65, 0, 0.35, 1);
   --motion-bounce: 0;
-  --motion-distance: 0.25rem;
-  --motion-scale-enter: 0.985;
-  --motion-press-scale: 0.98;
+  --motion-distance: 3px;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 0.99;
   --motion-lift: 0px;
   --motion-stagger: 20ms;
 }
 
 [data-skin="supabase"][data-skin] {
-  --fx-pattern: dot;
-  --fx-ink: auto;
-  --fx-page: none;
-  --fx-header: none;
-  --fx-hero: none;
-  --fx-chat-backdrop: none;
-  --fx-card-corner: none;
-  --fx-empty-state: none;
-  --fx-dialog: none;
   --fx-activity: solid;
   --fx-activity-gain: 0.4;
+}
+
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="supabase"]) to ([data-skin]:not([data-skin="supabase"])) {
+    /* The main button is a tint in a brand line, with a text label. By class: a button that is
+       a trigger or a dialog's close carries that part's `data-slot`. */
+    :scope [data-slot][class~="group/button"][data-variant="default"] {
+      background-color: var(--supabase-tint);
+      border-color: var(--supabase-line);
+      color: var(--text);
+    }
+    :scope [data-slot][class~="group/button"][data-variant="default"]:hover {
+      background-color: var(--supabase-tint-hover);
+      border-color: var(--primary);
+    }
+    :scope [data-slot="badge"][data-variant="default"] {
+      background-color: var(--supabase-tint);
+      border-color: var(--supabase-line);
+      color: var(--text);
+    }
+
+    /* Console type: 13px in a control (no role holds a control's text size). */
+    :scope :is([data-slot][class~="group/button"][data-size="default"], [data-slot="tabs-trigger"]) {
+      font-size: 0.8125rem;
+    }
+
+    /* The default tabs are words on a rule; the mark is the trigger's bottom edge. */
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-fill: transparent;
+      --tray-line: transparent;
+      --tray-radius: 0px;
+      --tray-pad: 0px;
+      --tray-gap: 12px;
+      --tray-shadow: inset 0 -1px 0 0 var(--line);
+      --mark-fill: transparent;
+      --mark-radius: 0px;
+      --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"],
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-indicator"] {
+      border-width: 0;
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      height: 100%;
+      padding-inline: 4px;
+    }
+    /* The list clips what leaves it: the focus ring is drawn inside the trigger. */
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:focus-visible {
+      --tw-ring-shadow: 0 0 0 0 transparent;
+      border-radius: var(--shape-sm);
+      outline-offset: -2px;
+    }
+    :scope [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] {
+      --tray-gap: 4px;
+      --tray-shadow: inset -1px 0 0 0 var(--line);
+      --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      padding-inline: 4px 12px;
+    }
+  }
 }

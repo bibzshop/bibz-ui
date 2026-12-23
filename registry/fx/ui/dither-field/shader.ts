@@ -1,9 +1,8 @@
 /**
- * GLSL ES 3.00 shaders (WebGL2). One full-frame triangle; each fragment computes
- * its cell's value, quantises it with Bayer 8×8 and draws a mark (dot, square
+ * The field's fragment shader (its header is `fx-core/shader.ts`): each fragment
+ * computes its cell's value, quantises it with Bayer 8×8 and draws a mark (dot, square
  * or cross) whose size and colour follow the level.
  */
-import { BAYER8_RANKS } from "@/registry/fx/lib/dither-kit/core";
 import { ditherTokens as T } from "@/registry/fx/lib/dither-kit/tokens";
 
 const f = (n: number): string => (Number.isInteger(n) ? `${n}.0` : String(n));
@@ -17,18 +16,7 @@ const ALPHA_RANGE = f(T.alphaRange);
 const CROSS_SCALE = f(T.pattern.crossScale);
 const CROSS_THICK = f(T.pattern.crossThickness);
 
-export const VERTEX_SOURCE = `#version 300 es
-void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`;
-
-const BAYER_LITERAL = BAYER8_RANKS.map((v) => `${v}.0`).join(", ");
-
-export const FRAGMENT_SOURCE = `#version 300 es
-precision highp float;
-precision highp int;
-
+export const FRAGMENT_SOURCE = `
 uniform vec4 uA;     // width, height (CSS px), time, dpr
 uniform vec4 uB;     // cell, gain, activity, field
 uniform vec4 uC;     // levels, pattern (0 dots, 1 squares, 2 crosses), glow, work
@@ -36,9 +24,6 @@ uniform vec4 uD;     // attention, pulse (rad/s), zone floor, unused
 uniform vec4 uZone;  // x0, y0, x1, y1; x1 <= x0: no zone
 uniform vec4 uInk;
 uniform vec4 uHot;
-out vec4 outColor;
-
-const float BAYER8[64] = float[64](${BAYER_LITERAL});
 
 float fxHash(int x, int y, int z) {
   uint h = uint(x) * 374761393u + uint(y) * 668265263u + uint(z) * 2147483647u;
@@ -93,7 +78,7 @@ float fxAmbient(vec2 p, ivec2 ci) {
     float qx = max(z.x - p.x, p.x - z.z);
     float qy = max(z.y - p.y, p.y - z.w);
     float sd = (qx > 0.0 || qy > 0.0) ? length(max(vec2(qx, qy), 0.0)) : max(qx, qy);
-    zm = uD.z + (1.0 - uD.z) * smoothstep(0.0, 22.0, sd);
+    zm = uD.z + (1.0 - uD.z) * smoothstep(0.0, 72.0, sd);
   }
   if (edge * zm < 0.004) return 0.0;
 
@@ -162,7 +147,7 @@ void main() {
   float levels = uC.x;
   float q = min(v, 1.0) * levels;
   float base = floor(q);
-  float thr = (BAYER8[(ci.y & 7) * 8 + (ci.x & 7)] + 0.5) / 64.0;
+  float thr = bayer(ci);
   float level = min(base + ((q - base) > thr ? 1.0 : 0.0), levels);
   if (level < 1.0) { outColor = vec4(0.0); return; }
 

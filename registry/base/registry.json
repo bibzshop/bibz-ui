@@ -6,7 +6,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "Stacked sections that open and close.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "registryDependencies": ["@bibz/icons", "@bibz/utils"],
       "files": [
         {
@@ -19,6 +19,25 @@
       "meta": {
         "tags": ["accordion", "faq", "disclosure", "collapse", "expand"],
         "useCases": ["faq section", "collapsible settings panels"]
+      }
+    },
+    {
+      "name": "action-bar",
+      "type": "registry:ui",
+      "title": "Action Bar",
+      "description": "The bar that floats up when rows are selected: the count, the actions and a way out, with Escape and a screen reader announcement.",
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/overlay", "@bibz/use-presence", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/action-bar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-bar.tsx"
+        }
+      ],
+      "categories": ["base", "actions", "toolbars"],
+      "meta": {
+        "tags": ["bulk-actions", "selection", "toolbar", "floating-bar", "multi-select"],
+        "useCases": ["bulk actions on selected table rows", "multi-select toolbar in a file manager"]
       }
     },
     {
@@ -46,7 +65,7 @@
       "title": "Alert",
       "description": "A callout with an icon, a title and a description.",
       "dependencies": ["class-variance-authority@0.7.1"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
       "files": [
         {
           "path": "ui/alert.tsx",
@@ -65,8 +84,8 @@
       "type": "registry:ui",
       "title": "Alert Dialog",
       "description": "A modal that asks to confirm or cancel an action.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/button", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/button", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/alert-dialog.tsx",
@@ -85,7 +104,7 @@
       "type": "registry:ui",
       "title": "Aspect Ratio",
       "description": "Keeps its content at a given ratio.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "files": [
         {
           "path": "ui/aspect-ratio.tsx",
@@ -104,8 +123,8 @@
       "type": "registry:ui",
       "title": "Avatar",
       "description": "A user picture with a fallback.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/picture", "@bibz/utils"],
       "files": [
         {
           "path": "ui/avatar.tsx",
@@ -163,7 +182,7 @@
       "type": "registry:ui",
       "title": "Banner",
       "description": "A page-level announcement strip: tones, icon, actions, dismissible, sticky.",
-      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2"],
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.3"],
       "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
@@ -183,10 +202,11 @@
       "type": "registry:ui",
       "title": "Branched Menu",
       "description": "A collapsible vertical menu whose child items branch off a vertical trunk with an animated elbow tracing the active or hovered item.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/icons",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/use-controllable-state",
         "@bibz/utils",
         "@bibz/slot"
@@ -227,7 +247,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A button with eight variants, eight sizes, loading state, micro-animations and component material effects.",
+      "description": "An action: twelve variants, eight sizes, three shapes, loading state and material effects.",
       "dependencies": ["class-variance-authority@0.7.1"],
       "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
@@ -268,7 +288,7 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month grid to pick a day or a range (react-day-picker).",
-      "dependencies": ["react-day-picker@10.0.2"],
+      "dependencies": ["react-day-picker@10.0.3"],
       "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
@@ -288,7 +308,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A raised panel made of parts: header, title, description, action, content, footer.",
-      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
+      "registryDependencies": ["@bibz/picture", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/card.tsx",
@@ -308,7 +328,7 @@
       "title": "Carousel",
       "description": "A horizontal or vertical slider (Embla).",
       "dependencies": ["embla-carousel-react@8.6.0"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/carousel.tsx",
@@ -327,8 +347,8 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A tick box.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/motion", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/control-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/checkbox.tsx",
@@ -347,7 +367,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A region that shows and hides.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "files": [
         {
           "path": "ui/collapsible.tsx",
@@ -368,6 +388,7 @@
       "description": "A colour in a popover: saturation area, hue slider, swatches, hex or OKLCH field, EyeDropper; hex in and out.",
       "registryDependencies": [
         "@bibz/button",
+        "@bibz/field-styles",
         "@bibz/icons",
         "@bibz/input",
         "@bibz/popover",
@@ -392,9 +413,9 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "One value from a searchable list: async results, empty and loading states, clear, create.",
-      "dependencies": ["cmdk@1.1.1"],
       "registryDependencies": [
         "@bibz/command",
+        "@bibz/field-styles",
         "@bibz/icons",
         "@bibz/multi-select",
         "@bibz/popover",
@@ -421,7 +442,14 @@
       "title": "Command",
       "description": "A searchable list of commands (cmdk), inline or in a dialog.",
       "dependencies": ["cmdk@1.1.1"],
-      "registryDependencies": ["@bibz/dialog", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/dialog",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/skeleton",
+        "@bibz/spinner",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/command.tsx",
@@ -467,8 +495,8 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "The menu a right-click opens.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/context-menu.tsx",
@@ -506,12 +534,13 @@
       "type": "registry:ui",
       "title": "Date Picker",
       "description": "A field that opens the calendar: one date or a range, presets, min and max, Intl formatting.",
-      "dependencies": ["motion@15.0.2", "react-day-picker@10.0.2"],
+      "dependencies": ["react-day-picker@10.0.3"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/calendar",
+        "@bibz/field-styles",
         "@bibz/icons",
-        "@bibz/motion",
+        "@bibz/kbd",
         "@bibz/popover",
         "@bibz/use-controllable-state",
         "@bibz/use-mobile",
@@ -555,8 +584,8 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A modal window.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/dialog.tsx",
@@ -576,7 +605,7 @@
       "title": "Drawer",
       "description": "A panel that slides in from an edge and can be dragged away (Vaul).",
       "dependencies": ["vaul@1.1.2"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/drawer.tsx",
@@ -595,8 +624,8 @@
       "type": "registry:ui",
       "title": "Dropdown Menu",
       "description": "A menu under a button.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/dropdown-menu.tsx",
@@ -615,7 +644,7 @@
       "type": "registry:ui",
       "title": "Duration Field",
       "description": "A duration stored in one unit and shown in another of the user's choice (\"15 min\", \"2 h\").",
-      "registryDependencies": ["@bibz/input", "@bibz/number-math", "@bibz/select", "@bibz/utils"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/input", "@bibz/number-math", "@bibz/select", "@bibz/utils"],
       "files": [
         {
           "path": "ui/duration-field.tsx",
@@ -700,7 +729,7 @@
       "title": "Field",
       "description": "A form field layout: label, control, description and errors.",
       "dependencies": ["class-variance-authority@0.7.1"],
-      "registryDependencies": ["@bibz/label", "@bibz/separator", "@bibz/utils"],
+      "registryDependencies": ["@bibz/label", "@bibz/separator", "@bibz/utils", "@bibz/icons"],
       "files": [
         {
           "path": "ui/field.tsx",
@@ -719,7 +748,7 @@
       "type": "registry:ui",
       "title": "File Upload",
       "description": "A dropzone and the selected files as a list, a stack of cards or a row of thumbnails: drag and drop, browse, type and size checks, per-file progress and remove.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/button",
         "@bibz/icons",
@@ -747,8 +776,8 @@
       "type": "registry:ui",
       "title": "Form",
       "description": "React Hook Form bindings that wire labels, descriptions and errors to a field.",
-      "dependencies": ["radix-ui@1.8.4", "react-hook-form@7.93.0"],
-      "registryDependencies": ["@bibz/label", "@bibz/utils", "@bibz/slot"],
+      "dependencies": ["radix-ui@1.9.1", "react-hook-form@7.94.0"],
+      "registryDependencies": ["@bibz/label", "@bibz/utils", "@bibz/slot", "@bibz/icons"],
       "files": [
         {
           "path": "ui/form.tsx",
@@ -767,8 +796,8 @@
       "type": "registry:ui",
       "title": "Hover Card",
       "description": "A card shown while hovering a link.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/hover-card.tsx",
@@ -833,7 +862,7 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "A single-line text field.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/input.tsx",
@@ -853,7 +882,7 @@
       "title": "Input Group",
       "description": "An input with addons, text and buttons inside its frame.",
       "dependencies": ["class-variance-authority@0.7.1"],
-      "registryDependencies": ["@bibz/button", "@bibz/input", "@bibz/textarea", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/field-styles", "@bibz/input", "@bibz/textarea", "@bibz/utils"],
       "files": [
         {
           "path": "ui/input-group.tsx",
@@ -872,7 +901,7 @@
       "type": "registry:ui",
       "title": "Input OTP",
       "description": "A one-time code split into boxes (input-otp) with spring character entry and validation feedback.",
-      "dependencies": ["input-otp@1.5.0", "motion@15.0.2"],
+      "dependencies": ["input-otp@1.5.0", "motion@15.0.3"],
       "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
       "files": [
         {
@@ -931,7 +960,7 @@
       "type": "registry:ui",
       "title": "Label",
       "description": "The name of a form control.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -951,7 +980,13 @@
       "type": "registry:ui",
       "title": "Lightbox",
       "description": "An image viewer on a dialog: previous and next, keyboard, swipe, zoom, caption, thumbnails; a Gallery grid opens it.",
-      "registryDependencies": ["@bibz/dialog", "@bibz/icon-button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/dialog",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/selection-mark",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/lightbox.tsx",
@@ -975,7 +1010,8 @@
         "@bibz/icon-button",
         "@bibz/icons",
         "@bibz/slider",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/picture"
       ],
       "files": [
         {
@@ -995,8 +1031,8 @@
       "type": "registry:ui",
       "title": "Menubar",
       "description": "A row of menus, as in a desktop app.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/menubar.tsx",
@@ -1015,7 +1051,7 @@
       "type": "registry:ui",
       "title": "Mini Calendar",
       "description": "A compact month for a sidebar: busy days as dots or counts, selected day, today, week numbers, month navigation.",
-      "dependencies": ["react-day-picker@10.0.2"],
+      "dependencies": ["react-day-picker@10.0.3"],
       "registryDependencies": ["@bibz/calendar", "@bibz/use-controllable-state", "@bibz/utils"],
       "files": [
         {
@@ -1035,10 +1071,11 @@
       "type": "registry:ui",
       "title": "Mobile Dock",
       "description": "Mobile bottom navigation bar with spring active pill, swipe-up overflow drawer, liquid gooey quick-action button, and floating capsule variant.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/icons",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/use-controllable-state",
         "@bibz/utils",
         "@bibz/slot"
@@ -1061,7 +1098,7 @@
       "type": "registry:ui",
       "title": "Money Field",
       "description": "An amount of money, formatted at rest and typed as a plain number.",
-      "registryDependencies": ["@bibz/input", "@bibz/number-math", "@bibz/utils"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/input", "@bibz/number-math", "@bibz/utils"],
       "files": [
         {
           "path": "ui/money-field.tsx",
@@ -1081,7 +1118,14 @@
       "title": "Multi Select",
       "description": "Several values from a list: toggle chips, or a search combobox for long lists.",
       "dependencies": ["cmdk@1.1.1"],
-      "registryDependencies": ["@bibz/command", "@bibz/icons", "@bibz/popover", "@bibz/toggle-chip", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/command",
+        "@bibz/field-styles",
+        "@bibz/icons",
+        "@bibz/popover",
+        "@bibz/toggle-chip",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/multi-select.tsx",
@@ -1100,7 +1144,7 @@
       "type": "registry:ui",
       "title": "Native Select",
       "description": "The browser's own select, styled like a field.",
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/native-select.tsx",
@@ -1119,8 +1163,8 @@
       "type": "registry:ui",
       "title": "Navigation Menu",
       "description": "Site navigation with dropdown panels.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/navigation-menu.tsx",
@@ -1152,17 +1196,124 @@
       }
     },
     {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "Relative Time",
+      "description": "\"5 minutes ago\" in a <time> that updates itself: one shared timer for the whole page, the exact date in a tooltip, any locale.",
+      "registryDependencies": ["@bibz/tooltip", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/relative-time.tsx",
+          "type": "registry:ui",
+          "target": "@ui/relative-time.tsx"
+        }
+      ],
+      "categories": ["base", "display", "dates"],
+      "meta": {
+        "tags": ["time-ago", "timestamp", "date", "intl", "live"],
+        "useCases": ["comment or message timestamps", "last updated label"]
+      }
+    },
+    {
       "name": "select-notch",
       "type": "registry:lib",
       "title": "Select notch",
       "description": "The carved corner of a selectable card: mask, outline, shadow and ball indicator shared by ImageSelect and ChoiceCards (indicator=\"notch\").",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
       "files": [
         {
           "path": "lib/select-notch.tsx",
           "type": "registry:lib",
           "target": "@lib/select-notch.tsx"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "field-styles",
+      "type": "registry:lib",
+      "title": "Field styles",
+      "description": "The one look of every form field: height scale, frame, hover, focus, invalid and disabled states, and the list that opens under it.",
+      "files": [
+        {
+          "path": "lib/field-styles.ts",
+          "type": "registry:lib",
+          "target": "@lib/field-styles.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "selection-mark",
+      "type": "registry:lib",
+      "title": "Selection mark",
+      "description": "The piece that shows which one of a set is chosen and travels when the choice changes: tabs, segmented control, toggle group, dock.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/selection-mark.tsx",
+          "type": "registry:lib",
+          "target": "@lib/selection-mark.tsx"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "control-styles",
+      "type": "registry:lib",
+      "title": "Control styles",
+      "description": "The look and motion of the small controls: checkbox, radio, switch and slider, the same in the three primitive libraries.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/control-styles.tsx",
+          "type": "registry:lib",
+          "target": "@lib/control-styles.tsx"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "overlay",
+      "type": "registry:lib",
+      "title": "Overlay",
+      "description": "The one look and motion of everything that floats: surface, scrim, menu row, close button and the scrolling body of a modal, shared by dialogs, sheets, drawers, popovers, tooltips and menus.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/overlay.tsx",
+          "type": "registry:lib",
+          "target": "@lib/overlay.tsx"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "scroll-focus",
+      "type": "registry:lib",
+      "title": "Scroll focus",
+      "description": "A ref that makes a scroll container reachable with the keyboard, only while it overflows.",
+      "files": [
+        {
+          "path": "lib/scroll-focus.ts",
+          "type": "registry:lib",
+          "target": "@lib/scroll-focus.ts"
         }
       ],
       "categories": ["base", "utilities"],
@@ -1213,7 +1364,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Page links with previous and next.",
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/pagination.tsx",
@@ -1232,7 +1383,13 @@
       "type": "registry:ui",
       "title": "Password Input",
       "description": "A password field with a show/hide toggle, an optional strength meter and requirement checklist.",
-      "registryDependencies": ["@bibz/icons", "@bibz/input-group", "@bibz/use-controllable-state", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/field-styles",
+        "@bibz/icons",
+        "@bibz/input-group",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/password-input.tsx",
@@ -1251,7 +1408,14 @@
       "type": "registry:ui",
       "title": "Path Field",
       "description": "A file-system path typed by hand, with a \"Browse…\" button when the caller can open a folder picker.",
-      "registryDependencies": ["@bibz/button", "@bibz/icon-button", "@bibz/icons", "@bibz/input", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/field-styles",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/path-field.tsx",
@@ -1270,7 +1434,7 @@
       "type": "registry:ui",
       "title": "Dial",
       "description": "A radial menu: tap or hold a round button for rings you turn to pick live, or slider rings for numbers. Arc, oval or straight rows; corner, edge, fullscreen or floating.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion"],
       "files": [
         {
@@ -1286,12 +1450,37 @@
       }
     },
     {
+      "name": "picture",
+      "type": "registry:ui",
+      "title": "Picture",
+      "description": "An image drawn in the page's render: a photo in dots, pixels, dither, halftone, lines or grain, in the theme's inks or its own colours, with the original one hover away.",
+      "registryDependencies": ["@bibz/utils", "@bibz/theme", "@bibz/fx-core", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/picture.tsx",
+          "type": "registry:ui",
+          "target": "@ui/picture.tsx"
+        },
+        {
+          "path": "lib/picture-marks.ts",
+          "type": "registry:lib",
+          "target": "@lib/picture-marks.ts"
+        }
+      ],
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["image", "photo", "img", "halftone", "dither", "dots", "pixel", "duotone"],
+        "useCases": ["cover image that follows the style", "editorial photo in two inks"],
+        "parts": ["Picture", "PictureMarks"]
+      }
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
       "description": "Floating content anchored to a trigger.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/popover.tsx",
@@ -1310,7 +1499,7 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A horizontal progress bar.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -1330,7 +1519,7 @@
       "type": "registry:ui",
       "title": "QR Code",
       "description": "An SVG QR code in the theme's ink: size, error-correction level, quiet zone, centre logo, live refresh countdown, scan sweep, and PNG/SVG download.",
-      "dependencies": ["motion@15.0.2", "uqr@0.1.3"],
+      "dependencies": ["motion@15.0.3", "uqr@0.1.3"],
       "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
@@ -1350,8 +1539,8 @@
       "type": "registry:ui",
       "title": "Radio Group",
       "description": "One choice among options.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/control-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/radio-group.tsx",
@@ -1424,7 +1613,7 @@
       "type": "registry:ui",
       "title": "Resizable",
       "description": "Panels separated by draggable handles (react-resizable-panels).",
-      "dependencies": ["react-resizable-panels@4.27.1"],
+      "dependencies": ["react-resizable-panels@4.27.6"],
       "registryDependencies": ["@bibz/icons", "@bibz/utils"],
       "files": [
         {
@@ -1444,8 +1633,8 @@
       "type": "registry:ui",
       "title": "Scroll Area",
       "description": "A scroll container with a styled scrollbar.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/utils", "@bibz/scroll-focus"],
       "files": [
         {
           "path": "ui/scroll-area.tsx",
@@ -1465,6 +1654,7 @@
       "title": "Search Input",
       "description": "A search field with an icon, a clear button, a shortcut hint, a loading state and a debounced onSearch.",
       "registryDependencies": [
+        "@bibz/field-styles",
         "@bibz/icons",
         "@bibz/input-group",
         "@bibz/kbd",
@@ -1490,7 +1680,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "One choice among a few values, all visible.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/segmented-control.tsx",
@@ -1509,8 +1699,8 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "Pick one value from a list.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/icons", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/select.tsx",
@@ -1529,7 +1719,7 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "A thin line between content.",
-      "dependencies": ["radix-ui@1.8.4"],
+      "dependencies": ["radix-ui@1.9.1"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -1549,8 +1739,8 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A dialog that slides in from an edge.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/sheet.tsx",
@@ -1570,6 +1760,7 @@
       "title": "Shortcut Recorder",
       "description": "Press keys to record a shortcut: platform-aware keycaps, two-step chords, clear and reset, refusal and conflict messages.",
       "registryDependencies": [
+        "@bibz/field-styles",
         "@bibz/icon-button",
         "@bibz/icons",
         "@bibz/kbd",
@@ -1590,31 +1781,83 @@
       }
     },
     {
+      "name": "show-more",
+      "type": "registry:ui",
+      "title": "Show More",
+      "description": "Long text or content cut to a few lines or a height, with a measured toggle that only appears when something is hidden.",
+      "registryDependencies": ["@bibz/icons", "@bibz/use-controllable-state", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/show-more.tsx",
+          "type": "registry:ui",
+          "target": "@ui/show-more.tsx"
+        }
+      ],
+      "categories": ["base", "display", "disclosure"],
+      "meta": {
+        "tags": ["read-more", "clamp", "truncate", "expand", "collapse"],
+        "useCases": ["long description or review", "folding a list of tags"]
+      }
+    },
+    {
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "Modular multi-slot resizable side navigation with 5 animated designs (classic, organic, flyout, branched, bento), hover-expand, appearance customizer, and 6 mobile modes.",
-      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2"],
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.3"],
       "registryDependencies": [
         "@bibz/button",
+        "@bibz/collapsible",
         "@bibz/icons",
         "@bibz/input",
         "@bibz/mobile-dock",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/separator",
         "@bibz/sheet",
         "@bibz/skeleton",
+        "@bibz/slot",
         "@bibz/tooltip",
         "@bibz/use-controllable-state",
         "@bibz/use-mobile",
-        "@bibz/utils",
-        "@bibz/slot"
+        "@bibz/use-presence",
+        "@bibz/utils"
       ],
       "files": [
         {
           "path": "ui/sidebar.tsx",
           "type": "registry:ui",
           "target": "@ui/sidebar.tsx"
+        },
+        {
+          "path": "ui/sidebar-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sidebar-parts.tsx"
+        },
+        {
+          "path": "ui/sidebar-branch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sidebar-branch.tsx"
+        },
+        {
+          "path": "ui/sidebar-flyout.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sidebar-flyout.tsx"
+        },
+        {
+          "path": "ui/sidebar-customizer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sidebar-customizer.tsx"
+        },
+        {
+          "path": "ui/sidebar-mobile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sidebar-mobile.tsx"
+        },
+        {
+          "path": "lib/sidebar-context.ts",
+          "type": "registry:lib",
+          "target": "@lib/sidebar-context.ts"
         }
       ],
       "categories": ["base", "navigation", "menus"],
@@ -1647,8 +1890,8 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "Pick a number or a range by dragging.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/control-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/slider.tsx",
@@ -1668,7 +1911,7 @@
       "title": "Sonner (Toaster)",
       "description": "The host of toast notifications (Sonner); call `toast()` from \"sonner\".",
       "dependencies": ["sonner@2.0.8"],
-      "registryDependencies": ["@bibz/icons"],
+      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/sonner.tsx",
@@ -1706,7 +1949,7 @@
       "type": "registry:ui",
       "title": "Stat Card",
       "description": "A KPI card: label, value, delta with trend and tone, helper text, icon, sparkline or chart.",
-      "registryDependencies": ["@bibz/card", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/theme", "@bibz/card", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/stat-card.tsx",
@@ -1725,7 +1968,7 @@
       "type": "registry:ui",
       "title": "Status Capsule",
       "description": "An animated status pill for async operations with a turning arc while running, a scanning light sweep on completion, and smooth width transitions.",
-      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.2"],
+      "dependencies": ["class-variance-authority@0.7.1", "motion@15.0.3"],
       "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/utils"],
       "files": [
         {
@@ -1765,7 +2008,7 @@
       "type": "registry:ui",
       "title": "Status Mark",
       "description": "A compact animated task and agent lifecycle glyph: pending ring, running progress arc, checkmark with optional strikethrough, failed cross, or cancelled slash.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/motion", "@bibz/utils"],
       "files": [
         {
@@ -1785,7 +2028,14 @@
       "type": "registry:ui",
       "title": "Stepper",
       "description": "A small number with − and + buttons, direct typing and the up/down arrows.",
-      "registryDependencies": ["@bibz/icon-button", "@bibz/icons", "@bibz/input", "@bibz/number-math", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/field-styles",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/input",
+        "@bibz/number-math",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/stepper.tsx",
@@ -1840,8 +2090,8 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "An on/off toggle.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/control-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/switch.tsx",
@@ -1860,7 +2110,7 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A styled HTML table.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/scroll-focus"],
       "files": [
         {
           "path": "ui/table.tsx",
@@ -1875,12 +2125,31 @@
       }
     },
     {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "The headings of a page as a list that follows the reading, with a marker that glides to the current section.",
+      "registryDependencies": ["@bibz/utils", "@bibz/selection-mark"],
+      "files": [
+        {
+          "path": "ui/table-of-contents.tsx",
+          "type": "registry:ui",
+          "target": "@ui/table-of-contents.tsx"
+        }
+      ],
+      "categories": ["base", "navigation", "docs"],
+      "meta": {
+        "tags": ["toc", "scroll-spy", "anchor", "docs", "outline"],
+        "useCases": ["documentation page outline", "long article navigation"]
+      }
+    },
+    {
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
       "description": "Switch between panels.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/tabs.tsx",
@@ -1899,9 +2168,10 @@
       "type": "registry:ui",
       "title": "Tags Input",
       "description": "Free-text tags: Enter or comma to add, Backspace to remove, paste a list, suggestions, max and validation.",
-      "dependencies": ["cmdk@1.1.1", "motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/command",
+        "@bibz/field-styles",
         "@bibz/icons",
         "@bibz/motion",
         "@bibz/multi-select",
@@ -1927,7 +2197,7 @@
       "type": "registry:ui",
       "title": "Textarea",
       "description": "A multi-line text field that grows with its content.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/field-styles", "@bibz/utils"],
       "files": [
         {
           "path": "ui/textarea.tsx",
@@ -1945,8 +2215,8 @@
       "name": "time-field",
       "type": "registry:ui",
       "title": "Time Field",
-      "description": "An `HH:MM` you can type, over two dials you can spin.",
-      "registryDependencies": ["@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "description": "A time you type segment by segment, or pick from hour and minute lists.",
+      "registryDependencies": ["@bibz/button", "@bibz/field-styles", "@bibz/icons", "@bibz/popover", "@bibz/utils"],
       "files": [
         {
           "path": "ui/time-field.tsx",
@@ -1955,9 +2225,8 @@
         }
       ],
       "categories": ["base", "forms", "date-time"],
-      "dependencies": ["motion@15.0.2"],
       "meta": {
-        "tags": ["time", "clock", "hours", "minutes", "dial"],
+        "tags": ["time", "clock", "hours", "minutes"],
         "useCases": ["appointment time input", "working hours selector"]
       }
     },
@@ -1966,7 +2235,7 @@
       "type": "registry:ui",
       "title": "Toggle",
       "description": "A two-state button.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
       "registryDependencies": ["@bibz/utils"],
       "files": [
         {
@@ -2006,8 +2275,8 @@
       "type": "registry:ui",
       "title": "Toggle Group",
       "description": "A set of toggles, single or multiple choice.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/toggle", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/toggle", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/toggle-group.tsx",
@@ -2026,8 +2295,8 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A short label shown on hover or focus.",
-      "dependencies": ["radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/utils"],
+      "dependencies": ["radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/overlay", "@bibz/utils"],
       "files": [
         {
           "path": "ui/tooltip.tsx",
@@ -2046,8 +2315,15 @@
       "type": "registry:ui",
       "title": "Tour",
       "description": "A guided tour: steps anchored to elements, a spotlight on the target, next, back and skip, progress dots.",
-      "dependencies": ["motion@15.0.2", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "dependencies": ["motion@15.0.3", "radix-ui@1.9.1"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/popover",
+        "@bibz/selection-mark",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/tour.tsx",
@@ -2115,6 +2391,23 @@
       }
     },
     {
+      "name": "use-presence",
+      "type": "registry:hook",
+      "title": "usePresence",
+      "description": "A hook that keeps an element in the page until its CSS exit animation is over.",
+      "files": [
+        {
+          "path": "hooks/use-presence.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-presence.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
       "name": "view-header",
       "type": "registry:ui",
       "title": "View Header",
@@ -2157,13 +2450,14 @@
       "type": "registry:ui",
       "title": "Choice Cards",
       "description": "Animated single or multi-select cards with icons, badges, trailing meta, spring border highlights, arrow navigation, and effects.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
-        "@bibz/icons",
         "@bibz/motion",
         "@bibz/select-notch",
         "@bibz/use-controllable-state",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/control-styles",
+        "@bibz/selection-mark"
       ],
       "files": [
         {
@@ -2182,14 +2476,14 @@
       "name": "date-time-picker",
       "type": "registry:ui",
       "title": "Date Time Picker",
-      "description": "Unified calendar, steppable and scrollable time selector, relative presets, timezone badge, and material surface effects.",
-      "dependencies": ["motion@15.0.2"],
+      "description": "A date and a time in one field: calendar, time slots, a time you can type, presets and the timezone.",
       "registryDependencies": [
         "@bibz/button",
         "@bibz/calendar",
+        "@bibz/field-styles",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/popover",
+        "@bibz/time-field",
         "@bibz/use-controllable-state",
         "@bibz/utils"
       ],
@@ -2211,10 +2505,9 @@
       "type": "registry:ui",
       "title": "Number Scrubber",
       "description": "Horizontal drag-to-scrub numeric input with Shift/Alt precision, direct typing, bounded progress fill, units, and effects.",
-      "dependencies": ["motion@15.0.2"],
       "registryDependencies": [
+        "@bibz/field-styles",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/number-math",
         "@bibz/use-controllable-state",
         "@bibz/utils"
@@ -2237,7 +2530,7 @@
       "type": "registry:ui",
       "title": "Image compare",
       "description": "Before/after split image comparison slider with horizontal or vertical orientation, keyboard support, ducking glass badges, and built-in Bayer dither compare mode.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dither-image"],
       "files": [
         {
@@ -2257,7 +2550,7 @@
       "type": "registry:ui",
       "title": "Image select",
       "description": "Visual image picker and media card selector supporting single or multi-select, keyboard grid navigation, spring selection rings, and effect-aware styling.",
-      "dependencies": ["motion@15.0.2"],
+      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
@@ -2283,8 +2576,16 @@
       "type": "registry:ui",
       "title": "Image viewer",
       "description": "Interactive precision media inspector with zoom/pan, cursor magnifying loupe, gallery filmstrip, frosted glass HUD media toggles, and fullscreen dialog.",
-      "dependencies": ["motion@15.0.2"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dialog", "@bibz/dither-image"],
+      "dependencies": ["motion@15.0.3"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/dialog",
+        "@bibz/dither-image",
+        "@bibz/selection-mark",
+        "@bibz/picture"
+      ],
       "files": [
         {
           "path": "ui/image-viewer.tsx",
@@ -2303,8 +2604,8 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "A row or column of buttons, toggles and links with one tab stop and arrow-key focus.",
-      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.8.4"],
-      "registryDependencies": ["@bibz/button", "@bibz/toggle", "@bibz/utils"],
+      "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
+      "registryDependencies": ["@bibz/button", "@bibz/selection-mark", "@bibz/toggle", "@bibz/utils"],
       "files": [
         {
           "path": "ui/toolbar.tsx",
@@ -2342,7 +2643,13 @@
       "type": "registry:ui",
       "title": "Number Field",
       "description": "A number typed or stepped: spin-button keys, hold-to-repeat − and + buttons, scrub area, Intl formatting.",
-      "registryDependencies": ["@bibz/icons", "@bibz/number-math", "@bibz/use-controllable-state", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/field-styles",
+        "@bibz/icons",
+        "@bibz/number-math",
+        "@bibz/use-controllable-state",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/number-field.tsx",
@@ -2361,9 +2668,9 @@
       "type": "registry:ui",
       "title": "Autocomplete",
       "description": "Free text with suggestions: the value is what is typed, a suggestion only fills it in.",
-      "dependencies": ["cmdk@1.1.1"],
       "registryDependencies": [
         "@bibz/command",
+        "@bibz/field-styles",
         "@bibz/multi-select",
         "@bibz/popover",
         "@bibz/use-controllable-state",

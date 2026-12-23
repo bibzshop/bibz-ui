@@ -1,17 +1,16 @@
 "use client";
 
 /**
- * Checkbox — a tick box with animated SVG path-draw checkmark, spring scale pop, and optional material effects.
+ * Checkbox — a tick box whose mark is drawn as it fills; a dash for the mixed state.
  * Props: Radix Checkbox's (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`) plus `effect`.
  *
  * UI SDK twin of `checkbox.tsx` (docs/primitives.md): same props, parts and classes; Radix's
  * `checked: boolean | "indeterminate"`, `data-state` and the hidden form input (`name`, `value`) are kept.
  */
 import { CheckboxIndicator, Checkbox as CheckboxPrimitive } from "@ui-sdk/react/checkbox";
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
-import { useMotionPreset } from "@/registry/core/lib/motion";
+import { CheckboxMark, checkboxBox, checkboxIndicator } from "@/registry/base/lib/control-styles";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -54,7 +53,6 @@ function Checkbox({
   "data-slot": slot = "checkbox",
   ...props
 }: CheckboxProps) {
-  const m = useMotionPreset();
   const [innerChecked, setInnerChecked] = React.useState<CheckedState>(defaultChecked ?? false);
   const currentChecked = checked !== undefined ? checked : innerChecked;
 
@@ -63,78 +61,17 @@ function Checkbox({
     onCheckedChange?.(next);
   };
 
-  const popTransition = m.reduced ? { duration: 0 } : m.spring.snappy;
-  const drawTransition = m.reduced ? { duration: 0 } : { duration: m.duration.base, ease: m.ease.enter };
-
   return (
     <CheckboxPrimitive
       checked={currentChecked}
       onCheckedChange={(next) => handleCheckedChange(next)}
       render={renderPart("button", {}, (state: CheckState) => ({ ...checkedState(state), "data-slot": slot }))}
       {...effectProps(effect)}
-      className={cn(
-        "peer size-4 shrink-0 cursor-pointer rounded-sm border border-input bg-field shadow-(--field-shadow) transition-[border-color,background-color,box-shadow,transform] duration-fast ease-standard outline-none active:scale-[0.94] motion-reduced:active:scale-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
-        effect && CHECKBOX_EFFECT_POLISH[effect],
-        effectClass(effect),
-        className,
-      )}
+      className={cn(checkboxBox, effect && CHECKBOX_EFFECT_POLISH[effect], effectClass(effect), className)}
       {...props}
     >
-      <CheckboxIndicator
-        keepMounted
-        className="pointer-events-none grid place-content-center text-current"
-        render={renderPart("span", {}, checkedState)}
-      >
-        <AnimatePresence initial={false} mode="wait">
-          {currentChecked === true ? (
-            <motion.svg
-              key="checked"
-              viewBox="0 0 14 14"
-              aria-hidden="true"
-              className="size-3.5"
-              initial={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
-              transition={popTransition}
-            >
-              <motion.path
-                d="M 3 7.3 L 5.8 10.1 L 11.2 4.2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: m.reduced ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                exit={{ pathLength: m.reduced ? 1 : 0 }}
-                transition={drawTransition}
-              />
-            </motion.svg>
-          ) : currentChecked === "indeterminate" ? (
-            <motion.svg
-              key="indeterminate"
-              viewBox="0 0 14 14"
-              aria-hidden="true"
-              className="size-3.5"
-              initial={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: m.reduced ? 1 : 0.72 }}
-              transition={popTransition}
-            >
-              <motion.path
-                d="M 3.2 7 L 10.8 7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                initial={{ pathLength: m.reduced ? 1 : 0 }}
-                animate={{ pathLength: 1 }}
-                exit={{ pathLength: m.reduced ? 1 : 0 }}
-                transition={drawTransition}
-              />
-            </motion.svg>
-          ) : null}
-        </AnimatePresence>
+      <CheckboxIndicator keepMounted className={checkboxIndicator} render={renderPart("span", {}, checkedState)}>
+        <CheckboxMark />
       </CheckboxIndicator>
     </CheckboxPrimitive>
   );

@@ -31,7 +31,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        "flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5",
+        "flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm break-words text-muted-foreground",
         className,
       )}
       {...props}
@@ -40,7 +40,9 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
 }
 
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
-  return <li data-slot="breadcrumb-item" className={cn("inline-flex items-center gap-1.5", className)} {...props} />;
+  return (
+    <li data-slot="breadcrumb-item" className={cn("inline-flex min-w-0 items-center gap-1.5", className)} {...props} />
+  );
 }
 
 function BreadcrumbLink({
@@ -53,7 +55,15 @@ function BreadcrumbLink({
   const Comp = asChild ? Slot : "a";
 
   return (
-    <Comp data-slot="breadcrumb-link" className={cn("transition-colors hover:text-foreground", className)} {...props} />
+    <Comp
+      data-slot="breadcrumb-link"
+      className={cn(
+        // The pad is taken back by the margin: a target and a hover plate without spreading the path.
+        "-mx-1 inline-flex min-w-0 items-center gap-1.5 rounded-sm px-1 py-0.5 transition-colors duration-fast outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&>svg]:size-4 [&>svg]:shrink-0",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -65,7 +75,10 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("font-normal text-foreground", className)}
+      className={cn(
+        "min-w-0 truncate font-medium text-foreground [&>svg]:mr-1.5 [&>svg]:inline-block [&>svg]:size-4 [&>svg]:align-[-0.1875em]",
+        className,
+      )}
       {...props}
     />
   );
@@ -77,7 +90,7 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn("[&>svg]:size-3.5", className)}
+      className={cn("text-subtle-foreground select-none [&>svg]:size-3.5", className)}
       {...props}
     >
       {children ?? <ChevronRight />}

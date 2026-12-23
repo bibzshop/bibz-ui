@@ -197,13 +197,21 @@ export const PARAMETER_PANEL_LABELS: ParameterPanelLabels = {
   about: (label) => `About ${label}`,
 };
 
+const formats = new Map<string, Intl.NumberFormat>();
+
 /** A number as the field shows it, in `locale`'s digits (no grouping). */
 export function formatParameterNumber(value: number, decimals: number, locale = "en-US"): string {
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-    useGrouping: false,
-  }).format(value);
+  const key = `${locale}|${decimals}`;
+  let format = formats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: false,
+    });
+    formats.set(key, format);
+  }
+  return format.format(value);
 }
 
 /** What a person typed (`2,5`, `2.5`, `−1`) → a number, or `NaN`. */
@@ -364,7 +372,7 @@ function ParameterPanelHeader({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       data-slot="parameter-panel-header"
-      className={cn("flex h-9 items-center gap-1 border-b border-line px-3", className)}
+      className={cn("flex h-11 items-center gap-1 border-b border-line pr-1.5 pl-3", className)}
       {...props}
     />
   );
@@ -505,7 +513,7 @@ function ParameterPanelGroups({ className, ...props }: React.ComponentProps<"div
     return [...map.entries()].sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : 0));
   }, [parameters]);
   return (
-    <div data-slot="parameter-panel-groups" className={cn("flex flex-col py-1", className)} {...props}>
+    <div data-slot="parameter-panel-groups" className={cn("flex flex-col pt-1.5 pb-3", className)} {...props}>
       {groups.map(([name, list]) => (
         <ParameterGroup key={name || "_"} label={name || undefined}>
           {list.map((p) => (
@@ -526,10 +534,7 @@ function ParameterGroup({
   return (
     <section data-slot="parameter-group" className={cn("flex flex-col", className)} {...props}>
       {label ? (
-        <h4
-          data-slot="parameter-group-label"
-          className="px-3 pt-2.5 pb-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase"
-        >
+        <h4 data-slot="parameter-group-label" className="px-3 pt-4 pb-1 text-xs text-muted-foreground">
           {label}
         </h4>
       ) : null}
@@ -544,23 +549,61 @@ export interface ParameterFieldProps extends React.ComponentProps<"div"> {
 }
 
 /** One parameter: label, modified mark, reset, and its control (slider and field, switch, text or choice). */
-function ParameterField({ parameter, className, ...props }: ParameterFieldProps) {
-  const { parameters, values, change, commit, disabled, labels, locale } = useParameterPanel();
-  const def = parameters.find((p) => p.key === parameter);
-  const id = React.useId();
+function ParameterField({ parameter, ...props }: ParameterFieldProps) {
+  const panel = useParameterPanel();
+  const def = panel.parameters.find((p) => p.key === parameter);
+  const latest = React.useRef(panel);
+  React.useLayoutEffect(() => {
+    latest.current = panel;
+  });
+  const send = React.useCallback(
+    (next: ParameterValue, done: boolean) => {
+      const { values, change, commit } = latest.current;
+      const all = { ...values, [parameter]: next };
+      change(all, parameter);
+      if (done) commit(all, parameter);
+    },
+    [parameter],
+  );
   if (!def) return null;
-  const value = parameterValue(def, values[def.key]);
+  return (
+    <FieldRow
+      def={def}
+      value={parameterValue(def, panel.values[def.key])}
+      disabled={panel.disabled}
+      labels={panel.labels}
+      locale={panel.locale}
+      send={send}
+      {...props}
+    />
+  );
+}
+
+/** A field as drawn: while one value moves, the others do not render. */
+const FieldRow = React.memo(function FieldRow({
+  def,
+  value,
+  disabled,
+  labels,
+  locale,
+  send,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  def: ParameterDef;
+  value: ParameterValue;
+  disabled: boolean;
+  labels: ParameterPanelLabels;
+  locale: string;
+  send: Send;
+}) {
+  const id = React.useId();
   const shownDefault = isNumber(def)
     ? `${formatParameterNumber(def.default, numberRange(def).decimals, locale)}${def.unit ? ` ${def.unit}` : ""}`
     : def.type === "select"
       ? optionLabel(def.options.find((o) => optionValue(o) === def.default) ?? def.default)
       : String(def.default);
   const modified = isModified(def, value);
-  const send = (next: ParameterValue, done: boolean) => {
-    const all = { ...values, [def.key]: next };
-    change(all, def.key);
-    if (done) commit(all, def.key);
-  };
   const reset = () => send(def.default, true);
   const usable = isNumber(def) ? numberRange(def).usable : true;
   return (
@@ -568,7 +611,7 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
       data-slot="parameter-field"
       data-type={def.type ?? "number"}
       data-modified={modified ? "" : undefined}
-      className={cn("group/field flex flex-col gap-1.5 px-3 py-1.5 hover:bg-fill-hover/40", className)}
+      className={cn("group/field relative flex flex-col gap-1.5 px-3 py-1.5", className)}
       {...props}
     >
       <div className="flex h-6 items-center gap-1.5">
@@ -576,8 +619,9 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
           aria-hidden
           data-slot="parameter-field-mark"
           className={cn(
-            "size-1.5 shrink-0 rounded-full bg-primary transition-opacity",
-            modified ? "opacity-100" : "opacity-0",
+            // In the margin: the label keeps the left edge of its slider.
+            "absolute top-4 left-1 size-1 rounded-full bg-primary transition-[opacity,scale] duration-(--motion-fast)",
+            modified ? "opacity-100" : "scale-0 opacity-0",
           )}
         />
         <label htmlFor={id} className="truncate text-[13px] text-foreground">
@@ -589,7 +633,7 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
               <button
                 type="button"
                 aria-label={labels.about(def.label)}
-                className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-60 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none [&_svg]:size-3"
+                className="-m-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-subtle-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3"
               >
                 <Info />
               </button>
@@ -637,7 +681,14 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
               ))}
             </NativeSelect>
           ) : isNumber(def) ? (
-            <NumberInput id={id} def={def} value={value as number} disabled={disabled || !usable} send={send} />
+            <NumberInput
+              id={id}
+              def={def}
+              value={value as number}
+              disabled={disabled || !usable}
+              locale={locale}
+              send={send}
+            />
           ) : null}
         </span>
       </div>
@@ -648,7 +699,7 @@ function ParameterField({ parameter, className, ...props }: ParameterFieldProps)
       ) : null}
     </div>
   );
-}
+});
 
 type Send = (next: ParameterValue, done: boolean) => void;
 
@@ -657,15 +708,16 @@ function NumberInput({
   def,
   value,
   disabled,
+  locale,
   send,
 }: {
   id: string;
   def: NumberParameter;
   value: number;
   disabled: boolean;
+  locale: string;
   send: Send;
 }) {
-  const { locale } = useParameterPanel();
   const { step, decimals, usable } = numberRange(def);
   const [draft, setDraft] = React.useState<string | null>(null);
   const confirm = () => {

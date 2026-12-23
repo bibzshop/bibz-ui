@@ -12,15 +12,20 @@ async function verify(code: string) {
 
 export default function AuthOtpDemo() {
   return (
-    <div className="h-full overflow-y-auto">
-      <AuthOtp onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
+    <div className="h-svh overflow-y-auto">
+      <AuthOtp layout="split" onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
     </div>
   );
 }
 
 export const variants = {
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthOtp onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
+    </div>
+  ),
   "Wrong code": () => (
-    <div className="h-full overflow-y-auto">
+    <div>
       <AuthOtp
         destination="+33 6 •• •• •• 42"
         error="That code expired. We sent you a new one."

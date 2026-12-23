@@ -6,6 +6,7 @@
  */
 
 import { type ComponentProps, useCallback, useEffect, useRef, useState } from "react";
+import { buttonVariants } from "@/registry/base/ui/button";
 import { Check, Copy } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -15,7 +16,7 @@ export function Actions({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="actions"
       className={cn(
-        "flex flex-wrap items-center gap-0.5 opacity-0 transition-opacity duration-fast ease-standard group-hover/message:opacity-100 group-focus-within/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
+        "-mx-1.5 flex flex-wrap items-center gap-0.5 opacity-0 transition-opacity duration-fast ease-standard group-hover/message:opacity-100 group-focus-within/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
         className,
       )}
       {...props}
@@ -38,8 +39,8 @@ export function Action({
       title={label}
       {...effectProps(effect)}
       className={cn(
-        "inline-flex h-6 min-w-6 items-center justify-center gap-1.5 rounded-sm px-1 text-[11px] text-muted-foreground outline-none pointer-coarse:h-11 pointer-coarse:min-w-11",
-        "transition-colors duration-fast ease-standard hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        buttonVariants({ variant: "ghost", size: "xs" }),
+        "min-w-6 px-1.5 font-normal text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5 pointer-coarse:h-11 pointer-coarse:min-w-11",
         effectClass(effect),
         className,
       )}
@@ -75,9 +76,9 @@ export function CopyAction(props: {
   return (
     <Action label={shown} onClick={copy} className={props.className} data-copied={copied ? "" : undefined}>
       {copied ? (
-        <Check aria-hidden className="size-3 animate-in zoom-in-50 text-success duration-fast" />
+        <Check aria-hidden className="size-3.5 animate-in zoom-in-50 text-success duration-fast" />
       ) : (
-        <Copy aria-hidden className="size-3" />
+        <Copy aria-hidden className="size-3.5" />
       )}
       {props.showLabel === true && <span>{shown}</span>}
     </Action>

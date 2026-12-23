@@ -1,190 +1,224 @@
 /*
  * @id claude
  * @name Claude
- * @description Anthropic editorial craft — warm alabaster parchment, warm charcoal ink, humanist serif headings, soft taupe hairlines and calm radii.
- * @swatch oklch(0.978 0.008 82) oklch(0.996 0.004 82) oklch(0.21 0.012 65)
+ * @description Warm paper, ink and clay: serif titles, sand trays holding a sheet of paper, lines drawn at a steady hand.
+ * @swatch oklch(0.972 0.011 88) oklch(0.918 0.02 86) oklch(0.23 0.014 65)
  * @kind brand
- * @palette amber
+ * @palette sand
  * @icons lucide regular
- * @font-body inter
+ * @font-body onest
  * @font-display source-serif-4
  * @font-code jetbrains-mono
+ * @nerves ink
  * @texture 0
  *
- * Anthropic Claude workspace aesthetic:
+ * A desk with paper on it. Three materials, and each one has a job:
  *
- *  - Warm alabaster parchment ground (`oklch(0.978 0.008 82)`) paired with
- *    warm-white elevated cards (`oklch(0.996 0.004 82)`) and warm charcoal ink
- *    (`oklch(0.21 0.012 65)`). Dark mode steps into warm espresso-charcoal
- *    (`oklch(0.175 0.008 65)`) with lifted warm slate cards.
- *  - Soft warm-taupe hairline borders carry structure without harshness;
- *    feather-light shadows appear only on floating menus and dialogs.
- *  - Editorial serif headings (`Source Serif 4`) paired with clean humanist
- *    sans body (`Inter`) and JetBrains Mono for code blocks.
- *  - Calm, generous corners (10px controls, 16px cards, 20px dialogs) and
- *    unhurried, composed motion with zero bounce.
+ *  - PAPER is where you read: a warm ground, and cards that are a lighter sheet laid on it, edged
+ *    by a taupe hairline. Nothing in the flow casts a shadow.
+ *  - SAND is what holds: trays, tracks, wells and quiet buttons are pressed out of the same darker
+ *    tone, so a chosen tab is a slip of paper resting in sand.
+ *  - INK is what is drawn: text, the ring of a slider's handle, the outline of a checkbox at
+ *    1.5px. The accent is the only fill with colour, flat, without a sheen.
+ *
+ * Titles are a book serif at a medium weight, large enough to be read first. Corners run 6, 8 and
+ * 12px. Movement is a line drawn by hand: constant, unhurried, no bounce (nerves `ink`). At night
+ * the desk is espresso, height is a lighter plane, and the sand turns to umber.
  */
 [data-skin="claude"][data-skin] {
-  --claude-ink: oklch(0.21 0.012 65);
-  --claude-shade: oklch(0.18 0.012 65);
+  --claude-paper: oklch(0.996 0.004 90);
+  --claude-sand: oklch(0.924 0.018 86);
+  --claude-ink: oklch(0.23 0.014 65);
 
-  --surface-page: oklch(0.978 0.008 82);
-  --surface-sunken: oklch(0.952 0.01 80);
-  --surface-base: oklch(0.964 0.009 82);
-  --surface-raised: oklch(0.996 0.004 82);
-  --surface-overlay: oklch(0.998 0.003 82);
-  --surface-floating: oklch(0.998 0.003 82);
+  --shade: oklch(0.25 0.03 62);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-shadow: 0 1px 2px 0 color-mix(in oklab, var(--claude-shade) 4%, transparent);
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
+  --surface-page: oklch(0.972 0.011 88);
+  --surface-sunken: oklch(0.946 0.014 87);
+  --surface-base: oklch(0.956 0.013 87);
+  --surface-raised: oklch(0.991 0.006 90);
+  --surface-overlay: var(--claude-paper);
+  --surface-floating: var(--claude-paper);
+
+  /* The border of a menu is its edge; the shadow only says it is off the page. */
   --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--claude-shade) 6%, transparent),
-    0 4px 12px -2px color-mix(in oklab, var(--claude-shade) 7%, transparent),
-    0 12px 28px -8px color-mix(in oklab, var(--claude-shade) 10%, transparent);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 6px 16px -4px color-mix(in oklab, var(--shade) 10%, transparent);
   --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--claude-shade) 7%, transparent),
-    0 8px 20px -4px color-mix(in oklab, var(--claude-shade) 9%, transparent),
-    0 24px 48px -14px color-mix(in oklab, var(--claude-shade) 15%, transparent);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
+    0 2px 6px -1px color-mix(in oklab, var(--shade) 6%, transparent),
+    0 20px 48px -16px color-mix(in oklab, var(--shade) 24%, transparent);
 
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0.18 0.012 65 / 0.36);
-  --scrim-backdrop: none;
+  --scrim: oklch(0.23 0.025 62 / 0.34);
   --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line-subtle) calc(100% - 1px));
 
   --text: var(--claude-ink);
-  --text-muted: oklch(0.45 0.012 68);
-  --text-subtle: oklch(0.57 0.01 70);
+  --text-muted: oklch(0.445 0.016 68);
+  --text-subtle: oklch(0.525 0.016 70);
 
-  --line-subtle: color-mix(in oklab, var(--claude-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--claude-ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--claude-ink) 24%, transparent);
-  --line-control: color-mix(in oklab, var(--claude-ink) 18%, transparent);
+  --line-subtle: color-mix(in oklab, var(--claude-ink) 8%, transparent);
+  --line: color-mix(in oklab, var(--claude-ink) 14%, transparent);
+  --line-strong: color-mix(in oklab, var(--claude-ink) 34%, transparent);
+  --line-control: color-mix(in oklab, var(--claude-ink) 22%, transparent);
 
-  --fill-secondary: oklch(0.942 0.01 80);
-  --fill-muted: oklch(0.948 0.01 80);
+  --fill-secondary: var(--claude-sand);
+  --fill-muted: oklch(0.942 0.014 87);
   --fill-hover: color-mix(in oklab, var(--claude-ink) 6%, transparent);
   --fill-hover-text: var(--claude-ink);
-  --fill-selected: oklch(0.93 0.012 78);
+  --fill-selected: oklch(0.918 0.02 86);
   --fill-selected-text: var(--claude-ink);
-  --fill-thumb: oklch(0.998 0.003 82);
-  --field-fill: oklch(0.998 0.003 82);
-  --control-fill-outline: oklch(0.996 0.004 82);
-  --control-fill-outline-hover: oklch(0.955 0.009 80);
-  --fill-destructive: var(--destructive);
+  --fill-thumb: var(--claude-paper);
+  --field-fill: var(--claude-paper);
+  --control-fill-outline: transparent;
+  --control-fill-outline-hover: color-mix(in oklab, var(--claude-ink) 5%, transparent);
 
-  --surface-inverse: oklch(0.22 0.012 65);
-  --text-inverse: oklch(0.978 0.008 82);
+  --surface-inverse: oklch(0.25 0.014 65);
+  --text-inverse: oklch(0.972 0.011 88);
 
-  --shape-sm: 6px;
-  --shape-md: 10px;
-  --shape-lg: 12px;
-  --shape-xl: 16px;
-  --shape-2xl: 20px;
-  --shape-pill: 9999px;
+  --shape-sm: 5px;
+  --shape-md: 8px;
+  --shape-lg: 10px;
+  --shape-xl: 12px;
+  --shape-2xl: 16px;
+  --overlay-radius: 12px;
+  --badge-radius: 6px;
 
-  --card-radius: 16px;
-  --overlay-radius: 14px;
-  --button-radius: 10px;
-  --field-radius: 10px;
-  --badge-radius: 9999px;
-  --nav-radius: 10px;
-
-  --control-shadow: 0 1px 1.5px 0 color-mix(in oklab, var(--claude-shade) 5%, transparent);
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--claude-shade) 8%, transparent);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--shade) 9%, transparent);
   --badge-shadow: 0 0 0 0 transparent;
-  --field-shadow: 0 1px 2px 0 color-mix(in oklab, var(--claude-shade) 4%, transparent);
+  --field-shadow: 0 0 0 0 transparent;
   --rail-shadow: 0 0 0 0 transparent;
 
-  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-body: "Onest Variable", "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --type-display: "Source Serif 4 Variable", "Source Serif 4", "Newsreader Variable", Georgia, ui-serif, serif;
   --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-tracking: -0.004em;
-  --type-tracking-display: -0.02em;
-  --type-case-display: none;
-  --type-weight-display: 600;
+  --type-tracking: -0.003em;
+  --type-tracking-display: -0.018em;
+  --type-weight-display: 500;
+
+  /* Flat fills with a slightly darker edge, as if the colour had pooled there. */
+  --button-px: 1.05;
+  --button-tracking: -0.003em;
+  --button-sheen: none;
+  --button-line: color-mix(in oklab, var(--shade) 16%, transparent);
+
+  --tray-fill: var(--claude-sand);
+  --tray-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent);
+  --tray-radius: 10px;
+  --mark-fill: var(--claude-paper);
+  --mark-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 12%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 9%, transparent);
+  --underline-size: 1.5px;
+  --underline-radius: 0px;
+
+  /* Ink around paper: the handle is drawn, not moulded. */
+  --slider-track: 4px;
+  --slider-track-fill: color-mix(in oklab, var(--claude-ink) 17%, var(--surface-page));
+  --slider-thumb-w: 16px;
+  --slider-thumb-h: 16px;
+  --slider-thumb-fill: var(--claude-paper);
+  --slider-thumb-line: var(--claude-ink);
+  --slider-thumb-line-width: 1.5px;
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+
+  --switch-fill: color-mix(in oklab, var(--claude-ink) 26%, var(--surface-page));
+  --switch-thumb-fill: var(--claude-paper);
+  --switch-thumb-fill-on: var(--claude-paper);
+  --switch-thumb-shadow: 0 1px 2px 0 color-mix(in oklab, var(--shade) 22%, transparent);
+
+  --check-radius: 4px;
+  --check-line-width: 1.5px;
+  --check-line: color-mix(in oklab, var(--claude-ink) 48%, transparent);
+  --check-fill: var(--claude-paper);
+  --check-stroke: 1.75;
+
+  --progress-size: 6px;
+
+  --chart-line-width: 2px;
+  --chart-wash: 0.1;
+  --chart-bar-radius: 3px;
 }
 
-/* Dark: warm espresso-charcoal canvas, elevated warm slate cards, soft cream ink. */
+/* Dark: an espresso desk. A card is a lighter plane, sand becomes umber, ink becomes cream. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="claude"][data-skin] {
-  --claude-ink: oklch(0.935 0.008 80);
-  --claude-shade: oklch(0.06 0.006 65);
+  --claude-paper: oklch(0.355 0.013 68);
+  --claude-sand: oklch(0.272 0.012 66);
+  --claude-ink: oklch(0.94 0.012 86);
 
-  --surface-page: oklch(0.175 0.008 65);
-  --surface-sunken: oklch(0.15 0.007 65);
-  --surface-base: oklch(0.162 0.007 65);
-  --surface-raised: oklch(0.215 0.009 65);
-  --surface-overlay: oklch(0.24 0.01 65);
-  --surface-floating: oklch(0.24 0.01 65);
+  --shade: oklch(0.09 0.012 60);
 
-  --text: var(--claude-ink);
-  --text-muted: oklch(0.73 0.009 75);
-  --text-subtle: oklch(0.59 0.008 72);
+  --surface-page: oklch(0.205 0.01 66);
+  --surface-sunken: oklch(0.182 0.009 66);
+  --surface-base: oklch(0.188 0.009 66);
+  --surface-raised: oklch(0.243 0.011 67);
+  --surface-overlay: oklch(0.275 0.012 67);
+  --surface-floating: oklch(0.265 0.012 67);
+
+  --surface-overlay-shadow:
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 30%, transparent),
+    0 12px 28px -8px color-mix(in oklab, var(--shade) 60%, transparent);
+  --surface-floating-shadow:
+    0 4px 8px 0 color-mix(in oklab, var(--shade) 30%, transparent),
+    0 28px 56px -16px color-mix(in oklab, var(--shade) 78%, transparent);
+  --scrim: oklch(0.1 0.01 62 / 0.6);
+
+  --text-muted: oklch(0.755 0.014 80);
+  --text-subtle: oklch(0.675 0.013 76);
 
   --line-subtle: color-mix(in oklab, var(--claude-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--claude-ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--claude-ink) 24%, transparent);
-  --line-control: color-mix(in oklab, var(--claude-ink) 18%, transparent);
+  --line: color-mix(in oklab, var(--claude-ink) 12%, transparent);
+  --line-strong: color-mix(in oklab, var(--claude-ink) 30%, transparent);
+  --line-control: color-mix(in oklab, var(--claude-ink) 20%, transparent);
 
-  --fill-secondary: oklch(0.265 0.009 65);
-  --fill-muted: oklch(0.245 0.009 65);
+  --fill-secondary: oklch(0.31 0.013 67);
+  --fill-muted: oklch(0.285 0.012 67);
   --fill-hover: color-mix(in oklab, var(--claude-ink) 8%, transparent);
-  --fill-hover-text: var(--claude-ink);
-  --fill-selected: oklch(0.275 0.01 65);
-  --fill-selected-text: var(--claude-ink);
-  --fill-thumb: oklch(0.3 0.01 65);
-  --field-fill: oklch(0.195 0.008 65);
-  --control-fill-outline: oklch(0.215 0.009 65);
-  --control-fill-outline-hover: oklch(0.255 0.009 65);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
+  --fill-selected: oklch(0.325 0.014 67);
+  --field-fill: oklch(0.215 0.01 66);
+  --control-fill-outline-hover: color-mix(in oklab, var(--claude-ink) 7%, transparent);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, var(--shade));
 
-  --surface-inverse: oklch(0.935 0.008 80);
-  --text-inverse: oklch(0.175 0.008 65);
+  --surface-inverse: oklch(0.94 0.012 86);
+  --text-inverse: oklch(0.205 0.01 66);
 
-  --surface-raised-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.25);
-  --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--claude-ink) 10%, transparent),
-    0 12px 28px -8px oklch(0 0 0 / 0.55);
-  --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--claude-ink) 12%, transparent),
-    0 24px 52px -14px oklch(0 0 0 / 0.68);
-  --scrim: oklch(0.06 0.006 65 / 0.58);
-  --control-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.28);
-  --control-shadow-pressed: inset 0 0 0 999px oklch(1 0 0 / 0.06);
-  --field-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--claude-ink) 8%, transparent);
+
+  --button-sheen: none;
+  --button-line: transparent;
+
+  --tray-fill: oklch(0.182 0.009 66);
+  --tray-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--claude-ink) 9%, transparent);
+  --mark-line: transparent;
+  --mark-shadow: 0 1px 2px 0 color-mix(in oklab, var(--shade) 45%, transparent);
+
+  --slider-track-fill: color-mix(in oklab, var(--claude-ink) 20%, var(--surface-page));
+  --slider-thumb-fill: var(--claude-ink);
+
+  --switch-fill: color-mix(in oklab, var(--claude-ink) 26%, var(--surface-page));
+  --switch-thumb-fill: var(--claude-ink);
+  --switch-thumb-fill-on: var(--surface-page);
+
+  --check-fill: transparent;
+
+  --chart-wash: 0.14;
 }
 
-/* Motion — calm, editorial, poised deceleration with zero bounce. */
+/* Motion: a pen, not a spring. */
 [data-skin="claude"][data-skin] {
-  --motion-duration-instant: 70ms;
-  --motion-duration-fast: 130ms;
-  --motion-duration-base: 190ms;
-  --motion-duration-slow: 280ms;
-  --motion-duration-slower: 380ms;
-  --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-instant: 80ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 210ms;
+  --motion-duration-slow: 300ms;
+  --motion-duration-slower: 420ms;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.25, 0.1, 0.25, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-emphasized: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-spring: cubic-bezier(0.65, 0, 0.35, 1);
   --motion-bounce: 0;
   --motion-distance: 0.25rem;
-  --motion-scale-enter: 0.985;
-  --motion-press-scale: 0.985;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 0.99;
   --motion-lift: 0px;
-  --motion-stagger: 25ms;
+  --motion-stagger: 35ms;
 }
 
 [data-skin="claude"][data-skin] {

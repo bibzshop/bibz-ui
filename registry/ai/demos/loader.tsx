@@ -26,7 +26,7 @@ export const variants = {
       {(["none", "dither", "dot"] as const).map((effect) => (
         <span key={effect} className="flex flex-col items-center gap-2">
           <DotGrid size={5} effect={effect} className="size-8" />
-          <span className="font-mono text-[11px] text-muted-foreground">{effect}</span>
+          <span className="font-mono text-2xs text-muted-foreground">{effect}</span>
         </span>
       ))}
     </div>
@@ -36,7 +36,7 @@ export const variants = {
       {[0.15, 0.5, 0.9].map((level) => (
         <span key={level} className="flex flex-col items-center gap-2">
           <DotWave level={level} bars={7} className="h-6" />
-          <span className="font-mono text-[11px] text-muted-foreground">{level}</span>
+          <span className="font-mono text-2xs text-muted-foreground">{level}</span>
         </span>
       ))}
     </div>

@@ -49,19 +49,19 @@ function EditorMentionMenu(props: EditorSuggestionMenuProps<MentionUser>) {
   return (
     <EditorSuggestionList
       {...props}
-      className="w-64"
+      className="w-72"
       getKey={(u) => u.id}
       empty="No one found"
       renderItem={(u) => (
         <>
           <Avatar className="size-6">
             {u.avatar && <AvatarImage src={u.avatar} alt="" />}
-            <AvatarFallback className="text-[0.6rem]">{initials(u.name)}</AvatarFallback>
+            <AvatarFallback className="text-2xs">{initials(u.name)}</AvatarFallback>
           </Avatar>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm">{u.name}</span>
-            {u.hint && <span className="truncate text-xs text-muted-foreground">{u.hint}</span>}
-          </span>
+          <span className="truncate">{u.name}</span>
+          {u.hint && (
+            <span className="ml-auto max-w-[45%] shrink-0 truncate pl-3 text-xs text-muted-foreground">{u.hint}</span>
+          )}
         </>
       )}
     />

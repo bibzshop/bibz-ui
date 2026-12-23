@@ -111,14 +111,21 @@ function ErrorFallbackDetails({
   return (
     <details
       data-slot="error-fallback-details"
-      className={cn("group/details w-full text-left text-xs", className)}
+      className={cn("group/details flex w-full flex-col items-center text-xs", className)}
       {...props}
     >
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-(--button-radius) text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-        <ChevronRight aria-hidden className="size-3.5 transition-transform group-open/details:rotate-90" />
+      <summary className="relative mx-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-(--button-radius) px-1.5 py-0.5 text-muted-foreground outline-none after:absolute after:-inset-1.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <ChevronRight
+          aria-hidden
+          className="size-3.5 transition-[rotate] duration-(--nerve-release) ease-(--nerve-ease-release) group-open/details:rotate-90 motion-reduced:transition-none"
+        />
         {label}
       </summary>
-      <pre className="mt-2 max-h-48 overflow-auto rounded-(--field-radius) bg-muted p-3 font-mono text-[0.7rem] leading-relaxed break-all whitespace-pre-wrap text-muted-foreground">
+      <pre
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container needs the keyboard
+        tabIndex={0}
+        className="animate-enter mt-2 max-h-40 w-full overflow-auto rounded-(--field-radius) border border-line-subtle bg-surface-sunken p-3 text-left font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
         {stack ?? messageOf(error)}
       </pre>
     </details>
@@ -146,9 +153,9 @@ function ErrorFallback({
 }) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   return (
-    <Empty role="alert" data-slot="error-fallback" className={cn("border border-line", className)} {...props}>
+    <Empty role="alert" variant="card" size="sm" data-slot="error-fallback" className={className} {...props}>
       <EmptyHeader>
-        <EmptyMedia variant="icon" className="bg-destructive/10 text-destructive">
+        <EmptyMedia variant="icon" className="text-destructive">
           <CircleAlert />
         </EmptyMedia>
         <EmptyTitle>{title ?? labels.title}</EmptyTitle>

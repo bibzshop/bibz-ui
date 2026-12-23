@@ -1,3 +1,4 @@
+import type { Editor } from "@tiptap/react";
 import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import { Callout, calloutActions } from "@/registry/editor/ui/editor-callout";
@@ -9,6 +10,12 @@ import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich
 
 export const layout = "padded";
 
+/** Types the `/`, so the menu is there at first sight; it does not take the focus. */
+const typeSlash = ({ editor }: { editor: Editor }) => {
+  const end = editor.state.doc.content.size - 1;
+  editor.chain().setTextSelection(end).insertContent("/").run();
+};
+
 export default function EditorSlashCommandDemo() {
   return (
     <RichTextEditor
@@ -19,14 +26,14 @@ export default function EditorSlashCommandDemo() {
         Callout,
         SlashCommand.configure({ items: [...insertActions, ...taskListActions, ...calloutActions, ...tableActions] }),
       ]}
-      defaultValue="<p>Type <code>/</code> on a new line, then <code>head</code>, <code>todo</code> or <code>table</code>; arrows and Enter pick.</p><p></p>"
+      defaultValue="<p>The menu follows what you type: <code>/head</code>, <code>/todo</code>, <code>/table</code>.</p><p></p>"
       className="mx-auto max-w-2xl"
+      editorOptions={{ onCreate: typeSlash }}
     >
-      <RichTextEditorContent className="min-h-56" />
+      <RichTextEditorContent className="min-h-112" />
     </RichTextEditor>
   );
 }
-
 export const variants = {
   "Start of line only": () => (
     <RichTextEditor

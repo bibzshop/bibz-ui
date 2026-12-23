@@ -5,13 +5,13 @@
  *
  *   1. ROLES (this file, first two blocks): what a surface IS — page, sunken,
  *      base, raised, overlay, floating — plus text, lines, fills, shape, control
- *      states and type. A style (theme/skins/*.css) overrides roles and nothing
- *      else, bar the handful of component tokens listed in `theme/roles.ts`.
+ *      states and type. A style (styles/skins/*.css) overrides roles and nothing
+ *      else, bar the handful of component tokens listed in `lib/roles.ts`.
  *   2. ALIASES (third block): the shadcn tokens (`--card`, `--border`,
  *      `--radius`…) and the per-component tokens (`--card-shadow`,
  *      `--nav-radius`…) re-expressed as roles, so every component already
  *      written against them follows the style without being touched.
- *   3. TAILWIND (`@theme inline` in globals.css): `rounded-sm…2xl`, the raw
+ *   3. TAILWIND (`@theme inline` in bibz.css): `rounded-sm…2xl`, the raw
  *      `shadow-*` scale and the semantic utilities (`bg-surface-raised`,
  *      `shadow-overlay`, `rounded-pill`, `text-subtle-foreground`…) read roles,
  *      so even a hard-coded `rounded-xl shadow-sm` follows the style.
@@ -29,8 +29,8 @@
  * The dark defaults use `:where()` to stay at (0,1,0): they must beat the light
  * defaults (by source order) but never a style.
  *
- * The role list is mirrored in `theme/roles.ts`; `appearance.spec.ts` checks
- * that the two agree and that no style declares anything outside it.
+ * The role list is mirrored in `lib/roles.ts`; `scripts/style-check.mjs`
+ * checks that no style declares anything outside it.
  */
 
 /* ── role defaults: the neutral base (light) ─────────────────────────────────── */
@@ -52,6 +52,14 @@
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
+  /* What a shadow is made of: the ground in its own shade, so a drop is slate on a cool
+     page and brown on paper, never a grey smudge. Mix it with transparency. Derived below, where relative colours exist. */
+  --shade: oklch(0.18 0 0);
+  /* What a style reads to tint its own surfaces and text with the accent. It IS the
+     accent, except in a palette whose accent is the text (Ink, Signal), which gives a
+     literal so the two never depend on each other. */
+  --accent-seed: var(--primary);
+
   /* Per elevation: shadow (box-shadow, spliced into Tailwind's composed shadow
      — so never `none`, which `--tw-shadow` rejects), sheen (background-image)
      and backdrop (backdrop-filter). Flat: nothing in the flow has depth; only
@@ -65,10 +73,16 @@
   --surface-raised-shadow: 0 0 0 0 transparent;
   --surface-raised-sheen: none;
   --surface-raised-backdrop: none;
-  --surface-overlay-shadow: 0 4px 12px -2px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.06);
+  --surface-overlay-shadow:
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 4px 8px -2px color-mix(in oklab, var(--shade) 6%, transparent),
+    0 12px 24px -6px color-mix(in oklab, var(--shade) 10%, transparent);
   --surface-overlay-sheen: none;
   --surface-overlay-backdrop: none;
-  --surface-floating-shadow: 0 16px 32px -8px oklch(0 0 0 / 0.16), 0 4px 8px -4px oklch(0 0 0 / 0.08);
+  --surface-floating-shadow:
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 5%, transparent),
+    0 10px 20px -6px color-mix(in oklab, var(--shade) 9%, transparent),
+    0 28px 56px -14px color-mix(in oklab, var(--shade) 18%, transparent);
   --surface-floating-sheen: none;
   --surface-floating-backdrop: none;
 
@@ -81,20 +95,20 @@
   /* The sidebar rail's own ground wash. */
   --rail-sheen: none;
 
-  /* Text, strongest to faintest. `muted` clears 4.5:1 on every surface;
-     `subtle` is for hints and placeholders only. */
+  /* Text, strongest to faintest. `muted` and `subtle` both clear 4.5:1 on every
+     surface: a style may go quieter, never unreadable. */
   --text: oklch(0.145 0 0);
-  --text-muted: oklch(0.5 0 0);
-  --text-subtle: oklch(0.62 0 0);
+  --text-muted: oklch(0.47 0 0);
+  --text-subtle: oklch(0.535 0 0);
 
   /* Lines. `control` is the outline of a form control. */
-  --line-subtle: oklch(0.95 0 0);
-  --line: oklch(0.922 0 0);
-  --line-strong: oklch(0.8 0 0);
-  --line-control: oklch(0.87 0 0);
+  --line-subtle: oklch(0.94 0 0);
+  --line: oklch(0.905 0 0);
+  --line-strong: oklch(0.79 0 0);
+  --line-control: oklch(0.85 0 0);
 
   /* Fills: a secondary control's ground, a muted well, a hovered row and its
-     ink, a selected row, the moving piece of a segmented control, a field's
+     ink, a selected row, its ink and its quiet ink, the moving piece of a segmented control, a field's
      ground, the outline button at rest and hovered, a destructive fill. */
   --fill-secondary: oklch(0.96 0 0);
   --fill-muted: oklch(0.96 0 0);
@@ -102,6 +116,7 @@
   --fill-hover-text: oklch(0.205 0 0);
   --fill-selected: var(--fill-muted);
   --fill-selected-text: var(--text);
+  --fill-selected-muted: var(--text-muted);
   --fill-thumb: var(--surface-page);
   --field-fill: transparent;
   --control-fill-outline: var(--surface-page);
@@ -150,15 +165,22 @@
   --surface-sunken: oklch(0.115 0 0);
   --surface-base: oklch(0.17 0 0);
   --surface-raised: oklch(0.205 0 0);
-  --surface-overlay: oklch(0.225 0 0);
-  --surface-floating: oklch(0.225 0 0);
+  --surface-overlay: oklch(0.235 0 0);
+  --surface-floating: oklch(0.25 0 0);
 
-  --surface-overlay-shadow: 0 4px 12px -2px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.06);
-  --surface-floating-shadow: 0 16px 32px -8px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.08);
+  /* On a dark ground height is a lighter plane; the shadow only seals its edge. */
+  --surface-overlay-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.05),
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 40%, transparent),
+    0 12px 24px -6px color-mix(in oklab, var(--shade) 60%, transparent);
+  --surface-floating-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.06),
+    0 4px 8px 0 color-mix(in oklab, var(--shade) 40%, transparent),
+    0 28px 56px -12px color-mix(in oklab, var(--shade) 75%, transparent);
 
   --text: oklch(0.985 0 0);
   --text-muted: oklch(0.708 0 0);
-  --text-subtle: oklch(0.556 0 0);
+  --text-subtle: oklch(0.65 0 0);
 
   --line-subtle: oklch(1 0 0 / 0.06);
   --line: oklch(1 0 0 / 0.1);
@@ -174,6 +196,63 @@
   --control-fill-outline: color-mix(in oklab, var(--line-control) 30%, transparent);
   --control-fill-outline-hover: color-mix(in oklab, var(--line-control) 55%, transparent);
   --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+
+/* ── inks: the accent and the status colours, as text ───────────────────────────
+   A fill is picked to carry a label, so it is often too light to be read as text. Each
+   ink is its fill, held to a lightness that clears 4.5:1 on a surface and on its own
+   tint. `text-primary`, `text-success`… compute the same formula where they are used
+   (bibz.css); fills and borders keep the plain colour. The variables below are for custom
+   CSS: they are computed on the elements listed here, so under a wrapper that restates
+   `--primary` alone, use the class. */
+:root,
+.dark,
+[data-skin],
+[data-palette],
+[data-light] {
+  --ink-floor: 0;
+  --ink-ceiling: 0.47;
+  /* A browser without relative colours (Chrome before 119) reads the plain fill. */
+  --primary-ink: var(--primary);
+  --destructive-ink: var(--destructive);
+  --success-ink: var(--success);
+  --warning-ink: var(--warning);
+  --info-ink: var(--info);
+}
+@supports not (color: oklch(from red l c h)) {
+  :root,
+  .dark,
+  [data-skin],
+  [data-palette],
+  [data-light] {
+    --primary-plain: var(--primary);
+    --destructive-plain: var(--destructive);
+    --success-plain: var(--success);
+    --warning-plain: var(--warning);
+    --info-plain: var(--info);
+  }
+}
+@supports (color: oklch(from red l c h)) {
+  :root,
+  [data-skin] {
+    --shade: oklch(from var(--surface-page) calc(l * 0.22) calc(c * 1.6) h);
+  }
+  :root,
+  .dark,
+  [data-skin],
+  [data-palette],
+  [data-light] {
+    --primary-ink: oklch(from var(--primary) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+    --destructive-ink: oklch(from var(--destructive) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+    --success-ink: oklch(from var(--success) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+    --warning-ink: oklch(from var(--warning) clamp(var(--ink-floor), l, var(--ink-ceiling)) calc(c * 0.8) calc(h - 10));
+    --info-ink: oklch(from var(--info) clamp(var(--ink-floor), l, var(--ink-ceiling)) c h);
+  }
+}
+.dark,
+:where(.dark, .dark :not([data-light], [data-light] *)):is([data-skin], [data-palette]) {
+  --ink-floor: 0.74;
+  --ink-ceiling: 1;
 }
 
 /* ── aliases: shadcn + component tokens, expressed as roles ───────────────── */
@@ -196,6 +275,8 @@
   --border: var(--line);
   --input: var(--line-control);
   --sidebar: var(--surface-base);
+  --sidebar-foreground: var(--text);
+  --sidebar-accent-foreground: var(--text);
   --sidebar-accent: var(--fill-secondary);
   --sidebar-border: var(--line);
 

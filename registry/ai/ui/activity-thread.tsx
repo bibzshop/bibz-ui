@@ -1,39 +1,37 @@
 "use client";
 
 /**
- * Activity thread — what the agent did on its way to an answer, as a light thread
- * of dot-on-a-line steps instead of a stack of bordered tool cards:
+ * Activity thread — what the agent did on its way to an answer, as one light timeline
+ * (the rows of `run.tsx`) instead of a stack of bordered tool cards:
  *
- *   ✦ Reading skyscanner.com…             6s   ← live line: shimmer + elapsed time
- *   │ ● Thought: comparing low-cost carriers
- *   │ ● Searched "flights Paris Lisbon"  ◩◩◩ +7
- *   │ ◌ Reading skyscanner.com                  ← the current step pulses
+ *   ⁙ Reading skyscanner.com…            6s ⌄  ← live line: shimmer + elapsed time
+ *   ⌕ Searched "flights Paris Lisbon"   ◩◩◩ +7 ›
+ *   ⊕ Reading skyscanner.com                ◌   ← the current step turns
  *
- * and once the answer starts, folded to "4 steps · 10 sources · 14s ▸".
+ * and once the answer starts, folded to "4 steps · 10 sources · 14s ›".
  *
  * Open while live, closed a second after it stops; the user can toggle either way.
  * A step expands to its input/output (a reasoning step to its trace). A failed step
  * opens on its reason, and a step waiting for approval holds the thread open (its
  * `extra` slot is where the approval card goes). A step's `steps` nest under it
  * (a delegated agent's run).
- * Each step wears an accent for its kind (`tone`, inferred from `kind`, `status` and
- * `verb` when absent): reasoning, search, tool, code, error, done, approval.
+ * Icons are neutral: only a failure or a pending decision is coloured. A step's `tone`
+ * tints its icon when you ask for it.
  * Props: `steps`, `live`, `durationMs`, `faviconUrl`, `onOpenSources`, `labels`, `effect`
- * (the header pill's material; inherits the global effect).
+ * (the header line's material; inherits the global effect).
  */
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
 import { reasoningHeadline } from "@/registry/ai/lib/reasoning-headline";
 import { dedupeSources, type Source } from "@/registry/ai/lib/source-utils";
 import { DotGrid } from "@/registry/ai/ui/loader";
 import { MessageResponse } from "@/registry/ai/ui/message";
+import { formatDuration, RunContent, RunElapsed, RunRow, RunStep, runRail } from "@/registry/ai/ui/run";
 import { Shimmer } from "@/registry/ai/ui/shimmer";
 import { type FaviconUrl, SourceFaces } from "@/registry/ai/ui/sources";
 import { ToolInput, ToolOutput } from "@/registry/ai/ui/tool";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
+import { Collapsible, CollapsibleContent } from "@/registry/base/ui/collapsible";
 import { ChevronRight, ExternalLink, Lightbulb, Sparkles, Wrench } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
 /**
@@ -45,16 +43,29 @@ export type StepStatus = "running" | "done" | "failed" | "approval" | "stopped";
 /** The accent a step wears: what kind of work it is, or how it ended. */
 export type StepTone = "reasoning" | "search" | "tool" | "code" | "error" | "done" | "approval";
 
-/** Token classes per tone: the icon chip, the dot on the line. Tokens only, so every palette follows. */
-export const stepToneClasses: Record<StepTone, { readonly chip: string; readonly dot: string }> = {
-  reasoning: { chip: "bg-chart-1/12 text-chart-1", dot: "bg-chart-1" },
-  search: { chip: "bg-info/12 text-info", dot: "bg-info" },
-  tool: { chip: "bg-chart-2/12 text-chart-2", dot: "bg-chart-2" },
-  code: { chip: "bg-chart-3/14 text-chart-3", dot: "bg-chart-3" },
-  error: { chip: "bg-destructive/12 text-destructive", dot: "bg-destructive" },
-  done: { chip: "bg-success/12 text-success", dot: "bg-success" },
-  approval: { chip: "bg-warning/18 text-warning-ink", dot: "bg-warning" },
-};
+/** Token classes per tone: a chip, a dot, the bare icon. Tokens only, so every palette follows. */
+export const stepToneClasses: Record<StepTone, { readonly chip: string; readonly dot: string; readonly ink: string }> =
+  {
+    reasoning: {
+      chip: "bg-chart-1/12 text-chart-1",
+      dot: "bg-chart-1",
+      ink: "text-[color-mix(in_oklab,var(--chart-1)_60%,var(--foreground))]",
+    },
+    search: { chip: "bg-info/12 text-info", dot: "bg-info", ink: "text-info" },
+    tool: {
+      chip: "bg-chart-2/12 text-chart-2",
+      dot: "bg-chart-2",
+      ink: "text-[color-mix(in_oklab,var(--chart-2)_60%,var(--foreground))]",
+    },
+    code: {
+      chip: "bg-chart-3/14 text-chart-3",
+      dot: "bg-chart-3",
+      ink: "text-[color-mix(in_oklab,var(--chart-3)_60%,var(--foreground))]",
+    },
+    error: { chip: "bg-destructive/12 text-destructive", dot: "bg-destructive", ink: "text-destructive" },
+    done: { chip: "bg-success/12 text-success", dot: "bg-success", ink: "text-success" },
+    approval: { chip: "bg-warning/18 text-warning", dot: "bg-warning", ink: "text-warning" },
+  };
 
 const SEARCH_VERB = /search|look|find|query|brows|read|fetch|open|visit|crawl|scrap/i;
 const CODE_VERB = /edit|writ|creat|patch|code|file|diff|modif|refactor|rename|delet/i;
@@ -75,7 +86,7 @@ export interface ActivityStep {
   readonly status: StepStatus;
   /** A `reasoning` step shows its `text` as markdown; its line is the trace's headline. */
   readonly kind?: "reasoning" | "tool" | undefined;
-  /** Its accent; inferred from `status`, `kind` and `verb` when absent. */
+  /** Tints its icon; neutral when absent. */
   readonly tone?: StepTone | undefined;
   readonly icon?: React.ComponentType<{ className?: string }> | undefined;
   /** What it did: "Searched", "Read". A reasoning step defaults to "Thinking" / "Thought". */
@@ -143,27 +154,7 @@ const ThreadContext = React.createContext<ThreadEnv>({ labels: defaultActivityLa
 /** How long after the thread stops being live it folds itself away. */
 const AUTO_CLOSE_MS = 1000;
 
-/** `14s`, `2m 05s`. */
-export function formatDuration(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s}s`;
-  return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
-}
-
-/** Milliseconds since `active` last became true, ticking each second; frozen after. */
-function useElapsed(active: boolean): number {
-  const start = React.useRef<number | null>(active ? Date.now() : null);
-  const [elapsed, setElapsed] = React.useState(0);
-  React.useEffect(() => {
-    if (!active) return undefined;
-    start.current ??= Date.now();
-    const tick = () => setElapsed(Date.now() - (start.current ?? Date.now()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [active]);
-  return elapsed;
-}
+export { formatDuration };
 
 interface StepLine {
   readonly icon: React.ComponentType<{ className?: string }>;
@@ -214,7 +205,7 @@ export interface ActivityThreadProps {
   /** The favicons of a step were clicked (open your sources sheet). */
   readonly onOpenSources?: (() => void) | undefined;
   readonly labels?: Partial<ActivityThreadLabels> | undefined;
-  /** The header pill's material; inherits the global effect. */
+  /** The header line's material; inherits the global effect. */
   readonly effect?: EffectProp | undefined;
   readonly className?: string | undefined;
 }
@@ -238,7 +229,6 @@ export function ActivityThread({
   // find is an error they will not find.
   const holdOpen = failures > 0 || steps.some(stepAwaitsUser);
   const [open, setOpen] = React.useState(live || holdOpen);
-  const elapsed = useElapsed(live);
 
   // Auto-open while live, auto-close once after it stops (unless held). Only
   // transitions move it, so a manual toggle sticks.
@@ -270,167 +260,90 @@ export function ActivityThread({
   ].join(" · ");
   const failuresText = failures > 0 ? labels.failures(failures) : "";
 
-  const header = (
-    <>
-      {live ? (
-        <DotGrid className="relative size-3 text-primary" />
-      ) : (
-        <Sparkles
-          aria-hidden
-          className={cn(
-            "relative size-3.5 shrink-0 animate-pop-in",
-            failures > 0 ? "text-destructive" : "text-primary",
-          )}
-        />
-      )}
-      {live ? (
-        <>
-          <Shimmer as="span" duration={1.6} className="relative truncate">
-            {liveHeadline(steps, labels)}
-          </Shimmer>
-          <span className="relative shrink-0 text-muted-foreground tabular-nums">{formatDuration(elapsed)}</span>
-        </>
-      ) : (
-        <span className="relative truncate">
-          {summary}
-          {failures > 0 ? (
-            <span className="text-destructive">
-              {" · "}
-              {failuresText}
-            </span>
-          ) : null}
-        </span>
-      )}
-      {steps.length > 0 ? (
-        <ChevronRight
-          aria-hidden
-          className="relative size-3.5 shrink-0 transition-transform duration-fast group-data-[state=open]/thread:rotate-90"
-        />
-      ) : null}
-    </>
-  );
+  const unfolded = open && steps.length > 0;
 
-  const headerClass = cn(
-    "relative flex w-fit max-w-full items-center gap-2 rounded-pill border border-transparent px-3 py-1 text-muted-foreground text-xs transition-colors pointer-coarse:min-h-11",
-    effectClass(fx),
-  );
+  const line = {
+    icon: live ? (
+      <DotGrid className="size-3 text-foreground" />
+    ) : (
+      <Sparkles className={failures > 0 ? "text-destructive" : undefined} />
+    ),
+    // One light at a time. Folded, the headline says what runs, and carries it; it can be a whole sentence: as the
+    // label, it gives way to the clock. Open, the running step says it itself.
+    label:
+      live && !unfolded ? (
+        <Shimmer as="span" className="max-w-full truncate align-bottom">
+          {liveHeadline(steps, labels)}
+        </Shimmer>
+      ) : undefined,
+    verb: live ? (
+      unfolded ? (
+        labels.steps(steps.length)
+      ) : undefined
+    ) : (
+      <>
+        {summary}
+        {failures > 0 ? <span className="text-destructive"> · {failuresText}</span> : null}
+      </>
+    ),
+    meta: live ? <RunElapsed /> : undefined,
+    className: cn("w-fit max-w-full [&>span]:shrink", effectClass(fx)),
+  };
 
   return (
     <ThreadContext.Provider value={env}>
       <Collapsible
-        open={open && steps.length > 0}
+        data-slot="activity-thread"
+        open={unfolded}
         onOpenChange={setOpen}
-        className={cn("group/thread not-prose w-full", className)}
+        className={cn("not-prose w-full min-w-0", className)}
         data-live={live || undefined}
       >
         {steps.length > 0 ? (
-          <CollapsibleTrigger
-            {...effectProps(effect)}
-            className={cn(
-              headerClass,
-              live ? "bg-primary/10 ring-1 ring-primary/20" : "bg-muted/50",
-              "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            )}
-            aria-label={live ? undefined : `${labels.activity}: ${[summary, failuresText].filter(Boolean).join(" · ")}`}
-          >
-            {header}
-          </CollapsibleTrigger>
+          <RunRow {...line} {...effectProps(effect)} />
         ) : (
-          <div
-            {...effectProps(effect)}
-            className={cn(headerClass, live ? "bg-primary/10 ring-1 ring-primary/20" : "bg-muted/50")}
-            role="status"
-          >
-            {header}
+          <div role="status">
+            <RunRow {...line} static />
           </div>
         )}
-        <CollapsibleContent className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=open]:animate-in">
-          <StepList steps={steps} className="mt-2 ml-[5px]" />
+        <CollapsibleContent>
+          <StepList steps={steps} live={live} className="pt-0.5" />
         </CollapsibleContent>
       </Collapsible>
     </ThreadContext.Provider>
   );
 }
 
-/** The dot on the line — its colour says where the step stands. */
-export function StepDot({
-  status,
-  tone,
+/** Steps on a rail. Recursive: a delegated agent's sub-run is a StepList too. */
+function StepList({
+  steps,
+  live,
   className,
 }: {
-  readonly status: StepStatus;
-  /** Tints a running or finished dot with the step's accent. */
-  readonly tone?: StepTone | undefined;
-  readonly className?: string | undefined;
+  readonly steps: readonly ActivityStep[];
+  readonly live: boolean;
+  readonly className?: string;
 }) {
-  const accent = tone ? stepToneClasses[tone].dot : "bg-primary";
+  // The steps there at first are simply shown; one that joins a live run enters.
+  const first = React.useRef(steps.length);
   return (
-    <span
-      aria-hidden
-      className={cn("absolute top-[5px] left-0 flex size-[7px] items-center justify-center", className)}
-    >
-      {status === "running" ? (
-        <span
-          className={cn(
-            "absolute inline-flex size-full animate-ping rounded-full opacity-60 motion-reduce:animate-none",
-            accent,
-          )}
-        />
-      ) : null}
-      <span
-        className={cn(
-          "relative inline-flex size-full rounded-full",
-          status === "running"
-            ? accent
-            : status === "approval"
-              ? "bg-warning"
-              : status === "failed"
-                ? "bg-destructive"
-                : status === "stopped"
-                  ? "border border-muted-foreground/50 bg-background"
-                  : tone
-                    ? cn(accent, "opacity-55")
-                    : "bg-muted-foreground/40",
-        )}
-      />
-    </span>
+    <ol className={cn("flex min-w-0 list-none flex-col gap-0.5 p-0", runRail, className)}>
+      {steps.map((step, i) => (
+        <li key={step.key} className={cn("min-w-0", live && i >= first.current && "animate-enter")}>
+          <StepRow step={step} live={live} />
+        </li>
+      ))}
+    </ol>
   );
 }
 
-/** Steps on a line. Recursive: a delegated agent's sub-run is a StepList too. */
-function StepList({ steps, className }: { readonly steps: readonly ActivityStep[]; readonly className?: string }) {
-  const m = useMotionPreset();
-  return (
-    <motion.ol className={cn("relative", className)}>
-      <AnimatePresence initial={false}>
-        {steps.map((step, i) => (
-          <motion.li
-            key={step.key}
-            // Steps arrive one at a time during a turn — an entrance, no stagger.
-            variants={m.variants.enter}
-            initial="hidden"
-            animate="visible"
-            className="relative pb-2 pl-5 last:pb-0"
-          >
-            {i < steps.length - 1 ? (
-              <span aria-hidden className="absolute top-3 -bottom-0.5 left-[3px] w-px bg-border" />
-            ) : null}
-            <StepRow step={step} />
-            {step.steps && step.steps.length > 0 ? <StepList steps={step.steps} className="mt-2" /> : null}
-          </motion.li>
-        ))}
-      </AnimatePresence>
-    </motion.ol>
-  );
-}
-
-function StepRow({ step }: { readonly step: ActivityStep }) {
+const StepRow = React.memo(function StepRow({ step, live }: { readonly step: ActivityStep; readonly live: boolean }) {
   const env = React.useContext(ThreadContext);
   const { labels } = env;
-  const m = useMotionPreset();
   const line = stepLine(step, labels);
-  const tone = stepTone(step);
   const failed = step.status === "failed";
+  // With no label there is no light: the step keeps its mark.
+  const running = live && step.status === "running" && line.label !== "";
   const [open, setOpen] = React.useState(failed);
   const [details, setDetails] = React.useState(false);
   React.useEffect(() => {
@@ -441,7 +354,22 @@ function StepRow({ step }: { readonly step: ActivityStep }) {
   const hasBody =
     step.kind === "reasoning"
       ? (step.text ?? "").length > 0
-      : step.input !== undefined || step.output !== undefined || step.error !== undefined;
+      : step.input !== undefined || step.output !== undefined || step.error !== undefined || step.href !== undefined;
+  const sources =
+    step.sources && step.sources.length > 0 ? (
+      <button
+        type="button"
+        onClick={env.onOpenSources}
+        disabled={!env.onOpenSources}
+        title={labels.showSources}
+        className="relative shrink-0 rounded-full outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:after:-inset-2.5"
+      >
+        <span className="sr-only">{labels.showSources}</span>
+        <span aria-hidden>
+          <SourceFaces sources={step.sources} faviconUrl={env.faviconUrl} />
+        </span>
+      </button>
+    ) : undefined;
 
   const io = (
     <>
@@ -451,102 +379,78 @@ function StepRow({ step }: { readonly step: ActivityStep }) {
   );
 
   return (
-    <div className="min-w-0">
-      <StepDot status={step.status} tone={tone} className="top-[6.5px] pointer-coarse:top-[18.5px]" />
-      <div className="flex min-w-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          disabled={!hasBody}
-          aria-expanded={hasBody ? open : undefined}
-          className={cn(
-            "flex min-w-0 items-center gap-2 rounded-sm text-left text-xs leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
-            hasBody && "hover:text-foreground",
-          )}
-        >
-          <span
-            aria-hidden
-            data-tone={tone}
-            className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", stepToneClasses[tone].chip)}
-          >
-            <Icon className="size-3" />
-          </span>
-          <span className="line-clamp-2 min-w-0 break-words">
-            <span className="text-muted-foreground">{line.verb}</span>
-            {line.label ? <span className="text-foreground"> {line.label}</span> : null}
-            {line.detail ? <span className="text-muted-foreground"> · {line.detail}</span> : null}
-          </span>
-          <span className="sr-only">({labels.status[step.status]})</span>
-        </button>
-        {step.sources && step.sources.length > 0 ? (
-          <button
-            type="button"
-            onClick={env.onOpenSources}
-            aria-label={labels.showSources}
-            className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-          >
-            <SourceFaces sources={step.sources} faviconUrl={env.faviconUrl} />
-          </button>
-        ) : null}
-      </div>
-
-      {step.extra ? <div className="mt-2">{step.extra}</div> : null}
-
-      <AnimatePresence initial={false}>
-        {open && hasBody ? (
-          <motion.div
-            key="body"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={m.transition.base}
-            className="overflow-hidden"
-          >
-            <div className="space-y-3 pt-2 pb-1">
-              {step.kind === "reasoning" ? (
-                <MessageResponse className="text-muted-foreground text-xs leading-relaxed">
-                  {step.text ?? ""}
-                </MessageResponse>
-              ) : (
-                <>
-                  {step.href ? (
-                    <a
-                      href={step.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-muted-foreground text-xs underline-offset-2 hover:text-foreground hover:underline"
+    <RunStep open={open && hasBody} onOpenChange={setOpen}>
+      <RunRow
+        static={!hasBody}
+        data-status={step.status}
+        icon={<Icon className={cn("size-3.5", step.tone && stepToneClasses[step.tone].ink)} />}
+        verb={line.verb}
+        label={
+          running && line.label ? (
+            <Shimmer as="span" className="max-w-full truncate align-bottom">
+              {line.label}
+            </Shimmer>
+          ) : (
+            line.label
+          )
+        }
+        detail={line.detail}
+        actions={sources}
+        // Done is the rule, so it goes without a mark, and the light says what runs; a screen reader still hears both.
+        status={step.status === "done" || running ? undefined : step.status}
+        statusLabel={labels.status[step.status]}
+        meta={
+          step.status === "done" || running ? <span className="sr-only">{labels.status[step.status]}</span> : undefined
+        }
+      />
+      {step.extra ? <div className="py-1.5 pl-[34px]">{step.extra}</div> : null}
+      {hasBody ? (
+        <RunContent className="space-y-3">
+          {step.kind === "reasoning" ? (
+            <MessageResponse className="text-[13px] text-muted-foreground leading-relaxed">
+              {step.text ?? ""}
+            </MessageResponse>
+          ) : (
+            <>
+              {step.href ? (
+                <a
+                  href={step.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-muted-foreground text-xs underline-offset-2 hover:text-foreground hover:underline pointer-coarse:min-h-10"
+                >
+                  <ExternalLink aria-hidden className="size-3" />
+                  {labels.openPage}
+                </a>
+              ) : null}
+              {failed ? (
+                // A failure reads as a sentence; the raw call stays one tap away.
+                <div className="space-y-2">
+                  <p className="text-destructive">{step.error ?? labels.toolFailed}</p>
+                  {step.input !== undefined || step.output !== undefined ? (
+                    <button
+                      type="button"
+                      onClick={() => setDetails((d) => !d)}
+                      aria-expanded={details}
+                      className="inline-flex min-h-6 items-center gap-1 rounded-sm text-muted-foreground text-xs outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-10"
                     >
-                      <ExternalLink aria-hidden className="size-3" />
-                      {labels.openPage}
-                    </a>
+                      <ChevronRight
+                        aria-hidden
+                        className={cn("size-3 transition-transform duration-fast", details && "rotate-90")}
+                      />
+                      {labels.details}
+                    </button>
                   ) : null}
-                  {failed ? (
-                    // A failure reads as a sentence; the raw call stays one tap away.
-                    <>
-                      <p className="text-destructive text-xs leading-relaxed">{step.error ?? labels.toolFailed}</p>
-                      <button
-                        type="button"
-                        onClick={() => setDetails((d) => !d)}
-                        aria-expanded={details}
-                        className="inline-flex items-center gap-1 rounded-sm text-muted-foreground text-xs hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
-                      >
-                        <ChevronRight
-                          aria-hidden
-                          className={cn("size-3 transition-transform duration-fast", details && "rotate-90")}
-                        />
-                        {labels.details}
-                      </button>
-                      {details ? io : null}
-                    </>
-                  ) : (
-                    io
-                  )}
-                </>
+                  {details ? io : null}
+                </div>
+              ) : (
+                io
               )}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
+            </>
+          )}
+        </RunContent>
+      ) : null}
+      {step.steps && step.steps.length > 0 ? <StepList steps={step.steps} live={live} className="pl-7" /> : null}
+    </RunStep>
   );
-}
+});

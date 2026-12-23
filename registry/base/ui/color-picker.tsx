@@ -10,7 +10,8 @@
  *
  * Props: `value` / `defaultValue` / `onValueChange` (hex), `swatches` (hex[]),
  * `format` / `defaultFormat` (`hex` | `oklch`, what the text field shows; the trigger shows hex), `disabled`,
- * `label` (accessible name of the trigger), `name` (hidden input).
+ * `label` (accessible name of the trigger), `size` (`sm` | `default` | `lg`), `id`,
+ * `aria-invalid`, `aria-describedby`, `name` (hidden input).
  *
  * Parts: ColorPicker, ColorPickerTrigger (`asChild`), ColorPickerContent (the
  * popover), ColorPickerPanel (the same content, inline), ColorPickerArea,
@@ -22,6 +23,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { type FieldStateProps, fieldHeight, fieldTrigger } from "@/registry/base/lib/field-styles";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
@@ -122,22 +124,26 @@ function parseColor(text: string): string | null {
 
 const DEFAULT_SWATCHES = [
   "#000000",
-  "#737373",
+  "#525252",
+  "#a3a3a3",
   "#ffffff",
   "#ef4444",
   "#f97316",
   "#eab308",
+  "#84cc16",
   "#22c55e",
   "#14b8a6",
+  "#06b6d4",
   "#3b82f6",
   "#6366f1",
   "#a855f7",
   "#ec4899",
+  "#f43f5e",
 ];
 
 export type ColorFormat = "hex" | "oklch";
 
-export interface ColorPickerProps {
+export interface ColorPickerProps extends FieldStateProps {
   value?: string;
   defaultValue?: string;
   onValueChange?(value: string): void;
@@ -150,6 +156,7 @@ export interface ColorPickerProps {
   /** Material surface effect modifier. */
   effect?: EffectProp;
   name?: string;
+  id?: string;
   open?: boolean;
   onOpenChange?(open: boolean): void;
   children?: React.ReactNode;
@@ -211,7 +218,7 @@ function ColorPicker(props: ColorPickerProps) {
           </>
         )}
       </Popover>
-      {props.name ? <input type="hidden" name={props.name} value={hex} /> : null}
+      {props.name ? <input type="hidden" name={props.name} disabled={props.disabled} value={hex} /> : null}
     </ColorPickerContext.Provider>
   );
 }
@@ -243,12 +250,17 @@ function ColorPickerTrigger({
     <PopoverTrigger
       data-slot="color-picker-trigger"
       disabled={root.disabled}
+      id={root.id}
       aria-label={root.label ? `${root.label}: ${hex}` : undefined}
+      aria-invalid={root["aria-invalid"]}
+      aria-describedby={root["aria-describedby"]}
+      data-field=""
+      data-size={root.size ?? "default"}
       {...effectProps(root.effect)}
       className={cn(
-        "flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-(--field-radius) border border-input bg-field px-2 text-start text-base shadow-(--field-shadow) transition-[border-color,color,box-shadow,background-color] duration-fast ease-standard outline-none hover:border-line-strong md:text-sm",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        fieldTrigger,
+        fieldHeight[root.size ?? "default"],
+        "w-full min-w-0 justify-start",
         effectClass(root.effect),
         className,
       )}
@@ -256,10 +268,10 @@ function ColorPickerTrigger({
     >
       <span
         data-slot="color-picker-swatch"
-        className="size-5 shrink-0 rounded-(--badge-radius) border border-line"
+        className="size-4 shrink-0 rounded-[min(var(--badge-radius),0.25rem)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_20%,transparent)]"
         style={{ background: hex }}
       />
-      <span className="truncate font-mono text-sm">{children ?? hex}</span>
+      <span className="truncate tabular-nums">{children ?? hex}</span>
     </PopoverTrigger>
   );
 }
@@ -269,12 +281,9 @@ function ColorPickerContent({ className, children, ...props }: React.ComponentPr
   return (
     <PopoverContent
       align="start"
-      collisionPadding={8}
+      aria-label={root.label ?? "Choose a colour"}
       effect={root.effect}
-      className={cn(
-        "max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] overflow-y-auto p-3",
-        className,
-      )}
+      className={cn("p-3", className)}
       {...props}
     >
       <ColorPickerPanel>{children}</ColorPickerPanel>
@@ -301,11 +310,19 @@ function ColorPickerPanel({ className, children, ...props }: React.ComponentProp
   );
 }
 
-/** Pointer drag on an element, reporting the position as 0–1 fractions. */
-function usePointerFraction(onMove: (x: number, y: number) => void) {
+/** The width of the handle inside the element: the pointer drives its middle. */
+const handleWidth = (element: HTMLElement) =>
+  element.querySelector<HTMLElement>("[data-slot=color-picker-thumb]")?.offsetWidth ?? 0;
+
+/** Pointer drag on an element, reporting the position as 0–1 fractions. `inside`: the handle never leaves the element. */
+function usePointerFraction(onMove: (x: number, y: number) => void, inside = false) {
   const move = (event: React.PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    onMove(clamp((event.clientX - rect.left) / rect.width), clamp((event.clientY - rect.top) / rect.height));
+    const handle = inside ? handleWidth(event.currentTarget) : 0;
+    onMove(
+      clamp((event.clientX - rect.left - handle / 2) / (rect.width - handle)),
+      clamp((event.clientY - rect.top) / rect.height),
+    );
   };
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
@@ -319,8 +336,22 @@ function usePointerFraction(onMove: (x: number, y: number) => void) {
   };
 }
 
+/** The slider's own handle, with the colour set in it. */
 const thumbClassName =
-  "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background shadow-(--card-shadow) ring-1 ring-foreground/40";
+  "pointer-events-none absolute top-1/2 rounded-(--slider-thumb-radius) border-(length:--slider-thumb-line-width) border-(--slider-thumb-line) bg-(--slider-thumb-fill) bg-[image:var(--slider-thumb-sheen)] shadow-(--slider-thumb-shadow) -translate-x-1/2 -translate-y-1/2 [transition:scale_var(--nerve-release)_var(--nerve-ease-release)] group-active/pick:scale-(--slider-thumb-press) group-active/pick:duration-(--nerve-press) motion-reduced:group-active/pick:scale-100";
+
+/** The colour of a handle, inset: its corner follows the handle's. */
+function ThumbInk({ color, inset }: { color: string; inset: string }) {
+  return (
+    <span
+      className={cn(
+        "absolute rounded-[max(0px,calc(var(--slider-thumb-radius)-3px))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--shade)_22%,transparent)]",
+        inset,
+      )}
+      style={{ background: color }}
+    />
+  );
+}
 
 /** Saturation (x) and brightness (y) for the current hue; arrows move by 1 %, Shift by 10 %. */
 function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
@@ -350,7 +381,8 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
         setHsv({ ...hsv, ...move });
       }}
       className={cn(
-        "relative h-36 w-full cursor-crosshair touch-none rounded-(--field-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        // A hairline inside its edge: white on white, the area still ends.
+        "group/pick relative h-36 w-full cursor-crosshair touch-none rounded-[min(var(--field-radius),0.875rem)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--text)_10%,transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{
@@ -360,10 +392,14 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
       {...pointer}
       {...props}
     >
+      {/* Two axes: the handle is as wide as it is high, whatever the style's slider. */}
       <span
-        className={thumbClassName}
-        style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }}
-      />
+        data-slot="color-picker-thumb"
+        className={cn(thumbClassName, "size-[clamp(1.125rem,var(--slider-thumb-h),1.375rem)]")}
+        style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }}
+      >
+        <ThumbInk color={hex} inset="inset-[3px]" />
+      </span>
     </div>
   );
 }
@@ -371,7 +407,9 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
 /** The hue, 0–360°; arrows move by 1°, Shift by 10°. */
 function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
   const { hsv, setHsv } = useColorPicker();
-  const pointer = usePointerFraction((x) => setHsv({ ...hsv, h: x * 360 }));
+  const pointer = usePointerFraction((x) => setHsv({ ...hsv, h: x * 359.9 }), true);
+  const at = hsv.h / 360;
+  const left = `calc(${at * 100}% + var(--slider-thumb-w) * ${0.5 - at})`;
   return (
     <div
       role="slider"
@@ -394,20 +432,29 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         }
       }}
       className={cn(
-        "relative h-3 cursor-pointer touch-none rounded-(--badge-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/pick relative h-[max(var(--slider-track),0.5rem)] cursor-pointer touch-none rounded-(--slider-track-radius) border-(length:--slider-track-line-width) border-(--slider-track-line) bg-origin-border shadow-(--slider-track-shadow) before:absolute before:inset-x-0 before:-inset-y-2 outline-none pointer-coarse:before:-inset-y-4 focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{
-        background:
+        backgroundImage:
           "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
       }}
       {...pointer}
       {...props}
     >
+      {/* A cut in the spectrum around the handle, which would melt into its own hue. */}
       <span
-        className={cn(thumbClassName, "top-1/2")}
-        style={{ left: `${(hsv.h / 360) * 100}%`, background: `hsl(${hsv.h} 100% 50%)` }}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 h-full w-[calc(var(--slider-thumb-w)+4px)] -translate-x-1/2 -translate-y-1/2 rounded-(--slider-thumb-radius) bg-(--surface-overlay)"
+        style={{ left }}
       />
+      <span
+        data-slot="color-picker-thumb"
+        className={cn(thumbClassName, "h-(--slider-thumb-h) w-(--slider-thumb-w)")}
+        style={{ left }}
+      >
+        <ThumbInk color={`hsl(${hsv.h} 100% 50%)`} inset="inset-[3px]" />
+      </span>
     </div>
   );
 }
@@ -438,7 +485,7 @@ function ColorPickerSwatches({
             aria-label={value}
             aria-pressed={value === hex}
             onClick={() => setHex(value)}
-            className="aspect-square rounded-(--badge-radius) border border-line outline-none transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:ring-2 aria-pressed:ring-ring aria-pressed:ring-offset-1 aria-pressed:ring-offset-background"
+            className="relative aspect-square cursor-pointer rounded-(--badge-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--text)_14%,transparent)] outline-none press after:absolute after:-inset-[3px] after:rounded-[calc(var(--badge-radius)+3px)] after:border-2 after:border-foreground after:opacity-0 after:transition-opacity after:duration-fast hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:scale-[0.82] aria-pressed:after:opacity-100 motion-reduced:hover:scale-100"
             style={{ background: value }}
           />
         );
@@ -470,7 +517,7 @@ function ColorPickerInput({ className, ...props }: React.ComponentProps<"input">
         type="button"
         variant="outline"
         size="sm"
-        className="w-14 shrink-0 font-mono text-xs uppercase"
+        className="w-16 shrink-0 text-xs uppercase"
         aria-label={`Format: ${format}. Switch`}
         onClick={() => setFormat(format === "hex" ? "oklch" : "hex")}
       >
@@ -493,7 +540,8 @@ function ColorPickerInput({ className, ...props }: React.ComponentProps<"input">
             commit();
           }
         }}
-        className="h-8 min-w-0 font-mono text-xs md:text-xs"
+        size="sm"
+        className="min-w-0 tabular-nums"
         {...props}
       />
     </div>

@@ -34,6 +34,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import * as React from "react";
 
 import { AgentAvatar } from "@/registry/agents/ui/agent-avatar";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Brain, Check, IdCard, Palette, Shield, Users, Wrench } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -125,7 +126,8 @@ function AgentEditor({ value, defaultValue, onChange, options, labels, ...props 
       {...(onChange ? { onChange } : {})}
       {...(options ? { options } : {})}
       {...(labels ? { labels } : {})}
-      validateOnMount={value !== undefined || defaultValue !== undefined}
+      // A blank draft is not wrong yet: its errors wait for Save.
+      validateOnMount={Boolean((value ?? defaultValue)?.name.trim())}
     >
       <AgentEditorTabs {...props} />
     </AgentEditorProvider>
@@ -173,7 +175,6 @@ function AgentEditorTabs({
 }: Omit<AgentEditorProps, "value" | "defaultValue" | "onChange" | "options" | "labels">) {
   const { draft, labels: l, errors, setShowErrors, showErrors } = useAgentEditor();
   const preset = useMotionPreset();
-  const navId = React.useId();
   const sections = React.useMemo(() => [...new Set(tabsProp.map(toSection))], [tabsProp]);
   const [own, setOwn] = React.useState<AgentEditorSection>(
     defaultTab ? toSection(defaultTab) : (sections[0] ?? "identity"),
@@ -220,12 +221,7 @@ function AgentEditorTabs({
             size="xl"
           />
           <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-            <h2
-              className={cn(
-                "m-0 truncate text-xl font-semibold tracking-tight",
-                !draft.name.trim() && "text-muted-foreground",
-              )}
-            >
+            <h2 className={cn("m-0 truncate text-xl type-display", !draft.name.trim() && "text-muted-foreground")}>
               {name}
             </h2>
             <p className="m-0 truncate text-sm text-muted-foreground">
@@ -253,8 +249,9 @@ function AgentEditorTabs({
           <nav
             aria-label={l.navigation}
             data-slot="agent-editor-nav"
-            className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] @3xl/editor:sticky @3xl/editor:top-4 @3xl/editor:mx-0 @3xl/editor:flex-col @3xl/editor:overflow-visible @3xl/editor:px-0"
+            className="scroll-fade-x relative -mx-1 flex min-w-0 gap-0.5 overflow-x-auto p-1 [scrollbar-width:none] @3xl/editor:sticky @3xl/editor:animate-none @3xl/editor:top-4 @3xl/editor:mx-0 @3xl/editor:flex-col @3xl/editor:overflow-visible @3xl/editor:px-0"
           >
+            <SelectionMark active='[aria-current="page"]' className="rounded-(--nav-radius) bg-accent" />
             {sections.map((s) => {
               const Icon = ICON[s];
               const on = s === current;
@@ -267,26 +264,13 @@ function AgentEditorTabs({
                   data-state={state}
                   onClick={() => go(s)}
                   className={cn(
-                    "relative flex shrink-0 items-center gap-2.5 rounded-(--field-radius) px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none",
-                    "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    on && "font-medium text-foreground",
+                    "relative z-10 flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-(--nav-radius) px-2.5 text-sm whitespace-nowrap text-muted-foreground outline-none pointer-coarse:h-10",
+                    "transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-accent-foreground",
                   )}
                 >
-                  {on ? (
-                    <motion.span
-                      layoutId={navId}
-                      className="absolute inset-0 rounded-(--field-radius) bg-accent"
-                      transition={preset.spring.snappy}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-2 start-0 hidden w-0.5 rounded-full bg-(--agent-color) @3xl/editor:block"
-                      />
-                    </motion.span>
-                  ) : null}
-                  <Icon className="relative size-4 shrink-0" />
-                  <span className="relative">{l.sections[s]}</span>
-                  <span className="relative ms-auto ps-1">
+                  <Icon className="hidden size-4 shrink-0 @3xl/editor:block" />
+                  <span>{l.sections[s]}</span>
+                  <span className="ms-auto ps-0.5">
                     <SectionMark
                       state={state === "error" && !showErrors ? "todo" : state}
                       label={l.sectionState[state]}
@@ -325,7 +309,7 @@ function AgentEditorTabs({
             <div className="flex min-w-0 flex-col gap-3 @3xl/editor:col-start-2 @5xl/editor:sticky @5xl/editor:top-4 @5xl/editor:col-start-3 @5xl/editor:row-start-1">
               {inventory ? (
                 <>
-                  <span className="px-0.5 text-xs font-semibold tracking-tight">{l.inventory}</span>
+                  <span className="px-0.5 text-sm type-display">{l.inventory}</span>
                   <AgentEditorInventory onNavigate={go} />
                 </>
               ) : null}

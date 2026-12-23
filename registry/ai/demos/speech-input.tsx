@@ -5,9 +5,9 @@ import { SpeechInput } from "@/registry/ai/ui/speech-input";
 export default function SpeechInputDemo() {
   const [text, setText] = useState("");
   return (
-    <div className="flex w-full max-w-md items-center gap-3">
+    <div className="flex max-w-md items-center gap-2">
       <SpeechInput size="icon" onTranscriptionChange={(t) => setText((prev) => `${prev} ${t}`.trim())} />
-      <p className="min-h-5 flex-1 text-muted-foreground text-sm">{text || "Press the mic and speak…"}</p>
+      <p className="min-h-5 text-muted-foreground text-sm">{text || "Press the mic and speak"}</p>
     </div>
   );
 }

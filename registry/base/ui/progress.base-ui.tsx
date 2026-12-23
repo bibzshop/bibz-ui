@@ -18,9 +18,9 @@ export type ProgressSize = "sm" | "md" | "lg";
 export type ProgressTone = "default" | "success" | "warning" | "destructive" | "info";
 
 const PROGRESS_SIZE_CLASS: Record<ProgressSize, string> = {
-  sm: "h-1.5",
-  md: "h-2",
-  lg: "h-3",
+  sm: "h-[calc(var(--progress-size)*0.625)]",
+  md: "h-(--progress-size)",
+  lg: "h-[calc(var(--progress-size)*1.5)]",
 };
 
 const PROGRESS_TRACK_TONE: Record<ProgressTone, string> = {
@@ -38,6 +38,16 @@ const PROGRESS_FILL_TONE: Record<ProgressTone, string> = {
   destructive: "bg-destructive",
   info: "bg-info",
 };
+
+/**
+ * The fill lies under the whole track and is uncovered up to the value: its sheen, its blocks and
+ * the render's marks keep their place on the lattice while it grows.
+ */
+const gaugeStyle = (pct: number) =>
+  ({
+    "--progress-at": `${pct}%`,
+    clipPath: `inset(0 ${100 - pct}% 0 0 round var(--progress-radius))`,
+  }) as React.CSSProperties;
 
 export interface ProgressProps extends Omit<React.ComponentProps<"div">, "children"> {
   value?: number | null;
@@ -79,7 +89,7 @@ function Progress({
     "data-max": String(max),
   };
   // The library sets the indicator's width inline; Radix's fill is a full-width bar translated.
-  const indicatorStyle = indeterminate ? undefined : { transform: `translateX(-${100 - pct}%)` };
+  const indicatorStyle = indeterminate ? undefined : gaugeStyle(pct);
 
   const bar = (
     <ProgressPrimitive.Root
@@ -93,7 +103,7 @@ function Progress({
       render={renderPart("div", {}, () => radix)}
       {...effectProps(effect)}
       className={cn(
-        "relative w-full overflow-hidden rounded-full transition-colors duration-fast ease-standard",
+        "relative w-full overflow-hidden rounded-(--progress-radius) border-(length:--progress-line-width) border-(--progress-line) shadow-(--progress-shadow) transition-colors duration-fast ease-standard",
         PROGRESS_SIZE_CLASS[size],
         PROGRESS_TRACK_TONE[tone],
         effectClass(effect),
@@ -104,7 +114,7 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          "h-full w-full flex-1 rounded-full transition-transform duration-base ease-standard motion-reduced:transition-none",
+          "h-full w-full flex-1 rounded-(--progress-radius) bg-[image:var(--progress-sheen)] [mask-image:var(--progress-mask)] transition-[clip-path,background-color] duration-slow ease-enter motion-reduced:transition-none",
           PROGRESS_FILL_TONE[tone],
           indeterminate && "w-1/2 animate-shimmer motion-reduced:w-full motion-reduced:animate-none",
           indicatorClassName,

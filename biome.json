@@ -1,11 +1,12 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
     "includes": [
       "**",
       "!**/node_modules",
       "!**/dist",
-      "!apps/site/public/r", "!packages/ui/src/generated",
+      "!apps/site/public/r",
+      "!packages/ui/src/generated",
       "!registry/core/lib/icons/icons.tsx",
       "!registry/core/lib/icons/sets",
       "!**/*.css"
@@ -15,7 +16,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "a11y": {
         "useSemanticElements": "off",
         "noSvgWithoutTitle": "off",

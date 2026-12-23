@@ -8,14 +8,14 @@ const planItems: ChoiceCardItem[] = [
   {
     value: "starter",
     title: "Starter",
-    description: "Core tokens, 40+ primitives, and CLI installs for solo projects.",
+    description: "One project, every component, updates from the CLI.",
     icon: <Zap />,
     meta: "Free",
   },
   {
     value: "pro",
     title: "Pro",
-    description: "Full motion presets, visual effects, and team themes with priority updates.",
+    description: "Ten projects, shared themes and fixes the day they land.",
     icon: <Sparkles />,
     badge: "Popular",
     meta: "$29/mo",
@@ -23,7 +23,7 @@ const planItems: ChoiceCardItem[] = [
   {
     value: "enterprise",
     title: "Enterprise",
-    description: "Custom brand skins, dedicated design-system audit, and SLA support.",
+    description: "Your own style, a yearly audit and a named contact.",
     icon: <Shield />,
     meta: "Custom",
   },
@@ -33,25 +33,25 @@ const stackItems: ChoiceCardItem[] = [
   {
     value: "motion",
     title: "Motion Kit",
-    description: "Spring transitions and gesture choreography.",
+    description: "Presets for menus, sheets and pages.",
     icon: <Rocket />,
   },
   {
     value: "themes",
     title: "Theme Engine",
-    description: "Multi-skin tokens, palettes, and dark mode.",
+    description: "Palettes, light and dark, one file.",
     icon: <Palette />,
   },
   {
     value: "blocks",
     title: "App Blocks",
-    description: "Ready-made onboarding, billing, and shells.",
+    description: "Onboarding, billing and settings.",
     icon: <Layers />,
   },
   {
     value: "cli",
     title: "MCP & CLI",
-    description: "Registry search and automated codegen.",
+    description: "Search and install from the terminal.",
     icon: <Terminal />,
   },
 ];
@@ -130,8 +130,8 @@ export const variants = {
           columns={2}
           items={stackItems}
         />
-        <span className="text-xs text-muted-foreground">
-          Selected: {selected.length ? selected.join(", ") : "None"}
+        <span className="text-[0.8125rem] leading-5 text-muted-foreground">
+          {selected.length === 0 ? "Nothing added" : `${selected.length} of ${stackItems.length} added`}
         </span>
       </div>
     );

@@ -28,8 +28,8 @@ import {
   loadEngine,
   loadTheme,
   PRIMITIVES_GUIDE,
-  renderEngine,
   RULES,
+  renderEngine,
   SETUP,
 } from "./catalog.mjs";
 
@@ -49,6 +49,11 @@ const STOP = new Set([
   "in",
   "on",
   "or",
+  "is",
+  "as",
+  "my",
+  "from",
+  "by",
   "ui",
   "component",
   "components",
@@ -91,11 +96,15 @@ const ALIASES = {
   secret: "dither-veil env-editor privacy",
   secrets: "dither-veil env-editor privacy",
   mask: "dither-veil privacy",
-  masquer: "dither-veil privacy",
+  masquer: "dither-veil privacy show-more",
   redact: "dither-veil privacy",
   privacy: "dither-veil privacy",
 
   // Overlays & Feedback
+  confirm: "confirm-dialog alert-dialog",
+  confirmer: "confirm-dialog alert-dialog",
+  delete: "confirm-dialog",
+  supprimer: "confirm-dialog",
   modal: "dialog",
   popup: "dialog popover",
   fenetre: "dialog",
@@ -107,8 +116,12 @@ const ALIASES = {
   notification: "notification-center sonner",
   notifications: "notification-center sonner",
   loader: "spinner loader action-loader",
-  loading: "spinner skeleton loader",
+  loading: "spinner skeleton action-loader",
+  empty: "empty dither-empty-state",
+  vide: "empty dither-empty-state",
   chargement: "spinner skeleton",
+  menu: "dropdown-menu context-menu menubar",
+  dropdown: "dropdown-menu select combobox",
   tiroir: "drawer sheet",
   panneau: "sheet drawer",
   walkthrough: "tour",
@@ -152,8 +165,8 @@ const ALIASES = {
   grille: "grids media-grid data-table",
   bento: "media-grid",
   masonry: "media-grid",
-  gallery: "grids accordion-gallery media-grid lightbox",
-  galerie: "grids accordion-gallery media-grid lightbox",
+  gallery: "media-grid accordion-gallery lightbox flex-carousel",
+  galerie: "media-grid accordion-gallery lightbox flex-carousel",
   tableau: "tables data-table table",
   tableaux: "tables data-table table",
   graphique: "charts chart",
@@ -168,7 +181,11 @@ const ALIASES = {
   heatmap: "activity-heatmap",
   funnel: "sankey-chart",
   roadmap: "gantt gantt-roadmap views-roadmap",
-  timeline: "gantt activity-feed changelog-timeline",
+  timeline: "timeline activity-feed gantt changelog-timeline",
+  history: "activity-feed changelog-timeline",
+  historique: "activity-feed changelog-timeline",
+  event: "activity-feed big-calendar",
+  events: "activity-feed big-calendar",
   calendrier: "calendars big-calendar calendar",
   planning: "calendars big-calendar calendar-planning gantt",
   board: "boards kanban",
@@ -177,7 +194,27 @@ const ALIASES = {
   commentaire: "comment-thread",
   commentaires: "comment-thread",
   editeur: "editors markdown-editor",
-  markdown: "markdown-editor",
+  bulk: "action-bar",
+  selection: "action-bar",
+  filter: "filter-bar data-table",
+  filters: "filter-bar data-table",
+  filtre: "filter-bar data-table",
+  filtres: "filter-bar data-table",
+  truncate: "show-more",
+  infinite: "virtual-list",
+  virtual: "virtual-list table-virtual",
+  ago: "relative-time",
+  toc: "table-of-contents",
+  sommaire: "table-of-contents",
+  mail: "inbox email-composer",
+  mails: "inbox email-composer",
+  drive: "file-manager",
+  landing: "landing-hero landing-features landing-footer",
+  vitrine: "landing-hero landing-features landing-footer",
+  hero: "landing-hero",
+  footer: "landing-footer",
+  syntax: "code-block",
+  markdown: "markdown-editor message rich-text-viewer",
   json: "json-inspector",
   csv: "csv-import",
   import: "csv-import",
@@ -193,6 +230,12 @@ const ALIASES = {
   // AI & Agents
   assistant: "chatbot chat",
   bot: "agent-mascot agent-card",
+  steps: "run stepper timeline",
+  trace: "run activity-thread",
+  tool: "tool run",
+  running: "run action-loader tool",
+  approve: "approval-card",
+  approval: "approval-card",
   character: "persona persona-creator",
   persona: "persona persona-creator",
   llm: "model-selector",
@@ -222,13 +265,16 @@ const ALIASES = {
   authentification: "auth auth-login auth-shell",
   connexion: "auth auth-login",
   inscription: "auth auth-signup",
-  login: "auth auth-login",
-  signin: "auth auth-login",
-  signup: "auth auth-signup",
+  login: "auth-login auth-shell password-input",
+  signin: "auth-login auth-shell",
+  signup: "auth-signup auth-shell",
   register: "auth auth-signup",
   parametres: "settings settings-page",
   reglages: "settings settings-page",
-  billing: "pricing table-invoices",
+  billing: "billing pricing table-invoices",
+  invoice: "table-invoices billing",
+  invoices: "table-invoices billing",
+  subscription: "billing pricing",
   plans: "pricing",
   firewall: "ip-allowlist",
   dotenv: "env-editor",
@@ -238,8 +284,8 @@ const ALIASES = {
   cles: "api-keys",
   equipe: "team-members",
   membres: "team-members table-users",
-  facture: "table-invoices",
-  factures: "table-invoices",
+  facture: "table-invoices billing",
+  factures: "table-invoices billing",
   utilisateurs: "table-users",
   erreur: "error-pages error-boundary",
   404: "error-pages",
@@ -257,23 +303,24 @@ const normalize = (value) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-const stem = (word) => word.replace(/(ing|ed|es|s)$/, "");
+/** `running` → `run`, `uploads` → `upload`; a word of three letters is left alone. */
+const stem = (word) =>
+  word.length < 4 ? word : word.replace(/(ing|ed|es|s)$/, "").replace(/([bdgmnprt])\1$/, "$1") || word;
 const wordsOf = (value) =>
   normalize(value)
     .split(/[^a-z0-9]+/)
     .filter((w) => w && !STOP.has(w));
 const same = (a, b) => a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)));
 
+/** The forms of a word to look for, and the items its alias names outright, best first. */
 function expandTerm(rawWord) {
   const forms = new Set([stem(rawWord)]);
-  const alias = ALIASES[rawWord] ?? ALIASES[stem(rawWord)];
-  if (alias) {
-    for (const part of alias.split(/\s+/)) {
-      forms.add(stem(part));
-      for (const sub of wordsOf(part)) forms.add(stem(sub));
-    }
+  const named = [];
+  for (const part of (ALIASES[rawWord] ?? ALIASES[stem(rawWord)] ?? "").split(/\s+/).filter(Boolean)) {
+    if (catalog.byName.has(part)) named.push(part);
+    else for (const word of wordsOf(part)) forms.add(stem(word));
   }
-  return [...forms].filter(Boolean);
+  return { forms: [...forms], named };
 }
 
 function matchesCategoryFilter(item, category) {
@@ -284,52 +331,56 @@ function matchesCategoryFilter(item, category) {
   return (item.categories ?? []).some((c) => normalize(c) === wanted);
 }
 
+const indexed = catalog.items.map((item) => ({
+  item,
+  exact: new Set([item.name, ...item.categories.map(normalize), ...item.tags.map(normalize)]),
+  name: wordsOf(item.name).map(stem),
+  tags: wordsOf([...item.categories, ...item.tags].join(" ")).map(stem),
+  place: wordsOf(`${item.shelf} ${item.group ?? ""}`).map(stem),
+  uses: wordsOf(item.useCases.join(" ")).map(stem),
+  body: wordsOf(`${item.title} ${item.description}`).map(stem),
+}));
+
+/** What one word of the query is worth on an item: its name > a tag > its shelf > a use case > its description. */
+function pointsOf(entry, { forms, named }) {
+  const rank = named.indexOf(entry.item.name);
+  if (rank >= 0) return Math.max(12, 16 - rank);
+  const hit = (words) => words.some((w) => forms.some((f) => same(w, f)));
+  if (hit(entry.name)) return 12;
+  if (forms.some((f) => entry.exact.has(f)) || hit(entry.tags)) return 8;
+  if (hit(entry.place)) return 5;
+  if (hit(entry.uses)) return 4;
+  return hit(entry.body) ? 2 : 0;
+}
+
 /**
- * Ranked by how many query words hit, then where:
- * exact name > name words > exact tag/category > shelf/group > use-cases > title/description.
+ * Ranked by how many query words hit, a rare word ("invoice") weighing more than a common
+ * one ("page"), then where they hit. What scores far under the best is left out: an agent
+ * reads the whole answer.
  */
 function search(query, { shelf, category, effectAware } = {}) {
-  const rawQuery = normalize(query).trim();
-  const terms = wordsOf(query).map(expandTerm);
+  const words = wordsOf(query);
+  const phrase = words.join("-");
+  const terms = words.map((word) => {
+    const wanted = expandTerm(word);
+    const points = indexed.map((entry) => pointsOf(entry, wanted));
+    return { points, weight: Math.log(1 + indexed.length / (1 + points.filter(Boolean).length)) };
+  });
   const hits = [];
-  for (const item of catalog.items) {
-    if (shelf ? item.shelf !== shelf : item.internal) continue;
-    if (category && !matchesCategoryFilter(item, category)) continue;
-    if (effectAware !== undefined && item.effectAware !== effectAware) continue;
-
-    const nameWords = wordsOf(item.name).map(stem);
-    const exactTokens = new Set([
-      item.name,
-      ...(item.categories ?? []).map(normalize),
-      ...(item.tags ?? []).map(normalize),
-    ]);
-    const tagWords = wordsOf([...(item.categories ?? []), ...(item.tags ?? [])].join(" ")).map(stem);
-    const placeWords = wordsOf(`${item.shelf} ${item.group ?? ""}`).map(stem);
-    const useCaseWords = wordsOf((item.useCases ?? []).join(" ")).map(stem);
-    const bodyWords = wordsOf(`${item.title} ${item.description}`).map(stem);
-
-    let matched = 0;
-    let score = item.name === rawQuery ? 120 : 0;
-    for (const forms of terms) {
-      const hitExact = forms.some((f) => exactTokens.has(f));
-      const hit = (words) => words.some((w) => forms.some((f) => same(w, f)));
-      const points = hit(nameWords)
-        ? 12
-        : hitExact || hit(tagWords)
-          ? 8
-          : hit(placeWords)
-            ? 5
-            : hit(useCaseWords)
-              ? 4
-              : hit(bodyWords)
-                ? 2
-                : 0;
-      if (points) matched += 1;
-      score += points;
-    }
-    if (matched) hits.push({ item, score: matched * 100 + score - nameWords.length });
-  }
-  return hits.sort((a, b) => b.score - a.score);
+  indexed.forEach(({ item, name, exact }, at) => {
+    if (shelf ? item.shelf !== shelf : item.internal) return;
+    if (category && !matchesCategoryFilter(item, category)) return;
+    if (effectAware !== undefined && item.effectAware !== effectAware) return;
+    let score = 0;
+    for (const { points, weight } of terms) if (points[at]) score += weight * (10 + points[at]);
+    if (!score) return;
+    // The query is the item's name, or one of its tags word for word.
+    if (item.name === phrase) score *= 1.6;
+    else if (exact.has(phrase)) score *= 1.3;
+    hits.push({ item, score: score - name.length });
+  });
+  hits.sort((a, b) => b.score - a.score);
+  return hits.filter(({ score }) => score >= hits[0].score * 0.45);
 }
 
 function formatHitLine(item, { includeTags = false } = {}) {
@@ -340,7 +391,7 @@ function formatHitLine(item, { includeTags = false } = {}) {
 }
 
 function suggestCategoriesFor(query) {
-  const terms = wordsOf(query).flatMap(expandTerm);
+  const terms = wordsOf(query).flatMap((word) => expandTerm(word).forms);
   if (!terms.length) return [];
   const cats = listCategories(catalog);
   const scored = [];
@@ -460,10 +511,10 @@ server.registerTool(
         .boolean()
         .optional()
         .describe("When true, restrict to components supporting `effect` / `data-effect`."),
-      limit: z.number().int().min(1).max(40).optional().describe("Default 10."),
+      limit: z.number().int().min(1).max(40).optional().describe("Default 8."),
     },
   },
-  async ({ query, shelf, category, effectAware, limit = 10 }) => {
+  async ({ query, shelf, category, effectAware, limit = 8 }) => {
     const hits = search(query, { shelf, category, effectAware });
     if (!hits.length) {
       const suggested = suggestCategoriesFor(query);
@@ -485,9 +536,9 @@ server.registerTool(
       catCounts.size > 1
         ? `\nCategories: ${[...catCounts.entries()]
             .sort((a, b) => b[1] - a[1])
-            .slice(0, 5)
+            .slice(0, 4)
             .map(([k, n]) => `${k} (${n})`)
-            .join(", ")} — call \`browse_category\` to see all items in a category.`
+            .join(", ")} (\`browse_category\` lists one whole).`
         : "";
 
     return text(`${lines.join("\n")}${more}${catLine}\n\nInstall: npx shadcn@latest add @bibz/<name> -y -o`);

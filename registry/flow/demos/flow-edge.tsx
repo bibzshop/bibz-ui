@@ -15,6 +15,7 @@ import {
 import { useCallback, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import { Activity, Cpu, Database, Globe, RefreshCw, RotateCcw, Zap } from "@/registry/core/lib/icons";
 import { Flow, FlowControls, FlowPanel } from "@/registry/flow/ui/flow/flow";
 import {
@@ -282,54 +283,47 @@ export default function FlowEdgeDemo() {
         fitView
       >
         <FlowPanel position="top-left" className="flex max-w-[calc(100%-1.5rem)] flex-col gap-1.5 p-2">
-          <div role="group" aria-label="Edge path" className="flex flex-wrap items-center gap-0.5">
-            {PATH_TYPES.map((type) => (
-              <Button
-                key={type}
-                size="xs"
-                variant={path === type ? "secondary" : "ghost"}
-                aria-pressed={path === type}
-                onClick={() => {
-                  setPath(type);
-                  patchAll({ path: type });
-                }}
-              >
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label="Edge path"
+            value={floating ? "floating" : (path ?? "")}
+            onValueChange={(next) => {
+              if (!next) return;
+              setFloating(next === "floating");
+              if (next === "floating") return patchAll({ floating: true });
+              setPath(next as FlowEdgePathType);
+              patchAll({ floating: false, path: next as FlowEdgePathType });
+            }}
+            className="max-w-full overflow-x-auto [scrollbar-width:none]"
+          >
+            {[...PATH_TYPES, "floating"].map((type) => (
+              <ToggleGroupItem key={type} value={type} className="px-2 text-xs">
                 {type}
-              </Button>
+              </ToggleGroupItem>
             ))}
-            <Button
-              size="xs"
-              variant={floating ? "secondary" : "ghost"}
-              aria-pressed={floating}
-              onClick={() => {
-                setFloating(!floating);
-                patchAll({ floating: !floating });
+          </ToggleGroup>
+          <div className="flex flex-wrap items-center gap-1">
+            <ToggleGroup
+              type="single"
+              size="sm"
+              aria-label="Stroke"
+              value={dash ?? ""}
+              onValueChange={(next) => {
+                if (!next) return;
+                setDash(next as FlowEdgeDash);
+                patchAll({ dash: next as FlowEdgeDash });
               }}
             >
-              floating
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-1">
-            <div role="group" aria-label="Stroke" className="flex items-center gap-0.5">
               {DASHES.map((d) => (
-                <Button
-                  key={d}
-                  size="xs"
-                  variant={dash === d ? "secondary" : "ghost"}
-                  aria-pressed={dash === d}
-                  onClick={() => {
-                    setDash(d);
-                    patchAll({ dash: d });
-                  }}
-                >
+                <ToggleGroupItem key={d} value={d} className="px-2 text-xs">
                   {d}
-                </Button>
+                </ToggleGroupItem>
               ))}
-            </div>
-            <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+            </ToggleGroup>
             <Button
               size="xs"
-              variant={moving ? "default" : "outline"}
+              variant={moving ? "secondary" : "ghost"}
               aria-pressed={moving}
               onClick={() => {
                 setMoving(!moving);
@@ -345,7 +339,7 @@ export default function FlowEdgeDemo() {
             </Button>
           </div>
           <p className="px-0.5 text-xs text-muted-foreground">
-            Hover an edge for its delete button · click the first label to rename it.
+            Hover an edge to delete it. Click the first label to rename it.
           </p>
         </FlowPanel>
         <FlowControls />

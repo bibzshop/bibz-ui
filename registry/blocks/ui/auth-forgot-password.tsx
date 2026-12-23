@@ -15,7 +15,8 @@ import { Button } from "@/registry/base/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { PasswordInput, PasswordStrength } from "@/registry/base/ui/password-input";
-import { ArrowLeft, CircleCheck, KeyRound, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
+import { ArrowLeft, CircleCheck, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
@@ -31,11 +32,17 @@ import {
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
+const ASIDE = (
+  <AuthScene scene="trail" title="Your pages are where you left them.">
+    A new password signs you out everywhere else. Nothing in your workspace changes.
+  </AuthScene>
+);
+
 const FOOTER = (
   <AuthFooter>
     <span>© 2026 Fieldnote</span>
     <a href="#privacy">Privacy</a>
-    <a href="#help">Contact support</a>
+    <a href="#help">Help</a>
   </AuthFooter>
 );
 
@@ -65,7 +72,7 @@ export interface AuthForgotPasswordLabels {
 
 export const AUTH_FORGOT_PASSWORD_LABELS: AuthForgotPasswordLabels = {
   title: "Reset your password",
-  description: "Enter the email you sign in with and we’ll send you a link to choose a new password.",
+  description: "We’ll email you a link to choose a new one.",
   email: "Email",
   submit: "Send reset link",
   submitting: "Sending…",
@@ -74,7 +81,7 @@ export const AUTH_FORGOT_PASSWORD_LABELS: AuthForgotPasswordLabels = {
     `If an account exists for ${email}, a reset link is on its way. It expires in 30 minutes.`,
   resend: "Send it again",
   resetTitle: "Choose a new password",
-  resetDescription: "Signing in again will be required on your other devices.",
+  resetDescription: "Your other devices will be signed out.",
   newPassword: "New password",
   confirm: "Confirm the new password",
   resetSubmit: "Update password",
@@ -119,7 +126,7 @@ function Badge({ children, effect }: { children: React.ReactNode; effect?: Effec
     <div
       {...effectProps(effect)}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard [&_svg]:size-5",
+        "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised [&_svg]:size-5",
         effectClass(effect),
       )}
     >
@@ -138,7 +145,7 @@ export function AuthForgotPassword({
   error,
   defaultEmail = "",
   brand = BRAND,
-  aside,
+  aside = ASIDE,
   footer = FOOTER,
   labels: labelsProp,
   effect,
@@ -182,7 +189,7 @@ export function AuthForgotPassword({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       {children}
     </AuthShell>
@@ -234,9 +241,6 @@ export function AuthForgotPassword({
   if (step === "reset") {
     return shell(
       <>
-        <Badge effect={effect}>
-          <KeyRound aria-hidden />
-        </Badge>
         <AuthHeader>
           <AuthTitle>{l.resetTitle}</AuthTitle>
           <AuthDescription>{l.resetDescription}</AuthDescription>
@@ -296,9 +300,6 @@ export function AuthForgotPassword({
 
   return shell(
     <>
-      <Badge effect={effect}>
-        <KeyRound aria-hidden />
-      </Badge>
       <AuthHeader>
         <AuthTitle>{l.title}</AuthTitle>
         <AuthDescription>{l.description}</AuthDescription>

@@ -55,7 +55,11 @@ export interface MeterProps extends Omit<React.ComponentProps<"div">, "children"
   children?: React.ReactNode;
 }
 
-const METER_SIZE_CLASS: Record<MeterSize, string> = { sm: "h-1.5", md: "h-2", lg: "h-3" };
+const METER_SIZE_CLASS: Record<MeterSize, string> = {
+  sm: "h-[calc(var(--progress-size)*0.625)]",
+  md: "h-(--progress-size)",
+  lg: "h-[calc(var(--progress-size)*1.5)]",
+};
 
 const METER_TRACK_TONE: Record<MeterTone, string> = {
   default: "bg-primary/20",
@@ -174,7 +178,7 @@ function MeterTrack({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <MeterTrackPrimitive
       className={cn(
-        "relative col-span-full w-full overflow-hidden rounded-full transition-colors duration-fast ease-standard",
+        "relative col-span-full w-full overflow-hidden rounded-(--progress-radius) border-(length:--progress-line-width) border-(--progress-line) shadow-(--progress-shadow) transition-colors duration-fast ease-standard",
         METER_SIZE_CLASS[size],
         METER_TRACK_TONE[tone],
         className,
@@ -186,14 +190,21 @@ function MeterTrack({ className, ...props }: React.ComponentProps<"div">) {
 
 function MeterIndicator({ className, style, ...props }: React.ComponentProps<"div">) {
   const { percent, tone } = React.useContext(MeterContext);
+  const gauge = {
+    "--progress-at": `${percent}%`,
+    clipPath: `inset(0 ${100 - percent}% 0 0 round var(--progress-radius))`,
+    ...style,
+  } as React.CSSProperties;
   return (
     <MeterIndicatorPrimitive
       className={cn(
-        "h-full rounded-full transition-[width] duration-base ease-standard motion-reduced:transition-none",
+        // Uncovered up to the value, as `progress`: what it is drawn with never slides.
+        "h-full w-full rounded-(--progress-radius) bg-[image:var(--progress-sheen)] [mask-image:var(--progress-mask)] transition-[clip-path,background-color] duration-slow ease-enter motion-reduced:transition-none",
         METER_FILL_TONE[tone],
         className,
       )}
-      style={{ width: `${percent}%`, ...style }}
+      // The primitive sizes it to the value; the clip already does that, so its own style is dropped.
+      render={(indicatorProps) => <div {...indicatorProps} style={gauge} />}
       {...props}
     />
   );

@@ -1,60 +1,56 @@
 "use client";
 
 /**
- * Integrations — third-party integrations catalog and connection hub block.
+ * Integrations — what the workspace is connected to, then what it could be. What works is one
+ * list, a row each with its state; what is left to connect is quieter, two by two. A row opens its
+ * settings in a sheet: address, signing secret, sync, a test.
  *
- * Features: category filter tabs (`All`, `Data`, `Messaging`, `Auth`, `CI/CD`,
- * `AI`), search input, connected counter & live `StatusCapsule` hub pill,
- * responsive cards with vector badge mark, scope tags, connect/disconnect
- * switch, and an interactive configuration panel with API endpoint, masked
- * webhook secret via `DitherVeil`, auto-sync toggle, and live test-connection
- * feedback via `StatusCapsule`.
- *
- * Props: `items`, `defaultItems`, `onItemsChange`, `onTestConnection`,
- * `defaultSelectedId`, `title`, `description`.
+ * Props: `items` / `defaultItems` / `onItemsChange` (`IntegrationItem[]`), `onTestConnection`,
+ * `defaultSelectedId`, `loading`, `title`, `description`.
  */
-import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
+import { Card } from "@/registry/base/ui/card";
+import { ConfirmDialog } from "@/registry/base/ui/confirm-dialog";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/registry/base/ui/empty";
+import { Field, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
-import { StatusCapsule, type StatusCapsuleStatus } from "@/registry/base/ui/status-capsule";
+import { SearchInput } from "@/registry/base/ui/search-input";
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/registry/base/ui/sheet";
+import { Skeleton } from "@/registry/base/ui/skeleton";
+import { Spinner } from "@/registry/base/ui/spinner";
 import { Switch } from "@/registry/base/ui/switch";
+import { ToggleChip } from "@/registry/base/ui/toggle-chip";
 import {
   Bot,
-  Check,
+  CircleAlert,
+  CircleCheck,
   Cpu,
   Database,
   GitBranch,
   Layers,
   MessageSquare,
-  Plug,
-  RefreshCw,
-  Search,
-  Settings,
+  SearchX,
   Shield,
   Terminal,
   Webhook,
-  X,
-  Zap,
 } from "@/registry/core/lib/icons";
-import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import { DitherVeil, DitherVeilContent, DitherVeilCopy, DitherVeilTrigger } from "@/registry/fx/ui/dither-veil";
 
 export type IntegrationCategory = "Data" | "Messaging" | "Auth" | "CI/CD" | "AI";
 export type IntegrationStatus = "connected" | "disconnected" | "degraded";
 export type IntegrationIconKey =
-  | "database"
-  | "message"
-  | "shield"
-  | "git"
-  | "bot"
-  | "webhook"
-  | "terminal"
-  | "layers"
-  | "cpu";
+  "database" | "message" | "shield" | "git" | "bot" | "webhook" | "terminal" | "layers" | "cpu";
 
 export interface IntegrationItem {
   id: string;
@@ -80,11 +76,13 @@ export interface IntegrationsProps extends Omit<React.ComponentProps<"section">,
   defaultItems?: IntegrationItem[];
   /** Called whenever a connection or configuration changes. */
   onItemsChange?: (items: IntegrationItem[]) => void;
-  /** Optional custom async connection probe returning `{ ok, detail }`. */
+  /** Runs behind “Test connection”; without it there is no such button. */
   onTestConnection?: (item: IntegrationItem) => Promise<{ ok: boolean; detail: string }>;
-  /** Optional integration ID opened in the configuration panel on mount. */
+  /** The integration whose settings are open at first. */
   defaultSelectedId?: string | null;
   title?: string;
+  /** Placeholders instead of the catalogue. */
+  loading?: boolean;
   description?: string;
 }
 
@@ -93,13 +91,13 @@ export const INTEGRATION_CATEGORIES: readonly IntegrationCategory[] = ["Data", "
 export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   {
     id: "postgres-cdc",
-    name: "Postgres CDC",
+    name: "Postgres",
     category: "Data",
-    description: "Stream logical replication slots into analytics tables with sub-second lag.",
+    description: "Copies every change of the database into your tables.",
     scopes: ["replication:read", "schema:inspect"],
     connected: true,
     status: "connected",
-    endpoint: "https://cdc.internal.bibzshop.dev/v1/stream",
+    endpoint: "https://cdc.internal.halden.io/v1/stream",
     webhookSecret: "whsec_pg_91c4e08a3b7f2d6e5a1084c9b2e7f4a1",
     autoSync: true,
     lastSyncAt: "1m ago",
@@ -107,9 +105,9 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
   {
     id: "slack-ops",
-    name: "Slack Alerts",
+    name: "Slack",
     category: "Messaging",
-    description: "Route incident alerts, approval gates, and deployment digests to channels.",
+    description: "Incidents, approvals and releases, in the right channel.",
     scopes: ["chat:write", "channels:read"],
     connected: true,
     status: "connected",
@@ -121,9 +119,9 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
   {
     id: "oidc-sso",
-    name: "Enterprise OIDC",
+    name: "Single sign-on",
     category: "Auth",
-    description: "Federate SAML/OIDC sign-in, SCIM group sync, and hardware key policies.",
+    description: "One sign-in for everyone, with groups kept in sync.",
     scopes: ["directory:read", "sso:enforce", "scim:write"],
     connected: true,
     status: "connected",
@@ -137,7 +135,7 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
     id: "github-actions",
     name: "GitHub Actions",
     category: "CI/CD",
-    description: "Sync pull request checks, preview environments, and release artifacts.",
+    description: "Checks and previews on every pull request.",
     scopes: ["checks:write", "deployments:write", "repo:status"],
     connected: true,
     status: "degraded",
@@ -149,22 +147,22 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
   {
     id: "model-gateway",
-    name: "AI Model Gateway",
+    name: "Model gateway",
     category: "AI",
-    description: "Unified routing, token budgeting, and semantic caching across LLM providers.",
+    description: "One address for every model, with a budget.",
     scopes: ["inference:run", "usage:read"],
     connected: false,
     status: "disconnected",
-    endpoint: "https://gateway.ai.bibzshop.dev/v1/responses",
+    endpoint: "https://gateway.ai.halden.io/v1/responses",
     webhookSecret: "whsec_ai_8b1f4d62e9a0c357b4d8f2e6a1c903b5",
     autoSync: false,
     iconKey: "bot",
   },
   {
     id: "snowflake-sink",
-    name: "Warehouse Sink",
+    name: "Warehouse",
     category: "Data",
-    description: "Batch-load immutable audit logs and metered billing snapshots hourly.",
+    description: "Sends usage and billing to the warehouse every hour.",
     scopes: ["warehouse:write", "tables:create"],
     connected: false,
     status: "disconnected",
@@ -175,9 +173,9 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
   {
     id: "webhook-relay",
-    name: "Event Relay",
+    name: "Event relay",
     category: "Messaging",
-    description: "Signed outbound webhooks with automatic retries and dead-letter replay.",
+    description: "Signed webhooks that retry until they arrive.",
     scopes: ["events:subscribe", "webhooks:sign"],
     connected: false,
     status: "disconnected",
@@ -188,22 +186,22 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
   {
     id: "gpu-runners",
-    name: "Build Runners",
+    name: "Build runners",
     category: "CI/CD",
-    description: "Ephemeral sandboxed runners with remote layer cache and artifact signing.",
+    description: "Fast machines for your builds, gone when they end.",
     scopes: ["runners:scale", "cache:read"],
     connected: false,
     status: "disconnected",
-    endpoint: "https://runners.bibzshop.dev/api/v1/dispatch",
+    endpoint: "https://runners.halden.io/api/v1/dispatch",
     webhookSecret: "whsec_rn_6f2b8d41c9e0a735f6b2d8c4e1a907f3",
     autoSync: true,
     iconKey: "cpu",
   },
   {
     id: "audit-stream",
-    name: "Audit Log Stream",
+    name: "Audit log",
     category: "Data",
-    description: "Ship tamper-evident audit events to your SIEM with batching and signed payloads.",
+    description: "Who did what, sent to your security tool.",
     scopes: ["audit:read", "export:write"],
     connected: true,
     status: "connected",
@@ -215,53 +213,48 @@ export const DEFAULT_INTEGRATIONS: IntegrationItem[] = [
   },
 ];
 
-function IntegrationMark({ iconKey, connected }: { iconKey: IntegrationIconKey; connected: boolean }) {
-  const Icon =
-    iconKey === "database"
-      ? Database
-      : iconKey === "message"
-        ? MessageSquare
-        : iconKey === "shield"
-          ? Shield
-          : iconKey === "git"
-            ? GitBranch
-            : iconKey === "bot"
-              ? Bot
-              : iconKey === "webhook"
-                ? Webhook
-                : iconKey === "terminal"
-                  ? Terminal
-                  : iconKey === "layers"
-                    ? Layers
-                    : Cpu;
+const ICONS: Record<IntegrationIconKey, React.ComponentType<{ className?: string }>> = {
+  database: Database,
+  message: MessageSquare,
+  shield: Shield,
+  git: GitBranch,
+  bot: Bot,
+  webhook: Webhook,
+  terminal: Terminal,
+  layers: Layers,
+  cpu: Cpu,
+};
 
+function IntegrationMark({ item, className }: { item: IntegrationItem; className?: string }) {
+  const Icon = ICONS[item.iconKey];
   return (
     <span
       data-slot="integration-mark"
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-(--button-radius) border transition-colors",
-        connected
-          ? "border-primary/30 bg-primary/10 text-primary"
-          : "border-line bg-surface-sunken surface-sunken text-muted-foreground",
+        "grid size-10 shrink-0 place-items-center rounded-(--field-radius) border border-line bg-surface-raised surface-raised",
+        item.connected ? "text-foreground" : "text-muted-foreground",
+        className,
       )}
     >
-      <Icon className="size-4" />
+      <Icon className="size-5" />
     </span>
   );
 }
 
-interface ProbeState {
-  status: StatusCapsuleStatus;
-  label: string;
-  detail?: string;
-}
-
-const IDLE_PROBE: ProbeState = { status: "idle", label: "Not tested" };
-
-function initialProbeFor(item: IntegrationItem | null): ProbeState {
-  if (!item?.connected) return IDLE_PROBE;
-  if (item.status === "degraded") return { status: "warning", label: "Degraded", detail: "High latency" };
-  return { status: "success", label: "Healthy", detail: item.lastSyncAt ?? "Synced" };
+function StatusLine({ item }: { item: IntegrationItem }) {
+  if (!item.connected) return null;
+  const degraded = item.status === "degraded";
+  return (
+    <span className={cn("flex items-center gap-1.5 text-xs", degraded ? "text-warning" : "text-muted-foreground")}>
+      <span aria-hidden className={cn("size-1.5 rounded-pill", degraded ? "bg-warning" : "bg-success")} />
+      {degraded ? "Slow to answer" : "Working"}
+      {item.lastSyncAt ? (
+        <span className="text-muted-foreground">
+          <span aria-hidden>· </span>synced {item.lastSyncAt}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 export function Integrations({
@@ -271,520 +264,331 @@ export function Integrations({
   onTestConnection,
   defaultSelectedId = null,
   title = "Integrations",
-  description = "Connect data pipelines, identity providers, messaging channels, and CI runners.",
+  description = "Connect the tools your team already uses.",
+  loading = false,
   effect = "inherit",
   className,
   ...props
 }: IntegrationsProps) {
-  const m = useMotionPreset();
   const [uncontrolled, setUncontrolled] = React.useState<IntegrationItem[]>(defaultItems);
-  const isControlled = itemsProp !== undefined;
-  const items = isControlled ? itemsProp : uncontrolled;
-
-  const updateItems = React.useCallback(
-    (updater: (prev: IntegrationItem[]) => IntegrationItem[]) => {
-      const next = updater(items);
-      if (!isControlled) setUncontrolled(next);
-      onItemsChange?.(next);
-    },
-    [items, isControlled, onItemsChange],
-  );
-
+  const items = itemsProp ?? uncontrolled;
+  const patch = (id: string, change: Partial<IntegrationItem>) => {
+    const next = items.map((item) => (item.id === id ? { ...item, ...change } : item));
+    if (itemsProp === undefined) setUncontrolled(next);
+    onItemsChange?.(next);
+  };
   const [category, setCategory] = React.useState<IntegrationCategory | "All">("All");
-  const [connectedOnly, setConnectedOnly] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [selectedId, setSelectedId] = React.useState<string | null>(defaultSelectedId);
+  const selected = items.find((item) => item.id === selectedId);
 
-  // Configuration panel draft state
-  const selectedItem = React.useMemo(() => items.find((i) => i.id === selectedId) ?? null, [items, selectedId]);
-  const [draftEndpoint, setDraftEndpoint] = React.useState(selectedItem?.endpoint ?? "");
-  const [draftAutoSync, setDraftAutoSync] = React.useState(selectedItem?.autoSync ?? false);
-  const [probe, setProbe] = React.useState<ProbeState>(() => initialProbeFor(selectedItem));
-  const [savedFeedback, setSavedFeedback] = React.useState(false);
-  const lastSelectedIdRef = React.useRef<string | null>(selectedId);
+  const needle = query.trim().toLowerCase();
+  const shown = items.filter(
+    (item) =>
+      (category === "All" || item.category === category) &&
+      (!needle || item.name.toLowerCase().includes(needle) || item.description.toLowerCase().includes(needle)),
+  );
+  // What needs a look comes first.
+  const connected = shown
+    .filter((item) => item.connected)
+    .sort((a, b) => Number(b.status === "degraded") - Number(a.status === "degraded"));
+  const available = shown.filter((item) => !item.connected);
 
-  const probeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const savedTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (probeTimerRef.current) clearTimeout(probeTimerRef.current);
-      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (lastSelectedIdRef.current === selectedId) return;
-    lastSelectedIdRef.current = selectedId;
-    if (!selectedItem) return;
-    setDraftEndpoint(selectedItem.endpoint);
-    setDraftAutoSync(selectedItem.autoSync);
-    setProbe(initialProbeFor(selectedItem));
-    setSavedFeedback(false);
-  }, [selectedId, selectedItem]);
-
-  const categoryCounts = React.useMemo(() => {
-    const counts: Record<IntegrationCategory | "All", number> = {
-      All: items.length,
-      Data: 0,
-      Messaging: 0,
-      Auth: 0,
-      "CI/CD": 0,
-      AI: 0,
-    };
-    for (const item of items) counts[item.category] += 1;
-    return counts;
-  }, [items]);
-
-  const filteredItems = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (category !== "All" && item.category !== category) return false;
-      if (connectedOnly && !item.connected) return false;
-      if (
-        q &&
-        !item.name.toLowerCase().includes(q) &&
-        !item.description.toLowerCase().includes(q) &&
-        !item.scopes.some((s) => s.toLowerCase().includes(q))
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [items, category, connectedOnly, query]);
-
-  const connectedCount = items.filter((i) => i.connected).length;
-  const degradedCount = items.filter((i) => i.connected && i.status === "degraded").length;
-
-  const hubCapsule: { status: StatusCapsuleStatus; label: string; detail: string } =
-    connectedCount === 0
-      ? { status: "idle", label: "No active links", detail: `0/${items.length}` }
-      : degradedCount > 0
-        ? {
-            status: "warning",
-            label: `${degradedCount} degraded`,
-            detail: `${connectedCount}/${items.length} connected`,
-          }
-        : {
-            status: "success",
-            label: "All healthy",
-            detail: `${connectedCount}/${items.length} connected`,
-          };
-
-  const handleToggleConnect = (item: IntegrationItem, nextConnected: boolean) => {
-    updateItems((prev) =>
-      prev.map((entry) =>
-        entry.id === item.id
-          ? {
-              ...entry,
-              connected: nextConnected,
-              status: nextConnected ? "connected" : "disconnected",
-              lastSyncAt: nextConnected ? "Just now" : entry.lastSyncAt,
-            }
-          : entry,
-      ),
-    );
-  };
-
-  const handleSaveConfig = () => {
-    if (!selectedItem) return;
-    updateItems((prev) =>
-      prev.map((entry) =>
-        entry.id === selectedItem.id
-          ? {
-              ...entry,
-              endpoint: draftEndpoint.trim() || entry.endpoint,
-              autoSync: draftAutoSync,
-              lastSyncAt: entry.connected ? "Just now" : entry.lastSyncAt,
-            }
-          : entry,
-      ),
-    );
-    setSavedFeedback(true);
-    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
-    savedTimerRef.current = setTimeout(() => setSavedFeedback(false), 1800);
-  };
-
-  const handleTestConnection = async () => {
-    if (!selectedItem) return;
-    const candidate: IntegrationItem = {
-      ...selectedItem,
-      endpoint: draftEndpoint.trim(),
-      autoSync: draftAutoSync,
-    };
-    setProbe({ status: "running", label: "Pinging endpoint…" });
-
-    if (onTestConnection) {
-      try {
-        const res = await onTestConnection(candidate);
-        setProbe({
-          status: res.ok ? "success" : "error",
-          label: res.ok ? "Connected" : "Failed",
-          detail: res.detail,
-        });
-        if (res.ok) {
-          updateItems((prev) =>
-            prev.map((e) =>
-              e.id === selectedItem.id ? { ...e, connected: true, status: "connected", lastSyncAt: "Just now" } : e,
-            ),
-          );
-        }
-      } catch {
-        setProbe({ status: "error", label: "Probe failed", detail: "Network error" });
-      }
-      return;
-    }
-
-    if (probeTimerRef.current) clearTimeout(probeTimerRef.current);
-    probeTimerRef.current = setTimeout(() => {
-      const validUrl = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(candidate.endpoint);
-      if (!validUrl) {
-        setProbe({ status: "error", label: "Invalid URL", detail: "Use https://" });
-        return;
-      }
-      setProbe({ status: "success", label: "200 OK", detail: "38ms" });
-      updateItems((prev) =>
-        prev.map((e) =>
-          e.id === selectedItem.id
-            ? { ...e, endpoint: candidate.endpoint, connected: true, status: "connected", lastSyncAt: "Just now" }
-            : e,
-        ),
-      );
-    }, 450);
-  };
-
-  const handleRotateSecret = () => {
-    if (!selectedItem) return;
-    const suffix = Math.abs((selectedItem.webhookSecret.length * 37 + Date.now()) % 999999)
-      .toString(16)
-      .padStart(6, "0");
-    const prefix = selectedItem.webhookSecret.slice(0, 9);
-    const rotated = `${prefix}${suffix}a4c9e2f17b8d03e652a9c4`;
-    updateItems((prev) => prev.map((e) => (e.id === selectedItem.id ? { ...e, webhookSecret: rotated } : e)));
-  };
+  const row = (item: IntegrationItem) => (
+    <li
+      key={item.id}
+      data-slot="integrations-tile"
+      className="relative flex min-w-0 items-center gap-3.5 p-4 transition-colors duration-fast hover:bg-accent/40"
+    >
+      <IntegrationMark item={item} />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <h4 className="text-sm font-medium">
+          <button
+            type="button"
+            className="cursor-pointer text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+            onClick={() => setSelectedId(item.id)}
+          >
+            {item.name}
+          </button>
+        </h4>
+        <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{item.description}</p>
+        {item.connected ? (
+          <div className="pt-1 @3xl/integrations:hidden">
+            <StatusLine item={item} />
+          </div>
+        ) : null}
+      </div>
+      {item.connected ? (
+        <div className="shrink-0 @max-3xl/integrations:hidden">
+          <StatusLine item={item} />
+        </div>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="relative z-10"
+          aria-label={`Connect ${item.name}`}
+          onClick={() => {
+            patch(item.id, { connected: true, status: "connected", lastSyncAt: "just now" });
+            setSelectedId(item.id);
+          }}
+        >
+          Connect
+        </Button>
+      )}
+    </li>
+  );
 
   return (
     <section
       data-slot="integrations"
+      aria-label={title}
       {...effectProps(effect)}
-      className={cn(
-        "overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised surface-raised shadow-(--card-shadow)",
-        effectClass(effect),
-        className,
-      )}
+      className={cn("@container/integrations mx-auto w-full max-w-5xl space-y-6", effectClass(effect), className)}
       {...props}
     >
-      {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
-            <StatusCapsule status={hubCapsule.status} label={hubCapsule.label} detail={hubCapsule.detail} size="sm" />
-          </div>
-          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+      <header className="flex flex-col gap-4 @xl/integrations:flex-row @xl/integrations:items-end @xl/integrations:justify-between">
+        <div className="space-y-1">
+          <h2 className="type-display text-3xl leading-tight font-heading">{title}</h2>
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:w-56">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search integrations…"
-              aria-label="Search integrations"
-              className="h-8 pl-8 text-xs"
-            />
-          </div>
-          <button
-            type="button"
-            aria-pressed={connectedOnly}
-            onClick={() => setConnectedOnly((v) => !v)}
-            className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-(--button-radius) border px-2.5 text-xs font-medium transition-colors",
-              connectedOnly
-                ? "border-primary/40 bg-primary/10 text-foreground"
-                : "border-line bg-surface-raised text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Plug className="size-3" />
-            Connected
-          </button>
-        </div>
+        <SearchInput
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Search"
+          aria-label="Search integrations"
+          className="@xl/integrations:w-60"
+        />
+      </header>
+      <div role="group" aria-label="Kind" className="flex flex-wrap gap-1.5">
+        {(["All", ...INTEGRATION_CATEGORIES] as const).map((name) => (
+          <ToggleChip key={name} size="md" pressed={category === name} onClick={() => setCategory(name)}>
+            {name}
+          </ToggleChip>
+        ))}
       </div>
 
-      {/* Category filter tabs */}
-      <div
-        className="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface-sunken/50 surface-sunken px-5 py-2.5"
-        role="tablist"
-        aria-label="Filter integrations by category"
-      >
-        {(["All", ...INTEGRATION_CATEGORIES] as const).map((cat) => {
-          const active = category === cat;
-          return (
-            <button
-              key={cat}
+      {loading ? (
+        <Card role="status" padding="none" className="divide-y divide-line overflow-hidden">
+          <span className="sr-only">Loading</span>
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3.5 p-4">
+              <Skeleton className="size-10" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            </div>
+          ))}
+        </Card>
+      ) : shown.length === 0 ? (
+        <Empty variant="dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <SearchX />
+            </EmptyMedia>
+            <EmptyTitle>No integration matches</EmptyTitle>
+            <EmptyDescription>Anything with a webhook can still be connected through the event relay.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
               type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setCategory(cat)}
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-(--button-radius) border px-2.5 text-xs font-medium transition-colors",
-                active
-                  ? "border-primary/30 bg-primary text-primary-foreground"
-                  : "border-line bg-surface-raised text-muted-foreground hover:text-foreground",
-              )}
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+              }}
             >
-              {cat}
-              <span className="opacity-75 tabular-nums">{categoryCounts[cat]}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main split workspace: catalog grid + interactive configuration panel */}
-      <div className={cn("grid", selectedItem ? "lg:grid-cols-[minmax(0,1fr)_360px]" : "grid-cols-1")}>
-        {/* Catalog grid */}
-        <div className="p-5">
-          {filteredItems.length > 0 ? (
-            <div className={cn("grid gap-3.5", selectedItem ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
-              {filteredItems.map((item) => {
-                const isSelected = selectedId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    data-slot="integrations-card"
-                    data-connected={item.connected ? "true" : "false"}
-                    className={cn(
-                      "flex flex-col justify-between gap-3.5 rounded-(--card-radius) border p-4 transition-colors",
-                      isSelected ? "border-primary bg-primary/5" : "border-line bg-background/60 hover:bg-muted/25",
-                    )}
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <IntegrationMark iconKey={item.iconKey} connected={item.connected} />
-                          <div className="min-w-0">
-                            <h3 className="truncate text-sm font-semibold text-foreground">{item.name}</h3>
-                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                              <span>{item.category}</span>
-                              {item.connected ? (
-                                <>
-                                  <span>·</span>
-                                  <span
-                                    className={cn(
-                                      "inline-flex items-center gap-1 font-medium",
-                                      item.status === "degraded"
-                                        ? "text-warning-ink dark:text-warning"
-                                        : "text-success",
-                                    )}
-                                  >
-                                    <span className="size-1.5 rounded-full bg-current" />
-                                    {item.status === "degraded" ? "Degraded" : "Active"}
-                                  </span>
-                                </>
-                              ) : null}
-                            </div>
-                          </div>
-                        </div>
-
-                        <Switch
-                          checked={item.connected}
-                          onCheckedChange={(checked) => handleToggleConnect(item, checked)}
-                          aria-label={`Connect ${item.name}`}
-                        />
-                      </div>
-
-                      <p className="text-xs leading-relaxed text-muted-foreground">{item.description}</p>
-
-                      <div className="flex flex-wrap gap-1">
-                        {item.scopes.map((scope) => (
-                          <Badge key={scope} variant="secondary" className="font-mono text-[10px] font-normal">
-                            {scope}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-line pt-3">
-                      <span className="text-[11px] text-muted-foreground">
-                        {item.connected && item.lastSyncAt ? `Synced ${item.lastSyncAt}` : "Not configured"}
-                      </span>
-                      <Button
-                        type="button"
-                        variant={isSelected ? "secondary" : "outline"}
-                        size="xs"
-                        onClick={() => setSelectedId(isSelected ? null : item.id)}
-                      >
-                        <Settings className="size-3" />
-                        {isSelected ? "Close" : "Configure"}
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="py-12 text-center text-xs text-muted-foreground">
-              No integrations match your current category or search query.
-            </div>
-          )}
-        </div>
-
-        {/* Slide-over / inline configuration panel */}
-        <AnimatePresence initial={false}>
-          {selectedItem ? (
-            <motion.aside
-              key={selectedItem.id}
-              data-slot="integrations-config-panel"
-              initial={{ opacity: 0, x: m.reduced ? 0 : 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: m.reduced ? 0 : 16 }}
-              transition={m.transition.base}
-              className="flex flex-col border-t border-line bg-surface-sunken/45 surface-sunken lg:border-t-0 lg:border-l"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-4">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <IntegrationMark iconKey={selectedItem.iconKey} connected={selectedItem.connected} />
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-foreground">{selectedItem.name}</h3>
-                    <p className="text-[11px] text-muted-foreground">{selectedItem.category} configuration</p>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setSelectedId(null)}
-                  aria-label="Close configuration panel"
-                >
-                  <X className="size-4" />
-                </Button>
-              </div>
-
-              <div className="flex-1 space-y-5 p-5">
-                {/* Connection status toggle */}
-                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
-                  <div>
-                    <p className="text-xs font-medium text-foreground">Connection enabled</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {selectedItem.connected ? "Receiving live traffic" : "Paused — credentials kept"}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={selectedItem.connected}
-                    onCheckedChange={(checked) => handleToggleConnect(selectedItem, checked)}
-                    aria-label={`Enable ${selectedItem.name}`}
-                  />
-                </div>
-
-                {/* API Endpoint */}
-                <div className="space-y-1.5">
-                  <label htmlFor="integration-endpoint" className="text-xs font-medium text-foreground">
-                    API endpoint
-                  </label>
-                  <Input
-                    id="integration-endpoint"
-                    value={draftEndpoint}
-                    onChange={(e) => setDraftEndpoint(e.target.value)}
-                    placeholder="https://api.example.com/v1"
-                    className="h-8 font-mono text-xs"
-                  />
-                </div>
-
-                {/* Masked webhook secret via DitherVeil */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-foreground">Webhook signing secret</span>
-                    <button
-                      type="button"
-                      onClick={handleRotateSecret}
-                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      <RefreshCw className="size-3" />
-                      Rotate
-                    </button>
-                  </div>
-                  <DitherVeil
-                    value={selectedItem.webhookSecret}
-                    autoLockMs={8000}
-                    className="rounded-(--field-radius) border-input bg-field p-1 shadow-(--field-shadow)"
-                  >
-                    <DitherVeilContent className="px-2 py-0.5 font-mono text-xs text-foreground">
-                      {selectedItem.webhookSecret}
-                    </DitherVeilContent>
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <DitherVeilTrigger className="size-6" />
-                      <DitherVeilCopy className="size-6" />
-                    </div>
-                  </DitherVeil>
-                </div>
-
-                {/* Auto-sync toggle */}
-                <div className="flex items-center justify-between rounded-(--field-radius) border border-line bg-surface-raised surface-raised px-3.5 py-2.5">
-                  <div>
-                    <p className="text-xs font-medium text-foreground">Automatic background sync</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {selectedItem.lastSyncAt ? `Last synced ${selectedItem.lastSyncAt}` : "Syncs every 5 minutes"}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={draftAutoSync}
-                    onCheckedChange={setDraftAutoSync}
-                    aria-label="Toggle automatic background sync"
-                  />
-                </div>
-
-                {/* Live test connection block */}
-                <div className="space-y-2.5 rounded-(--field-radius) border border-line bg-surface-raised surface-raised p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-foreground">Connection check</span>
-                    <StatusCapsule status={probe.status} label={probe.label} detail={probe.detail} size="sm" />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleTestConnection()}
-                    disabled={probe.status === "running"}
-                    className="w-full"
-                  >
-                    <Zap className="size-3.5" />
-                    Test connection
-                  </Button>
-                </div>
-
-                {/* Granted scopes */}
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-foreground">Granted scopes</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedItem.scopes.map((scope) => (
-                      <Badge key={scope} variant="outline" className="font-mono text-[10px]">
-                        {scope}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3.5">
-                <Button type="button" variant="outline" size="sm" onClick={() => setSelectedId(null)}>
-                  Cancel
-                </Button>
-                <Button type="button" size="sm" onClick={handleSaveConfig}>
-                  {savedFeedback ? (
-                    <>
-                      <Check className="size-3.5" />
-                      Saved
-                    </>
-                  ) : (
-                    "Save changes"
-                  )}
-                </Button>
-              </div>
-            </motion.aside>
+              Show all
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <>
+          {connected.length > 0 ? (
+            <section aria-label="Connected" className="space-y-3">
+              <h3 className="type-display text-lg font-heading">Connected</h3>
+              <Card padding="none" className="overflow-hidden">
+                <ul className="divide-y divide-line">{connected.map(row)}</ul>
+              </Card>
+            </section>
           ) : null}
-        </AnimatePresence>
-      </div>
+          {available.length > 0 ? (
+            <section aria-label="Available" className="space-y-1 pt-4">
+              <h3 className="type-display text-lg font-heading">Available</h3>
+              <ul className="-mx-4 grid @3xl/integrations:grid-cols-2">{available.map(row)}</ul>
+            </section>
+          ) : null}
+        </>
+      )}
+
+      <Sheet open={selected !== undefined} onOpenChange={(open) => (open ? undefined : setSelectedId(null))}>
+        {selected ? (
+          <IntegrationSettings
+            key={selected.id}
+            item={selected}
+            onChange={(change) => patch(selected.id, change)}
+            onClose={() => setSelectedId(null)}
+            {...(onTestConnection ? { onTest: onTestConnection } : {})}
+          />
+        ) : null}
+      </Sheet>
     </section>
+  );
+}
+
+function IntegrationSettings({
+  item,
+  onChange,
+  onClose,
+  onTest,
+}: {
+  item: IntegrationItem;
+  onChange: (change: Partial<IntegrationItem>) => void;
+  onClose: () => void;
+  onTest?: (item: IntegrationItem) => Promise<{ ok: boolean; detail: string }>;
+}) {
+  const id = React.useId();
+  const [endpoint, setEndpoint] = React.useState(item.endpoint);
+  const [autoSync, setAutoSync] = React.useState(item.autoSync);
+  const [test, setTest] = React.useState<{ ok: boolean; detail: string } | "running">();
+  const [leaving, setLeaving] = React.useState(false);
+  const changed = endpoint.trim() !== item.endpoint || autoSync !== item.autoSync;
+  const valid = /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(endpoint.trim());
+
+  const run = async () => {
+    if (!onTest) return;
+    if (!valid) {
+      setTest({ ok: false, detail: "This is not a web address." });
+      return;
+    }
+    setTest("running");
+    try {
+      setTest(await onTest({ ...item, endpoint: endpoint.trim(), autoSync }));
+    } catch {
+      setTest({ ok: false, detail: "No answer. Check the address, then try again." });
+    }
+  };
+
+  return (
+    <SheetContent className="w-full sm:max-w-md">
+      <SheetHeader className="flex-row items-center gap-3">
+        <IntegrationMark item={item} />
+        <div className="min-w-0 flex-1 space-y-0.5 pe-8">
+          <SheetTitle>{item.name}</SheetTitle>
+          <SheetDescription>{item.connected ? <StatusLine item={item} /> : "Not connected"}</SheetDescription>
+        </div>
+      </SheetHeader>
+      <SheetBody>
+        <form
+          id={`${id}-form`}
+          className="space-y-6 py-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onChange({ endpoint: endpoint.trim(), autoSync });
+            onClose();
+          }}
+        >
+          <p className="text-sm text-pretty text-muted-foreground">{item.description}</p>
+          <Field>
+            <FieldLabel htmlFor={`${id}-endpoint`}>Address</FieldLabel>
+            <Input
+              id={`${id}-endpoint`}
+              type="url"
+              value={endpoint}
+              aria-invalid={!valid || undefined}
+              onChange={(event) => {
+                setEndpoint(event.target.value);
+                setTest(undefined);
+              }}
+            />
+          </Field>
+          {onTest ? (
+            <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={test === "running"}
+                onClick={() => void run()}
+              >
+                {test === "running" ? <Spinner /> : null}
+                Test connection
+              </Button>
+              <span role="status" className="text-sm">
+                {test && test !== "running" ? (
+                  <span className={cn("flex items-center gap-1.5", test.ok ? "text-success" : "text-destructive")}>
+                    {test.ok ? <CircleCheck className="size-4" /> : <CircleAlert className="size-4" />}
+                    {test.detail}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          ) : null}
+          <label htmlFor={`${id}-sync`} className="flex cursor-pointer items-center justify-between gap-4 text-sm">
+            <span className="grid gap-0.5">
+              <span className="font-medium">Keep in sync</span>
+              <span className="text-muted-foreground">Otherwise it runs only when you ask.</span>
+            </span>
+            <Switch id={`${id}-sync`} checked={autoSync} onCheckedChange={setAutoSync} />
+          </label>
+          <div className="grid gap-2">
+            <span className="text-sm font-medium">Signing secret</span>
+            <DitherVeil
+              value={item.webhookSecret}
+              className="max-w-full rounded-(--field-radius) bg-surface-sunken p-1"
+            >
+              <DitherVeilContent className="min-w-0 flex-1 px-2 py-1 font-mono text-xs break-all">
+                {item.webhookSecret}
+              </DitherVeilContent>
+              <DitherVeilTrigger className="size-7" />
+              <DitherVeilCopy className="size-7" />
+            </DitherVeil>
+          </div>
+          <div className="grid gap-2">
+            <span className="text-sm font-medium">It can</span>
+            <div className="flex flex-wrap gap-1.5">
+              {item.scopes.map((scope) => (
+                <Badge key={scope} variant="secondary">
+                  {scope}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </form>
+      </SheetBody>
+      <SheetFooter className="flex-row justify-between">
+        {item.connected ? (
+          <Button type="button" variant="ghost" onClick={() => setLeaving(true)}>
+            Disconnect
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onChange({ connected: true, status: "connected", lastSyncAt: "just now" })}
+          >
+            Connect
+          </Button>
+        )}
+        <Button type="submit" form={`${id}-form`} disabled={!changed || !valid}>
+          Save
+        </Button>
+      </SheetFooter>
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        tone="danger"
+        title={`Disconnect ${item.name}?`}
+        description="It stops at once. Its settings are kept for the next time."
+        confirmLabel="Disconnect"
+        onConfirm={() => {
+          onChange({ connected: false, status: "disconnected" });
+          onClose();
+        }}
+      />
+    </SheetContent>
   );
 }

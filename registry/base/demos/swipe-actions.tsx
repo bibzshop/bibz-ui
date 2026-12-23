@@ -21,7 +21,7 @@ export default function SwipeActionsDemo() {
   const [rows, setRows] = React.useState(MAIL);
   const [pinned, setPinned] = React.useState<string[]>([]);
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) surface-raised">
+    <div className="w-full max-w-md [--swipe-ground:var(--card)] overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) surface-raised">
       <ul className="divide-y divide-line">
         {rows.map((row) => (
           <SwipeActions
@@ -40,7 +40,7 @@ export default function SwipeActionsDemo() {
               <div className="grid gap-0.5 px-4 py-3">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="flex items-center gap-1.5 font-medium">
-                    {pinned.includes(row.id) ? <Pin className="size-3.5 text-warning-ink dark:text-warning" /> : null}
+                    {pinned.includes(row.id) ? <Pin className="size-3.5 text-warning" /> : null}
                     {row.from}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">{row.time}</span>
@@ -55,7 +55,7 @@ export default function SwipeActionsDemo() {
         ) : null}
       </ul>
       <p className="border-t border-line px-4 py-2 text-xs text-muted-foreground">
-        Swipe or drag a row; Shift+←/→ on a focused row; or use the … menu.
+        Swipe or drag a row, or press Shift with ← or →.
       </p>
     </div>
   );

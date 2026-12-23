@@ -4,7 +4,7 @@ export const layout = "fullscreen";
 
 export default function SettingsPageDemo() {
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="h-svh overflow-y-auto">
       <SettingsPage />
     </div>
   );
