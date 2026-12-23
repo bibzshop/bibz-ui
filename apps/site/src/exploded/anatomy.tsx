@@ -343,7 +343,7 @@ export function Anatomy({
           </p>
         </div>
       </div>
-      <div className="flex min-h-0 flex-col rounded-(--card-radius) border border-line lg:h-[calc(32rem+2.75rem)]">
+      <div className="flex min-h-0 flex-col rounded-(--card-radius) border border-line lg:h-0 lg:min-h-full">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <Label htmlFor="anatomy-open">Taken apart</Label>
           <Switch id="anatomy-open" checked={open} onCheckedChange={setOpen} />

@@ -1,7 +1,7 @@
 /**
  * The page of a component. First sight: the component, alive, and the line that installs it.
- * Below, in the order one needs them: usage, examples, props, source; the rest (anatomy, parts,
- * dependencies) waits behind one "Details".
+ * "Anatomy", in the preview's toolbar, takes it apart in place. Below, in the order one needs
+ * them: usage, examples, props, source; the rest (files, dependencies) waits behind one "Details".
  */
 import {
   lazy,
@@ -31,6 +31,7 @@ import {
   Code as CodeIcon,
   Expand,
   Keyboard,
+  Layers,
   Monitor,
   Moon,
   RotateCcw,
@@ -72,7 +73,7 @@ import { SiteLink } from "../link";
 import { Meta } from "../meta";
 import { Neighbours } from "../page";
 import { lookOf } from "../signal/style-glyph";
-import { browseMode, packageManager, primitives, remember } from "../stores";
+import { anatomyMode, browseMode, packageManager, primitives, remember } from "../stores";
 import { pickStyle } from "../studio/axis-ops";
 import { ThemeFrame } from "../studio/live";
 import { useSwipe } from "../swipe";
@@ -120,10 +121,13 @@ interface StageState {
 /** What the visitor may do to the demo; the choices stay with the page, never with the site. */
 function StageTools({
   state,
+  anatomy,
   onChange,
   onFull,
 }: {
   state: StageState;
+  /** Whether the parts are on show; `undefined` for an item with nothing to take apart. */
+  anatomy: boolean | undefined;
   onChange: (next: Partial<StageState>) => void;
   onFull: () => void;
 }) {
@@ -147,10 +151,26 @@ function StageTools({
           </NativeSelectOption>
         ))}
       </NativeSelect>
+      {anatomy !== undefined && (
+        <Toggle
+          size="sm"
+          variant="outline"
+          // On, it holds the whole preview: it says so as loudly as a main button.
+          className="data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary data-[state=on]:hover:text-primary-foreground"
+          pressed={anatomy}
+          onPressedChange={anatomyMode.set}
+          title={anatomy ? "Back to the component" : "Take the component apart: its parts, layer by layer"}
+        >
+          <Layers />
+          Anatomy
+        </Toggle>
+      )}
       <SegmentedControl
         label="Preview width"
         size="sm"
         iconOnly
+        // The parts are fitted to their frame: a width means nothing there.
+        disabled={anatomy}
         className="mx-1 max-md:hidden"
         value={state.width}
         onValueChange={(width) => onChange({ width })}
@@ -190,7 +210,20 @@ function StageTools({
   );
 }
 
-function Stage({ demo, item, state }: { demo: DemoModule | undefined; item: Entry; state: StageState }) {
+/** The room each kind of demo is given before it is taken apart. */
+const APART: Record<string, string> = { fullscreen: "h-[34rem] w-[60rem]", padded: "w-[44rem] max-w-none" };
+
+function Stage({
+  demo,
+  item,
+  state,
+  anatomy,
+}: {
+  demo: DemoModule | undefined;
+  item: Entry;
+  state: StageState;
+  anatomy: boolean;
+}) {
   const { theme } = useTheme();
   const scope = useRef<HTMLDivElement>(null);
   const scoped = useMemo<Theme>(
@@ -199,7 +232,19 @@ function Stage({ demo, item, state }: { demo: DemoModule | undefined; item: Entr
   );
   useLayoutEffect(() => {
     if (scope.current) applyTheme(scope.current, scoped);
-  }, [scoped]);
+  }, [scoped, anatomy]);
+  if (anatomy && demo)
+    return (
+      <div ref={scope} data-demo-stage data-no-swipe className="rounded-(--card-radius) bg-background text-foreground">
+        <Suspense fallback={<div className={cn(PULSE, "h-[35rem]")} />}>
+          <Anatomy key={state.run} stageClassName={APART[demo.layout ?? ""] ?? "w-max max-w-[60rem]"}>
+            <DemoBoundary>
+              <demo.default />
+            </DemoBoundary>
+          </Anatomy>
+        </Suspense>
+      </div>
+    );
   return (
     <ViewportFrame name={item.name} width={state.width} theme={scoped} run={state.run}>
       <div ref={scope} data-demo-stage className="rounded-(--card-radius) bg-background text-foreground">
@@ -517,18 +562,12 @@ const ItemLink = ({ name }: { name: string }) => (
   </SiteLink>
 );
 
-function Details({ item, demo }: { item: Entry; demo: DemoModule | undefined }) {
+function Details({ item }: { item: Entry }) {
   const [open, setOpen] = useState(false);
   const pm = packageManager.use();
   const deps = (item.registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, ""));
   const npm = item.dependencies ?? [];
   const dependents = usedBy(item.name);
-  const stage =
-    demo?.layout === "fullscreen"
-      ? "h-[34rem] w-[60rem]"
-      : demo?.layout === "padded"
-        ? "w-[44rem] max-w-none"
-        : "w-max max-w-[60rem]";
   const files = item.parts.length;
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
@@ -539,26 +578,12 @@ function Details({ item, demo }: { item: Entry; demo: DemoModule | undefined }) 
             Details
           </span>
           <span className="ml-auto text-sm text-muted-foreground max-sm:hidden">
-            anatomy, {files} {files === 1 ? "file" : "files"}, dependencies
+            {files} {files === 1 ? "file" : "files"}, dependencies
           </span>
         </CollapsibleTrigger>
         <CollapsibleContent>
           {open && (
             <div className="space-y-10 pt-6">
-              {demo && (
-                <div>
-                  <h3 className="mb-3 text-sm font-medium">Anatomy</h3>
-                  <div data-demo-stage>
-                    <Suspense fallback={<div className={cn(PULSE, "h-[32rem]")} />}>
-                      <Anatomy stageClassName={stage}>
-                        <DemoBoundary>
-                          <demo.default />
-                        </DemoBoundary>
-                      </Anatomy>
-                    </Suspense>
-                  </div>
-                </div>
-              )}
               <div>
                 <h3 className="mb-3 text-sm font-medium">What one install brings</h3>
                 <Parts item={item} />
@@ -646,6 +671,7 @@ function ComponentView({ item }: { item: Entry }) {
   const demoCode = useAsync(() => loadDemoSource(item), [item]);
   const [state, setState] = useState<StageState>({ mode: "site", width: "full", run: 0 });
   const [full, setFull] = useState(false);
+  const anatomy = anatomyMode.use() && item.hasDemo;
   const main = useRef<HTMLElement>(null);
   const deck = useRef<HTMLDivElement>(null);
 
@@ -747,12 +773,13 @@ function ComponentView({ item }: { item: Entry }) {
           </div>
           <StageTools
             state={state}
+            anatomy={item.hasDemo ? anatomy : undefined}
             onChange={(patch) => setState((s) => ({ ...s, ...patch }))}
             onFull={() => setFull(true)}
           />
         </header>
         <div ref={deck} className="touch-pan-y">
-          <Stage demo={demo} item={item} state={state} />
+          <Stage demo={demo} item={item} state={state} anatomy={anatomy} />
         </div>
         <Install item={item} />
 
@@ -788,7 +815,7 @@ function ComponentView({ item }: { item: Entry }) {
           </Section>
         )}
 
-        <Details item={item} demo={demo} />
+        <Details item={item} />
 
         <Neighbours
           previous={prev && { to: `/components/${prev.name}`, label: prev.title ?? prev.name }}
