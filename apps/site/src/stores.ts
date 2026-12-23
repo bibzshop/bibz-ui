@@ -34,6 +34,8 @@ function store<T>(initial: T, persist?: string) {
 
 export const palette = store(false);
 export const packageManager = store<PackageManager>("pnpm", "bibz-pm");
+/** The arrow keys step through the components wherever the focus is (browse-keys.ts). */
+export const browseMode = store<boolean>(false, "bibz-browse-mode");
 /** The last things opened from the palette or read as a component page, newest first. */
 export const recent = store<readonly string[]>([], "bibz-recent");
 export const remember = (to: string) => recent.set((list) => [to, ...list.filter((t) => t !== to)].slice(0, 6));

@@ -17,10 +17,12 @@ import {
 import { useNavigate, useParams } from "react-router";
 import { Button } from "@/registry/base/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
+import { Kbd } from "@/registry/base/ui/kbd";
 import { NativeSelect, NativeSelectOption } from "@/registry/base/ui/native-select";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { TableOfContents } from "@/registry/base/ui/table-of-contents";
+import { Toggle } from "@/registry/base/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   ArrowLeft,
@@ -28,6 +30,7 @@ import {
   ChevronRight,
   Code as CodeIcon,
   Expand,
+  Keyboard,
   Monitor,
   Moon,
   RotateCcw,
@@ -37,6 +40,7 @@ import {
 } from "@/registry/core/lib/icons";
 import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
+import { useBrowseKeys } from "../browse-keys";
 import {
   COMPONENTS,
   DEFAULT_PRIMITIVES,
@@ -66,7 +70,7 @@ import { useInView } from "../hooks";
 import { SiteLink } from "../link";
 import { Meta } from "../meta";
 import { Neighbours } from "../page";
-import { packageManager, palette, primitives, remember } from "../stores";
+import { browseMode, packageManager, primitives, remember } from "../stores";
 import { useSwipe } from "../swipe";
 import { exampleOf, usageOf } from "../usage";
 import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
@@ -538,9 +542,35 @@ function Details({ item, demo }: { item: Entry; demo: DemoModule | undefined }) 
   );
 }
 
-/** An arrow key pressed here means something else than "next page". */
-const OWNS_ARROWS =
-  'input, textarea, select, [contenteditable="true"], [data-demo-stage], [role="dialog"], [role="menu"], [role="listbox"], [role="tablist"], [role="slider"], [role="radiogroup"], [role="group"], [role="toolbar"], [role="separator"], [role="region"], dialog';
+/** Turns the arrow keys into "next component", wherever the focus is. */
+function BrowseToggle() {
+  const browsing = browseMode.use();
+  return (
+    <>
+      {browsing && (
+        <span className="mr-2 flex items-center gap-1 text-xs max-lg:hidden">
+          <Kbd>←</Kbd>
+          <Kbd>→</Kbd>
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd>
+          <span className="mx-1">to browse,</span>
+          <Kbd>Esc</Kbd>
+          <span className="ml-1">to stop</span>
+        </span>
+      )}
+      <Toggle
+        size="sm"
+        pressed={browsing}
+        onPressedChange={browseMode.set}
+        title="Step through the components with the arrow keys"
+        className="mr-1 max-sm:hidden"
+      >
+        <Keyboard />
+        Browse
+      </Toggle>
+    </>
+  );
+}
 
 function ComponentView({ item }: { item: Entry }) {
   const navigate = useNavigate();
@@ -577,26 +607,21 @@ function ComponentView({ item }: { item: Entry }) {
 
   useEffect(() => remember(`/components/${item.name}`), [item]);
 
-  // ← and → step through the catalogue, unless something on the page wants them.
-  useEffect(() => {
-    if (at < 0) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || palette.get()) return;
-      if (e.target instanceof Element && e.target.closest(OWNS_ARROWS)) return;
-      if (document.querySelector("dialog[open], [role=dialog][data-state=open]")) return;
-      e.preventDefault();
-      go(e.key === "ArrowLeft" ? -1 : 1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [at, go]);
+  // No page transition here: a key held down goes through the catalogue without waiting for one.
+  const step = useCallback(
+    (dir: -1 | 1) => {
+      const to = dir < 0 ? prev : next;
+      if (to) void navigate(`/components/${to.name}`);
+    },
+    [prev, next, navigate],
+  );
+  useBrowseKeys(step, { page: item.name, paused: full || at < 0 });
 
   const shelf = shelfOf(item);
   const title = item.title ?? item.name;
   const variants = Object.entries(demo?.variants ?? {});
   const props = demo?.props ?? [];
-  const step = (to: Entry | undefined, label: string, key: string, icon: ReactNode) =>
+  const neighbour = (to: Entry | undefined, label: string, key: string, icon: ReactNode) =>
     to ? (
       <Button asChild variant="ghost" size="icon-sm" title={`${label}: ${to.title ?? to.name} (${key})`}>
         <SiteLink to={`/components/${to.name}`} aria-label={`${label}: ${to.title ?? to.name}`}>
@@ -639,8 +664,12 @@ function ComponentView({ item }: { item: Entry }) {
           </nav>
           {at >= 0 && (
             <div className="-mr-2 flex shrink-0 items-center">
-              {step(prev, "Previous", "←", <ArrowLeft />)}
-              {step(next, "Next", "→", <ArrowRight />)}
+              <BrowseToggle />
+              {neighbour(prev, "Previous", "←", <ArrowLeft />)}
+              <span className="px-1 font-mono text-xs tabular-nums">
+                {at + 1}/{COMPONENTS.length}
+              </span>
+              {neighbour(next, "Next", "→", <ArrowRight />)}
             </div>
           )}
         </div>

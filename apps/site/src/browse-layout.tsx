@@ -2,9 +2,10 @@
  * `/components` and `/components/:name`: the shelves on the left, the one filter of the
  * catalogue. On a component's page its shelf is open, so its neighbours are one click away.
  */
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Outlet, useParams, useSearchParams } from "react-router";
 import { cn } from "@/registry/core/lib/utils";
+import { walksTheList } from "./browse-keys";
 import { COMPONENTS, entry, SECTIONS, SHELVES, shelfItems, shelfOf } from "./catalog";
 import { SiteLink, SiteNavLink } from "./link";
 import { RAIL } from "./page";
@@ -25,16 +26,18 @@ function Shelves() {
   const only = name ? undefined : params.get("shelf");
 
   // The rail follows the page when it is longer than the screen; the page itself never moves.
-  useEffect(() => {
+  // Before paint, so that a key held down never finds the focus gone.
+  useLayoutEffect(() => {
     const box = rail.current;
     const on = box?.querySelector<HTMLElement>("[aria-current]");
     if (!box || !on) return;
     const top = on.getBoundingClientRect().top - box.getBoundingClientRect().top;
     if (top < 40 || top > box.clientHeight - 80) box.scrollTop += top - box.clientHeight / 3;
+    if (walksTheList()) on.focus({ preventScroll: true });
   }, [name, only]);
 
   return (
-    <nav ref={rail} aria-label="Shelves" className={cn(RAIL, "py-8")}>
+    <nav ref={rail} aria-label="Shelves" data-component-nav className={cn(RAIL, "py-8")}>
       <SiteLink
         to="/components"
         aria-current={!name && !only ? "page" : undefined}
