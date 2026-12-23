@@ -150,7 +150,7 @@ function EditorToolbarButton({
         size={size}
         // A tooltip trigger overwrites `data-state`; `aria-pressed` carries the state.
         className={cn(
-          "aria-pressed:bg-selected aria-pressed:text-selected-foreground aria-pressed:hover:bg-[color-mix(in_oklab,var(--selected),var(--text)_5%)]",
+          "aria-pressed:bg-selected aria-pressed:text-selected-foreground aria-pressed:hover:bg-[color-mix(in_oklab,var(--fill-selected),var(--text)_5%)]",
           className,
         )}
         {...props}

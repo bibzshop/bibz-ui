@@ -246,7 +246,7 @@ export function DitherVeilContent({
       onPointerLeave={handlePointerRelease}
       onPointerCancel={handlePointerRelease}
       className={cn(
-        "relative flex min-w-0 flex-1 items-center overflow-hidden rounded-[calc(var(--input-radius)-0.25rem)] px-3 py-2",
+        "relative flex min-w-0 flex-1 items-center overflow-hidden rounded-[calc(var(--field-radius)-0.25rem)] px-3 py-2",
         !revealed && interactive && "cursor-pointer",
         className,
       )}
@@ -517,7 +517,7 @@ export function DitherVeil({
         data-state={revealed ? "revealed" : "veiled"}
         data-mode={mode}
         className={cn(
-          "relative flex items-center gap-1 rounded-(--input-radius) border border-line bg-surface-raised p-1",
+          "relative flex items-center gap-1 rounded-(--field-radius) border border-line bg-surface-raised p-1",
           className,
         )}
         {...props}

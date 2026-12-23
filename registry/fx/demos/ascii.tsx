@@ -18,7 +18,7 @@ export default function AsciiDemo() {
       <Ascii field="swirl" cellSize={13} opacity={1} interactive className="bottom-28" />
       <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-line bg-surface-page p-6">
         <h3 className="text-3xl type-display">One terminal, everyone in it</h3>
-        <div className="flex items-center gap-1 rounded-(--input-radius) border border-line bg-surface-input py-1 pr-1 pl-3">
+        <div className="flex items-center gap-1 rounded-(--field-radius) border border-line bg-surface-input py-1 pr-1 pl-3">
           <code className="font-mono text-sm">{COMMAND}</code>
           <CopyButton value={COMMAND} />
         </div>
