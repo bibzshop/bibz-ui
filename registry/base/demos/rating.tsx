@@ -1,15 +1,21 @@
 import * as React from "react";
 
+import { FieldTitle } from "@/registry/base/ui/field";
 import { Rating } from "@/registry/base/ui/rating";
 import { Heart } from "@/registry/core/lib/icons";
+
+const WORDS = ["Not rated", "Poor", "Fair", "Good", "Very good", "Exceptional"];
 
 export default function RatingDemo() {
   const [value, setValue] = React.useState(3);
   return (
     <div className="grid gap-2">
-      <span className="text-sm leading-none font-medium">How was your stay at Hotel Lumen?</span>
-      <Rating label="Your rating" value={value} onValueChange={setValue} size="lg" />
-      <span className="text-sm text-muted-foreground tabular-nums">{value ? `${value} / 5` : "Not rated"}</span>
+      <FieldTitle>How was your stay at Hotel Lumen?</FieldTitle>
+      <div className="flex items-center gap-3">
+        {/* The first star starts where the question starts. */}
+        <Rating label="Your rating" value={value} onValueChange={setValue} size="lg" className="-ms-0.5" />
+        <span className="text-[0.8125rem] leading-5 text-muted-foreground">{WORDS[value] ?? ""}</span>
+      </div>
     </div>
   );
 }
@@ -19,7 +25,10 @@ export const variants = {
   "Read-only": () => (
     <div className="flex items-center gap-2 text-sm">
       <Rating label="Average" value={4.5} readOnly size="sm" />
-      <span className="text-muted-foreground">4.5 (128 reviews)</span>
+      <span>
+        <span className="font-medium tabular-nums">4.5</span>{" "}
+        <span className="text-muted-foreground">from 128 reviews</span>
+      </span>
     </div>
   ),
   "Any icon": () => (

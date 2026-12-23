@@ -77,7 +77,7 @@ function Recipients({
         label={`${label} recipients`}
         className="min-w-0 flex-1 gap-0.5"
       >
-        <TagsInputField className="min-h-8 border-0 bg-transparent px-0 shadow-none focus-within:ring-0 [&_input]:min-w-6" />
+        <TagsInputField className="min-h-8 border-0 bg-transparent px-0 shadow-none focus-within:ring-0 [&_input]:min-w-6 max-sm:[&_input]:min-w-2" />
         <TagsInputError />
       </TagsInput>
       {trailing}
@@ -175,7 +175,7 @@ function EmailComposer({
         {...props}
       >
         <MailCheck className="size-8 text-success" />
-        <p className="font-medium">Message sent to {sent.to.join(", ")}</p>
+        <p className="type-display text-xl font-heading">Message sent to {sent.to.join(", ")}</p>
         <p className="text-sm text-muted-foreground">“{sent.subject || "(no subject)"}”</p>
         <Button
           variant="outline"
@@ -201,7 +201,7 @@ function EmailComposer({
       {...props}
     >
       <div className="flex items-center justify-between bg-surface-sunken surface-sunken px-4 py-2 max-sm:px-3">
-        <span className="text-sm font-medium">New message</span>
+        <span className="type-display text-sm font-heading">New message</span>
         <Button variant="ghost" size="icon-xs" aria-label="Close" onClick={onDiscard}>
           <X />
         </Button>

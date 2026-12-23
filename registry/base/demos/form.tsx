@@ -12,27 +12,51 @@ import {
 } from "@/registry/base/ui/form";
 import { Input } from "@/registry/base/ui/input";
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function FormDemo() {
-  const form = useForm<{ username: string }>({ defaultValues: { username: "" } });
+  const form = useForm<{ workspace: string; email: string }>({ defaultValues: { workspace: "", email: "" } });
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(() => {})} className="w-full max-w-sm space-y-6">
+      <form onSubmit={form.handleSubmit(() => {})} noValidate className="grid w-full max-w-sm gap-6">
         <FormField
           control={form.control}
-          name="username"
-          rules={{ minLength: { value: 2, message: "Username must be at least 2 characters." } }}
+          name="workspace"
+          rules={{
+            required: "Give the workspace a name.",
+            minLength: { value: 2, message: "Two characters at least." },
+          }}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>Workspace</FormLabel>
               <FormControl>
-                <Input placeholder="bibz" {...field} />
+                <Input placeholder="Atelier Lumen" {...field} />
               </FormControl>
-              <FormDescription>This is your public display name.</FormDescription>
+              <FormDescription>Your team sees it in the sidebar.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit">Submit</Button>
+        <FormField
+          control={form.control}
+          name="email"
+          rules={{
+            required: "We need somewhere to send the invoice.",
+            pattern: { value: EMAIL, message: "This does not look like an email." },
+          }}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Billing email</FormLabel>
+              <FormControl>
+                <Input type="email" placeholder="billing@lumen.pt" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="justify-self-start">
+          Create the workspace
+        </Button>
       </form>
     </Form>
   );

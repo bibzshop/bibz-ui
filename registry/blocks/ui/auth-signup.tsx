@@ -25,11 +25,11 @@ import {
   PasswordStrength,
   passwordRequirements,
 } from "@/registry/base/ui/password-input";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
 import { Fingerprint, GitBranch, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
-  AuthAside,
   AuthBrand,
   AuthDescription,
   AuthDivider,
@@ -68,12 +68,9 @@ const PROVIDERS: AuthProviderOption[] = [
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
 const ASIDE = (
-  <AuthAside
-    eyebrow="Free for 14 days"
-    headline="Start a workspace your team will actually read."
-    tagline="Invite up to 10 people on the trial. No card needed; export everything at any time."
-    meta={["No card required", "Cancel anytime", "Import from Docs"]}
-  />
+  <AuthScene scene="balloon" title="You leave with everything.">
+    Import from Docs or Markdown today, export the same way whenever you like. Up to ten people during the trial.
+  </AuthScene>
 );
 
 const FOOTER = (
@@ -251,13 +248,13 @@ export function AuthSignup({
         aside={aside}
         footer={footer}
         data-effect={scopedEffect}
-        className={className}
+        className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
       >
         <div
           data-slot="auth-signup-sent"
           {...effectProps(effect)}
           className={cn(
-            "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+            "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised",
             effectClass(effect),
           )}
         >
@@ -291,7 +288,7 @@ export function AuthSignup({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       <AuthHeader>
         {l.step ? <AuthStep>{l.step}</AuthStep> : null}

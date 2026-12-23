@@ -39,7 +39,7 @@ function ResizableHandle({
       {...props}
     >
       {withHandle && (
-        <div className="z-10 flex h-5 w-3 shrink-0 items-center justify-center rounded-xs border border-line bg-surface-raised text-muted-foreground transition-colors duration-fast group-hover/handle:border-line-strong group-hover/handle:text-foreground">
+        <div className="z-10 flex h-6 w-3.5 shrink-0 items-center justify-center rounded-[min(var(--button-radius),--spacing(1.5))] border bg-surface-raised text-muted-foreground transition-[color,border-color,scale] duration-fast ease-standard group-hover/handle:border-line-strong group-hover/handle:text-foreground group-data-[separator=active]/handle:scale-110 group-data-[separator=active]/handle:border-ring group-data-[separator=active]/handle:text-foreground motion-reduced:transition-none">
           <GripVerticalIcon className="size-2.5" />
         </div>
       )}

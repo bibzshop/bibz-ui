@@ -51,7 +51,13 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
   // Radix draws no scrim around a panel that is not modal; one kept in a container still wants it.
   if (React.useContext(ContainerContext))
     return (
-      <div data-slot="dialog-overlay" data-state="open" className={cn(modalScrim, "absolute", className)} {...props} />
+      <div
+        data-slot="dialog-overlay"
+        data-state="open"
+        data-contained=""
+        className={cn(modalScrim, "absolute", className)}
+        {...props}
+      />
     );
   return <DialogPrimitive.Overlay data-slot="dialog-overlay" className={cn(modalScrim, className)} {...props} />;
 }
@@ -85,7 +91,9 @@ function DialogContent({
           // Too tall for the window, the panel scrolls; with a DialogBody only the body does.
           modalPanel,
           contained && containedPanel,
-          "grid gap-4 p-6 has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:flex-col has-data-[slot=dialog-body]:overflow-hidden sm:max-w-lg",
+          "grid gap-5 p-(--dialog-pad) [--dialog-pad:1.5rem] max-sm:[--dialog-pad:1.25rem] has-data-[slot=dialog-body]:flex has-data-[slot=dialog-body]:flex-col has-data-[slot=dialog-body]:overflow-hidden sm:max-w-lg",
+          // On a phone it rests above the bottom edge, under the thumb.
+          "max-sm:top-auto max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] max-sm:max-w-[calc(100%-1rem)] max-sm:translate-y-0",
           effectClass(effect),
           className,
         )}
@@ -95,7 +103,10 @@ function DialogContent({
         {focus.focusOrigin}
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" className={modalClose}>
+          <DialogPrimitive.Close
+            data-slot="dialog-close"
+            className={cn(modalClose, "top-[calc(var(--dialog-pad)-2px)] right-[calc(var(--dialog-pad)-6px)]")}
+          >
             <XIcon />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
@@ -110,7 +121,9 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <ModalBody data-slot="dialog-body" className={cn("-mx-6 px-6", className)} {...props} />;
+  return (
+    <ModalBody data-slot="dialog-body" className={cn("-mx-(--dialog-pad) px-(--dialog-pad)", className)} {...props} />
+  );
 }
 
 function DialogFooter({
@@ -124,7 +137,7 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end", className)}
       {...props}
     >
       {children}
@@ -141,7 +154,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("type-display pr-6 text-lg leading-snug font-heading text-balance", className)}
+      className={cn("type-display pr-8 text-lg leading-snug font-heading text-balance", className)}
       {...props}
     />
   );

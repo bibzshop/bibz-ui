@@ -33,6 +33,14 @@ const { ICON_SETS, ICON_STROKES } = await import(join(root, "registry/core/lib/i
 
 const ALLOWED = new Set([...THEME_ROLES, ...STYLE_COMPONENT_TOKENS]);
 const ALIASES = new Set(ALIAS_TOKENS.filter((t) => !STYLE_COMPONENT_TOKENS.includes(t)));
+const { NERVES } = await import(join(root, "registry/core/lib/engine/nerves.ts"));
+const { RENDERS } = await import(join(root, "registry/core/lib/engine/render.ts"));
+// material.ts imports its neighbours without an extension, which Node cannot follow: read its ids.
+const MATERIALS = [
+  ...readFileSync(join(root, "registry/core/lib/engine/material.ts"), "utf8").matchAll(
+    /^\s{4}id: "([a-z]+)",\n\s{4}name:/gm,
+  ),
+].map((m) => ({ id: m[1] }));
 const PALETTE_IDS = new Set(["default", ...palettes.map((p) => p.id)]);
 const FONT_IDS = new Set(FONTS.map((f) => f.id));
 
@@ -111,6 +119,15 @@ function check(id) {
     const font = field(`font-${role}`);
     if (font && !FONT_IDS.has(font)) err(`@font-${role} "${font}" is not in lib/fonts.ts`);
   }
+  for (const [name, known] of [
+    ["nerves", NERVES],
+    ["render", RENDERS],
+    ["material", MATERIALS],
+  ]) {
+    const value = field(name);
+    if (value && !known.some((o) => o.id === value))
+      err(`@${name} "${value}" is not one of ${known.map((o) => o.id).join(", ")}`);
+  }
   if (field("texture") && !(Number(field("texture")) >= 0 && Number(field("texture")) <= 2.2)) {
     err("@texture must be between 0 and 2.2");
   }
@@ -120,7 +137,9 @@ function check(id) {
   const rootDark = `:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="${id}"][data-skin]`;
   const privatePrefix = `--${id}-`;
 
-  function walk(rules, inRecipes) {
+  const recipeScope = `@scope (${scope}) to ([data-skin]:not(${scope}))`;
+
+  function walk(rules, inRecipes, scoped = false) {
     for (const rule of rules) {
       if (rule.prelude.startsWith("@layer")) {
         if (rule.prelude !== "@layer bibz-recipes") err(`${rule.prelude}: recipes go in "@layer bibz-recipes"`);
@@ -128,12 +147,19 @@ function check(id) {
         continue;
       }
       if (rule.prelude.startsWith("@keyframes")) continue;
+      if (rule.prelude.startsWith("@scope")) {
+        if (rule.prelude !== recipeScope) err(`${rule.prelude}: write "${recipeScope}"`);
+        walk(rule.children, inRecipes, true);
+        continue;
+      }
       if (rule.prelude.startsWith("@")) {
-        walk(rule.children, inRecipes);
+        walk(rule.children, inRecipes, scoped);
         continue;
       }
       for (const selector of topLevel(rule.prelude)) {
-        if (!selector.includes(scope)) err(`"${selector}" is not scoped to ${scope}`);
+        if (inRecipes && !scoped) err(`"${selector}" must be inside "${recipeScope}"`);
+        else if (!selector.includes(scoped ? ":scope" : scope))
+          err(`"${selector}" is not scoped to ${scoped ? ":scope" : scope}`);
         if (inRecipes && !selector.includes("[data-slot")) err(`recipe "${selector}" must target a part by data-slot`);
       }
       const isRoot = rule.prelude === rootLight || rule.prelude === rootDark;
@@ -161,7 +187,7 @@ function check(id) {
           if (ALIASES.has(ref[1])) err(`"${prop}" reads the alias ${ref[1]}; read the role behind it`);
         }
       }
-      walk(rule.children, inRecipes);
+      walk(rule.children, inRecipes, scoped);
     }
   }
   const inMediaOnly = () => false;

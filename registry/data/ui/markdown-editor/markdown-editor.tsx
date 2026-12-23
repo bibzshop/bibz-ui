@@ -350,12 +350,19 @@ export function MarkdownEditor({
           fontSize: "1rem",
           backgroundColor: "transparent",
         },
-        "&.cm-focused": { outline: "2px solid var(--ring)" },
+        // Bordered, the frame takes the focus ring; flush, the source draws its own.
+        "&.cm-focused": { outline: "var(--md-outline, 2px solid var(--ring))", outlineOffset: "-2px" },
         ".cm-scroller": {
           fontFamily: "var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)",
           overflow: "auto",
         },
         ".cm-content": { padding: "0.75rem", caretColor: "var(--foreground)" },
+        // CodeMirror's own active line is a fixed light blue.
+        ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
+        "&.cm-focused .cm-activeLine": {
+          backgroundColor: "color-mix(in oklab, var(--foreground) 5%, transparent)",
+        },
+        "&.cm-focused .cm-activeLineGutter": { color: "var(--foreground)" },
         // Line numbers and fold arrows cost ~3rem of a 360px screen and buy
         // nothing while writing prose on a phone. Hidden by CSS rather than
         // by dropping the extensions, so nothing has to re-configure the
@@ -555,7 +562,7 @@ export function MarkdownEditor({
       className={cn(
         "flex min-h-0 flex-col transition-[border-color,box-shadow] duration-base ease-standard",
         variant === "bordered" &&
-          "rounded-(--card-radius) border border-line surface-raised bg-surface-raised shadow-(--card-shadow)",
+          "rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card [--md-outline:none] has-[.cm-focused]:border-ring has-[.cm-focused]:ring-[3px] has-[.cm-focused]:ring-ring/50",
         variant === "flush" && "border-0 bg-transparent",
         effect !== "shimmer" && effectClass(effect),
         className,

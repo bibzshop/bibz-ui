@@ -1,201 +1,198 @@
 "use client";
 
 /**
- * Ascii — a text-mode field: glyphs from a ramp, picked by the luminance of a
- * drifting procedural field or of an artwork, in the accent. Copied from
- * Myne's ascii engine (`components/effects/engines/ascii.tsx`).
+ * Ascii — the theme's ink through a typewriter: a moving field, or a picture
+ * (`src`), in the glyphs of a ramp, heavier and brighter with the tone.
  *
- *   <Ascii />                                  a layer that fills its parent
- *   <Ascii ramp=" .:-=+*#" cellSize={14} src="/poster.jpg" opacity={0.5} />
- *   <AsciiCanvas … />                          the bare canvas
+ *   <Ascii />                                       a layer that fills its parent
+ *   <Ascii field="sphere" ramp=" .:-=+*#" cellSize={14} opacity={1} />
+ *   <AsciiCanvas src={photo} />                     the bare canvas
  *
- * Client-only paint, paused off-screen and on a hidden tab, one still frame
- * under reduced motion; nothing is drawn where canvas is unavailable.
+ * The glyphs are drawn once, in the theme's code font, and picked by the page's
+ * shared shader: a frame costs the same for a card and for a wall. Off when it is
+ * not seen, one still frame under reduced motion, nothing without WebGL.
  */
 import * as React from "react";
 
-import { sineField } from "@/registry/fx/lib/fx-core/field";
-import { createFrameLoop } from "@/registry/fx/lib/fx-core/frames";
+import { cn } from "@/registry/core/lib/utils";
+import { mixInk, readFxInks } from "@/registry/fx/lib/dither-kit/colors";
+import {
+  FIELDS,
+  type Field,
+  loadScreenPicture,
+  type ScreenPicture,
+  TONE_GLSL,
+  toneUniforms,
+} from "@/registry/fx/lib/dither-kit/screen";
+import type { FrameLoop } from "@/registry/fx/lib/fx-core/frames";
 import { FxLayer } from "@/registry/fx/lib/fx-core/layer";
+import { createShaderLoop, easedPointer, type ShaderPicture, screenRatio } from "@/registry/fx/lib/fx-core/shader";
 import type { EffectShape } from "@/registry/fx/lib/fx-core/shapes";
 
 const DEFAULT_RAMP = " .:-=+*#%@";
+/** A monospace glyph is about this much of its line. */
+const GLYPH_WIDTH = 0.62;
+
+const FRAGMENT = `${TONE_GLSL}
+uniform vec2 uCell;
+uniform float uGlyphs;
+uniform sampler2D uAtlas;
+uniform vec3 uInk;
+uniform vec3 uBright;
+
+void main() {
+  vec2 px = pixel();
+  vec2 id = floor(px / uCell);
+  float v = tone((id + 0.5) * uCell, uCell.y);
+  float n = uGlyphs - 1.0;
+  // A little of the ordered matrix, so a slow slope is a texture and not steps.
+  float glyph = clamp(floor(v * n + (bayer(ivec2(id)) - 0.5) * 0.7 + 0.5), 0.0, n);
+  vec2 at = px / uCell - id;
+  float a = textureLod(uAtlas, vec2((glyph + at.x) / uGlyphs, at.y), 0.0).a;
+  outColor = ink(mix(uInk, uBright, smoothstep(0.6, 1.0, v)), a * mix(0.4, 1.0, smoothstep(0.1, 0.7, v)));
+}
+`;
 
 export interface AsciiCanvasProps {
-  /** CSS pixels per character cell (6 minimum). */
+  /** Height of a character cell in CSS px (6 minimum). */
   readonly cellSize?: number | undefined;
   /** Darkest → brightest. A leading space keeps the low end empty. */
   readonly ramp?: string | undefined;
   readonly fps?: number | undefined;
-  /** Artwork whose luminance picks the glyphs; omitted, the analytic field. */
+  /** A picture to type out, its tones levelled; without one, `field` plays. */
   readonly src?: string | undefined;
+  /** What moves when there is no `src`: folded `silk`, `waves`, `ripple`, `swirl` or a lit `sphere`. Default `silk`. */
+  readonly field?: Field | undefined;
   /** Travelling swell, 0…1 — the dither's `wave`, so both move alike. */
   readonly wave?: number | undefined;
   /** OKLCH hue to paint in; omitted, `--fx-ink` or the accent. */
   readonly hue?: number | undefined;
+  /** The field answers the pointer. Default `false`. */
+  readonly interactive?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
-/**
- * The same slow interference of sine ridges `DitherCanvas` dithers — swell
- * included (`wave`) — or the luminance of an artwork (`src`), quantised to a
- * ramp of characters instead of to colours. It is also the `ascii` TRAME of a
- * `dither` slot (`fx-core/pattern.ts`), which is why it takes the dither's
- * `src` and `wave`.
- *
- * Cost control mirrors the dither:
- *   - one glyph atlas per (ramp, cell, colour), so a glyph is a `drawImage`,
- *     never `fillText`, and only the cells whose glyph changed are redrawn;
- *   - `fps` frames a second, stopped on a hidden tab or offscreen;
- *   - reduced motion paints exactly one frame.
- * The canvas is transparent: only the glyphs paint, in the accent (or the
- * persona's hue), so the surface under the slot stays the ground.
- */
+/** The bare canvas. Transparent: only the glyphs paint, so the surface under it stays the ground. */
 export function AsciiCanvas({
-  cellSize: cell,
+  cellSize = 12,
   ramp: glyphs,
-  fps = 8,
+  fps = 12,
   src,
-  wave: swell,
+  field = "silk",
+  wave = 0,
   hue,
+  interactive = false,
   className,
 }: AsciiCanvasProps) {
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const cellSize = Math.max(6, cell ?? 12);
+  const loopRef = React.useRef<FrameLoop | null>(null);
+  const picture = React.useRef<ScreenPicture | null>(null);
+  const height = Math.max(6, cellSize);
+  const width = Math.round(height * GLYPH_WIDTH * 2) / 2;
   const ramp = glyphs || DEFAULT_RAMP;
-  const wave = Math.max(0, Math.min(1, swell ?? 0));
+  const live = React.useRef({ field, wave, hue });
+  live.current = { field, wave, hue };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: they are read from `live` when the loop paints.
+  React.useEffect(() => loopRef.current?.retint(), [field, wave, hue]);
 
   React.useEffect(() => {
+    const host = hostRef.current;
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    const atlas = document.createElement("canvas");
-    const actx = atlas.getContext("2d");
-    if (!canvas || !ctx || !actx) return;
-
+    const source = document.createElement("canvas");
+    const pen = source.getContext("2d");
+    if (!host || !canvas || !pen) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const px = Math.round(cellSize * dpr);
-    const top = ramp.length - 1;
-    let cols = 1;
-    let rows = 1;
-    let lum = new Float32Array(1);
-    /** The glyph drawn in each cell, -1 when the canvas is blank. */
-    let drawn = new Int16Array(1);
-    let image: HTMLImageElement | null = null;
-    let sampler: CanvasRenderingContext2D | null = null;
+    const atlas: ShaderPicture = { source, version: 0 };
+    let inks = { ink: [0, 0, 0], bright: [0, 0, 0], dark: true };
 
-    /** The atlas: one row of glyphs, darkest → brightest. */
-    const paintAtlas = () => {
-      const styles = getComputedStyle(canvas);
-      const font = styles.getPropertyValue("--type-code").trim() || "monospace";
-      atlas.width = px * ramp.length;
-      atlas.height = px;
-      actx.font = `${Math.round(px * 0.92)}px ${font}`;
-      actx.textAlign = "center";
-      actx.textBaseline = "middle";
-      actx.fillStyle = "#d67a2d";
-      // The canvas parses any CSS colour, oklch included; an unparseable one
-      // leaves the fallback above in place.
-      const styleInk = styles.getPropertyValue("--fx-ink").trim();
-      const ink =
-        hue !== undefined
-          ? `oklch(0.66 0.16 ${hue})`
-          : styleInk !== "" && styleInk !== "auto"
-            ? styleInk
-            : styles.getPropertyValue("--primary").trim();
-      if (ink) actx.fillStyle = ink;
-      for (let i = 0; i < ramp.length; i += 1) actx.fillText(ramp[i] ?? " ", i * px + px / 2, px / 2 + px * 0.04);
-      drawn.fill(-1);
+    const type = () => {
+      const font = getComputedStyle(host).getPropertyValue("--type-code").trim() || "monospace";
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      source.width = w * ramp.length;
+      source.height = h;
+      pen.font = `500 ${Math.round(h * 0.94)}px ${font}`;
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      Array.from(ramp).forEach((glyph, i) => {
+        pen.save();
+        pen.beginPath();
+        pen.rect(i * w, 0, w, h);
+        pen.clip();
+        pen.fillText(glyph, (i + 0.5) * w, h * 0.54);
+        pen.restore();
+      });
+      atlas.version += 1;
     };
 
-    /** The artwork's luminance, one sample per cell, `cover`-fitted and drifting. */
-    const sampleImage = (img: HTMLImageElement, sample: CanvasRenderingContext2D, t: number): boolean => {
-      const zoom = 1.06 + Math.sin(t * 0.00007) * 0.04;
-      const scale = Math.max(cols / img.width, rows / img.height) * zoom;
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      sample.clearRect(0, 0, cols, rows);
-      sample.drawImage(
-        img,
-        (cols - dw) / 2 + Math.sin(t * 0.00005) * cols * 0.03,
-        (rows - dh) / 2 + Math.cos(t * 0.00004) * rows * 0.03,
-        dw,
-        dh,
-      );
-      let data: Uint8ClampedArray;
-      try {
-        data = sample.getImageData(0, 0, cols, rows).data;
-      } catch {
-        // A cross-origin artwork without CORS taints the sampler: fall back to
-        // the field rather than freezing on a blank panel.
-        image = null;
-        return false;
-      }
-      for (let i = 0, p = 0; i < lum.length; i += 1, p += 4)
-        lum[i] = ((0.2126 * data[p]! + 0.7152 * data[p + 1]! + 0.0722 * data[p + 2]!) / 255 - 0.5) * 1.25 + 0.5;
-      return true;
-    };
-
-    const loop = createFrameLoop(canvas, {
-      fps,
-      resize(width, height) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        cols = Math.ceil(width / cellSize);
-        rows = Math.ceil(height / cellSize);
-        if (sampler) {
-          sampler.canvas.width = cols;
-          sampler.canvas.height = rows;
-        }
-        lum = new Float32Array(cols * rows);
-        drawn = new Int16Array(cols * rows).fill(-1);
+    const pointer = interactive ? easedPointer(host) : null;
+    const loop = createShaderLoop({
+      host,
+      canvas,
+      fragment: FRAGMENT,
+      fps: interactive ? Math.max(fps, 24) : fps,
+      ratio: (w, h) => Math.max(1, Math.round(width * screenRatio(w, h))) / width,
+      retint() {
+        const { ink, text, dark } = readFxInks(host, live.current.hue);
+        inks = { ink: ink.slice(0, 3), bright: mixInk(ink, text, dark ? 0.6 : 0.35).slice(0, 3), dark };
+        type();
       },
-      retint: paintAtlas,
-      draw(t) {
-        if (!(image && sampler && sampleImage(image, sampler, t))) sineField(lum, cols, rows, t, wave, 0.9);
-        for (let y = 0, i = 0; y < rows; y += 1) {
-          for (let x = 0; x < cols; x += 1, i += 1) {
-            const level = Math.max(0, Math.min(top, Math.round(lum[i]! * top)));
-            if (level === drawn[i]) continue;
-            drawn[i] = level;
-            ctx.clearRect(x * px, y * px, px, px);
-            if (ramp[level] !== " ") ctx.drawImage(atlas, level * px, 0, px, px, x * px, y * px, px, px);
-          }
-        }
+      uniforms(_, dt) {
+        const now = live.current;
+        const at = pointer?.step(dt);
+        return {
+          ...toneUniforms(picture.current, inks.dark),
+          uField: FIELDS.indexOf(now.field),
+          uWave: Math.max(0, Math.min(1, now.wave)),
+          uPointer: at ? [at.x, at.y, at.energy] : [0, 0, 0],
+          uPointerRadius: 130,
+          uCell: [width, height],
+          uGlyphs: ramp.length,
+          uAtlas: atlas,
+          uInk: inks.ink,
+          uBright: inks.bright,
+        };
       },
     });
-
+    loopRef.current = loop;
     let gone = false;
-    // The code font may land after the first frame: the atlas is drawn again in it.
+    // The code font may land after the first frame: the glyphs are drawn again in it.
     if (document.fonts?.status === "loading")
       void document.fonts.ready.then(() => {
-        if (!gone) loop.retint();
+        if (!gone) loop?.retint();
       });
-    if (src) {
-      const img = new Image();
-      img.decoding = "async";
-      // Before `src`, as in `DitherCanvas`: a CORS-less image taints the sampler.
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        if (gone) return;
-        const buffer = document.createElement("canvas");
-        buffer.width = cols;
-        buffer.height = rows;
-        sampler = buffer.getContext("2d", { willReadFrequently: true });
-        image = img;
-        loop.repaint();
-      };
-      img.src = src;
-    }
-
     return () => {
       gone = true;
-      loop.dispose();
+      loopRef.current = null;
+      loop?.dispose();
+      pointer?.dispose();
     };
-  }, [cellSize, ramp, fps, hue, src, wave]);
+  }, [width, height, ramp, fps, interactive]);
+
+  React.useEffect(() => {
+    picture.current = null;
+    if (!src) return;
+    const cancel = loadScreenPicture(src, (loaded) => {
+      picture.current = loaded;
+      loopRef.current?.repaint();
+    });
+    return () => {
+      cancel();
+      picture.current = null;
+    };
+  }, [src]);
 
   return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable.
-    <canvas ref={canvasRef} aria-hidden="true" data-fx-fill="ascii" className={className ?? "block h-full w-full"} />
+    <div
+      ref={hostRef}
+      aria-hidden="true"
+      data-fx-fill="ascii"
+      className={cn("relative block h-full w-full overflow-hidden", className)}
+    >
+      <canvas ref={canvasRef} className="absolute top-0 left-0 block max-w-none" />
+    </div>
   );
 }
 

@@ -171,7 +171,7 @@ function NodePanel({ node }: { node: FlowKindNodeType }) {
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"
+            className="grid size-8 shrink-0 place-items-center rounded-(--button-radius) bg-primary/12 text-(--primary-ink) [&_svg]:size-4"
           >
             <Icon />
           </span>

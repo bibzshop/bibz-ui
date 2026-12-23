@@ -20,13 +20,13 @@ const segments = [
 
 export default function ContextGaugeDemo() {
   return (
-    <div className="flex w-[26rem] max-w-full flex-col gap-4">
+    <div className="flex w-[28rem] max-w-full flex-col gap-4">
       <ContextGauge total={200_000} segments={segments}>
         <ContextGaugeHeader />
         <ContextGaugeBar />
         <ContextGaugeLegend />
       </ContextGauge>
-      <TokenMeter input={122_800} output={9_450} cached={98_000} cost={0.4182} />
+      <TokenMeter input={122_800} output={9_450} cached={98_000} cost={0.4182} className="border-line border-t pt-3" />
     </div>
   );
 }

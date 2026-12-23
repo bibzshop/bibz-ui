@@ -159,7 +159,7 @@ export const props = [
   { name: "title / description", type: "ReactNode" },
   { name: "tone", type: '"default" | "danger"', default: '"default"' },
   { name: "confirmLabel / cancelLabel", type: "string", default: '"Confirm" / "Cancel"' },
-  { name: "icon", type: "ReactNode | false", description: "Replaces the tone's mark." },
+  { name: "icon", type: "ReactNode | false", description: "Beside the title; `danger` has a warning by default." },
   { name: "confirmationText", type: "string", description: 'Typed before confirming, e.g. "DELETE".' },
   { name: "onConfirm", type: "() => void | Promise<void>", description: "Declarative; a promise keeps it busy." },
   {

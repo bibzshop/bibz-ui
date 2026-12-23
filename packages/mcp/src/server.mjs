@@ -28,8 +28,8 @@ import {
   loadEngine,
   loadTheme,
   PRIMITIVES_GUIDE,
-  renderEngine,
   RULES,
+  renderEngine,
   SETUP,
 } from "./catalog.mjs";
 

@@ -140,7 +140,7 @@ function DurationField({
   return (
     <fieldset
       data-slot="duration-field"
-      className={cn("m-0 inline-flex min-w-0 items-center gap-1.5 border-0 p-0", className)}
+      className={cn("m-0 inline-flex min-w-0 items-center border-0 p-0", className)}
       onFocus={() => setInside(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInside(false);
@@ -163,7 +163,12 @@ function DurationField({
         onBlur={commitDraft}
         onKeyDown={onKeyDown}
         effect={effect}
-        className={cn("w-20 text-right tabular-nums", showsZeroLabel && "w-auto min-w-20")}
+        className={cn(
+          "w-20 text-right tabular-nums",
+          showsZeroLabel && "field-sizing-content w-auto min-w-20",
+          // Number and unit are one value: one field, a hairline between the two.
+          !hidesUnit && units.length > 1 && "rounded-e-none focus-visible:z-10",
+        )}
       />
       {hidesUnit ? null : units.length > 1 ? (
         <Select
@@ -175,7 +180,12 @@ function DurationField({
             setChosen(next as DurationFieldUnit);
           }}
         >
-          <SelectTrigger size={size} aria-label={unitLabel} effect={effect} className="min-w-24">
+          <SelectTrigger
+            size={size}
+            aria-label={unitLabel}
+            effect={effect}
+            className="-ms-px min-w-24 rounded-s-none focus-visible:z-10"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent effect={effect}>
@@ -187,7 +197,7 @@ function DurationField({
           </SelectContent>
         </Select>
       ) : (
-        <span className="text-sm text-muted-foreground">{nameOf(unit)}</span>
+        <span className="ms-2 text-sm text-muted-foreground">{nameOf(unit)}</span>
       )}
     </fieldset>
   );

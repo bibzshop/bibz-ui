@@ -8,10 +8,13 @@ import {
   WhiteboardOverlay,
 } from "@/registry/whiteboard/ui/whiteboard/whiteboard";
 import {
+  WhiteboardStrokeColors,
+  WhiteboardStrokeWidths,
   WhiteboardToolbar,
   WhiteboardToolbarButton,
   WhiteboardToolbarSeparator,
   WhiteboardTools,
+  whiteboardStrokeColors,
   whiteboardTools,
 } from "@/registry/whiteboard/ui/whiteboard-toolbar";
 
@@ -20,14 +23,36 @@ export const layout = "padded";
 /** The site serves Excalidraw's fonts here (no CDN); in your app, wherever you copy them. */
 const ASSETS = "/excalidraw/";
 
-/** Something to pick, move and erase. */
+/** A search page, half drawn: something to pick, recolour and erase. */
 const SCENE = {
   skeleton: [
-    { type: "rectangle" as const, x: 40, y: 120, width: 180, height: 90, label: { text: "Search" } },
-    { type: "ellipse" as const, x: 320, y: 110, width: 180, height: 110, label: { text: "Results" } },
-    { type: "arrow" as const, x: 224, y: 165, width: 90, height: 0 },
+    {
+      type: "rectangle" as const,
+      id: "query",
+      x: 0,
+      y: 40,
+      width: 200,
+      height: 84,
+      roundness: { type: 3 as const },
+      label: { text: "Search tickets" },
+    },
+    {
+      type: "ellipse" as const,
+      id: "results",
+      x: 330,
+      y: 26,
+      width: 210,
+      height: 112,
+      strokeColor: "#1971c2",
+      label: { text: "12 results" },
+    },
+    { type: "arrow" as const, x: 200, y: 82, width: 130, height: 0, start: { id: "query" }, end: { id: "results" } },
+    { type: "text" as const, x: 372, y: 170, text: "sorted by age", fontSize: 18, strokeColor: "#e03131" },
   ],
 };
+
+/** The bar keeps what one draws with; the rest stays on Excalidraw's keys. */
+const DRAWING = whiteboardTools.filter((t) => !["image", "frame", "line"].includes(t.tool));
 
 function ClearButton() {
   const { api } = useWhiteboard();
@@ -44,7 +69,11 @@ export default function WhiteboardToolbarDemo() {
       <WhiteboardCanvas />
       <WhiteboardOverlay position="top">
         <WhiteboardToolbar>
-          <WhiteboardTools />
+          <WhiteboardTools tools={DRAWING} />
+          <WhiteboardToolbarSeparator />
+          <WhiteboardStrokeColors />
+          <WhiteboardToolbarSeparator />
+          <WhiteboardStrokeWidths />
           <WhiteboardToolbarSeparator />
           <ClearButton />
         </WhiteboardToolbar>
@@ -56,12 +85,24 @@ export default function WhiteboardToolbarDemo() {
 const SKETCH = whiteboardTools.filter((t) => ["selection", "hand", "freedraw", "text", "eraser"].includes(t.tool));
 
 export const variants = {
+  "Every tool": () => (
+    <Whiteboard assetPath={ASSETS} defaultScene={SCENE} nativeToolbar={false} className="h-[420px]">
+      <WhiteboardCanvas />
+      <WhiteboardOverlay position="bottom">
+        <WhiteboardToolbar>
+          <WhiteboardTools />
+        </WhiteboardToolbar>
+      </WhiteboardOverlay>
+    </Whiteboard>
+  ),
   "Vertical, a few tools": () => (
-    <Whiteboard assetPath={ASSETS} nativeToolbar={false} className="h-[420px]">
+    <Whiteboard assetPath={ASSETS} nativeToolbar={false} defaultScene={SCENE} className="h-[420px]">
       <WhiteboardCanvas />
       <WhiteboardOverlay position="left">
         <WhiteboardToolbar orientation="vertical">
           <WhiteboardTools tools={SKETCH} />
+          <WhiteboardToolbarSeparator />
+          <WhiteboardStrokeColors colors={whiteboardStrokeColors.slice(0, 3)} />
         </WhiteboardToolbar>
       </WhiteboardOverlay>
     </Whiteboard>
@@ -80,6 +121,18 @@ export const props = [
     type: "WhiteboardToolDef[]",
     default: "whiteboardTools",
     description: "WhiteboardTools: { tool, label, icon, shortcut? }.",
+  },
+  {
+    name: "colors",
+    type: "WhiteboardStrokeColor[]",
+    default: "whiteboardStrokeColors",
+    description: "WhiteboardStrokeColors: { value, label }; for the next shape and the selected ones.",
+  },
+  {
+    name: "widths",
+    type: "WhiteboardStrokeWidth[]",
+    default: "whiteboardStrokeWidths",
+    description: "WhiteboardStrokeWidths: { value, label }.",
   },
   { name: "tooltip", type: "string", description: "WhiteboardToolbarButton: tooltip and accessible name." },
 ];

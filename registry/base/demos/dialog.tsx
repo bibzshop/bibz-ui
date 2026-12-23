@@ -32,7 +32,7 @@ export default function DialogDemo() {
   return (
     <div
       ref={setFrame}
-      className="relative h-104 w-full max-w-2xl overflow-hidden rounded-(--card-radius) border border-line bg-background p-4"
+      className="relative h-104 w-full max-sm:h-118 max-w-2xl overflow-hidden rounded-(--card-radius) border border-line bg-background p-4"
     >
       <Dialog open={open} onOpenChange={setOpen} container={frame}>
         <Card>

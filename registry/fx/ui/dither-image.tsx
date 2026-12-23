@@ -1,159 +1,47 @@
 "use client";
 
 /**
- * DitherImage — renders any image (`src`: URL, data URI, or inline SVG data URI)
- * through genuine 8×8 Bayer ordered dithering on an HTML5 `<canvas>` tinted to
- * the live Bibz theme tokens (`--primary`, `--foreground`, `--background`, `--card`).
+ * DitherImage — a picture printed in the theme's inks: dots, squares, lamps,
+ * halftone or lines, its tones levelled first (`autoLevels`) so a dark photo stays
+ * a photo.
  *
- *   <DitherImage src={artwork} alt="Alpine ridges" />
- *   <DitherImage src={artwork} alt="Poster" tone="color" mode="block" cellSize={4} />
- *   <DitherImage src={artwork} alt="Portrait" revealOnHover />
+ *   <DitherImage src={photo} alt="A lake at dawn" />
+ *   <DitherImage src={photo} alt="Poster" tone="color" mode="block" cellSize={4} />
+ *   <DitherImage src={photo} alt="Portrait" revealOnHover />
  *
- * Automatically adapts when wrapped inside an `<EffectSurface>`: activates Bayer
- * dithering under `effect="dither"` (unless `active={false}` is explicitly passed),
- * and adapts its framing for `glass`, `afterglow`, `shimmer`, `grainient`, `dot`,
- * and `ascii`. Always preserves the underlying `<img>` with a CSS halftone fallback
- * when canvas or cross-origin pixel access is unavailable.
+ * Inside an `<EffectSurface>` it follows the surface: printed under `dither` and
+ * `dot`, plain under the others, unless `active` says so. The `<img>` is always
+ * there; without WebGL, or when its pixels may not be read, a CSS screen lies over it.
  */
 import * as React from "react";
 
-import { cn, effectClass } from "@/registry/core/lib/utils";
-import { parseCssColor } from "@/registry/fx/lib/dither-kit/colors";
-import { BAYER8, clamp01 } from "@/registry/fx/lib/dither-kit/core";
-import { createFrameLoop, type FrameLoop } from "@/registry/fx/lib/fx-core/frames";
-import { prefersReducedMotion, watchReducedMotion } from "@/registry/fx/lib/fx-core/liveness";
+import { cn } from "@/registry/core/lib/utils";
+import { mixInk, type Rgba, readFxInks } from "@/registry/fx/lib/dither-kit/colors";
+import {
+  loadScreenPicture,
+  SCREEN_GLSL,
+  SCREENS,
+  type Screen,
+  type ScreenPicture,
+  screenPixels,
+  toneUniforms,
+} from "@/registry/fx/lib/dither-kit/screen";
+import type { FrameLoop } from "@/registry/fx/lib/fx-core/frames";
+import { createShaderLoop, screenRatio } from "@/registry/fx/lib/fx-core/shader";
 import { useComponentEffect, useInsideEffectSurface } from "@/registry/fx/ui/effect-surface";
 
-export type DitherImageMode = "dot" | "block" | "led";
+export type DitherImageMode = Screen;
 export type DitherImageTone = "primary" | "foreground" | "duotone" | "color";
 
-type Rgb255 = readonly [number, number, number];
+/** How far the photo shows around the pointer, in CSS px. */
+const LENS = 130;
 
-const FALLBACK_BG: Rgb255 = [14, 14, 16];
-const FALLBACK_CARD: Rgb255 = [24, 24, 28];
-const FALLBACK_FG: Rgb255 = [242, 242, 245];
-const FALLBACK_PRIMARY: Rgb255 = [214, 122, 45];
-
-const DISC_RADIUS: Record<DitherImageMode, readonly [number, number] | undefined> = {
-  block: undefined,
-  dot: [46, 49],
-  led: [34, 38],
-};
-
-const LED_ALPHA = [0.12, 0.36, 0.58, 0.8, 1] as const;
-
-function ledAlpha(t: number): number {
-  const p = clamp01(t) * (LED_ALPHA.length - 1);
-  const lo = Math.floor(p);
-  const hi = Math.min(LED_ALPHA.length - 1, lo + 1);
-  return LED_ALPHA[lo]! + (LED_ALPHA[hi]! - LED_ALPHA[lo]!) * (p - lo);
-}
-
-function luma255(c: Rgb255): number {
-  return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
-}
-
-function lerpRgb(a: Rgb255, b: Rgb255, t: number): Rgb255 {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
-function readTokenRgb(styles: CSSStyleDeclaration, token: string, fallback: Rgb255): Rgb255 {
-  const rgba = parseCssColor(styles.getPropertyValue(token));
-  if (!rgba) return fallback;
-  return [Math.round(rgba[0] * 255), Math.round(rgba[1] * 255), Math.round(rgba[2] * 255)];
-}
-
-function buildToneRamp(
-  host: HTMLElement,
-  tone: Exclude<DitherImageTone, "color">,
-  levels: number,
-  led: boolean,
-): Uint8ClampedArray {
-  const styles = getComputedStyle(host);
-  const bg = readTokenRgb(styles, "--background", FALLBACK_BG);
-  const card = readTokenRgb(styles, "--card", FALLBACK_CARD);
-  const fg = readTokenRgb(styles, "--foreground", FALLBACK_FG);
-  const primary = readTokenRgb(styles, "--primary", FALLBACK_PRIMARY);
-  const dark = luma255(bg) < 0.5;
-
-  const ramp = new Uint8ClampedArray(levels * 4);
-
-  if (led) {
-    for (let i = 0; i < levels; i += 1) {
-      const t = i / Math.max(1, levels - 1);
-      let c: Rgb255;
-      if (tone === "foreground") {
-        c = fg;
-      } else if (tone === "duotone") {
-        c = i === levels - 1 ? lerpRgb(primary, dark ? fg : card, 0.36) : primary;
-      } else {
-        c = i === levels - 1 ? lerpRgb(primary, fg, 0.22) : primary;
-      }
-      ramp[i * 4] = Math.round(c[0]);
-      ramp[i * 4 + 1] = Math.round(c[1]);
-      ramp[i * 4 + 2] = Math.round(c[2]);
-      ramp[i * 4 + 3] = Math.round(ledAlpha(t) * 255);
-    }
-    return ramp;
-  }
-
-  let stops: Rgb255[];
-  // A neutral accent (black on white) is the ink itself: as a midtone it would paint half the picture black.
-  const neutral = Math.abs(luma255(primary) - luma255(dark ? bg : fg)) < 0.12;
-  if (tone === "foreground" || neutral) {
-    stops = dark ? [bg, fg] : [fg, bg];
-  } else if (tone === "primary") {
-    stops = dark
-      ? [bg, lerpRgb(bg, primary, 0.5), primary, lerpRgb(primary, fg, 0.18)]
-      : [lerpRgb(primary, fg, 0.22), primary, lerpRgb(primary, bg, 0.48), bg];
-  } else {
-    // duotone: shadows → ink, midtones → primary, highlights → card (light) / foreground (dark)
-    stops = dark
-      ? [bg, lerpRgb(bg, primary, 0.45), primary, lerpRgb(primary, fg, 0.65)]
-      : [fg, lerpRgb(fg, primary, 0.5), primary, lerpRgb(primary, card, 0.58), card];
-  }
-
-  for (let i = 0; i < levels; i += 1) {
-    const p = (i / Math.max(1, levels - 1)) * (stops.length - 1);
-    const lo = Math.min(stops.length - 1, Math.floor(p));
-    const hi = Math.min(stops.length - 1, lo + 1);
-    const c = lerpRgb(stops[lo]!, stops[hi]!, p - lo);
-    ramp[i * 4] = Math.round(c[0]);
-    ramp[i * 4 + 1] = Math.round(c[1]);
-    ramp[i * 4 + 2] = Math.round(c[2]);
-    ramp[i * 4 + 3] = 255;
-  }
-
-  return ramp;
-}
-
-/**
- * Four tones cannot hold a photo's full range: a dark one comes out solid ink. Stretches the
- * darkest and lightest 2 % to the ends, then bends the curve so the mean lands near the middle.
- */
-function autoLevels(px: Uint8ClampedArray): (lum: number) => number {
-  const bins = new Uint32Array(256);
-  let sum = 0;
-  const count = px.length / 4;
-  for (let p = 0; p < px.length; p += 4) {
-    const l = Math.round(0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!);
-    bins[l] = bins[l]! + 1;
-    sum += l;
-  }
-  const at = (share: number) => {
-    let seen = 0;
-    let i = 0;
-    for (; i < 255; i += 1) {
-      seen += bins[i]!;
-      if (seen >= share * count) break;
-    }
-    return i / 255;
-  };
-  const lo = at(0.02);
-  const range = Math.max(0.35, at(0.98) - lo);
-  const mean = Math.max(0.05, Math.min(0.95, (sum / count / 255 - lo) / range));
-  const gamma = Math.max(0.5, Math.min(1.8, Math.log(0.46) / Math.log(mean)));
-  return (lum) => clamp01((lum - lo) / range) ** gamma;
+/** Paper to full ink, four stops. */
+function readRamp(el: Element, tone: DitherImageTone): { ramp: number[]; dark: boolean } {
+  const { paper, ink, text, dark } = readFxInks(el);
+  const [low, full]: [Rgba, Rgba] =
+    tone === "foreground" ? [text, text] : [ink, mixInk(ink, text, tone === "primary" ? 0.15 : 0.75)];
+  return { ramp: [paper, mixInk(paper, low, 0.5), low, full].flatMap((stop) => stop.slice(0, 3)), dark };
 }
 
 export interface DitherImageProps extends React.ComponentPropsWithoutRef<"div"> {
@@ -167,17 +55,17 @@ export interface DitherImageProps extends React.ComponentPropsWithoutRef<"div"> 
    * (or `"dot"`) unless `active={false}` is explicitly passed.
    */
   readonly active?: boolean | undefined;
-  /** Cell geometry: halftone `"dot"`, square `"block"`, or lit `"led"` panel. Default `"dot"`. */
+  /** How a cell draws its tone: `"dot"`, `"block"`, `"led"`, `"halftone"` or `"lines"`. Default `"dot"`. */
   readonly mode?: DitherImageMode | undefined;
-  /** Colour mapping strategy using live theme tokens or per-channel RGB Bayer. Default `"duotone"`. */
+  /** The inks: the accent, the text, both, or the picture's own colours. Default `"duotone"`. */
   readonly tone?: DitherImageTone | undefined;
   /** CSS pixels per dither cell. Larger values read chunkier. Default `4`. */
   readonly cellSize?: number | undefined;
-  /** Contrast multiplier applied before Bayer thresholding. Default `1.15`. */
+  /** Contrast around the middle tone, once the picture is levelled. Default `1.15`. */
   readonly contrast?: number | undefined;
   /** Number of quantisation levels (2–8). Default `4`. */
   readonly levels?: number | undefined;
-  /** When `true`, hovering reveals the crisp original image inside a cursor-following radial spotlight. Default `false`. */
+  /** The photo comes through the marks around the pointer. Default `false`. */
   readonly revealOnHover?: boolean | undefined;
   /** Optional CSS `aspect-ratio` (e.g. `"16/10"`, `"4/3"`, `"1/1"`). */
   readonly aspectRatio?: string | undefined;
@@ -187,7 +75,7 @@ export function DitherImage({
   src,
   alt,
   active,
-  mode,
+  mode = "dot",
   tone = "duotone",
   cellSize = 4,
   contrast = 1.15,
@@ -198,323 +86,150 @@ export function DitherImage({
   style,
   children,
   onPointerMove,
-  onPointerEnter,
   onPointerLeave,
   ...props
 }: DitherImageProps) {
-  const parentFx = useComponentEffect();
+  const { effect } = useComponentEffect();
   const insideSurface = useInsideEffectSurface();
-
-  const effectiveActive =
-    active !== undefined ? active : parentFx.effect === "dither" || parentFx.effect === "dot" ? true : !insideSurface;
-
-  const effectiveMode: DitherImageMode = mode ?? "dot";
+  const printed = active ?? (effect === "dither" || effect === "dot" || !insideSurface);
   const cell = Math.max(2, Math.round(cellSize));
-  const steps = Math.max(2, Math.min(8, Math.round(effectiveMode === "led" ? Math.max(4, levels) : levels)));
-  const safeContrast = Number.isFinite(contrast) ? Math.max(0.25, Math.min(3, contrast)) : 1.15;
+  const steps = Math.max(mode === "led" ? 4 : 2, Math.min(8, Math.round(levels)));
 
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const loopRef = React.useRef<FrameLoop | null>(null);
+  const lens = React.useRef({ x: 0, y: 0, open: 0, wanted: 0 });
   const [painted, setPainted] = React.useState(false);
-  const [hovering, setHovering] = React.useState(false);
-  const [reducedMotion, setReducedMotion] = React.useState(false);
 
   React.useEffect(() => {
-    const el = hostRef.current;
-    const sync = () => setReducedMotion(prefersReducedMotion(el));
-    sync();
-    return watchReducedMotion(sync);
-  }, []);
-
-  React.useEffect(() => {
-    if (!effectiveActive) return;
     const host = hostRef.current;
     const canvas = canvasRef.current;
-    if (!host || !canvas) return;
-
-    const led = effectiveMode === "led";
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) {
-      setPainted(false);
-      return;
-    }
-
-    let gone = false;
-    let width = 1;
-    let height = 1;
-    let loop: FrameLoop | undefined;
-
-    // One canvas pixel per cell, scaled up by the browser: the same picture as a
-    // full-resolution canvas, for a fraction of the memory.
-    const paintImage = (img: HTMLImageElement) => {
-      const cols = Math.ceil(width / cell);
-      const rows = Math.ceil(height / cell);
-      canvas.width = cols;
-      canvas.height = rows;
-      canvas.style.width = `${cols * cell}px`;
-      canvas.style.height = `${rows * cell}px`;
-
-      // `object-cover`, in cell space.
-      const natW = img.naturalWidth || img.width || 320;
-      const natH = img.naturalHeight || img.height || 200;
-      const scale = Math.max(cols / natW, rows / natH);
-      const dw = natW * scale;
-      const dh = natH * scale;
-
-      try {
-        ctx.drawImage(img, (cols - dw) / 2, (rows - dh) / 2, dw, dh);
-        const data = ctx.getImageData(0, 0, cols, rows);
-        const px = data.data;
-        const top = steps - 1;
-        const quantise = (v: number, threshold: number) =>
-          Math.max(0, Math.min(top, Math.round((clamp01((v - 0.5) * safeContrast + 0.5) + threshold) * top)));
-        const level = autoLevels(px);
-        const ramp = tone === "color" ? null : buildToneRamp(host, tone, steps, led);
-        for (let y = 0, p = 0; y < rows; y += 1) {
-          const row = (y & 7) << 3;
-          for (let x = 0; x < cols; x += 1, p += 4) {
-            const threshold = (BAYER8[row + (x & 7)]! - 0.5) / top;
-            const lum = (0.2126 * px[p]! + 0.7152 * px[p + 1]! + 0.0722 * px[p + 2]!) / 255;
-            if (ramp) {
-              const c = quantise(level(lum), threshold) << 2;
-              px[p] = ramp[c]!;
-              px[p + 1] = ramp[c + 1]!;
-              px[p + 2] = ramp[c + 2]!;
-              px[p + 3] = ramp[c + 3]!;
-              continue;
-            }
-            for (let k = p; k < p + 3; k += 1) px[k] = (quantise(px[k]! / 255, threshold) / top) * 255;
-            if (led) px[p + 3] = ledAlpha(clamp01((lum - 0.5) * safeContrast + 0.5)) * px[p + 3]!;
-          }
-        }
-        ctx.putImageData(data, 0, 0);
-        setPainted(true);
-      } catch {
-        // Cross-origin tainted canvas or restricted context: stay on CSS halftone fallback.
-        setPainted(false);
-      }
-    };
-
-    const img = new Image();
-    img.decoding = "async";
-    if (!src.startsWith("data:") && !src.startsWith("blob:")) {
-      img.crossOrigin = "anonymous";
-    }
-    img.onload = () => {
-      if (gone) return;
-      // A still: painted again when its size or the theme changes, once it is seen.
-      loop = createFrameLoop(host, {
-        fps: 1,
+    if (!printed || !host || !canvas) return;
+    let loop: FrameLoop | null = null;
+    let inks = { ramp: [] as number[], dark: true };
+    const start = (picture: ScreenPicture) => {
+      // A still, painted when its size or the theme changes; it only runs while the lens moves.
+      loop = createShaderLoop({
+        host,
+        canvas,
+        fragment: SCREEN_GLSL,
+        fps: 60,
         animated: false,
-        resize(w, h) {
-          width = w;
-          height = h;
+        ratio: (w, h) => screenPixels(cell, mode, screenRatio(w, h), revealOnHover),
+        retint() {
+          inks = readRamp(host, tone);
         },
-        retint() {},
-        draw: () => paintImage(img),
+        uniforms(_, dt) {
+          const at = lens.current;
+          at.open += (at.wanted - at.open) * (1 - Math.exp(-dt * (at.wanted ? 11 : 15)));
+          if (dt > 0 && Math.abs(at.wanted - at.open) < 0.004) {
+            at.open = at.wanted;
+            // Between two moves there is nothing to draw.
+            queueMicrotask(() => loopRef.current?.setAnimated(false));
+          }
+          return {
+            ...toneUniforms(picture, inks.dark, Math.max(0.25, Math.min(3, contrast || 1))),
+            uRamp: inks.ramp,
+            uMode: SCREENS.indexOf(mode),
+            uCell: cell,
+            uSteps: steps,
+            uStrength: mode === "dot" ? 0.35 : 1,
+            uFill: 1,
+            uOwn: tone === "color" ? 1 : 0,
+            uWave: 0,
+            uPointer: [0, 0, 0],
+            uLens: [at.x, at.y, LENS, at.open],
+          };
+        },
+        onPaint: setPainted,
       });
+      loopRef.current = loop;
     };
-    img.onerror = () => {
-      if (!gone) setPainted(false);
-    };
-    img.src = src;
-
+    const cancel = loadScreenPicture(src, start, () => setPainted(false));
     return () => {
-      gone = true;
+      cancel();
+      loopRef.current = null;
       loop?.dispose();
     };
-  }, [src, effectiveActive, effectiveMode, tone, cell, steps, safeContrast]);
+  }, [src, printed, mode, tone, cell, steps, contrast, revealOnHover]);
 
   const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
     onPointerMove?.(event);
-    if (!revealOnHover || !effectiveActive) return;
-    const host = hostRef.current;
-    if (!host) return;
-    const rect = host.getBoundingClientRect();
-    host.style.setProperty("--dither-spot-x", `${Math.round(event.clientX - rect.left)}px`);
-    host.style.setProperty("--dither-spot-y", `${Math.round(event.clientY - rect.top)}px`);
-  };
-
-  const handlePointerEnter: React.PointerEventHandler<HTMLDivElement> = (event) => {
-    onPointerEnter?.(event);
-    if (revealOnHover && effectiveActive) setHovering(true);
+    if (!revealOnHover) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    Object.assign(lens.current, { x: event.clientX - box.left, y: event.clientY - box.top, wanted: 1 });
+    const loop = loopRef.current;
+    if (loop?.reduced) {
+      lens.current.open = 1;
+      loop.repaint();
+    } else if (lens.current.open < 1) loop?.setAnimated(true);
+    else loop?.repaint();
   };
 
   const handlePointerLeave: React.PointerEventHandler<HTMLDivElement> = (event) => {
     onPointerLeave?.(event);
-    if (hovering) setHovering(false);
+    lens.current.wanted = 0;
+    const loop = loopRef.current;
+    if (loop?.reduced) {
+      lens.current.open = 0;
+      loop.repaint();
+    } else loop?.setAnimated(true);
   };
-
-  const disc = DISC_RADIUS[effectiveMode];
-  const dotMask = disc
-    ? `radial-gradient(circle at center, currentColor 0 ${disc[0]}%, transparent ${disc[1]}% 100%)`
-    : undefined;
-
-  const spotlightMask =
-    "radial-gradient(circle 104px at var(--dither-spot-x, 50%) var(--dither-spot-y, 50%), currentColor 0%, currentColor 54%, transparent 100%)";
-
-  const surfaceEffect = insideSurface ? parentFx.effect : "none";
-  const surfaceGlass = surfaceEffect === "glass" || surfaceEffect === "liquid-glass";
-  const surfaceAfterglow = surfaceEffect === "afterglow";
-  const surfaceShimmer = surfaceEffect === "shimmer";
-  const surfaceGrainient = surfaceEffect === "grainient";
-  const surfaceAscii = surfaceEffect === "ascii";
-
-  const fallbackColor =
-    tone === "foreground"
-      ? "color-mix(in oklab, var(--foreground) 34%, transparent)"
-      : "color-mix(in oklab, var(--primary) 38%, transparent)";
 
   return (
     <div
       ref={hostRef}
       data-slot="dither-image"
-      data-active={effectiveActive ? "true" : "false"}
-      data-mode={effectiveMode}
+      data-active={printed ? "true" : "false"}
+      data-mode={mode}
       data-tone={tone}
       data-painted={painted ? "true" : "false"}
-      data-surface-effect={surfaceEffect}
+      data-surface-effect={insideSurface ? effect : "none"}
       onPointerMove={handlePointerMove}
-      onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className={cn(
-        "relative isolate overflow-hidden rounded-(--card-radius) border border-line",
-        effectiveMode === "led" ? "bg-card surface-card" : "bg-background",
-        !reducedMotion && "transition-[border-color,box-shadow,filter] duration-slow",
-        surfaceGlass &&
-          "border-foreground/20 shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_26%,transparent),0_12px_28px_-14px_color-mix(in_oklab,var(--foreground)_28%,transparent)]",
-        surfaceAfterglow &&
-          "border-primary/55 shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_24%,transparent),0_0_26px_-6px_color-mix(in_oklab,var(--primary)_54%,transparent)]",
-        surfaceShimmer && effectClass("shimmer"),
-        surfaceGrainient && "border-primary/35",
-        revealOnHover && effectiveActive && "cursor-crosshair",
-        className,
-      )}
-      style={{
-        ...(aspectRatio ? { aspectRatio } : {}),
-        ...style,
-      }}
+      className={cn("relative isolate overflow-hidden rounded-(--card-radius) bg-surface-page", className)}
+      style={{ ...(aspectRatio ? { aspectRatio } : {}), ...style }}
       {...props}
     >
-      {/* Underlying image: always present for accessibility, sizing, crisp mode and fallback. */}
       <img
         src={src}
         alt={alt}
         draggable={false}
-        data-dither-raw={painted || !effectiveActive ? "true" : undefined}
+        data-dither-raw={painted || !printed ? "true" : undefined}
         className={cn(
           "pointer-events-none block h-full w-full select-none object-cover",
-          !reducedMotion && "transition-[opacity,filter,transform] duration-slow",
-          effectiveActive && painted && "opacity-0",
-          effectiveActive && !painted && tone === "foreground" && "grayscale contrast-125",
-          effectiveActive && !painted && tone !== "foreground" && tone !== "color" && "contrast-115 saturate-75",
-          surfaceAscii && !effectiveActive && "grayscale contrast-125",
+          printed && !painted && tone !== "color" && "grayscale contrast-125",
         )}
       />
 
-      {/* CSS halftone fallback when canvas is unavailable (SSR, happy-dom, CORS-blocked). */}
-      {effectiveActive && !painted ? (
+      {printed && !painted ? (
         <div
           aria-hidden="true"
           data-dither-fallback="true"
-          className="pointer-events-none absolute inset-0 z-10"
+          className="pointer-events-none absolute inset-0 z-10 mix-blend-multiply"
           style={{
-            backgroundImage: `radial-gradient(circle at center, ${fallbackColor} 0 ${effectiveMode === "block" ? 56 : 36}%, transparent ${effectiveMode === "block" ? 56 : 42}%)`,
+            backgroundImage: `radial-gradient(circle at center, color-mix(in oklab, var(--${tone === "foreground" ? "foreground" : "primary"}) 38%, transparent) 0 36%, transparent 42%)`,
             backgroundSize: `${cell}px ${cell}px`,
-            mixBlendMode: "multiply",
           }}
         />
       ) : null}
 
-      {/* Genuine 8×8 Bayer ordered dithering canvas. */}
+      {/* Over the photo, not in its place: switching the print off fades it away. */}
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas is not focusable. */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute top-0 left-0 z-10 block max-w-none [image-rendering:pixelated]",
-          !reducedMotion && "transition-opacity duration-slow",
-          effectiveActive && painted ? "opacity-100" : "opacity-0",
+          "pointer-events-none absolute top-0 left-0 z-10 block max-w-none [image-rendering:pixelated] motion-safe:transition-opacity motion-safe:duration-base",
+          printed && painted ? "opacity-100" : "opacity-0",
         )}
-        style={
-          dotMask
-            ? {
-                maskImage: dotMask,
-                WebkitMaskImage: dotMask,
-                maskSize: `${cell}px ${cell}px`,
-                WebkitMaskSize: `${cell}px ${cell}px`,
-                maskRepeat: "repeat",
-                WebkitMaskRepeat: "repeat",
-              }
-            : undefined
-        }
       />
 
-      {/* Pointer-following crisp radial spotlight reveal. */}
-      {revealOnHover && effectiveActive ? (
-        <img
-          src={src}
-          alt=""
-          draggable={false}
-          aria-hidden="true"
-          data-dither-raw="true"
-          data-dither-spotlight="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 z-20 block h-full w-full select-none object-cover",
-            !reducedMotion && "transition-opacity duration-base",
-            hovering ? "opacity-100" : "opacity-0",
-          )}
-          style={{
-            maskImage: spotlightMask,
-            WebkitMaskImage: spotlightMask,
-          }}
-        />
-      ) : null}
-
-      {/* Adaptive specular rim & sheen when wrapped inside a glass EffectSurface. */}
-      {surfaceGlass ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent 6%, color-mix(in oklab, var(--foreground) 55%, transparent) 50%, transparent 94%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20"
-            style={{
-              background:
-                "linear-gradient(155deg, color-mix(in oklab, var(--foreground) 16%, transparent) 0%, transparent 42%, color-mix(in oklab, var(--primary) 8%, transparent) 100%)",
-            }}
-          />
-        </>
-      ) : null}
-
-      {/* Adaptive ambient aura when wrapped inside an afterglow EffectSurface. */}
-      {surfaceAfterglow ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20"
-          style={{
-            boxShadow: "inset 0 0 24px -6px color-mix(in oklab, var(--primary) 42%, transparent)",
-          }}
-        />
-      ) : null}
-
-      {/* Adaptive scanline texture when wrapped inside an ascii EffectSurface. */}
-      {surfaceAscii && !effectiveActive ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 opacity-45"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(0deg, color-mix(in oklab, var(--primary) 24%, transparent) 0px, transparent 1px, transparent 4px)",
-          }}
-        />
-      ) : null}
+      {/* A hairline drawn on the picture: a light photo keeps its edge on a light page. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] border border-line"
+      />
 
       {children ? <div className="relative z-30">{children}</div> : null}
     </div>

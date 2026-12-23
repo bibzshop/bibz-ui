@@ -94,9 +94,7 @@ function ShowMore({
         style={{
           maxHeight: cut ? (maxHeight ?? `calc(${lines} * 1lh)`) : overflows && size ? size.full : undefined,
           maskImage:
-            cut && overflows && fade
-              ? "linear-gradient(to bottom, black calc(100% - 1.5lh), rgb(0 0 0 / 0.15))"
-              : undefined,
+            cut && overflows && fade ? "linear-gradient(to bottom, black calc(100% - 1.75lh), transparent)" : undefined,
         }}
         onFocus={(event) => {
           if (!cut || !box.current || !size) return;
@@ -122,13 +120,13 @@ function ShowMore({
           aria-expanded={open}
           aria-controls={id}
           onClick={toggle}
-          className="relative -mx-1 inline-flex h-6 items-center gap-1 rounded-sm px-1 text-sm font-medium text-muted-foreground outline-none transition-colors duration-fast ease-standard hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2"
+          className="relative -mx-1.5 inline-flex h-6 cursor-pointer items-center gap-1 rounded-(--button-radius) px-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors duration-fast ease-standard hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2"
         >
           {open ? (labels?.less ?? "Show less") : (labels?.more ?? "Show more")}
           <ChevronDownIcon
             aria-hidden
             className={cn(
-              "size-4 transition-transform duration-base ease-standard motion-reduced:transition-none",
+              "size-4 transition-[rotate] duration-(--nerve-release) ease-(--nerve-ease-release) motion-reduced:transition-none",
               open && "rotate-180",
             )}
           />

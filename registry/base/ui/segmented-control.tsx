@@ -9,8 +9,9 @@
  * `iconOnly`, `stretch`, `disabled`, `effect`.
  * Each segment is a real button with `aria-pressed`.
  */
-import * as React from "react";
+import type * as React from "react";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type SegmentedControlVariant = "default" | "outline" | "pills";
@@ -62,42 +63,10 @@ function SegmentedControl<V extends string>({
   effect,
   className,
 }: SegmentedControlProps<V>) {
-  const containerRef = React.useRef<HTMLFieldSetElement | null>(null);
-  const buttonRefs = React.useRef(new Map<string, HTMLButtonElement>());
-  const [indicator, setIndicator] = React.useState<{ left: number; right: number; forward: boolean } | null>(null);
-
-  const measure = React.useCallback(() => {
-    const activeBtn = buttonRefs.current.get(value);
-    if (!activeBtn) {
-      setIndicator(null);
-      return;
-    }
-    const left = activeBtn.offsetLeft;
-    const width = activeBtn.offsetWidth;
-    const container = containerRef.current;
-    if (width > 0 && container) {
-      setIndicator((previous) => ({
-        left,
-        right: container.clientWidth - left - width,
-        forward: previous !== null && left > previous.left,
-      }));
-    }
-  }, [value]);
-
-  React.useLayoutEffect(() => {
-    measure();
-    const container = containerRef.current;
-    if (!container || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, [measure]);
-
   const isPills = variant === "pills";
 
   return (
     <fieldset
-      ref={containerRef}
       aria-label={label}
       disabled={disabled}
       data-slot="segmented-control"
@@ -106,44 +75,31 @@ function SegmentedControl<V extends string>({
       data-fx-surface=""
       {...effectProps(effect)}
       className={cn(
-        "relative m-0 max-w-full min-w-0 shrink-0 items-center gap-px overflow-x-auto p-0.5 transition-[border-color,box-shadow,background-color] duration-fast ease-standard [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        variant === "default" && "rounded-(--button-radius) border-0 bg-muted",
-        variant === "outline" && "rounded-(--button-radius) border border-line bg-transparent",
-        variant === "pills" && "rounded-pill border-0 bg-muted",
+        "group/segmented relative m-0 max-w-full min-w-0 shrink-0 items-center gap-(--tray-gap) overflow-x-auto p-[max(0px,calc(var(--tray-pad)-1px))] transition-[border-color,box-shadow,background-color] duration-fast ease-standard [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        variant === "default" &&
+          "rounded-(--tray-radius) border border-(--tray-line) bg-(--tray-fill) shadow-(--tray-shadow)",
+        variant === "outline" && "rounded-(--tray-radius) border border-line bg-transparent",
+        variant === "pills" && "rounded-pill border border-(--tray-line) bg-(--tray-fill) shadow-(--tray-shadow)",
         stretch ? "flex w-full" : "inline-flex",
         size === "sm" ? "h-7" : "h-8",
         effectClass(effect),
         className,
       )}
     >
-      {indicator ? (
-        <span
-          aria-hidden="true"
-          data-slot="segmented-control-indicator"
-          className={cn(
-            "pointer-events-none absolute top-0.5 bottom-0.5 bg-thumb shadow-(--button-shadow) transition-[left,right] duration-base ease-spring motion-reduced:transition-none",
-            isPills ? "rounded-pill" : "rounded-[calc(var(--button-radius)-2px)]",
-            variant === "outline" && "border border-line-strong/50",
-          )}
-          style={{
-            left: `${indicator.left}px`,
-            right: `${indicator.right}px`,
-            transitionDelay: indicator.forward
-              ? "calc(var(--motion-duration-base) * 0.3), 0s"
-              : "0s, calc(var(--motion-duration-base) * 0.3)",
-          }}
-        />
-      ) : null}
+      <SelectionMark
+        data-slot="segmented-control-indicator"
+        active='button[aria-pressed="true"]'
+        className={cn(
+          "border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)",
+          isPills ? "rounded-pill" : "rounded-(--mark-radius)",
+        )}
+      />
       {options.map((option) => {
         const active = option.value === value;
         const blocked = option.unavailable !== undefined;
         return (
           <button
             key={option.value}
-            ref={(el) => {
-              if (el) buttonRefs.current.set(option.value, el);
-              else buttonRefs.current.delete(option.value);
-            }}
             type="button"
             aria-pressed={active}
             aria-disabled={blocked ? true : undefined}
@@ -155,12 +111,13 @@ function SegmentedControl<V extends string>({
               if (!blocked && !active) onValueChange(option.value);
             }}
             className={cn(
-              "relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none font-medium outline-none",
-              isPills ? "rounded-pill" : "rounded-[calc(var(--button-radius)-2px)]",
+              "group/segment relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none font-medium outline-none",
+              isPills ? "rounded-pill" : "rounded-(--mark-radius)",
               "text-muted-foreground transition-colors duration-fast ease-standard",
               "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-              "aria-pressed:text-foreground",
-              !indicator && "aria-pressed:bg-thumb aria-pressed:shadow-(--button-shadow)",
+              "aria-pressed:text-(--mark-text)",
+              // Until the mark is placed (server render), the chosen segment wears its look.
+              "not-group-data-indicator/segmented:aria-pressed:bg-(--mark-fill) not-group-data-indicator/segmented:aria-pressed:shadow-(--mark-shadow)",
               "[&_svg]:size-3.5 [&_svg]:shrink-0",
               iconOnly ? (size === "sm" ? "w-6" : "w-7") : "px-2.5 text-xs",
               stretch && "flex-1",
@@ -173,7 +130,11 @@ function SegmentedControl<V extends string>({
             {option.indicator === true ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
+                className={cn(
+                  "pointer-events-none size-1.5 shrink-0 rounded-full bg-primary transition-colors duration-fast group-aria-pressed/segment:bg-current",
+                  // Beside the text, it reads as part of it; alone, the icon wears it on its shoulder.
+                  iconOnly ? "absolute top-1/2 left-1/2 -mt-2.5 ml-1" : "ms-0.5",
+                )}
               />
             ) : null}
           </button>

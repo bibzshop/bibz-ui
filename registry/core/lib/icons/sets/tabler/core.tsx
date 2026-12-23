@@ -38,6 +38,7 @@ import IconBuildingBank from "@tabler/icons-react/icons/IconBuildingBank";
 import IconCalendar from "@tabler/icons-react/icons/IconCalendar";
 import IconCalendarClock from "@tabler/icons-react/icons/IconCalendarClock";
 import IconCalendarEvent from "@tabler/icons-react/icons/IconCalendarEvent";
+import IconCalendarPlus from "@tabler/icons-react/icons/IconCalendarPlus";
 import IconCamera from "@tabler/icons-react/icons/IconCamera";
 import IconTextCaption from "@tabler/icons-react/icons/IconTextCaption";
 import IconCar from "@tabler/icons-react/icons/IconCar";
@@ -201,6 +202,7 @@ import IconPower from "@tabler/icons-react/icons/IconPower";
 import IconPuzzle from "@tabler/icons-react/icons/IconPuzzle";
 import IconQuote from "@tabler/icons-react/icons/IconQuote";
 import IconRadio from "@tabler/icons-react/icons/IconRadio";
+import IconReceipt from "@tabler/icons-react/icons/IconReceipt";
 import IconRectangleVertical from "@tabler/icons-react/icons/IconRectangleVertical";
 import IconArrowForwardUp from "@tabler/icons-react/icons/IconArrowForwardUp";
 import IconRefresh from "@tabler/icons-react/icons/IconRefresh";
@@ -213,6 +215,7 @@ import IconRotateClockwise from "@tabler/icons-react/icons/IconRotateClockwise";
 import IconRoute from "@tabler/icons-react/icons/IconRoute";
 import IconLayoutRows from "@tabler/icons-react/icons/IconLayoutRows";
 import IconRuler from "@tabler/icons-react/icons/IconRuler";
+import IconSailboat from "@tabler/icons-react/icons/IconSailboat";
 import IconScan from "@tabler/icons-react/icons/IconScan";
 import IconScissors from "@tabler/icons-react/icons/IconScissors";
 import IconSearch from "@tabler/icons-react/icons/IconSearch";
@@ -235,6 +238,7 @@ import IconMoodSmile from "@tabler/icons-react/icons/IconMoodSmile";
 import IconSparkles from "@tabler/icons-react/icons/IconSparkles";
 import IconArrowsSplit from "@tabler/icons-react/icons/IconArrowsSplit";
 import IconSquare from "@tabler/icons-react/icons/IconSquare";
+import IconSquareCheck from "@tabler/icons-react/icons/IconSquareCheck";
 import IconEdit from "@tabler/icons-react/icons/IconEdit";
 import IconTerminal2 from "@tabler/icons-react/icons/IconTerminal2";
 import IconStar from "@tabler/icons-react/icons/IconStar";
@@ -254,6 +258,7 @@ import IconTrash from "@tabler/icons-react/icons/IconTrash";
 import IconTrendingDown from "@tabler/icons-react/icons/IconTrendingDown";
 import IconTrendingUp from "@tabler/icons-react/icons/IconTrendingUp";
 import IconTrophy from "@tabler/icons-react/icons/IconTrophy";
+import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconUnderline from "@tabler/icons-react/icons/IconUnderline";
 import IconUnlink from "@tabler/icons-react/icons/IconUnlink";
 import IconUpload from "@tabler/icons-react/icons/IconUpload";
@@ -318,6 +323,7 @@ export const icons: Table = {
   Calendar: IconCalendar,
   CalendarClock: IconCalendarClock,
   CalendarDays: IconCalendarEvent,
+  CalendarPlus: IconCalendarPlus,
   Camera: IconCamera,
   Captions: IconTextCaption,
   Car: IconCar,
@@ -499,6 +505,7 @@ export const icons: Table = {
   Puzzle: IconPuzzle,
   Quote: IconQuote,
   Radio: IconRadio,
+  Receipt: IconReceipt,
   RectangleVertical: IconRectangleVertical,
   Redo2: IconArrowForwardUp,
   RefreshCw: IconRefresh,
@@ -512,6 +519,7 @@ export const icons: Table = {
   Rows2: IconLayoutRows,
   Rows3: IconLayoutRows,
   Ruler: IconRuler,
+  Sailboat: IconSailboat,
   Scan: IconScan,
   ScanSearch: IconScan,
   Scissors: IconScissors,
@@ -536,6 +544,7 @@ export const icons: Table = {
   Sparkles: IconSparkles,
   Split: IconArrowsSplit,
   Square: IconSquare,
+  SquareCheck: IconSquareCheck,
   SquarePen: IconEdit,
   SquarePlay: IconPlayerPlay,
   SquareTerminal: IconTerminal2,
@@ -561,6 +570,7 @@ export const icons: Table = {
   TrendingUp: IconTrendingUp,
   TriangleAlert: IconAlertTriangle,
   Trophy: IconTrophy,
+  Truck: IconTruck,
   Underline: IconUnderline,
   Undo2: IconArrowBackUp,
   Unlink: IconUnlink,
@@ -569,6 +579,7 @@ export const icons: Table = {
   UserCheck: IconUserCheck,
   UserMinus: IconUserMinus,
   UserPlus: IconUserPlus,
+  UserRound: IconUser,
   Users: IconUsers,
   Variable: IconVariable,
   Video: IconVideoPlus,

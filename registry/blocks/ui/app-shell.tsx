@@ -4,8 +4,8 @@
  * `workspace-switcher` on top, navigation with counts and projects, a
  * `user-menu` at the bottom, folding to icons), a top bar (sidebar toggle,
  * breadcrumb, a button that opens the `command` palette, also on ⌘K, the
- * `notification-center`) and a content area with a small home page (three
- * figures, tasks due, recent activity). The fixtures at the top are
+ * `notification-center`) and a content area with a small home page (the one
+ * thing due today, the rest of the week, recent activity). The fixtures at the top are
  * the only data; pass your own page as `children` and your navigation as
  * `nav`.
  *
@@ -32,6 +32,7 @@ import {
   BreadcrumbSeparator,
 } from "@/registry/base/ui/breadcrumb";
 import { Button } from "@/registry/base/ui/button";
+import { Card } from "@/registry/base/ui/card";
 import { Checkbox } from "@/registry/base/ui/checkbox";
 import {
   CommandDialog,
@@ -44,6 +45,7 @@ import {
   CommandShortcut,
 } from "@/registry/base/ui/command";
 import { KbdShortcut } from "@/registry/base/ui/kbd";
+import { Picture } from "@/registry/base/ui/picture";
 import { Separator } from "@/registry/base/ui/separator";
 import {
   Sidebar,
@@ -65,6 +67,7 @@ import {
   SidebarTrigger,
   SidebarTriggerGroup,
 } from "@/registry/base/ui/sidebar";
+import { SCENES } from "@/registry/blocks/lib/scenes";
 import {
   BarChart3,
   CircleHelp,
@@ -159,6 +162,7 @@ const TASKS = [
   { id: "t1", title: "Confirm the Q1 launch date with Sales", due: "Today", urgent: true },
   { id: "t2", title: "Review the pricing page copy", due: "Fri" },
   { id: "t3", title: "Write release notes for 4.2", due: "Mon" },
+  { id: "t5", title: "Answer Nadia about the partner discount", due: "Tue" },
   { id: "t4", title: "Prepare the board update deck", due: "Wed", done: true },
 ];
 
@@ -520,17 +524,13 @@ export function AppShell({
   );
 }
 
-const FIGURES = [
-  { label: "Open tasks", value: "14", hint: "1 due today" },
-  { label: "Reviews waiting", value: "5", hint: "Oldest 3 days" },
-  { label: "Pages edited", value: "38", hint: "This week" },
-];
-
-/** The default content: a small home page. */
+/** The default content: a home page that opens on the one thing due today. */
 function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp }) {
   const [done, setDone] = React.useState<Record<string, boolean>>(
     Object.fromEntries(TASKS.map((t) => [t.id, Boolean(t.done)])),
   );
+  const today = TASKS.find((t) => t.urgent);
+  const finished = today ? Boolean(done[today.id]) : true;
   return (
     <div
       data-slot="app-shell-home"
@@ -538,37 +538,71 @@ function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp })
       className={cn("@container/home mx-auto w-full max-w-5xl space-y-10 p-4 sm:p-8", effectClass(effect))}
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <h1 className="type-display text-2xl font-semibold tracking-tight text-balance">
+        <div className="min-w-0 space-y-1.5">
+          <h1 className="type-display text-3xl leading-tight font-heading text-balance">
             Good morning, {user.name.split(" ")[0]}
           </h1>
-          <p className="text-sm text-muted-foreground">One thing is due today.</p>
+          <p className="text-sm text-muted-foreground">
+            {finished ? "Nothing is due today." : "One thing is due today."} Five reviews wait for you.
+          </p>
         </div>
-        <Button size="sm" className="shrink-0">
+        <Button size="sm" variant="outline" className="shrink-0">
           <Plus aria-hidden />
           New page
         </Button>
       </div>
 
-      <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
-        {FIGURES.map((figure) => (
-          <div key={figure.label} className="min-w-0 px-3 py-4 first:ps-0 last:pe-0 @xl/home:px-6">
-            <dt className="text-xs text-pretty text-muted-foreground @xl/home:text-sm">{figure.label}</dt>
-            <dd className="type-display mt-1.5 text-2xl font-semibold tracking-tight tabular-nums @xl/home:text-3xl">
-              {figure.value}
-            </dd>
-            <dd className="mt-0.5 text-xs text-muted-foreground tabular-nums">{figure.hint}</dd>
+      {today ? (
+        <Card variant="elevated" padding="none" className="overflow-hidden">
+          <div className="grid @2xl/home:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+            <div className="flex min-w-0 flex-col items-start gap-3 p-5 @2xl/home:p-7">
+              <p className={cn("text-sm", finished ? "text-muted-foreground" : "font-medium text-destructive")}>
+                {finished ? "Done" : "Due today, 5 PM"}
+              </p>
+              <h2
+                className={cn(
+                  "type-display text-2xl leading-tight font-heading text-balance",
+                  finished && "text-muted-foreground line-through decoration-1",
+                )}
+              >
+                {today.title}
+              </h2>
+              <p className="max-w-[46ch] text-sm text-pretty text-muted-foreground">
+                Nadia proposed Tuesday 13 January. The press list and the changelog wait for this date.
+              </p>
+              <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                <Button
+                  size="sm"
+                  variant={finished ? "outline" : "default"}
+                  onClick={() => setDone((d) => ({ ...d, [today.id]: !finished }))}
+                >
+                  {finished ? "Reopen" : "Confirm the date"}
+                </Button>
+                {finished ? null : (
+                  <Button size="sm" variant="ghost">
+                    Open the plan
+                  </Button>
+                )}
+              </div>
+            </div>
+            <Picture
+              src={SCENES.valley}
+              alt=""
+              radius="none"
+              className="h-32 w-full @max-2xl/home:order-first @2xl/home:h-full @2xl/home:min-h-56 dark:brightness-75"
+              imageClassName="h-full object-bottom"
+            />
           </div>
-        ))}
-      </dl>
+        </Card>
+      ) : null}
 
       <div className="grid gap-x-12 gap-y-10 @3xl/home:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="app-shell-due" className="min-w-0 space-y-2">
-          <h2 id="app-shell-due" className="text-sm font-semibold">
-            Due this week
+          <h2 id="app-shell-due" className="type-display text-lg font-heading">
+            Later this week
           </h2>
           <ul className="-mx-2">
-            {TASKS.map((task) => (
+            {TASKS.filter((task) => task !== today).map((task) => (
               <li
                 key={task.id}
                 className="flex items-center gap-3 rounded-(--nav-radius) px-2 transition-colors duration-fast hover:bg-accent/50"
@@ -587,20 +621,13 @@ function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp })
                 >
                   {task.title}
                 </label>
-                <span
-                  className={cn(
-                    "shrink-0 text-xs tabular-nums",
-                    task.urgent && !done[task.id] ? "font-medium text-destructive" : "text-muted-foreground",
-                  )}
-                >
-                  {task.due}
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{task.due}</span>
               </li>
             ))}
           </ul>
         </section>
         <section aria-labelledby="app-shell-activity" className="min-w-0 space-y-4">
-          <h2 id="app-shell-activity" className="text-sm font-semibold">
+          <h2 id="app-shell-activity" className="type-display text-lg font-heading">
             Lately
           </h2>
           <ActivityFeed events={ACTIVITY} variant="compact" locale="en-US" />

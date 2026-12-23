@@ -692,7 +692,7 @@ html[data-motion="reduced"]::view-transition-new(root) {
     background-color: var(--background);
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--mat-clay-well);
   }
-  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"]) {
+  & :is([data-slot="switch"], [data-slot="progress"], [data-slot="meter-track"], [data-slot="tabs-list"][data-variant="default"], [data-slot="slider-track"]) {
     border-color: transparent;
     box-shadow: var(--mat-clay-well);
   }
@@ -753,7 +753,9 @@ html[data-motion="reduced"]::view-transition-new(root) {
       [data-slot="segmented-control-indicator"],
       [data-slot="toggle"],
       [data-slot="progress"],
+      [data-slot="meter-track"],
       [data-slot="progress-indicator"],
+      [data-slot="meter-indicator"],
       [data-slot="slider-track"],
       [data-slot="slider-range"],
       [data-slot="slider-thumb"],
@@ -790,7 +792,7 @@ html[data-motion="reduced"]::view-transition-new(root) {
   /* Game controls (after NES.css): every gauge is a framed bar, every knob a
      framed block; the switch's knob is a solid ink block that jumps. The
      switch keeps its 20 × 36 box: the knob is sized so it still travels 16px. */
-  & :is([data-slot="progress"], [data-slot="slider-track"]):not([data-orientation="vertical"]) {
+  & :is([data-slot="progress"], [data-slot="meter-track"], [data-slot="slider-track"]):not([data-orientation="vertical"]) {
     height: calc(var(--mat-px) * 4);
     border: var(--mat-px) solid var(--mat-ink);
     background-color: var(--background);
@@ -1054,10 +1056,10 @@ html[data-shade="over"]::after,
   background-repeat: var(--atmosphere-secondary-repeat, repeat);
 }
 /* Data takes its finish as a mask: the bar itself becomes dots, grain, fibre,
-   lines or pixels, in its own colour. Lines and labels stay whole; a chart already
-   drawn in the style's dot or dither mode keeps it; a focused bar shows its
-   ring unmasked. */
-:where([data-atmosphere~="data"])
+   lines or pixels, in its own colour. Lines and labels stay whole. A page that has a
+   render already draws its data in marks: the finish stands aside, two textures would
+   cancel out. A focused bar shows its ring unmasked. */
+:where([data-atmosphere~="data"]:not([data-render]), [data-atmosphere~="data"][data-render="plain"])
   :where(
     [data-slot="progress-indicator"],
     [data-slot="meter-indicator"],

@@ -17,6 +17,7 @@ import * as React from "react";
 
 import { formatDuration } from "@/registry/ai/ui/activity-thread";
 import { MessageAction, MessageActions } from "@/registry/ai/ui/message";
+import { Button } from "@/registry/base/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import {
   Check,
@@ -77,8 +78,7 @@ export type TurnFeedback = "up" | "down";
 
 const fmt = new Intl.NumberFormat("en-US");
 
-const actionClass =
-  "size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-10 pointer-coarse:-my-1.5";
+const actionClass = "size-7 text-muted-foreground pointer-coarse:size-10 pointer-coarse:-my-1.5";
 
 export interface TurnActionsProps {
   readonly answer: string;
@@ -247,16 +247,15 @@ export function TurnActions({
       {hasInfo ? (
         <Popover>
           <PopoverTrigger asChild>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               aria-label={l.details}
-              className={cn(
-                actionClass,
-                "inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              )}
+              className={cn(actionClass, "data-[state=open]:bg-accent data-[state=open]:text-accent-foreground")}
             >
               <Info className="size-3.5" />
-            </button>
+            </Button>
           </PopoverTrigger>
           <PopoverContent
             align="start"

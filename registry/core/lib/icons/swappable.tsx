@@ -27,6 +27,10 @@ function phosphorWeight(
 export type IconProps = LucideProps;
 export type IconComponent = LucideIcon;
 
+/** A star that is on: filled by attribute or by class, as one fills a Lucide icon. */
+const isFilled = ({ fill, className }: LucideProps) =>
+  (fill !== undefined && fill !== "none") || /(^|\s)fill-(?!none)/.test(className ?? "");
+
 /** Draw a set's replacement with Lucide props, translated for that set. */
 export function drawIcon(
   appearance: Pick<IconAppearance, "set" | "stroke" | "duotone">,
@@ -46,7 +50,14 @@ export function drawIcon(
         />
       );
     case "phosphor":
-      return <Replacement {...rest} {...colorProp} size={size ?? 24} weight={phosphorWeight(appearance)} />;
+      return (
+        <Replacement
+          {...rest}
+          {...colorProp}
+          size={size ?? 24}
+          weight={isFilled(rest) ? "fill" : phosphorWeight(appearance)}
+        />
+      );
     case "hugeicons":
       return (
         <Replacement

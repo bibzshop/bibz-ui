@@ -7,6 +7,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { assignRef, SidebarInstanceContext } from "@/registry/base/lib/sidebar-context";
 import { Collapsible, CollapsibleContent } from "@/registry/base/ui/collapsible";
 import { SidebarMenuButton } from "@/registry/base/ui/sidebar-parts";
@@ -133,7 +134,12 @@ function SidebarBranchTrigger({
           ctx.setOpen(false);
         }
       }}
-      className={cn("font-medium", className)}
+      className={cn(
+        "font-medium",
+        // Folded to icons, the branch answers for its current page, which cannot be seen.
+        "group-data-[collapsible=icon]:group-has-[[data-slot=sidebar-branch-item][data-active],[data-slot=sidebar-menu-sub-button][data-active=true]]/branch:bg-selected group-data-[collapsible=icon]:group-has-[[data-slot=sidebar-branch-item][data-active],[data-slot=sidebar-menu-sub-button][data-active=true]]/branch:text-selected-foreground",
+        className,
+      )}
       {...props}
     >
       {icon}
@@ -276,7 +282,7 @@ function BranchedSvgTrack({
   const focusY = geo.highlightedY ?? geo.activeY;
   const lastY = geo.ys.at(-1) ?? 0;
   const trunkEndY = Math.max(0, lastY - SB_ELBOW_R);
-  const glide = "transition-transform duration-base ease-standard motion-reduced:transition-none";
+  const glide = "transition-transform duration-(--nerve-lead) ease-(--nerve-ease-lead) motion-reduced:transition-none";
 
   return (
     <ul
@@ -285,7 +291,7 @@ function BranchedSvgTrack({
       onMouseLeave={onMouseLeave}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative ml-2.5 flex min-w-0 flex-col gap-0.5 py-1 pl-6 group-data-[collapsible=icon]:hidden",
+        "relative ml-2.5 flex min-w-0 flex-col gap-0.5 pt-1 pr-1 pb-1.5 pl-6 group-data-[collapsible=icon]:hidden",
         className,
       )}
       {...props}
@@ -339,7 +345,6 @@ function BranchedSvgTrack({
                   strokeWidth={1.75}
                   strokeLinecap="round"
                 />
-                <circle cx={SB_BRANCH_END_X} cy={0} r={4.5} className="fill-primary/20" />
                 <circle cx={SB_BRANCH_END_X} cy={0} r={2.25} className="fill-primary" />
               </g>
             </>
@@ -348,6 +353,12 @@ function BranchedSvgTrack({
       ) : (
         <span aria-hidden className="pointer-events-none absolute top-0 bottom-3 left-2.5 w-px bg-sidebar-border" />
       )}
+      <SelectionMark
+        data-slot="sidebar-branch-indicator"
+        active='[data-slot="sidebar-branch-item"][data-active], [data-slot="sidebar-menu-sub-button"][data-active="true"]'
+        follow={false}
+        className="rounded-(--nav-radius) bg-selected shadow-(--nav-shadow-active) group-data-[design=organic]:bg-background"
+      />
       {children}
     </ul>
   );
@@ -457,6 +468,7 @@ function SidebarBranchItem({
           "hover:bg-accent/70 hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring",
           "data-[active]:bg-selected data-[active]:font-medium data-[active]:text-selected-foreground data-[active]:shadow-(--nav-shadow-active)",
           "group-data-[design=organic]:text-muted-foreground group-data-[design=organic]:hover:bg-foreground/8 group-data-[design=organic]:hover:text-foreground group-data-[design=organic]:data-[active]:bg-background group-data-[design=organic]:data-[active]:text-foreground",
+          "in-[[data-slot=sidebar-branch-list][data-indicator]]:data-active:bg-transparent! in-[[data-slot=sidebar-branch-list][data-indicator]]:data-active:shadow-none!",
           className,
         )}
         {...props}
@@ -606,9 +618,10 @@ function SidebarMenuSubButton({
         onBlur?.(e);
       }}
       className={cn(
-        "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-(--nav-radius) px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden data-[active=true]:shadow-(--nav-shadow-active) hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 active:bg-accent active:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+        "relative flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-(--nav-radius) px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden data-[active=true]:shadow-(--nav-shadow-active) hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 active:bg-accent active:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
         "data-[active=true]:bg-selected data-[active=true]:font-medium data-[active=true]:text-selected-foreground",
         "group-data-[design=organic]:text-muted-foreground group-data-[design=organic]:hover:bg-foreground/8 group-data-[design=organic]:hover:text-foreground group-data-[design=organic]:data-[active=true]:bg-background group-data-[design=organic]:data-[active=true]:text-foreground",
+        "in-[[data-slot=sidebar-branch-list][data-indicator]]:data-[active=true]:bg-transparent! in-[[data-slot=sidebar-branch-list][data-indicator]]:data-[active=true]:shadow-none!",
         size === "sm" && "text-xs",
         size === "md" && "text-sm",
         "group-data-[collapsible=icon]:hidden",

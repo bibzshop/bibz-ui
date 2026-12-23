@@ -43,8 +43,10 @@ export function Morph({
       const path = ctx.root.querySelector<SVGPathElement>("[data-morph-path]");
       const refs = [...ctx.root.querySelectorAll<SVGPathElement>("[data-morph-shape]")];
       if (!path || refs.length < 2) return;
-      const d = duration ?? ctx.roles.duration.slower * 1.4;
-      const ease = ctx.roles.ease.emphasized;
+      const { nerve, ease: eases } = ctx.roles;
+      const d = duration ?? Math.max(nerve.enter, ctx.roles.duration.slower * 1.4);
+      // A shape that springs swells past its outline; elsewhere it flows into it.
+      const ease = nerve.character === "spring" || nerve.character === "snap" ? nerve.ease : eases.emphasized;
       if (index !== undefined) {
         const target = index % refs.length;
         path.setAttribute("d", shapes[shown.current] ?? "");

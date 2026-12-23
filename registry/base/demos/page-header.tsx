@@ -13,14 +13,13 @@ import {
   PageHeaderActions,
   PageHeaderBreadcrumb,
   PageHeaderDescription,
-  PageHeaderEyebrow,
   PageHeaderHeading,
   PageHeaderMeta,
   PageHeaderTabs,
   PageHeaderTitle,
 } from "@/registry/base/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
-import { ClockIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, UsersIcon } from "@/registry/core/lib/icons";
+import { ClockIcon, ExternalLinkIcon, GitBranchIcon, PlusIcon, RocketIcon, UsersIcon } from "@/registry/core/lib/icons";
 
 export default function PageHeaderDemo() {
   return (
@@ -33,15 +32,15 @@ export default function PageHeaderDemo() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#workspaces">Workspaces</BreadcrumbLink>
+                <BreadcrumbLink href="#projects">Projects</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink href="#core">Core</BreadcrumbLink>
+                <BreadcrumbLink href="#web">Web</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>Design System</BreadcrumbPage>
+                <BreadcrumbPage>Checkout</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -49,10 +48,9 @@ export default function PageHeaderDemo() {
 
         <PageHeaderHeading>
           <div className="flex min-w-0 flex-col gap-1">
-            <PageHeaderEyebrow>Production · v7.0</PageHeaderEyebrow>
-            <PageHeaderTitle>Design System</PageHeaderTitle>
+            <PageHeaderTitle>Checkout</PageHeaderTitle>
             <PageHeaderDescription>
-              Shared primitives, semantic tokens, and motion presets shipped across every Bibz application.
+              Cart, address and payment, in one page. Ships to production every weekday.
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
@@ -61,13 +59,16 @@ export default function PageHeaderDemo() {
               Preview
             </Button>
             <Button size="sm">
-              <PlusIcon />
-              New release
+              <RocketIcon />
+              Deploy
             </Button>
           </PageHeaderActions>
         </PageHeaderHeading>
 
         <PageHeaderMeta>
+          <Badge variant="success" dot>
+            Live
+          </Badge>
           <span className="inline-flex items-center gap-1.5">
             <GitBranchIcon aria-hidden />
             main
@@ -77,36 +78,35 @@ export default function PageHeaderDemo() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <ClockIcon aria-hidden />
-            Updated 14m ago
+            Deployed 14 minutes ago
           </span>
-          <Badge variant="secondary">Healthy</Badge>
         </PageHeaderMeta>
 
         <PageHeaderTabs>
           <TabsList variant="line">
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="tokens">Tokens</TabsTrigger>
-            <TabsTrigger value="releases">Releases</TabsTrigger>
+            <TabsTrigger value="logs">Logs</TabsTrigger>
+            <TabsTrigger value="deploys">Deploys</TabsTrigger>
           </TabsList>
         </PageHeaderTabs>
       </PageHeader>
       <TabsContent value="overview" className="grid grid-cols-3 divide-x divide-line">
         {[
-          ["Components", "184"],
-          ["Tokens", "1,260"],
-          ["Open issues", "7"],
+          ["Orders today", "1,284"],
+          ["Conversion", "3.9%"],
+          ["Errors", "2"],
         ].map(([label, value]) => (
           <div key={label} className="p-4 sm:px-6">
             <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+            <p className="mt-1 type-display text-xl font-heading tabular-nums">{value}</p>
           </div>
         ))}
       </TabsContent>
-      <TabsContent value="tokens" className="p-4 text-sm text-muted-foreground sm:px-6">
-        1,260 tokens across 19 styles, light and dark.
+      <TabsContent value="logs" className="p-4 text-sm text-muted-foreground sm:px-6">
+        Two warnings in the last hour, both from the address lookup.
       </TabsContent>
-      <TabsContent value="releases" className="p-4 text-sm text-muted-foreground sm:px-6">
-        v7.0 shipped 14 minutes ago.
+      <TabsContent value="deploys" className="p-4 text-sm text-muted-foreground sm:px-6">
+        Deployed by Inès 14 minutes ago, from main.
       </TabsContent>
     </Tabs>
   );

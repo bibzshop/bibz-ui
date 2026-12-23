@@ -97,7 +97,16 @@
     font-size: 0.6875rem;
   }
 
-  /* Phone: Excalidraw centres a tool row wider than the screen; here it scrolls. */
+  /* The hint under the bar is read, not guessed. */
+  [data-slot="whiteboard"] .excalidraw .HintViewer {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * Phone: Excalidraw gives the tool row the whole width and pushes what sits beside it off the
+   * board. Here the row takes its own width, gives way to its neighbour, and scrolls inside its
+   * frame, so neither its line nor its shadow is cut.
+   */
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top {
     left: 0.5rem;
     right: 0.5rem;
@@ -105,25 +114,69 @@
   }
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top > :is(section, .Stack),
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .FixedSideContainer_side_top section > .Stack {
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     min-width: 0;
   }
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container {
     display: flex;
-    justify-content: flex-start;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     width: 100%;
     max-width: 100%;
+    padding-block: 0.25rem;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container > .App-toolbar--mobile {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    padding-block: 0.25rem;
   }
-  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container > * {
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar--mobile > .Stack {
+    width: max-content;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-container > [data-slot="whiteboard-top-right"] {
     flex: none;
   }
   /* Its side tools hang 16px out of the row, over the board's edge. */
   [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .mobile-misc-tools-container {
     right: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: min(var(--overlay-radius), 1.375rem);
+    background: var(--surface-overlay);
+    box-shadow: var(--overlay-shadow);
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .mobile-misc-tools-container > * {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  /* A panel on that side takes their place: half of them showing behind it helps no one. */
+  [data-slot="whiteboard"]:has([data-slot="whiteboard-overlay"][data-position="right"])
+    .excalidraw.excalidraw--mobile
+    .mobile-misc-tools-container {
+    display: none;
+  }
+  /* The bottom bar is five keys: a pill in the middle, not a band from edge to edge. */
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-bottom-bar {
+    justify-content: center;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-bottom-bar > .Island {
+    width: auto;
+    min-width: 0;
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-bottom-bar > .Island:has(.App-mobile-menu) {
+    min-width: min(100%, 22rem);
+  }
+  [data-slot="whiteboard"] .excalidraw.excalidraw--mobile .App-toolbar-content {
+    gap: 0.25rem;
+    padding: 0.25rem;
   }
 
   /* Presence is WhiteboardCollaborators': Excalidraw's own avatar list stays hidden. */

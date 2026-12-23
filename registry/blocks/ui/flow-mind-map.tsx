@@ -77,12 +77,13 @@ const TOPIC: MindMapIdea = {
 
 // ── Nodes ───────────────────────────────────────────────────────────────────
 
+// Opaque: the links run to the middle of each idea and must not show through it.
 const TONES = [
-  "border-primary/40 bg-primary/10 text-primary",
-  "border-success/40 bg-success/10 text-success",
-  "border-warning/40 bg-warning/10 text-warning",
-  "border-info/40 bg-info/10 text-info",
-  "border-destructive/40 bg-destructive/10 text-destructive",
+  "border-primary/40 bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))] text-primary",
+  "border-success/40 bg-[color-mix(in_oklab,var(--success)_12%,var(--card))] text-success",
+  "border-warning/40 bg-[color-mix(in_oklab,var(--warning)_12%,var(--card))] text-warning",
+  "border-info/40 bg-[color-mix(in_oklab,var(--info)_12%,var(--card))] text-info",
+  "border-destructive/40 bg-[color-mix(in_oklab,var(--destructive)_12%,var(--card))] text-destructive",
 ];
 
 type IdeaData = { label: string; depth: number; tone: number; index: number };
@@ -100,7 +101,7 @@ function Idea({ data }: NodeProps<IdeaNode>) {
       className={cn(
         "relative animate-enter rounded-pill border text-center whitespace-nowrap shadow-(--card-shadow) select-none",
         "transition-[box-shadow,border-color] duration-base ease-standard in-[.selected]:ring-[3px] in-[.selected]:ring-ring/30",
-        data.depth === 0 && "bg-primary px-6 py-3 text-base font-semibold text-primary-foreground type-display",
+        data.depth === 0 && "bg-primary px-6 py-3 text-base text-primary-foreground type-display",
         data.depth === 1 && cn("px-4 py-2 text-sm font-medium", TONES[data.tone % TONES.length]),
         data.depth > 1 && "bg-card surface-card px-3 py-1.5 text-xs text-card-foreground",
       )}

@@ -1,11 +1,12 @@
 import * as React from "react";
+import { PEOPLE } from "@/registry/base/demos/shared/photos";
 import { DropdownMenuItem } from "@/registry/base/ui/dropdown-menu";
 import { Keyboard, LifeBuoy } from "@/registry/core/lib/icons";
 import { UserMenu, type UserMenuTheme } from "@/registry/patterns/ui/user-menu";
 
 export const layout = "center";
 
-const USER = { name: "Camille Durand", email: "camille@halden.io" };
+const USER = { name: "Camille Durand", email: "camille@halden.io", image: PEOPLE.camille };
 
 export default function UserMenuDemo() {
   const [theme, setTheme] = React.useState<UserMenuTheme>("system");

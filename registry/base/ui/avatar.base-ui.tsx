@@ -2,6 +2,7 @@
 
 /**
  * Avatar — a user picture with a fallback, size scale, live presence status dot, ring, and material effects.
+ * The photo is drawn in the page's render from 32px up (`picture`); smaller, it stays a photo.
  * Parts: Avatar (`size`, `status`, `ring`, `effect`), AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup (`size`),
  * AvatarGroupCount. A data-driven stack with "+N" and tooltips: `avatar-group`.
  *
@@ -10,7 +11,7 @@
  */
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import * as React from "react";
-
+import { PICTURE_IMAGE_CLASS, PictureMarks } from "@/registry/base/ui/picture";
 import { renderPart } from "@/registry/core/lib/render-part";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -28,7 +29,8 @@ const AVATAR_SIZE_CLASS: Record<AvatarSize, string> = {
 
 const AVATAR_STATUS_COLOR: Record<AvatarStatus, string> = {
   online: "bg-success",
-  offline: "bg-muted-foreground",
+  // Hollow: absence is a shape, not only a colour.
+  offline: "bg-(--avatar-ground,var(--background)) inset-ring-2 inset-ring-muted-foreground",
   busy: "bg-destructive",
   away: "bg-warning",
 };
@@ -66,10 +68,10 @@ function Avatar({ className, size: sizeProp, status, ring = false, effect, asChi
       render={asChild ? renderPart("span", { asChild, children }) : undefined}
       {...effectProps(effect)}
       className={cn(
-        "group/avatar relative flex shrink-0 rounded-full select-none transition-[box-shadow,border-color,transform] duration-fast ease-standard",
+        "group/avatar relative flex shrink-0 rounded-full select-none in-data-[slot=card]:[--avatar-ground:var(--card)]",
         status ? "overflow-visible" : "overflow-hidden",
         AVATAR_SIZE_CLASS[size],
-        ring && "ring-2 ring-primary/40 ring-offset-2 ring-offset-background",
+        ring && "ring-2 ring-primary ring-offset-2 ring-offset-(--avatar-ground,var(--background))",
         effectClass(effect),
         className,
       )}
@@ -83,7 +85,7 @@ function Avatar({ className, size: sizeProp, status, ring = false, effect, asChi
           role="img"
           aria-label={AVATAR_STATUS_LABEL[status]}
           className={cn(
-            "absolute right-0 bottom-0 z-10 block rounded-full ring-2 ring-background",
+            "absolute right-0 bottom-0 z-10 block rounded-full ring-2 ring-(--avatar-ground,var(--background))",
             AVATAR_STATUS_COLOR[status],
             size === "xs" && "size-1.5",
             size === "sm" && "size-2",
@@ -109,15 +111,19 @@ function AvatarImage({
   onLoadingStatusChange?: (status: ImageLoadingStatus) => void;
 }) {
   return (
-    <AvatarPrimitive.Image
-      data-slot="avatar-image"
-      render={asChild ? renderPart("img", { asChild, children }) : undefined}
-      className={cn(
-        "aspect-square size-full rounded-full object-cover outline outline-1 -outline-offset-1 outline-foreground/10",
-        className,
-      )}
-      {...props}
-    />
+    <>
+      <AvatarPrimitive.Image
+        data-slot="avatar-image"
+        render={asChild ? renderPart("img", { asChild, children }) : undefined}
+        className={cn(
+          "aspect-square size-full rounded-full object-cover outline outline-1 -outline-offset-1 outline-foreground/10",
+          PICTURE_IMAGE_CLASS,
+          className,
+        )}
+        {...props}
+      />
+      <PictureMarks className="rounded-full" />
+    </>
   );
 }
 
@@ -134,7 +140,7 @@ function AvatarFallback({
       delay={delayMs}
       render={renderPart("span", { asChild, children })}
       className={cn(
-        "flex size-full items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground group-data-[size=xs]/avatar:text-2xs group-data-[size=sm]/avatar:text-2xs group-data-[size=lg]/avatar:text-sm group-data-[size=xl]/avatar:text-base",
+        "flex size-full items-center justify-center rounded-full bg-muted text-xs font-medium tracking-wide text-muted-foreground outline outline-1 -outline-offset-1 outline-(--badge-line) group-data-[size=xs]/avatar:text-2xs group-data-[size=sm]/avatar:text-2xs group-data-[size=lg]/avatar:text-sm group-data-[size=xl]/avatar:text-base",
         className,
       )}
       {...props}
@@ -149,7 +155,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="avatar-badge"
       className={cn(
-        "absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background select-none",
+        "absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-(--avatar-ground,var(--background)) select-none",
         "group-data-[size=xs]/avatar:size-1.5 group-data-[size=xs]/avatar:[&>svg]:hidden",
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
         "group-data-[size=md]/avatar:size-2.5 group-data-[size=md]/avatar:[&>svg]:size-2",
@@ -170,7 +176,7 @@ function AvatarGroup({ className, size, ...props }: React.ComponentProps<"div"> 
         data-slot="avatar-group"
         data-size={size}
         className={cn(
-          "group/avatar-group flex -space-x-1.5 data-[size=xs]:-space-x-0.5 data-[size=sm]:-space-x-0.5 data-[size=lg]:-space-x-2 data-[size=xl]:-space-x-2.5 *:hover:z-10 *:focus-visible:z-10 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+          "group/avatar-group flex -space-x-1.5 data-[size=xs]:-space-x-0.5 data-[size=sm]:-space-x-0.5 data-[size=lg]:-space-x-2 data-[size=xl]:-space-x-2.5 *:transition-[translate] *:duration-(--nerve-release) *:ease-(--nerve-ease-release) *:hover:z-10 *:hover:-translate-y-0.5 *:focus-visible:z-10 motion-reduced:*:hover:translate-y-0 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-(--avatar-ground,var(--background))",
           className,
         )}
         {...props}
@@ -184,7 +190,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground tabular-nums ring-2 ring-background group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-2xs group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=sm]/avatar-group:text-2xs group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=xl]/avatar-group:size-12 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground tabular-nums outline outline-1 -outline-offset-1 outline-(--badge-line) ring-2 ring-(--avatar-ground,var(--background)) group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-2xs group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=sm]/avatar-group:text-2xs group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=xl]/avatar-group:size-12 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
         className,
       )}
       {...props}

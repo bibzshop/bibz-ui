@@ -36,11 +36,13 @@ function Input({ className, type, variant = "default", size = "default", effect,
       size={typeof size === "number" ? size : undefined}
       {...effectProps(effect)}
       className={cn(
-        "w-full min-w-0 py-1 selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground",
+        "w-full min-w-0 py-1 selection:bg-primary selection:text-primary-foreground file:me-2.5 file:inline-flex file:h-6 file:cursor-pointer file:items-center file:rounded-[min(var(--field-radius),max(3px,calc(var(--field-radius)-5px)))] file:border-0 file:bg-secondary file:px-2.5 file:text-xs file:font-medium file:text-foreground placeholder:text-muted-foreground",
         fieldText,
         fieldHeight[typeof size === "number" ? "default" : size],
         INPUT_VARIANT_CLASS[variant],
         effectClass(effect),
+        // The button of a file field sits in its corner, at the same distance on three sides.
+        type === "file" && "ps-[5px] leading-6 text-muted-foreground",
         className,
       )}
       {...props}

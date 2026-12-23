@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "neumorph",
   "texture": 0,
+  "nerves": "soft",
   "icons": {
     "set": "hugeicons",
     "stroke": "regular",

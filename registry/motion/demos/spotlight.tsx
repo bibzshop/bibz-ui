@@ -1,38 +1,48 @@
+import { Calendar, Lock, Search, Send, Users, Zap } from "@/registry/core/lib/icons";
 import { Spotlight } from "@/registry/motion/ui/spotlight";
 
-const plans = [
-  { name: "Starter", price: "$0", note: "Three projects and a week of history." },
-  { name: "Team", price: "$12", note: "Unlimited projects, roles and approvals." },
-  { name: "Scale", price: "$28", note: "Single sign-on, audit log, a named contact." },
+const FEATURES = [
+  { Icon: Search, name: "Search", note: "Everything anyone wrote, in one box." },
+  { Icon: Users, name: "Roles", note: "Who sees what, decided once." },
+  { Icon: Lock, name: "Single sign-on", note: "The account they already have." },
+  { Icon: Send, name: "Digest", note: "One letter on Monday, nothing else." },
+  { Icon: Calendar, name: "Schedules", note: "On call without a spreadsheet." },
+  { Icon: Zap, name: "Shortcuts", note: "Every action has a key." },
 ];
 
 export default function SpotlightDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
-      {plans.map((plan) => (
-        <Spotlight
-          key={plan.name}
-          className="rounded-(--card-radius) border border-line bg-surface-raised p-6 shadow-(--card-shadow)"
-        >
-          <div className="font-medium">{plan.name}</div>
-          <div className="mt-6 text-3xl font-semibold tabular-nums type-display">{plan.price}</div>
-          <p className="text-sm text-muted-foreground">per seat, per month</p>
-          <p className="mt-6 border-t border-line pt-4 text-sm text-pretty text-muted-foreground">{plan.note}</p>
-        </Spotlight>
-      ))}
-    </div>
+    <Spotlight
+      size={260}
+      intensity={0.2}
+      className="w-full max-w-3xl rounded-(--card-radius) bg-surface-raised shadow-(--card-shadow) ring-1 ring-line ring-inset"
+    >
+      {/* One light for the six of them: it crosses the lines instead of stopping at each. */}
+      <ul className="grid grid-cols-2 sm:grid-cols-3">
+        {FEATURES.map(({ Icon, name, note }, i) => (
+          <li
+            key={name}
+            className={`border-line p-5 sm:p-6 ${i % 2 ? "" : "max-sm:border-e"} ${i % 3 < 2 ? "sm:border-e" : ""} ${i < 4 ? "max-sm:border-b" : ""} ${i < 3 ? "sm:border-b" : ""}`}
+          >
+            <Icon className="size-5 text-muted-foreground" />
+            <p className="mt-8">{name}</p>
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">{note}</p>
+          </li>
+        ))}
+      </ul>
+    </Spotlight>
   );
 }
 
 export const variants = {
-  "Large, no border": () => (
+  "Wide, no edge": () => (
     <Spotlight
-      size={500}
-      intensity={0.35}
+      size={420}
+      intensity={0.4}
       border={false}
-      className="grid h-56 w-full max-w-xl place-items-center rounded-(--card-radius) bg-muted"
+      className="grid h-64 w-full max-w-2xl place-items-center rounded-(--card-radius) bg-surface-sunken"
     >
-      <span className="text-2xl font-semibold type-display">Winter collection</span>
+      <span className="text-4xl type-display">Winter collection</span>
     </Spotlight>
   ),
 };

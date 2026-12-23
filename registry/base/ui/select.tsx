@@ -49,6 +49,7 @@ function SelectTrigger({
       {...effectProps(effect)}
       className={cn(
         fieldTrigger,
+        "group/select-trigger",
         fieldHeight[size],
         fieldValue,
         "w-fit data-[placeholder]:text-muted-foreground",
@@ -59,7 +60,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="-mr-0.5 size-4" />
+        <ChevronDownIcon className="-mr-0.5 size-4 transition-[rotate] duration-(--nerve-trail) ease-(--nerve-ease-trail) motion-reduced:transition-none group-data-[state=open]/select-trigger:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -115,7 +116,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
       data-slot="select-item"
       className={cn(
         menuRow,
-        "w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "w-full pr-8 data-[state=checked]:font-medium *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       {...props}
@@ -144,7 +145,7 @@ function SelectScrollUpButton({ className, ...props }: React.ComponentProps<type
   return (
     <SelectPrimitive.ScrollUpButton
       data-slot="select-scroll-up-button"
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       {...props}
     >
       <ChevronUpIcon className="size-4" />
@@ -159,7 +160,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownButton
       data-slot="select-scroll-down-button"
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       {...props}
     >
       <ChevronDownIcon className="size-4" />

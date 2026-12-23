@@ -1,129 +1,93 @@
 import * as React from "react";
 
+import { DUNES, LAKE, STAIRS } from "@/registry/base/demos/shared/photos";
 import { Button } from "@/registry/base/ui/button";
+import { Sparkles } from "@/registry/core/lib/icons";
 import { RefineFrame, type RefineFrameStatus } from "@/registry/motion/ui/refine-frame";
 
-import { Scenery } from "./shared/scenery";
+const PICTURES = [
+  { src: LAKE, prompt: "A lake at first light, one sail, the ridges lost in the haze" },
+  { src: DUNES, prompt: "Dunes just after sunset, the wind still on the crest" },
+  { src: STAIRS, prompt: "Concrete stairs in raking light, late summer" },
+] as const;
 
-function GeometricArtwork({ variant }: { variant?: "portrait" }) {
-  return <Scenery aria-hidden={false} role="img" aria-label="Mountains at dusk" style={variant && { scale: 1.6 }} />;
+/** Runs like a real generation: slow at first, then all at once. */
+function useGeneration() {
+  const [run, setRun] = React.useState(0);
+  const [at, setAt] = React.useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another run starts over.
+  React.useEffect(() => {
+    let step = 0;
+    setAt(0);
+    const id = window.setInterval(() => {
+      step += 1;
+      setAt(step);
+      if (step >= 24) window.clearInterval(id);
+    }, 190);
+    return () => window.clearInterval(id);
+  }, [run]);
+  const progress = Math.round((at / 22) * 100);
+  const status: RefineFrameStatus = at < 3 ? "queued" : at < 13 ? "generating" : at < 23 ? "refining" : "complete";
+  return { run, status, progress: Math.min(99, progress), again: () => setRun((n) => n + 1) };
 }
 
 export default function RefineFrameDemo() {
-  const [status, setStatus] = React.useState<RefineFrameStatus>("refining");
-  const [progress, setProgress] = React.useState<number | undefined>(64);
-  const timers = React.useRef<number[]>([]);
-
-  const stop = React.useCallback(() => {
-    for (const id of timers.current) window.clearTimeout(id);
-    timers.current = [];
-  }, []);
-
-  /** Plays the stages one after the other, as a real generation would. */
-  const play = React.useCallback(
-    (steps: [number, RefineFrameStatus, number?][]) => {
-      stop();
-      for (const [at, next, percent] of steps)
-        timers.current.push(
-          window.setTimeout(() => {
-            setStatus(next);
-            setProgress(percent);
-          }, at),
-        );
-    },
-    [stop],
-  );
-
-  React.useEffect(() => {
-    play([
-      [900, "refining", 88],
-      [1800, "complete", 100],
-    ]);
-    return stop;
-  }, [play, stop]);
-
-  const generate = () =>
-    play([
-      [0, "queued"],
-      [600, "generating", 24],
-      [1200, "generating", 56],
-      [1900, "refining", 74],
-      [2600, "refining", 92],
-      [3200, "complete", 100],
-    ]);
-
+  const { run, status, progress, again } = useGeneration();
+  const picture = PICTURES[run % PICTURES.length] ?? PICTURES[0];
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-6">
-      <RefineFrame status={status} progress={progress} onRetry={generate} aspectRatio="16 / 9" className="w-full">
-        <GeometricArtwork />
+    <div className="flex w-full max-w-2xl flex-col gap-4">
+      <RefineFrame key={run} status={status} progress={progress} aspectRatio="16 / 10">
+        <img src={picture.src} alt={picture.prompt} />
       </RefineFrame>
-      <div className="flex gap-2">
-        <Button size="sm" onClick={generate}>
-          Generate again
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() =>
-            play([
-              [0, "generating", 38],
-              [900, "failed"],
-            ])
-          }
-        >
-          Make it fail
+      <div className="flex items-center justify-between gap-4">
+        <p className="min-w-0 text-sm text-pretty text-muted-foreground">{picture.prompt}</p>
+        <Button className="shrink-0" onClick={again}>
+          <Sparkles />
+          Another one
         </Button>
       </div>
     </div>
   );
 }
 
-function PortraitVariant() {
-  const [status, setStatus] = React.useState<RefineFrameStatus>("complete");
-
+function Failed() {
+  const [status, setStatus] = React.useState<RefineFrameStatus>("failed");
+  React.useEffect(() => {
+    if (status === "failed" || status === "complete") return;
+    const id = window.setTimeout(() => setStatus(status === "generating" ? "refining" : "complete"), 1400);
+    return () => window.clearTimeout(id);
+  }, [status]);
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-60">
-        <RefineFrame
-          status={status}
-          label={status === "complete" ? "Upscaled 4K" : undefined}
-          hideAfter={0}
-          aspectRatio="3 / 4"
-          onRetry={() => setStatus("refining")}
-        >
-          <GeometricArtwork variant="portrait" />
-        </RefineFrame>
-      </div>
-      <div className="flex gap-1.5">
-        <Button size="xs" variant={status === "refining" ? "default" : "outline"} onClick={() => setStatus("refining")}>
-          Refining
-        </Button>
-        <Button size="xs" variant={status === "complete" ? "default" : "outline"} onClick={() => setStatus("complete")}>
-          Complete
-        </Button>
-      </div>
-    </div>
+    <RefineFrame
+      className="max-w-md"
+      status={status}
+      label={status === "failed" ? "The model timed out" : undefined}
+      onRetry={() => setStatus("generating")}
+      aspectRatio="4 / 3"
+    >
+      <img src={STAIRS} alt="Concrete stairs in raking light" />
+    </RefineFrame>
   );
 }
+
+const STAGES = [
+  { status: "queued" },
+  { status: "generating", progress: 40 },
+  { status: "refining", progress: 70 },
+  { status: "complete" },
+] as const;
 
 export const variants = {
-  Stages: () => (
-    <div className="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-      <RefineFrame status="queued" aspectRatio="16 / 10">
-        <GeometricArtwork />
-      </RefineFrame>
-      <RefineFrame status="generating" progress={48} aspectRatio="16 / 10">
-        <GeometricArtwork />
-      </RefineFrame>
-      <RefineFrame status="refining" progress={76} aspectRatio="16 / 10">
-        <GeometricArtwork />
-      </RefineFrame>
-      <RefineFrame status="failed" label="Model timed out" onRetry={() => {}} aspectRatio="16 / 10">
-        <GeometricArtwork />
-      </RefineFrame>
+  "Stage by stage": () => (
+    <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+      {STAGES.map((stage) => (
+        <RefineFrame key={stage.status} {...stage} hideAfter={0} aspectRatio="16 / 10">
+          <img src={DUNES} alt="Dunes after sunset" />
+        </RefineFrame>
+      ))}
     </div>
   ),
-  Portrait: PortraitVariant,
+  "When it fails": Failed,
 };
 
 export const props = [
@@ -144,7 +108,7 @@ export const props = [
     name: "sweep",
     type: "boolean",
     default: "true",
-    description: "Shows the clarifying scan ribbon during the refining stage.",
+    description: "A light passes over the picture while it refines.",
   },
   { name: "onRetry", type: "() => void", description: "Renders a Retry action when status is failed." },
   {

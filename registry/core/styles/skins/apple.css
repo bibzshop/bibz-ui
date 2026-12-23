@@ -1,34 +1,29 @@
 /*
  * @id apple
  * @name Apple
- * @description macOS & iOS Human Interface — luminous platinum surfaces, frosted translucent overlays, squircle-like radii and refined ambient depth.
- * @swatch oklch(0.975 0.003 255) oklch(1 0 0) oklch(0.18 0.006 255)
+ * @description macOS and iOS: grouped white cards on platinum, hairlines, a glossy blue action, white round handles that throw a real shadow.
+ * @swatch oklch(0.962 0.003 265) oklch(1 0 0) oklch(0.53 0.18 252)
  * @kind brand
  * @palette ocean
  * @icons lucide regular
- * @font-body inter
- * @font-display inter
- * @font-code jetbrains-mono
+ * @nerves slide
  * @texture 0
  *
- * macOS & iOS Human Interface Guidelines:
+ * A system, not a decoration. White groups on a platinum ground, separated by half-pixel
+ * hairlines; one action per view, in a blue that falls from light to deep. What a finger
+ * moves is always the same object: a white disc or plate, under two shadows, one tight and
+ * one soft, so it reads as lying on its track.
  *
- *  - Luminous cool platinum ground (`oklch(0.975 0.003 255)`) with pure white
- *    cards and whisper-thin hairline borders. In dark mode, deep Apple
- *    obsidian slate (`oklch(0.14 0.004 260)`) with lifted graphite surfaces
- *    and delicate inner top rim highlights.
- *  - Translucent frosted materials on floating surfaces (`blur(20px) saturate(180%)`)
- *    and translucent sidebar rail, paired with `@media (prefers-reduced-transparency)`
- *    solid fallbacks.
- *  - Generous Apple squircle-like radii: 8px controls, 14px cards, 18px
- *    modals, and smooth layered ambient shadows.
- *  - Fluid Apple spring motion with silky deceleration and gentle press scale.
+ *  - Controls 7px, groups 12px, windows 16px. Menus and sheets float clear of the edges.
+ *  - A switch is green whatever the accent, and its disc widens before it goes.
+ *  - San Francisco where the system has it, heavy titles, tight tracking.
+ *  - Dark is graphite, never black: a group is a lighter plane with a hairline of light.
  */
 [data-skin="apple"][data-skin] {
   --apple-shade: oklch(0.16 0.01 255);
 
-  --surface-page: oklch(0.975 0.003 255);
-  --surface-sunken: oklch(0.948 0.004 255);
+  --surface-page: oklch(0.962 0.003 265);
+  --surface-sunken: oklch(0.938 0.004 265);
   --surface-base: color-mix(in oklab, oklch(0.962 0.004 255) 86%, transparent);
   --surface-raised: oklch(1 0 0);
   --surface-overlay: color-mix(in oklab, oklch(1 0 0) 84%, transparent);
@@ -40,28 +35,26 @@
   --surface-base-shadow: 0 0 0 0 transparent;
   --surface-base-sheen: none;
   --surface-base-backdrop: none;
-  --surface-raised-shadow:
-    0 1px 2px 0 color-mix(in oklab, var(--apple-shade) 5%, transparent),
-    0 4px 12px -4px color-mix(in oklab, var(--apple-shade) 7%, transparent);
+  --surface-raised-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 10%, transparent),
+    0 1px 1px 0 color-mix(in oklab, var(--apple-shade) 3%, transparent),
+    0 6px 16px -10px color-mix(in oklab, var(--apple-shade) 10%, transparent);
   --surface-raised-sheen: none;
   --surface-raised-backdrop: none;
-  --surface-overlay-shadow:
-    0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 9%, transparent),
-    0 4px 12px -2px color-mix(in oklab, var(--apple-shade) 10%, transparent),
-    0 16px 36px -10px color-mix(in oklab, var(--apple-shade) 14%, transparent);
+  --surface-overlay-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 18%, transparent),
+    0 2px 6px 0 color-mix(in oklab, var(--apple-shade) 8%, transparent),
+    0 12px 32px -6px color-mix(in oklab, var(--apple-shade) 22%, transparent);
   --surface-overlay-sheen: none;
   --surface-overlay-backdrop: blur(20px) saturate(180%);
-  --surface-floating-shadow:
-    0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 10%, transparent),
-    0 10px 28px -6px color-mix(in oklab, var(--apple-shade) 14%, transparent),
-    0 28px 60px -16px color-mix(in oklab, var(--apple-shade) 20%, transparent);
+  --surface-floating-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 20%, transparent),
+    0 8px 20px -4px color-mix(in oklab, var(--apple-shade) 14%, transparent),
+    0 36px 80px -16px color-mix(in oklab, var(--apple-shade) 34%, transparent);
   --surface-floating-sheen: none;
-  --surface-floating-backdrop: blur(24px) saturate(180%);
+  --surface-floating-backdrop: blur(20px) saturate(180%);
 
   --page-backdrop: none;
   --page-backdrop-size: auto;
-  --scrim: oklch(0.14 0.008 255 / 0.28);
-  --scrim-backdrop: blur(6px);
+  --scrim: oklch(0.14 0.008 255 / 0.24);
+  --scrim-backdrop: none;
   --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
 
   --text: oklch(0.16 0.005 255);
@@ -73,7 +66,7 @@
   --line-strong: color-mix(in oklab, var(--text) 20%, transparent);
   --line-control: color-mix(in oklab, var(--text) 15%, transparent);
 
-  --fill-secondary: color-mix(in oklab, var(--text) 6%, transparent);
+  --fill-secondary: color-mix(in oklab, var(--text) 7.5%, transparent);
   --fill-muted: color-mix(in oklab, var(--text) 8%, transparent);
   --fill-hover: color-mix(in oklab, var(--text) 6%, transparent);
   --fill-hover-text: var(--text);
@@ -88,93 +81,140 @@
   --surface-inverse: oklch(0.19 0.006 255);
   --text-inverse: oklch(0.985 0.002 255);
 
-  --shape-sm: 6px;
-  --shape-md: 8px;
-  --shape-lg: 12px;
-  --shape-xl: 14px;
-  --shape-2xl: 18px;
+  --shape-sm: 5px;
+  --shape-md: 7px;
+  --shape-lg: 10px;
+  --shape-xl: 12px;
+  --shape-2xl: 16px;
   --shape-pill: 9999px;
 
-  --card-radius: 14px;
-  --overlay-radius: 14px;
-  --button-radius: 8px;
-  --field-radius: 8px;
+  --card-radius: 12px;
+  --overlay-radius: 11px;
+  --button-radius: 7px;
+  --field-radius: 7px;
   --badge-radius: 9999px;
-  --nav-radius: 8px;
+  --nav-radius: 7px;
 
-  --control-shadow:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.55),
-    0 1px 2px 0 color-mix(in oklab, var(--apple-shade) 9%, transparent);
-  --control-shadow-pressed: inset 0 1px 2px 0 color-mix(in oklab, var(--apple-shade) 14%, transparent);
+  --control-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 12%, transparent), 0 1px 1.5px 0 color-mix(in oklab, var(--apple-shade) 14%, transparent);
+  --control-shadow-pressed: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 16%, transparent), inset 0 0 0 99px color-mix(in oklab, var(--apple-shade) 9%, transparent);
   --control-shadow-quiet: 0 0 0 0 transparent;
   --selected-shadow: 0 0 0 0 transparent;
   --badge-shadow: 0 0 0 0 transparent;
-  --field-shadow: 0 1px 1px 0 color-mix(in oklab, var(--apple-shade) 4%, transparent);
+  --field-shadow: inset 0 1px 1.5px 0 color-mix(in oklab, var(--apple-shade) 5%, transparent), 0 0.5px 0 0 oklch(1 0 0 / 0.9);
   --rail-shadow: 0 0 0 0 transparent;
   --rail-backdrop: blur(20px) saturate(180%);
 
   --type-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --type-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --type-code: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --type-tracking: -0.008em;
-  --type-tracking-display: -0.024em;
+  --type-tracking: -0.011em;
+  --type-tracking-display: -0.026em;
   --type-case-display: none;
-  --type-weight-display: 600;
+  --type-weight-display: 700;
+
+  /* ── form ── */
+  --button-weight: 510;
+  --button-tracking: -0.012em;
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.26), oklch(1 0 0 / 0.05) 30%, oklch(1 0 0 / 0) 55%, color-mix(in oklab, var(--apple-shade) 12%, transparent));
+  --button-line: color-mix(in oklab, var(--apple-shade) 16%, transparent);
+  --tray-fill: color-mix(in oklab, var(--apple-shade) 8%, transparent);
+  --tray-radius: 9px;
+  --tray-pad: 2px;
+  --tray-gap: 0px;
+  --mark-fill: oklch(1 0 0);
+  --mark-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 6%, transparent), 0 1px 1px 0 color-mix(in oklab, var(--apple-shade) 8%, transparent), 0 3px 8px 0 color-mix(in oklab, var(--apple-shade) 16%, transparent);
+  --slider-track: 4px;
+  --slider-track-fill: color-mix(in oklab, var(--apple-shade) 14%, transparent);
+  --slider-thumb-w: 20px;
+  --slider-thumb-h: 20px;
+  --slider-thumb-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 10%, transparent),
+    0 0.5px 1px 0 color-mix(in oklab, var(--apple-shade) 14%, transparent),
+    0 3px 8px 0 color-mix(in oklab, var(--apple-shade) 24%, transparent);
+  --switch-w: 42px;
+  --switch-h: 26px;
+  --switch-fill: color-mix(in oklab, var(--apple-shade) 16%, transparent);
+  --switch-fill-on: oklch(from var(--success) 0.72 max(c, 0.19) h);
+  --switch-thumb-w: 22px;
+  --switch-thumb-h: 22px;
+  --switch-thumb-fill-on: oklch(1 0 0);
+  --switch-thumb-shadow: 0 0 0 0.5px color-mix(in oklab, var(--apple-shade) 5%, transparent), 0 1px 1px 0 color-mix(in oklab, var(--apple-shade) 8%, transparent), 0 3px 7px 0 color-mix(in oklab, var(--apple-shade) 22%, transparent);
+  --switch-thumb-stretch: 5px;
+  --check-size: 16px;
+  --check-radius: 4.5px;
+  --check-line: color-mix(in oklab, var(--apple-shade) 34%, transparent);
+  --check-shadow: inset 0 1px 1.5px 0 color-mix(in oklab, var(--apple-shade) 8%, transparent), 0 0.5px 1px 0 color-mix(in oklab, var(--apple-shade) 6%, transparent);
+  --check-stroke: 2.25;
+  --progress-size: 6px;
+  --progress-shadow: inset 0 0.5px 1px 0 color-mix(in oklab, var(--apple-shade) 8%, transparent);
+  --badge-weight: 600;
+  --badge-tracking: -0.008em;
+  --chart-line-width: 2.25px;
+  --chart-wash: 0.2;
+  --chart-grid: 2 3;
+  --chart-bar-radius: 3px;
+  --ink-ceiling: 0.455;
 }
 
 /* Dark: crisp macOS obsidian slate with frosted translucent panels and subtle top rims. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="apple"][data-skin] {
   --apple-shade: oklch(0.03 0.004 260);
 
-  --surface-page: oklch(0.14 0.004 260);
-  --surface-sunken: oklch(0.115 0.004 260);
-  --surface-base: color-mix(in oklab, oklch(0.165 0.005 260) 84%, transparent);
-  --surface-raised: oklch(0.2 0.006 260);
-  --surface-overlay: color-mix(in oklab, oklch(0.225 0.006 260) 84%, transparent);
-  --surface-floating: color-mix(in oklab, oklch(0.22 0.006 260) 88%, transparent);
+  --surface-page: oklch(0.2 0.003 265);
+  --surface-sunken: oklch(0.172 0.003 265);
+  --surface-base: color-mix(in oklab, oklch(0.225 0.004 265) 84%, transparent);
+  --surface-raised: oklch(0.247 0.004 265);
+  --surface-overlay: color-mix(in oklab, oklch(0.285 0.004 265) 82%, transparent);
+  --surface-floating: color-mix(in oklab, oklch(0.27 0.004 265) 88%, transparent);
 
   --text: oklch(0.965 0.003 260);
-  --text-muted: oklch(0.73 0.008 260);
-  --text-subtle: oklch(0.65 0.008 260);
+  --text-muted: oklch(0.755 0.006 265);
+  --text-subtle: oklch(0.7 0.006 265);
 
   --line-subtle: oklch(1 0 0 / 0.07);
   --line: oklch(1 0 0 / 0.11);
   --line-strong: oklch(1 0 0 / 0.22);
   --line-control: oklch(1 0 0 / 0.16);
 
-  --fill-secondary: oklch(1 0 0 / 0.09);
+  --fill-secondary: oklch(1 0 0 / 0.13);
   --fill-muted: oklch(1 0 0 / 0.06);
   --fill-hover: oklch(1 0 0 / 0.08);
   --fill-hover-text: var(--text);
   --fill-selected: color-mix(in oklab, var(--primary) 20%, var(--surface-raised));
   --fill-selected-text: var(--text);
-  --fill-thumb: oklch(0.29 0.006 260);
+  --fill-thumb: oklch(0.47 0.005 265);
   --field-fill: oklch(1 0 0 / 0.05);
-  --control-fill-outline: oklch(1 0 0 / 0.06);
-  --control-fill-outline-hover: oklch(1 0 0 / 0.11);
+  --control-fill-outline: oklch(1 0 0 / 0.1);
+  --control-fill-outline-hover: oklch(1 0 0 / 0.16);
   --fill-destructive: color-mix(in oklab, var(--destructive) 72%, black);
 
   --surface-inverse: oklch(0.95 0.003 260);
   --text-inverse: oklch(0.14 0.004 260);
 
-  --surface-raised-shadow:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.08),
-    0 2px 6px -1px oklch(0 0 0 / 0.35);
-  --surface-overlay-shadow:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.12),
-    0 0 0 0.5px oklch(0 0 0 / 0.45),
-    0 12px 32px -8px oklch(0 0 0 / 0.65);
-  --surface-floating-shadow:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.14),
-    0 0 0 0.5px oklch(0 0 0 / 0.55),
-    0 24px 56px -12px oklch(0 0 0 / 0.78);
+  --surface-raised-shadow: inset 0 0.5px 0 0 oklch(1 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.5), 0 6px 16px -10px oklch(0 0 0 / 0.5);
+  --surface-overlay-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 0.2), 0 0 0 0.5px oklch(0 0 0 / 0.7), 0 12px 32px -6px oklch(0 0 0 / 0.6);
+  --surface-floating-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 0.22), 0 0 0 0.5px oklch(0 0 0 / 0.8), 0 36px 80px -16px oklch(0 0 0 / 0.8);
   --scrim: oklch(0 0 0 / 0.52);
 
-  --control-shadow:
-    inset 0 0.5px 0 0 oklch(1 0 0 / 0.14),
-    0 1px 2px 0 oklch(0 0 0 / 0.35);
-  --control-shadow-pressed: inset 0 1px 2px 0 oklch(0 0 0 / 0.45);
-  --field-shadow: 0 0 0 0 transparent;
+  --control-shadow: inset 0 0.5px 0 0 oklch(1 0 0 / 0.22), 0 0 0 0.5px oklch(0 0 0 / 0.3), 0 1px 1.5px 0 oklch(0 0 0 / 0.3);
+  --control-shadow-pressed: 0 0 0 0.5px oklch(0 0 0 / 0.3), inset 0 0 0 99px oklch(1 0 0 / 0.12);
+  --field-shadow: inset 0 1px 1.5px 0 oklch(0 0 0 / 0.2);
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0) 90%);
+  --button-line: transparent;
+  --tray-fill: oklch(1 0 0 / 0.1);
+  --mark-fill: oklch(0.49 0.005 265);
+  --mark-line: transparent;
+  --mark-shadow: inset 0 0.5px 0 0 oklch(1 0 0 / 0.16), 0 1px 1px 0 oklch(0 0 0 / 0.16), 0 3px 8px 0 oklch(0 0 0 / 0.3);
+  --slider-track-fill: oklch(1 0 0 / 0.17);
+  --slider-thumb-fill: oklch(0.93 0.002 265);
+  --slider-thumb-shadow: 0 0 0 0.5px oklch(0 0 0 / 0.3), 0 3px 8px 0 oklch(0 0 0 / 0.45);
+  --switch-fill: oklch(1 0 0 / 0.2);
+  --switch-fill-on: oklch(from var(--success) 0.74 max(c, 0.2) h);
+  --switch-thumb-shadow: 0 1px 1px 0 oklch(0 0 0 / 0.2), 0 3px 7px 0 oklch(0 0 0 / 0.35);
+  --check-line: oklch(1 0 0 / 0.3);
+  --check-shadow: inset 0 1px 1.5px 0 oklch(0 0 0 / 0.24), inset 0 0 0 99px oklch(1 0 0 / 0.05);
+  --progress-shadow: inset 0 0.5px 1px 0 oklch(0 0 0 / 0.3);
+  --fill-selected-muted: oklch(0.82 0.006 265);
+  --ink-ceiling: 1;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -197,11 +237,34 @@
   }
 }
 
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="apple"]) to ([data-skin]:not([data-skin="apple"])) {
+    /* The hairline is half a pixel, in the shadow: a 1px border would double it. */
+    :scope [data-slot$="card"]:not([data-variant="outline"], [data-variant="ghost"]) {
+      border-color: transparent;
+    }
+    :scope [data-slot="button"][data-variant="outline"] {
+      border-color: transparent;
+    }
+    /* Grey on grey: a secondary button is a fill, with no edge of its own. */
+    :scope [data-slot="button"][data-variant="secondary"] {
+      --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
+    }
+    /* A sheet floats: clear of the edges, its four corners round. The shadow keeps its edge. */
+    :scope [data-slot="sheet-content"] {
+      margin: 8px;
+      border-width: 0;
+      border-radius: var(--shape-2xl);
+    }
+  }
+}
+
 /* Motion — fluid Apple spring deceleration. */
 [data-skin="apple"][data-skin] {
   --motion-duration-instant: 80ms;
-  --motion-duration-fast: 140ms;
-  --motion-duration-base: 220ms;
+  --motion-duration-fast: 130ms;
+  --motion-duration-base: 210ms;
   --motion-duration-slow: 320ms;
   --motion-duration-slower: 440ms;
   --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);

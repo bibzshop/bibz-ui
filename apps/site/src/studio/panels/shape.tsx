@@ -1,17 +1,14 @@
-/** Corners and depth first, then the design language they sit on. */
+/** The design language first, then what may be laid over it: corners and depth. */
 import { memo } from "react";
 import { SHADOW_KINDS } from "@/registry/core/lib/engine";
-import { DEFAULT_THEME, type Theme, withStyle } from "@/registry/core/lib/theme";
+import { DEFAULT_THEME, type Theme } from "@/registry/core/lib/theme";
 import type { SkinId } from "@/registry/core/lib/theme-options";
+import { lookOf, StyleGlyph } from "../../signal/style-glyph";
 import { STYLE_GROUPS } from "../../signal/style-switch";
 import { ThemeFrame } from "../live";
 import { locks, useStudioContext } from "../state";
 import { pickStyle } from "../theme-ops";
-import { Pick, Section, SliderRow, Stamp } from "../ui";
-
-const SKIN_THEMES = new Map<SkinId, Theme>(
-  STYLE_GROUPS.flatMap((g) => g.skins.map((s) => [s.id, withStyle(DEFAULT_THEME, s.id)] as const)),
-);
+import { Pick, Section, SliderRow } from "../ui";
 
 const StyleTile = memo(function StyleTile({
   id,
@@ -28,10 +25,9 @@ const StyleTile = memo(function StyleTile({
   selected: boolean;
   pick: (id: SkinId) => void;
 }) {
-  const theme = SKIN_THEMES.get(id) ?? DEFAULT_THEME;
   return (
     <Pick label={name} title={description} selected={selected} onSelect={() => pick(id)}>
-      <Stamp theme={mode === theme.mode ? theme : { ...theme, mode }} />
+      <StyleGlyph theme={lookOf(id, mode)} className="h-15" />
     </Pick>
   );
 });
@@ -43,6 +39,23 @@ export function ShapePanel() {
   const { radius, shadow = "style" } = theme.tweaks;
   return (
     <>
+      {STYLE_GROUPS.map((group) => (
+        <Section key={group.kind} title={group.kind === "brand" ? "In the manner of" : "Style"}>
+          <div data-studio-tiles className="grid grid-cols-3 gap-y-0.5">
+            {group.skins.map((s) => (
+              <StyleTile
+                key={s.id}
+                id={s.id}
+                name={s.name}
+                description={s.description}
+                mode={theme.mode}
+                selected={theme.skin === s.id}
+                pick={pick}
+              />
+            ))}
+          </div>
+        </Section>
+      ))}
       <SliderRow
         label="Corners"
         value={radius ?? 12}
@@ -82,23 +95,6 @@ export function ShapePanel() {
           ))}
         </div>
       </Section>
-      {STYLE_GROUPS.map((group) => (
-        <Section key={group.kind} title={group.kind === "brand" ? "In the manner of" : "Style"}>
-          <div data-studio-tiles className="grid grid-cols-3 gap-y-0.5">
-            {group.skins.map((s) => (
-              <StyleTile
-                key={s.id}
-                id={s.id}
-                name={s.name}
-                description={s.description}
-                mode={theme.mode}
-                selected={theme.skin === s.id}
-                pick={pick}
-              />
-            ))}
-          </div>
-        </Section>
-      ))}
     </>
   );
 }

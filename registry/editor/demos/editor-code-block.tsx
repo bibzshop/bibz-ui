@@ -5,16 +5,16 @@ import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich
 
 export const layout = "padded";
 
-const SNIPPET = `<p>Type <code>\`\`\`ts</code> and a space to start a block. Pick the language in its header.</p>
-<pre><code class="language-typescript">interface User {
-  id: string;
-  name: string;
+const SNIPPET = `<p>A block starts with <code>\`\`\`ts</code> and a space. Its header names the language, and copies the lot.</p>
+<pre><code class="language-typescript">interface Tide {
+  at: Date;
+  height: number;
 }
 
-// Greets every user, newest first.
-export async function greet(users: User[], limit = 3) {
-  const names = users.slice(-limit).map((u) =&gt; u.name);
-  return \`Hello \${names.join(", ")}!\`;
+// The next high water after a given moment.
+export function nextHigh(tides: Tide[], from = new Date()) {
+  const ahead = tides.filter((t) =&gt; t.at &gt; from);
+  return ahead.find((t, i) =&gt; t.height &gt; (ahead[i + 1]?.height ?? 0));
 }</code></pre>
 <pre><code class="language-css">.card { border-radius: var(--card-radius); padding: 1rem; }</code></pre>`;
 

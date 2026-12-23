@@ -1,4 +1,5 @@
 import { Badge } from "@/registry/base/ui/badge";
+import { Card } from "@/registry/base/ui/card";
 import {
   Table,
   TableBody,
@@ -18,16 +19,15 @@ const invoices = [
   { id: "INV-2045", customer: "Hooli Cloud", status: "Pending", method: "Bank transfer", amount: 5210 },
 ];
 
-const STATUS_VARIANT = { Paid: "success", Pending: "warning", Overdue: "destructive" } as const;
+const STATUS_VARIANT = { Paid: "success", Pending: "warning", Overdue: "danger" } as const;
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const total = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
 
 export default function TableDemo() {
   return (
-    <div className="w-full max-w-2xl">
+    <Card padding="none" className="w-full max-w-2xl overflow-hidden">
       <Table className="min-w-[34rem]">
-        <TableCaption>Invoices issued in the last 30 days.</TableCaption>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>Invoice</TableHead>
@@ -39,7 +39,7 @@ export default function TableDemo() {
         </TableHeader>
         <TableBody>
           {invoices.map((invoice, index) => (
-            <TableRow key={invoice.id} data-state={index === 2 ? "selected" : undefined}>
+            <TableRow key={invoice.id} data-state={index === 3 ? "selected" : undefined}>
               <TableCell className="font-medium">{invoice.id}</TableCell>
               <TableCell>{invoice.customer}</TableCell>
               <TableCell>
@@ -57,13 +57,41 @@ export default function TableDemo() {
           </TableRow>
         </TableFooter>
       </Table>
-    </div>
+    </Card>
   );
 }
 
 export const variants = {
+  "Plain, with a caption": () => (
+    <Table density="compact" containerClassName="max-w-md">
+      <TableCaption>High water at the harbour, this week.</TableCaption>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead>Day</TableHead>
+          <TableHead numeric>Morning</TableHead>
+          <TableHead numeric>Evening</TableHead>
+          <TableHead numeric>Height</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {[
+          ["Monday", "05:12", "17:36", "4.8 m"],
+          ["Tuesday", "05:58", "18:21", "5.1 m"],
+          ["Wednesday", "06:41", "19:04", "5.4 m"],
+          ["Thursday", "07:24", "19:47", "5.6 m"],
+        ].map(([day, morning, evening, height]) => (
+          <TableRow key={day}>
+            <TableCell className="font-medium">{day}</TableCell>
+            <TableCell numeric>{morning}</TableCell>
+            <TableCell numeric>{evening}</TableCell>
+            <TableCell numeric>{height}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
   "Sticky header": () => (
-    <div className="w-full max-w-md rounded-(--card-radius) border border-line">
+    <Card padding="none" className="w-full max-w-md overflow-hidden">
       <Table containerClassName="max-h-64" className="min-w-[24rem]">
         <TableHeader sticky>
           <TableRow className="hover:bg-transparent">
@@ -91,7 +119,7 @@ export const variants = {
           ))}
         </TableBody>
       </Table>
-    </div>
+    </Card>
   ),
 };
 

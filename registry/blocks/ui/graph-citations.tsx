@@ -196,7 +196,7 @@ export function GraphCitations({ nodes, edges, title = "Citation graph", classNa
   return (
     <section data-slot="graph-citations" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
+        <h2 className="type-display text-lg">{title}</h2>
         <p className="text-muted-foreground text-sm tabular-nums">
           {graph.order} papers · {graph.size} citations
         </p>

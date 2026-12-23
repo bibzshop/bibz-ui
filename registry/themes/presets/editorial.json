@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "notion",
   "texture": 1,
+  "nerves": "ink",
   "icons": {
     "set": "lucide",
     "stroke": "light",

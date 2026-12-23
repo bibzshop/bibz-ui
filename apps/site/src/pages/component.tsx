@@ -1,7 +1,7 @@
 /**
  * The page of a component. First sight: the component, alive, and the line that installs it.
- * Below, in the order one needs them: usage, examples, props, source; the rest (anatomy, parts,
- * dependencies) waits behind one "Details".
+ * "Anatomy", in the preview's toolbar, takes it apart in place. Below, in the order one needs
+ * them: usage, examples, props, source; the rest (files, dependencies) waits behind one "Details".
  */
 import {
   lazy,
@@ -31,6 +31,7 @@ import {
   Code as CodeIcon,
   Expand,
   Keyboard,
+  Layers,
   Monitor,
   Moon,
   RotateCcw,
@@ -39,6 +40,7 @@ import {
   Tablet,
 } from "@/registry/core/lib/icons";
 import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
+import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { useBrowseKeys } from "../browse-keys";
 import {
@@ -70,8 +72,12 @@ import { useInView } from "../hooks";
 import { SiteLink } from "../link";
 import { Meta } from "../meta";
 import { Neighbours } from "../page";
-import { browseMode, packageManager, primitives, remember } from "../stores";
+import { lookOf } from "../signal/style-glyph";
+import { anatomyMode, browseMode, packageManager, primitives, remember } from "../stores";
+import { pickStyle } from "../studio/axis-ops";
+import { ThemeFrame } from "../studio/live";
 import { useSwipe } from "../swipe";
+import { Miniature } from "../tile";
 import { exampleOf, usageOf } from "../usage";
 import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
 import { NotFound } from "./not-found";
@@ -96,7 +102,7 @@ function Section({
   return (
     <section aria-labelledby={id} className="mt-12 min-w-0">
       <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id={id} data-outline className="scroll-mt-20 text-xl font-semibold tracking-tight type-display">
+        <h2 id={id} data-outline className="scroll-mt-20 text-xl type-display">
           {title}
         </h2>
         {aside}
@@ -115,10 +121,13 @@ interface StageState {
 /** What the visitor may do to the demo; the choices stay with the page, never with the site. */
 function StageTools({
   state,
+  anatomy,
   onChange,
   onFull,
 }: {
   state: StageState;
+  /** Whether the parts are on show; `undefined` for an item with nothing to take apart. */
+  anatomy: boolean | undefined;
   onChange: (next: Partial<StageState>) => void;
   onFull: () => void;
 }) {
@@ -142,10 +151,26 @@ function StageTools({
           </NativeSelectOption>
         ))}
       </NativeSelect>
+      {anatomy !== undefined && (
+        <Toggle
+          size="sm"
+          variant="outline"
+          // On, it holds the whole preview: it says so as loudly as a main button.
+          className="data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary data-[state=on]:hover:text-primary-foreground"
+          pressed={anatomy}
+          onPressedChange={anatomyMode.set}
+          title={anatomy ? "Back to the component" : "Take the component apart: its parts, layer by layer"}
+        >
+          <Layers />
+          Anatomy
+        </Toggle>
+      )}
       <SegmentedControl
         label="Preview width"
         size="sm"
         iconOnly
+        // The parts are fitted to their frame: a width means nothing there.
+        disabled={anatomy}
         className="mx-1 max-md:hidden"
         value={state.width}
         onValueChange={(width) => onChange({ width })}
@@ -185,7 +210,20 @@ function StageTools({
   );
 }
 
-function Stage({ demo, item, state }: { demo: DemoModule | undefined; item: Entry; state: StageState }) {
+/** The room each kind of demo is given before it is taken apart. */
+const APART: Record<string, string> = { fullscreen: "h-[34rem] w-[60rem]", padded: "w-[44rem] max-w-none" };
+
+function Stage({
+  demo,
+  item,
+  state,
+  anatomy,
+}: {
+  demo: DemoModule | undefined;
+  item: Entry;
+  state: StageState;
+  anatomy: boolean;
+}) {
   const { theme } = useTheme();
   const scope = useRef<HTMLDivElement>(null);
   const scoped = useMemo<Theme>(
@@ -194,7 +232,19 @@ function Stage({ demo, item, state }: { demo: DemoModule | undefined; item: Entr
   );
   useLayoutEffect(() => {
     if (scope.current) applyTheme(scope.current, scoped);
-  }, [scoped]);
+  }, [scoped, anatomy]);
+  if (anatomy && demo)
+    return (
+      <div ref={scope} data-demo-stage data-no-swipe className="rounded-(--card-radius) bg-background text-foreground">
+        <Suspense fallback={<div className={cn(PULSE, "h-[35rem]")} />}>
+          <Anatomy key={state.run} stageClassName={APART[demo.layout ?? ""] ?? "w-max max-w-[60rem]"}>
+            <DemoBoundary>
+              <demo.default />
+            </DemoBoundary>
+          </Anatomy>
+        </Suspense>
+      </div>
+    );
   return (
     <ViewportFrame name={item.name} width={state.width} theme={scoped} run={state.run}>
       <div ref={scope} data-demo-stage className="rounded-(--card-radius) bg-background text-foreground">
@@ -328,6 +378,68 @@ function Example({
   );
 }
 
+/** One style of the wall: the component as that style draws it, and the button that puts it on the site. */
+function InStyle({ item, skin }: { item: Entry; skin: SkinId }) {
+  const { theme, setTheme } = useTheme();
+  const on = theme.skin === skin;
+  const name = SKINS.find((s) => s.id === skin)?.name ?? skin;
+  const large = item.type === "registry:block";
+  return (
+    <div className="site-tile group/style relative min-w-0" data-in-style={skin}>
+      <div
+        className={cn(
+          "overflow-hidden rounded-(--card-radius) border border-line transition-colors duration-fast group-hover/style:border-line-strong",
+          on && "border-primary!",
+        )}
+      >
+        <ThemeFrame theme={lookOf(skin, theme.mode)}>
+          <Miniature item={item} className={large ? "h-72" : "h-56"} />
+        </ThemeFrame>
+      </div>
+      <button
+        type="button"
+        aria-pressed={on}
+        title={`Put ${name} on the whole site`}
+        onClick={() => setTheme((t) => pickStyle(t, skin))}
+        className={cn(
+          "mt-2 flex w-full cursor-pointer items-center justify-between gap-3 text-left text-sm text-muted-foreground outline-none after:absolute after:inset-0 after:rounded-(--card-radius) hover:text-foreground focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
+          on && "font-medium text-foreground",
+        )}
+      >
+        {name}
+        <span className="text-xs font-normal opacity-0 group-focus-within/style:opacity-100 group-hover/style:opacity-100 pointer-coarse:opacity-100">
+          {on ? "On the site" : "Wear it"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+/** Six that are far apart; the other fourteen when asked. Each demo mounts as it comes near the screen. */
+const FAR_APART: readonly SkinId[] = ["clay", "brutalist", "liquid", "nothing", "claude", "vercel"];
+const ALL_STYLES: readonly SkinId[] = [...FAR_APART, ...SKINS.map((s) => s.id).filter((id) => !FAR_APART.includes(id))];
+
+function InEveryStyle({ item }: { item: Entry }) {
+  const [all, setAll] = useState(false);
+  return (
+    <Section
+      id="styles"
+      title="In every style"
+      aside={
+        <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+          {all ? "Show six" : `Show all ${ALL_STYLES.length}`}
+        </Button>
+      }
+    >
+      <div data-demo-stage className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+        {(all ? ALL_STYLES : FAR_APART).map((skin) => (
+          <InStyle key={skin} item={item} skin={skin} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function PropsTable({ props }: { props: readonly PropDoc[] }) {
   return (
     <div className="border-y border-line">
@@ -450,48 +562,28 @@ const ItemLink = ({ name }: { name: string }) => (
   </SiteLink>
 );
 
-function Details({ item, demo }: { item: Entry; demo: DemoModule | undefined }) {
+function Details({ item }: { item: Entry }) {
   const [open, setOpen] = useState(false);
   const pm = packageManager.use();
   const deps = (item.registryDependencies ?? []).map((d) => d.replace(/^@bibz\//, ""));
   const npm = item.dependencies ?? [];
   const dependents = usedBy(item.name);
-  const stage =
-    demo?.layout === "fullscreen"
-      ? "h-[34rem] w-[60rem]"
-      : demo?.layout === "padded"
-        ? "w-[44rem] max-w-none"
-        : "w-max max-w-[60rem]";
   const files = item.parts.length;
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <section aria-labelledby="details" className="mt-12 border-t border-line pt-4">
         <CollapsibleTrigger className="group/details flex w-full items-center gap-2 rounded-sm py-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
           <ChevronRight className="size-4 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]/details:rotate-90 motion-reduced:transition-none" />
-          <span id="details" data-outline className="text-xl font-semibold tracking-tight type-display">
+          <span id="details" data-outline className="text-xl type-display">
             Details
           </span>
           <span className="ml-auto text-sm text-muted-foreground max-sm:hidden">
-            anatomy, {files} {files === 1 ? "file" : "files"}, dependencies
+            {files} {files === 1 ? "file" : "files"}, dependencies
           </span>
         </CollapsibleTrigger>
         <CollapsibleContent>
           {open && (
             <div className="space-y-10 pt-6">
-              {demo && (
-                <div>
-                  <h3 className="mb-3 text-sm font-medium">Anatomy</h3>
-                  <div data-demo-stage>
-                    <Suspense fallback={<div className={cn(PULSE, "h-[32rem]")} />}>
-                      <Anatomy stageClassName={stage}>
-                        <DemoBoundary>
-                          <demo.default />
-                        </DemoBoundary>
-                      </Anatomy>
-                    </Suspense>
-                  </div>
-                </div>
-              )}
               <div>
                 <h3 className="mb-3 text-sm font-medium">What one install brings</h3>
                 <Parts item={item} />
@@ -579,6 +671,7 @@ function ComponentView({ item }: { item: Entry }) {
   const demoCode = useAsync(() => loadDemoSource(item), [item]);
   const [state, setState] = useState<StageState>({ mode: "site", width: "full", run: 0 });
   const [full, setFull] = useState(false);
+  const anatomy = anatomyMode.use() && item.hasDemo;
   const main = useRef<HTMLElement>(null);
   const deck = useRef<HTMLDivElement>(null);
 
@@ -675,17 +768,18 @@ function ComponentView({ item }: { item: Entry }) {
         </div>
         <header className="mt-1 mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 basis-80">
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance type-display">{title}</h1>
+            <h1 className="text-3xl leading-tight text-balance type-display">{title}</h1>
             <p className="mt-1 line-clamp-3 max-w-[68ch] text-pretty text-muted-foreground">{item.description}</p>
           </div>
           <StageTools
             state={state}
+            anatomy={item.hasDemo ? anatomy : undefined}
             onChange={(patch) => setState((s) => ({ ...s, ...patch }))}
             onFull={() => setFull(true)}
           />
         </header>
         <div ref={deck} className="touch-pan-y">
-          <Stage demo={demo} item={item} state={state} />
+          <Stage demo={demo} item={item} state={state} anatomy={anatomy} />
         </div>
         <Install item={item} />
 
@@ -707,6 +801,8 @@ function ComponentView({ item }: { item: Entry }) {
           </Section>
         )}
 
+        {item.hasDemo && <InEveryStyle item={item} />}
+
         {props.length > 0 && (
           <Section id="props" title="Props">
             <PropsTable props={props} />
@@ -719,7 +815,7 @@ function ComponentView({ item }: { item: Entry }) {
           </Section>
         )}
 
-        <Details item={item} demo={demo} />
+        <Details item={item} />
 
         <Neighbours
           previous={prev && { to: `/components/${prev.name}`, label: prev.title ?? prev.name }}

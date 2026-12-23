@@ -1,7 +1,7 @@
 /*
  * @id bitmap
  * @name Bitmap
- * @description Retro-modern 1-bit interface — crisp ink on paper, sharp 1px rules, legible monospace body, pixel display headings and inverse-video selection.
+ * @description A 1-bit screen: ink or paper and nothing between, stepped corners, greys made of a checker, and inverse video for whatever is chosen.
  * @swatch oklch(1 0 0) oklch(0.08 0 0) oklch(0.52 0 0)
  * @kind aesthetic
  * @palette ink
@@ -9,77 +9,65 @@
  * @font-body geist-mono
  * @font-display silkscreen
  * @font-code geist-mono
- * @texture 0
+ * @nerves snap
+ * @render dither
+ * @texture 0.5
  *
- * Retro-modern 1-bit computing (Teenage Engineering / Playdate / classic Mac
- * brought up to modern legibility):
+ * The first Macintosh, the Playdate: a screen that knows two colours.
  *
- *  - High-contrast monochrome with razor-sharp 0px geometry and clean 1px ink
- *    rules. Every structural line is crisp ink, while row dividers drop to a
- *    quiet neutral rule so dense tables stay airy and readable.
- *  - Legible monospace body (`Geist Mono` / `IBM Plex Mono`) so inputs, forms,
- *    tables and menus are sharp at every size, reserving pixel `Silkscreen`
- *    strictly for display headings.
- *  - Clean, distraction-free dialogs and popovers: a crisp 2px hard shadow on
- *    menus and a 3px hard shadow on dialogs, with zero striped title-bar noise
- *    clashing with modern modal headers.
- *  - Classic inverse-video selection (`--fill-selected` flips to solid ink with
- *    page-colour text) and crisp stepped motion that snaps rather than blurs.
+ *  - A pixel is ink or paper. A line is one pixel of ink, a corner is cut by a square
+ *    notch, a shadow is the shape itself two pixels away.
+ *  - A grey is a checker: the ground behind a modal, the empty part of a gauge, the tone
+ *    of a chart.
+ *  - State is inverse video: the chosen tab, the chosen row, the pressed button swap ink
+ *    and paper. It redraws in one step, nothing slides or fades.
+ *  - The pixel face is for titles; everything that is read is a clean monospace.
  */
 [data-skin="bitmap"][data-skin] {
-  --surface-page: oklch(0.99 0 0);
+  --bitmap-ink: oklch(0.08 0 0);
+  --bitmap-paper: oklch(1 0 0);
+  /* The 50% and 25% greys of a 1-bit screen, on a 2px pixel. */
+  --bitmap-checker: repeating-conic-gradient(var(--shade) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+  --bitmap-sparse: conic-gradient(from 270deg at 2px 2px, var(--bitmap-ink) 90deg, transparent 0) 0 0 / 4px 4px;
+
+  --shade: var(--bitmap-ink);
+  --surface-page: oklch(0.985 0 0);
   --surface-sunken: oklch(0.955 0 0);
-  --surface-base: oklch(0.99 0 0);
-  --surface-raised: oklch(1 0 0);
-  --surface-overlay: oklch(1 0 0);
-  --surface-floating: oklch(1 0 0);
+  --surface-base: oklch(0.985 0 0);
+  --surface-raised: var(--bitmap-paper);
+  --surface-overlay: var(--bitmap-paper);
+  --surface-floating: var(--bitmap-paper);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
   --surface-raised-shadow: 0 0 0 0 transparent;
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-shadow: 2px 2px 0 0 var(--text);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-shadow: 3px 3px 0 0 var(--text);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
+  --surface-overlay-shadow: 2px 2px 0 0 var(--bitmap-ink);
+  --surface-floating-shadow: 4px 4px 0 0 var(--bitmap-ink);
 
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0 0 0 / 0.48);
-  --scrim-backdrop: none;
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--text) calc(100% - 1px));
+  --scrim: oklch(1 0 0 / 0.3);
+  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--bitmap-ink) calc(100% - 1px));
 
-  --text: oklch(0.08 0 0);
+  --text: var(--bitmap-ink);
   --text-muted: oklch(0.36 0 0);
-  --text-subtle: oklch(0.52 0 0);
+  --text-subtle: oklch(0.5 0 0);
 
   --line-subtle: oklch(0.84 0 0);
-  --line: var(--text);
-  --line-strong: var(--text);
-  --line-control: var(--text);
+  --line: var(--bitmap-ink);
+  --line-strong: var(--bitmap-ink);
+  --line-control: var(--bitmap-ink);
 
-  --fill-secondary: oklch(0.93 0 0);
+  --fill-secondary: oklch(0.92 0 0);
   --fill-muted: oklch(0.94 0 0);
   --fill-hover: oklch(0.9 0 0);
   --fill-hover-text: var(--text);
-  --fill-selected: var(--text);
-  --fill-selected-text: var(--surface-page);
-  --fill-selected-muted: var(--surface-page);
-  --fill-thumb: oklch(1 0 0);
-  --field-fill: oklch(1 0 0);
-  --control-fill-outline: oklch(1 0 0);
+  --fill-selected: var(--bitmap-ink);
+  --fill-selected-text: var(--bitmap-paper);
+  --fill-selected-muted: var(--bitmap-paper);
+  --fill-thumb: var(--bitmap-paper);
+  --field-fill: var(--bitmap-paper);
+  --control-fill-outline: var(--bitmap-paper);
   --control-fill-outline-hover: oklch(0.91 0 0);
-  --fill-destructive: var(--destructive);
 
-  --surface-inverse: var(--text);
-  --text-inverse: var(--surface-page);
+  --surface-inverse: var(--bitmap-ink);
+  --text-inverse: var(--bitmap-paper);
 
   --shape-sm: 0px;
   --shape-md: 0px;
@@ -88,77 +76,149 @@
   --shape-2xl: 0px;
   --shape-pill: 0px;
 
-  --control-shadow: 0 0 0 0 transparent;
-  --control-shadow-pressed: inset 0 0 0 1px var(--text);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: inset 0 0 0 1px var(--text);
+  --selected-shadow: 0 0 0 0 transparent;
   --badge-shadow: 0 0 0 0 transparent;
   --field-shadow: 0 0 0 0 transparent;
   --rail-shadow: 0 0 0 0 transparent;
 
-  /* Crisp monospace body for legibility; pixel Silkscreen strictly for display headings. */
   --type-body: "Geist Mono Variable", "Geist Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --type-display: "Silkscreen", "Pixelify Sans", "Geist Mono Variable", ui-monospace, monospace;
   --type-code: "Geist Mono Variable", "Geist Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-code-adjust: none;
-  --type-tracking: -0.01em;
-  --type-tracking-display: 0.04em;
-  --type-case-display: uppercase;
-  --type-weight-display: 700;
+  --type-tracking: -0.02em;
+  --type-tracking-display: -0.05em;
+  /* The face has one weight; a browser asked for another smears it. */
+  --type-weight-display: 400;
+
+  --button-px: 1;
+  --button-weight: 600;
+  --button-tracking: -0.02em;
+  --button-sheen: none;
+  --button-line: var(--bitmap-ink);
+
+  --tray-fill: var(--bitmap-paper);
+  --tray-line: var(--bitmap-ink);
+  --tray-radius: 0px;
+  --tray-pad: 2px;
+  --tray-gap: 1px;
+  --mark-fill: var(--bitmap-ink);
+  --mark-shadow: 0 0 0 0 transparent;
+  --mark-radius: 0px;
+  --mark-text: var(--bitmap-paper);
+  --underline-size: 4px;
+  --underline-radius: 0px;
+  --underline-fill: var(--bitmap-ink);
+
+  --slider-track: 8px;
+  --slider-track-radius: 0px;
+  --slider-track-fill: var(--bitmap-paper);
+  --slider-track-line: var(--bitmap-ink);
+  --slider-track-line-width: 1px;
+  --slider-range-fill: var(--bitmap-ink);
+  --slider-gap: 0px;
+  --slider-thumb-w: 16px;
+  --slider-thumb-h: 16px;
+  --slider-thumb-radius: 0px;
+  --slider-thumb-fill: var(--bitmap-paper);
+  --slider-thumb-line: var(--bitmap-ink);
+  --slider-thumb-line-width: 2px;
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+
+  --switch-w: 40px;
+  --switch-h: 22px;
+  --switch-pad: 4px;
+  --switch-radius: 0px;
+  --switch-line: var(--bitmap-ink);
+  --switch-line-width: 1px;
+  --switch-fill: var(--bitmap-paper);
+  --switch-thumb-w: 14px;
+  --switch-thumb-h: 14px;
+  --switch-thumb-radius: 0px;
+  --switch-thumb-fill: var(--bitmap-ink);
+  --switch-thumb-fill-on: var(--primary-foreground);
+  --switch-thumb-shadow: 0 0 0 0 transparent;
+  --switch-thumb-stretch: 0px;
+
+  --check-size: 16px;
+  --check-radius: 0px;
+  --check-line: var(--bitmap-ink);
+  --check-fill: var(--bitmap-paper);
+  --check-shadow: 0 0 0 0 transparent;
+  --check-stroke: 2.25;
+
+  /* Counted, not measured: blocks of eight with two of paper, from the value back. */
+  --progress-size: 12px;
+  --progress-radius: 0px;
+  --progress-line: var(--bitmap-ink);
+  --progress-line-width: 1px;
+  --progress-mask: repeating-linear-gradient(to right, #000 0 8px, transparent 8px 10px);
+
+  --badge-weight: 600;
+  --badge-line: var(--bitmap-ink);
+  --badge-radius: 0px;
+
+  --chart-line-width: 2px;
+  --chart-line-cap: butt;
+  --chart-curve: step;
+  --chart-wash: 0.34;
+  --chart-grid: 2 4;
+  --chart-bar-radius: 0px;
 }
 
-/* Inverse video dark mode: crisp white ink on near-black with clean field legibility. */
+/* Inverse video: the same screen with the bit flipped. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="bitmap"][data-skin] {
+  --bitmap-ink: oklch(0.96 0 0);
+  --bitmap-paper: oklch(0.09 0 0);
+
+  --shade: oklch(0 0 0);
   --surface-page: oklch(0.06 0 0);
-  --surface-sunken: oklch(0.11 0 0);
+  --surface-sunken: oklch(0.13 0 0);
   --surface-base: oklch(0.06 0 0);
-  --surface-raised: oklch(0.09 0 0);
   --surface-overlay: oklch(0.11 0 0);
   --surface-floating: oklch(0.11 0 0);
 
-  --text: oklch(0.98 0 0);
-  --text-muted: oklch(0.76 0 0);
-  --text-subtle: oklch(0.65 0 0);
+  --text-muted: oklch(0.77 0 0);
+  --text-subtle: oklch(0.66 0 0);
 
-  --line-subtle: oklch(0.28 0 0);
-  --line: oklch(0.84 0 0);
-  --line-strong: oklch(0.98 0 0);
-  --line-control: oklch(0.62 0 0);
+  --line-subtle: oklch(0.29 0 0);
+  --line: oklch(0.8 0 0);
+  --line-control: oklch(0.8 0 0);
 
-  --fill-secondary: oklch(0.19 0 0);
-  --fill-muted: oklch(0.16 0 0);
-  --fill-hover: oklch(0.22 0 0);
-  --fill-hover-text: var(--text);
-  --fill-selected: var(--text);
-  --fill-selected-text: var(--surface-page);
-  --fill-selected-muted: var(--surface-page);
-  --fill-thumb: oklch(0.2 0 0);
-  --field-fill: oklch(0.11 0 0);
-  --control-fill-outline: oklch(0.09 0 0);
-  --control-fill-outline-hover: oklch(0.18 0 0);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 65%, black);
+  --fill-secondary: oklch(0.22 0 0);
+  --fill-muted: oklch(0.17 0 0);
+  --fill-hover: oklch(0.24 0 0);
+  --control-fill-outline-hover: oklch(0.22 0 0);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
 
   --scrim: oklch(0 0 0 / 0.72);
+
+  --button-sheen: none;
+  --mark-line: transparent;
+  --mark-shadow: 0 0 0 0 transparent;
+  --slider-track-fill: var(--bitmap-paper);
+  --switch-fill: var(--bitmap-paper);
 }
 
-/* Effects — square 1-bit Bayer dither on dedicated media/empty slots only. */
-[data-skin="bitmap"][data-skin] {
-  --fx-pattern: block;
-  --fx-ink: auto;
-  --fx-page: none;
-  --fx-header: none;
-  --fx-hero: dither;
-  --fx-hero-gain: 0.9;
-  --fx-chat-backdrop: none;
-  --fx-card-corner: none;
-  --fx-empty-state: ascii;
-  --fx-empty-state-gain: 0.9;
-  --fx-dialog: none;
-  --fx-activity: dither;
-  --fx-activity-gain: 0.9;
+/* A corner is a notch, one pixel of the screen (3px) out of the square. Browsers that only
+   know round corners keep the plain square. */
+@supports (corner-shape: notch) {
+  [data-skin="bitmap"][data-skin] {
+    --shape-sm: 2px;
+    --shape-md: 3px;
+    --shape-lg: 3px;
+    --shape-xl: 4px;
+    --shape-2xl: 4px;
+    --shape-pill: 3px;
+    --tray-radius: 3px;
+    --mark-radius: 2px;
+    --slider-thumb-radius: 2px;
+    --switch-radius: 3px;
+    --switch-thumb-radius: 2px;
+    --check-radius: 2px;
+    --badge-radius: 2px;
+  }
 }
 
-/* Motion — stepped 1-bit redraws, zero blur or scale resampling. */
+/* Motion — a redraw, not a movement. */
 [data-skin="bitmap"][data-skin] {
   --motion-duration-instant: 40ms;
   --motion-duration-fast: 60ms;
@@ -178,16 +238,94 @@
   --motion-stagger: 30ms;
 }
 
-@layer bibz-recipes {
-  /* Inverse-video rows: muted cells flip with the row instead of keeping the light grey. */
-  [data-skin="bitmap"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
-    color: inherit;
-  }
+/* Effects — square 1-bit Bayer dither, on artwork and empty places only. */
+[data-skin="bitmap"][data-skin] {
+  --fx-pattern: block;
+  --fx-ink: auto;
+  --fx-page: none;
+  --fx-header: none;
+  --fx-hero: dither;
+  --fx-hero-gain: 0.9;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-empty-state: ascii;
+  --fx-empty-state-gain: 0.9;
+  --fx-dialog: none;
+  --fx-activity: dither;
+  --fx-activity-gain: 0.9;
+}
 
-  /* Soft variants: ink on the secondary fill, not an accent tint on a tinted ground. */
-  [data-skin="bitmap"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
-    background: var(--fill-secondary);
-    color: var(--text);
-    border-color: var(--line);
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="bitmap"]) to ([data-skin]:not([data-skin="bitmap"])) {
+    /* The notch, on every part whose corner is a role: a circle stays a circle. */
+    :scope [data-slot]:not([class*="rounded-full"]) {
+      corner-shape: notch;
+    }
+
+    /* Filled parts are drawn with a line like the others, and no variant brings a blur or a gradient. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"], [data-variant="secondary"]) {
+      border-color: var(--line-strong);
+      background-image: none;
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="glass"], [data-variant="keycap"]) {
+      background-color: var(--surface-raised);
+      backdrop-filter: none;
+    }
+    :scope [data-slot="button"]:is([data-variant="elevated"], [data-variant="keycap"]) {
+      --button-shadow: var(--tweak-control-shadow, var(--surface-overlay-shadow));
+    }
+
+    /* Pressed is inverse video. */
+    :scope [data-slot="button"]:not([data-variant="link"], :disabled):active {
+      background-color: var(--text);
+      color: var(--surface-page);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled):active {
+      background-color: var(--surface-page);
+      color: var(--text);
+    }
+
+    /* Soft variants: ink on the secondary fill, not an accent tint on a tinted ground. */
+    :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+      background-color: var(--fill-secondary);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+    :scope [data-slot="badge"] {
+      border-color: currentColor;
+    }
+
+    /* Greys are checkers: what a gauge has left, and the page behind a modal. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      background: var(--bitmap-sparse) var(--surface-raised);
+    }
+    :scope :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"], [data-slot="drawer-overlay"]) {
+      background: var(--bitmap-checker) var(--scrim);
+    }
+
+    /* The tick is drawn with a square pen. */
+    :scope [data-slot="checkbox-indicator"] svg {
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    /* The line of a menu under the pointer is inverse video, all of it: shortcut and icon too. */
+    :scope :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]),
+    :scope :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]) * {
+      background-color: var(--fill-selected);
+      color: var(--fill-selected-text);
+    }
+
+    /* Inverse-video rows: muted cells flip with the row instead of keeping the light grey. */
+    :scope [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+      color: inherit;
+    }
+
+    /* A see-through badge there would put its colour on the accent: it brings its own paper. */
+    :scope [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="danger"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
+      background: var(--bitmap-paper);
+    }
   }
 }

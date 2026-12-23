@@ -110,7 +110,7 @@ const HTTP_METHOD = /^(GET|HEAD|POST|PUT|PATCH|DELETE)\s/;
 
 /** Pill and touch sizing shared by the toolbar's controls. */
 const PILL =
-  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-pill px-2 text-2xs font-medium text-muted-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-foreground pointer-coarse:h-10 pointer-coarse:px-3";
+  "inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-(--button-radius) px-2 text-xs text-muted-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground pointer-coarse:h-10 pointer-coarse:px-3";
 const TOUCH_HIT = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
 
 /** Formats a log timestamp deterministically as `HH:MM:SS.mmm` (UTC for ISO/Date/epoch). */
@@ -629,7 +629,8 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
           else return;
           event.preventDefault();
         }}
-        className="flex h-7 cursor-pointer items-end gap-0.5 rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        // The newest at the right edge, under the figures: the tape runs leftwards.
+        className="flex h-7 cursor-pointer items-end justify-end gap-0.5 rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {ticks.map((entry) => {
           const ratio =
@@ -642,7 +643,7 @@ function LogStreamTickTape({ maxTicks = 80, className, ...props }: LogStreamTick
               data-level={entry.level}
               data-active={active || undefined}
               className={cn(
-                "min-w-px max-w-2.5 flex-1 rounded-t-[1px] transition-colors duration-fast",
+                "min-w-px max-w-2 flex-1 rounded-t-[1px] transition-colors duration-fast",
                 active ? "bg-foreground" : tickColorClass(entry),
               )}
               style={{ height: `${Math.round(Math.min(100, Math.max(12, ratio * 100)))}%` }}

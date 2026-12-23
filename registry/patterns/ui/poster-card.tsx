@@ -8,7 +8,7 @@
  *
  *   <PosterCard asChild>
  *     <a href="/films/42">
- *       <PosterCardMedia><img src={poster} alt="" /></PosterCardMedia>
+ *       <PosterCardMedia src={poster} />
  *       <PosterCardContent>
  *         <PosterCardTitle>Arrival</PosterCardTitle>
  *         <PosterCardMeta>2016 · Sci-fi</PosterCardMeta>
@@ -16,13 +16,17 @@
  *     </a>
  *   </PosterCard>
  *
- * Parts: PosterCard, PosterCardMedia (`ratio`, default 2/3), PosterCardCorner
+ * The media is an image by `src` (a `picture`: drawn in the page's render, itself again on hover) or
+ * any child.
+ *
+ * Parts: PosterCard, PosterCardMedia (`src`, `alt`, `ratio`, default 2/3, `tone`, `reveal`), PosterCardCorner
  * (`side`), PosterCardOverlay, PosterCardContent, PosterCardTitle, PosterCardMeta.
  */
 import type * as React from "react";
 
 import { AspectRatio } from "@/registry/base/ui/aspect-ratio";
 import { Card, type CardProps } from "@/registry/base/ui/card";
+import { Picture, type PictureProps } from "@/registry/base/ui/picture";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 export type PosterCardHoverStyle = "zoom" | "lift" | "none";
@@ -42,16 +46,23 @@ export interface PosterCardProps extends CardProps {
   effect?: EffectProp;
 }
 
-function PosterCard({ className, hoverStyle = "zoom", effect, ...props }: PosterCardProps) {
+function PosterCard({
+  className,
+  hoverStyle = "zoom",
+  padding = "none",
+  interactive,
+  effect,
+  ...props
+}: PosterCardProps) {
   return (
     <Card
       data-slot="poster-card"
       data-hover-style={hoverStyle}
       effect={effect}
+      padding={padding}
+      interactive={interactive ?? hoverStyle === "lift"}
       className={cn(
-        "group/poster relative gap-0 overflow-hidden p-0 outline-none transition-[transform,border-color,box-shadow] duration-base ease-standard focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        hoverStyle === "lift" &&
-          "hover:-translate-y-1 hover:border-line-strong hover:shadow-raised motion-reduced:hover:translate-y-0",
+        "group/poster relative outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       {...props}
@@ -63,18 +74,50 @@ function PosterCard({ className, hoverStyle = "zoom", effect, ...props }: Poster
 function PosterCardMedia({
   className,
   ratio = 2 / 3,
+  src,
+  alt = "",
+  tone,
+  reveal = true,
   children,
   ...props
-}: React.ComponentProps<"div"> & { ratio?: PosterCardRatio }) {
+}: React.ComponentProps<"div"> & {
+  ratio?: PosterCardRatio;
+  /** An image, drawn in the page's render. Children then go over it. */
+  src?: string;
+  alt?: string;
+  tone?: PictureProps["tone"];
+  /** With `src`: the picture itself comes back under the pointer. Default true. */
+  reveal?: boolean;
+}) {
   const numericRatio = typeof ratio === "number" ? ratio : RATIO_PRESETS[ratio];
   return (
-    <div data-slot="poster-card-media" className={cn("relative overflow-hidden bg-muted", className)} {...props}>
+    <div
+      data-slot="poster-card-media"
+      className={cn(
+        // Rounded here, not on the card: the card stays free to lift its shadow.
+        "relative overflow-hidden bg-muted first:rounded-t-[max(0px,calc(var(--card-radius)-1px))] last:rounded-b-[max(0px,calc(var(--card-radius)-1px))]",
+        className,
+      )}
+      {...props}
+    >
       <AspectRatio
         ratio={numericRatio}
         className="transition-transform duration-slow ease-enter group-data-[hover-style=zoom]/poster:group-hover/poster:scale-[1.04] motion-reduced:transition-none [&>img]:size-full [&>img]:object-cover [&>video]:size-full [&>video]:object-cover"
       >
-        {children}
+        {src ? (
+          <Picture
+            src={src}
+            alt={alt}
+            tone={tone}
+            reveal={reveal}
+            radius="none"
+            className="size-full"
+            imageClassName="h-full"
+          />
+        ) : null}
+        {src ? null : children}
       </AspectRatio>
+      {src ? children : null}
     </div>
   );
 }
@@ -109,7 +152,7 @@ function PosterCardOverlay({
       data-slot="poster-card-overlay"
       data-always={always || undefined}
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/75 to-transparent p-3 pt-10 text-foreground opacity-0 backdrop-blur-[2px] transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100 pointer-coarse:opacity-100",
+        "absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/80 to-transparent p-3 pt-12 text-foreground opacity-0 transition-opacity duration-base ease-enter group-focus-within/poster:opacity-100 group-hover/poster:opacity-100 data-always:opacity-100 pointer-coarse:opacity-100",
         className,
       )}
       {...props}
@@ -118,14 +161,16 @@ function PosterCardOverlay({
 }
 
 function PosterCardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="poster-card-content" className={cn("flex flex-col gap-1 p-3", className)} {...props} />;
+  return (
+    <div data-slot="poster-card-content" className={cn("flex flex-col gap-0.5 px-3.5 py-3", className)} {...props} />
+  );
 }
 
 function PosterCardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="poster-card-title"
-      className={cn("truncate text-sm leading-tight font-medium", className)}
+      className={cn("type-display truncate text-sm leading-5 font-heading", className)}
       {...props}
     />
   );

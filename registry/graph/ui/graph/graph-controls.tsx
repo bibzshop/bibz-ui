@@ -18,14 +18,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/regi
 import {
   Boxes,
   Circle,
-  Maximize,
-  Minimize,
+  Expand,
   Minus,
   Orbit,
   Pause,
   Play,
   Plus,
   Scan,
+  Shrink,
   Shuffle,
 } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
@@ -176,7 +176,7 @@ function GraphControls({
             aria-pressed={fullscreen}
             onClick={toggleFullscreen}
           >
-            {fullscreen ? <Minimize /> : <Maximize />}
+            {fullscreen ? <Shrink /> : <Expand />}
           </GraphControlButton>
         ) : null}
         {showLayout && layout ? (
@@ -203,7 +203,7 @@ function GraphControls({
                       tooltipSide={side}
                       aria-pressed={active}
                       data-active={active || undefined}
-                      className="data-active:bg-accent data-active:text-accent-foreground"
+                      className="data-active:bg-selected data-active:text-selected-foreground"
                       onClick={() => layout.setType(type)}
                     >
                       <Icon />

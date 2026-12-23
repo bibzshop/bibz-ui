@@ -418,7 +418,12 @@ function Tree({
         data-slot="tree"
         aria-multiselectable={selectionMode === "multiple" || undefined}
         {...effectProps(effect)}
-        className={cn("flex flex-col text-sm outline-none [--tree-indent:1.25rem]", effectClass(effect), className)}
+        className={cn(
+          // `isolate`: the guides sit behind the rows, so a hovered or selected row is never crossed by one.
+          "isolate flex flex-col text-sm outline-none [--tree-indent:1.25rem]",
+          effectClass(effect),
+          className,
+        )}
         onKeyDown={handleKeyDown}
         {...props}
       >
@@ -593,7 +598,7 @@ function TreeItemRow({ className, style, onClick, onDoubleClick, ...props }: Rea
       data-selected={selected || undefined}
       data-disabled={item.disabled || undefined}
       className={cn(
-        "flex h-8 cursor-default items-center gap-1.5 rounded-(--nav-radius) pr-2 select-none transition-colors duration-fast",
+        "mt-px flex h-8 cursor-default items-center gap-1.5 rounded-(--nav-radius) pr-2 select-none transition-colors duration-fast",
         "hover:bg-accent hover:text-accent-foreground data-selected:bg-selected data-selected:text-selected-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
@@ -646,7 +651,7 @@ function TreeItemToggle({ className, onClick, ...props }: React.ComponentProps<"
       ) : item.branch ? (
         <ChevronRightIcon
           className={cn(
-            "transition-transform duration-base ease-standard motion-reduced:transition-none",
+            "transition-[rotate] duration-(--nerve-release) ease-(--nerve-ease-release) motion-reduced:transition-none",
             item.expanded && "rotate-90",
           )}
         />
@@ -666,7 +671,7 @@ function TreeItemCheckbox({ className, onClick, ...props }: React.ComponentProps
       data-state={state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"}
       aria-hidden
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center rounded-sm border border-input bg-field text-primary-foreground shadow-(--field-shadow) [&_svg]:size-3.5",
+        "flex size-(--check-size) shrink-0 cursor-pointer items-center justify-center rounded-(--check-radius) border-(length:--check-line-width) border-(--check-line) bg-(--check-fill) text-primary-foreground shadow-(--check-shadow) transition-colors duration-fast [&_svg]:size-[calc(var(--check-size)*0.8)] [&_svg]:[stroke-width:var(--check-stroke)] [&_svg]:transition-[scale] [&_svg]:duration-(--nerve-release) [&_svg]:ease-(--nerve-ease-release) starting:[&_svg]:scale-50 motion-reduced:[&_svg]:transition-none",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary",
         className,
       )}
@@ -722,7 +727,7 @@ function TreeGroup({ className, children, ...props }: React.ComponentProps<"div"
         className={cn(
           "relative min-h-0 overflow-hidden",
           tree.guides &&
-            "before:absolute before:inset-y-0.5 before:left-(--tree-guide) before:w-px before:bg-line before:content-['']",
+            "before:absolute before:inset-y-0.5 before:-z-1 before:left-(--tree-guide) before:w-px before:bg-line before:content-['']",
           className,
         )}
         style={

@@ -14,7 +14,6 @@ import CalendarFoldIcon from "@hugeicons/core-free-icons/CalendarFoldIcon";
 import CalendarHeartIcon from "@hugeicons/core-free-icons/CalendarHeartIcon";
 import CalendarMinusIcon from "@hugeicons/core-free-icons/CalendarMinusIcon";
 import CalendarOffIcon from "@hugeicons/core-free-icons/CalendarOffIcon";
-import CalendarPlusIcon from "@hugeicons/core-free-icons/CalendarPlusIcon";
 import CalendarRangeIcon from "@hugeicons/core-free-icons/CalendarRangeIcon";
 import CalendarSearchIcon from "@hugeicons/core-free-icons/CalendarSearchIcon";
 import CalendarSyncIcon from "@hugeicons/core-free-icons/CalendarSyncIcon";
@@ -217,7 +216,6 @@ export const icons: Table = {
   CalendarHeart: hi(CalendarHeartIcon),
   CalendarMinus: hi(CalendarMinusIcon),
   CalendarOff: hi(CalendarOffIcon),
-  CalendarPlus: hi(CalendarPlusIcon),
   CalendarRange: hi(CalendarRangeIcon),
   CalendarSearch: hi(CalendarSearchIcon),
   CalendarSync: hi(CalendarSyncIcon),

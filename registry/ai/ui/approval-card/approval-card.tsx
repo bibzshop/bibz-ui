@@ -480,7 +480,7 @@ function ApprovalCardTitle({ className, ...props }: React.ComponentProps<"div">)
     <div
       id={titleId}
       data-slot="approval-card-title"
-      className={cn("text-pretty font-semibold text-[0.9375rem] leading-snug", className)}
+      className={cn("type-display text-pretty text-[0.9375rem] leading-snug", className)}
       {...props}
     />
   );
@@ -506,7 +506,7 @@ function ApprovalCardActions({ className, children, ...props }: React.ComponentP
     <div
       data-slot="approval-card-actions"
       className={cn(
-        "flex flex-wrap items-center justify-end gap-2 pt-1",
+        "flex flex-wrap items-center justify-end gap-2.5 pt-1",
         // A narrow card (a phone, a side panel): the answers share the row and fill it.
         "@max-sm/approval:[&>[data-slot=approval-card-option]]:flex-1",
         className,

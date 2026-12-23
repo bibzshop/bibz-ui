@@ -4,7 +4,7 @@ import forceAtlas2 from "graphology-layout-forceatlas2";
 
 import { type GraphEdgeInput, type GraphNodeInput, seededRandom, toGraph } from "@/registry/graph/ui/graph/graph";
 
-const TEAMS = ["Engineering", "Design", "Product", "Sales", "Support", "Finance"] as const;
+const TEAMS = ["Engineering", "Design", "Product", "Sales", "Support"] as const;
 const FIRST = [
   "Ada",
   "Ben",
@@ -56,13 +56,13 @@ export interface TeamNetwork {
 
 let cached: TeamNetwork | undefined;
 
-/** 160 people in six teams: dense inside a team, a few bridges across; positions laid out once. */
+/** 144 people in five teams, so the graph wears the style's own series: dense inside a team, a few bridges across; positions laid out once. */
 export function teamNetwork(): TeamNetwork {
   if (cached) return cached;
   const rand = seededRandom(7);
   const pick = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
   const nodes: GraphNodeInput[] = [];
-  const sizes = [44, 18, 22, 34, 26, 16];
+  const sizes = [44, 18, 22, 34, 26];
   TEAMS.forEach((team, t) => {
     for (let i = 0; i < (sizes[t] ?? 20); i++) {
       nodes.push({

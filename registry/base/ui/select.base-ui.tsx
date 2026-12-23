@@ -149,6 +149,7 @@ function SelectTrigger({
       {...effectProps(effect)}
       className={cn(
         fieldTrigger,
+        "group/select-trigger",
         fieldHeight[size],
         fieldValue,
         "w-fit data-[placeholder]:text-muted-foreground",
@@ -164,7 +165,10 @@ function SelectTrigger({
       {asChild ? undefined : (
         <>
           {children}
-          <ChevronDownIcon aria-hidden className="-mr-0.5 size-4" />
+          <ChevronDownIcon
+            aria-hidden
+            className="-mr-0.5 size-4 transition-[rotate] duration-(--nerve-trail) ease-(--nerve-ease-trail) motion-reduced:transition-none group-data-[state=open]/select-trigger:rotate-180"
+          />
         </>
       )}
     </SelectPrimitive.Trigger>
@@ -282,7 +286,7 @@ function SelectItem({
       label={textValue}
       className={cn(
         menuRow,
-        "w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "w-full pr-8 data-[state=checked]:font-medium *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       render={renderPart("div", {}, (s: { selected: boolean }) => ({
@@ -321,7 +325,7 @@ function SelectScrollUpButton({ className, style, ...props }: React.ComponentPro
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, top: 0, ...style }}
       {...props}
     >
@@ -334,7 +338,7 @@ function SelectScrollDownButton({ className, style, ...props }: React.ComponentP
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, bottom: 0, ...style }}
       {...props}
     >

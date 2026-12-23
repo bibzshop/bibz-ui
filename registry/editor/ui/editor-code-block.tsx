@@ -3,7 +3,7 @@
 /**
  * Editor code block — code blocks highlighted by lowlight (highlight.js
  * grammars), with a language picker and a copy button. Token colours come
- * from the categorical palette (`--cat-*`) in `editor.css`, so they follow the
+ * from the library's code colours (`--code-*`) in `editor.css`, so they follow the
  * style and the mode. `codeBlockExtension({ languages })` replaces
  * StarterKit's plain code block; `languages` defaults to lowlight's `common` set.
  *
@@ -63,7 +63,7 @@ function CodeBlockView({ node, updateAttributes, extension, editor }: ReactNodeV
       <div
         contentEditable={false}
         data-slot="editor-code-block-header"
-        className="flex items-center justify-between gap-2 border-b border-line-subtle px-2 py-1 select-none"
+        className="flex h-10 items-center justify-between gap-2 pr-1.5 pl-1.5 select-none"
       >
         <NativeSelect
           size="sm"
@@ -71,7 +71,8 @@ function CodeBlockView({ node, updateAttributes, extension, editor }: ReactNodeV
           value={language}
           disabled={!editor.isEditable}
           onChange={(e) => updateAttributes({ language: e.target.value })}
-          className="h-7 border-transparent bg-transparent py-0 pr-7 pl-2 text-xs text-muted-foreground shadow-none"
+          // Read as a label until one points at it.
+          className="h-7 [field-sizing:content] border-transparent bg-transparent pr-8 pl-2.5 text-xs text-muted-foreground shadow-none hover:border-transparent hover:bg-accent hover:text-accent-foreground md:text-xs"
         >
           {["plaintext", ...languages.filter((l) => l !== "plaintext").sort()].map((l) => (
             <NativeSelectOption key={l} value={l}>
@@ -79,7 +80,7 @@ function CodeBlockView({ node, updateAttributes, extension, editor }: ReactNodeV
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <CopyButton value={() => node.textContent} label="Copy code" size="sm" />
+        <CopyButton value={() => node.textContent} label="Copy code" size="xs" className="text-muted-foreground" />
       </div>
       <pre spellCheck={false}>
         <NodeViewContent<"code"> as="code" className={`hljs language-${language}`} />

@@ -1,73 +1,55 @@
 /*
  * @id nothing
  * @name Nothing
- * @description Nothing OS — pure OLED black or crisp white, restrained dot-matrix display type, pill buttons and clean 1px hairlines.
+ * @description Dot matrix on black or white: hairlines, spaced mono capitals, controls read off a scale, and one red.
  * @swatch oklch(0.05 0 0) oklch(0.975 0 0) oklch(0.615 0.225 27)
  * @kind brand
  * @palette signal
- * @icons lucide regular
+ * @icons lucide light
  * @font-body inter
  * @font-display doto
  * @font-code space-mono
- * @texture 0
+ * @nerves ink
+ * @render dot
+ * @texture 0.5
  *
- * Nothing OS, refined for high-craft everyday usability:
+ * The face of an instrument, seen on an OLED:
  *
- *  - Pure monochrome surfaces with zero chroma and zero page clutter (no dot
- *    grid behind content). Dark mode is true OLED black with elevated charcoal
- *    cards and crisp 1px hairlines; light mode is a clean gallery white with
- *    pure white tiles. Colour arrives strictly from the active palette.
- *  - Restrained dot-matrix display type (`Doto`) for headings, paired with
- *    clean geometric sans (`Inter`) for body text and `Space Mono` for code,
- *    so dense forms, tables and prose remain effortlessly legible.
- *  - Well-proportioned hardware radii: pill buttons (`9999px`) and pill nav
- *    rows, generous 20px cards and 24px dialogs, and clean 12px rectangular
- *    inputs that never turn into bloated stadiums.
- *  - Flat, disciplined elevation: crisp hairlines in flow and tight ring +
- *    subtle ambient separation on menus and dialogs.
+ *  - No chroma, no shadow, no gradient. Black or white, and hairlines drawn to the pixel.
+ *  - Two shapes only: a sheet with a 4px corner, and a pill. A pill can be pressed.
+ *  - Everything that measures is counted: a slider is a scale of ticks with one red needle,
+ *    a gauge is a row of squares, a tone is a grid of dots.
+ *  - Titles in the dot matrix, labels and controls in small spaced capitals of the mono
+ *    face, prose in a plain sans that stays out of the way.
+ *  - One red, and it always means "here": the needle, the open tab, the focus, the first
+ *    series of a chart. The primary action is ink.
  */
 [data-skin="nothing"][data-skin] {
-  --surface-page: oklch(0.975 0 0);
+  --nothing-red: var(--ring);
+  /* A label on the instrument: small spaced capitals. */
+  --nothing-label: 0.06em;
+
+  --surface-page: oklch(0.965 0 0);
   --surface-sunken: oklch(0.945 0 0);
-  --surface-base: oklch(0.962 0 0);
+  --surface-base: oklch(0.965 0 0);
   --surface-raised: oklch(1 0 0);
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-shadow: 0 0 0 0 transparent;
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--text) 12%, transparent),
-    0 8px 24px -8px color-mix(in oklab, var(--text) 12%, transparent);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--text) 16%, transparent),
-    0 20px 44px -16px color-mix(in oklab, var(--text) 18%, transparent);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
+  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent), 0 12px 24px -12px color-mix(in oklab, var(--text) 16%, transparent);
+  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 18%, transparent), 0 32px 56px -24px color-mix(in oklab, var(--text) 28%, transparent);
 
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
   --scrim: oklch(0 0 0 / 0.55);
-  --scrim-backdrop: none;
   --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
 
   --text: oklch(0.12 0 0);
   --text-muted: oklch(0.42 0 0);
-  --text-subtle: oklch(0.535 0 0);
+  --text-subtle: oklch(0.52 0 0);
 
-  --line-subtle: color-mix(in oklab, var(--text) 6%, transparent);
-  --line: color-mix(in oklab, var(--text) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 38%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 18%, transparent);
+  --line-subtle: color-mix(in oklab, var(--text) 9%, transparent);
+  --line: color-mix(in oklab, var(--text) 15%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 46%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 26%, transparent);
 
   --fill-secondary: oklch(0.925 0 0);
   --fill-muted: oklch(0.94 0 0);
@@ -76,110 +58,170 @@
   --fill-selected: oklch(0.91 0 0);
   --fill-selected-text: var(--text);
   --fill-thumb: oklch(1 0 0);
-  --field-fill: oklch(1 0 0);
-  --control-fill-outline: oklch(1 0 0);
-  --control-fill-outline-hover: oklch(0.955 0 0);
-  --fill-destructive: var(--destructive);
+  --field-fill: transparent;
+  --control-fill-outline: transparent;
+  --control-fill-outline-hover: color-mix(in oklab, var(--text) 5%, transparent);
 
-  --surface-inverse: oklch(0.11 0 0);
+  --surface-inverse: oklch(0.12 0 0);
   --text-inverse: oklch(0.98 0 0);
 
-  --shape-sm: 0.375rem;
-  --shape-md: 0.75rem;
-  --shape-lg: 1rem;
-  --shape-xl: 1.25rem;
-  --shape-2xl: 1.5rem;
-  --shape-pill: 9999px;
+  --shape-sm: 2px;
+  --shape-md: 4px;
+  --shape-lg: 4px;
+  --shape-xl: 4px;
+  --shape-2xl: 6px;
 
-  --card-radius: 1.25rem;
-  --overlay-radius: 1.125rem;
   --button-radius: 9999px;
-  --field-radius: 0.75rem;
   --badge-radius: 9999px;
   --nav-radius: 9999px;
   --rail-radius: 0px;
 
-  --control-shadow: 0 0 0 0 transparent;
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 10%, transparent);
-  --control-shadow-quiet: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 99px color-mix(in oklab, var(--surface-page) 18%, transparent);
   --selected-shadow: inset 0 0 0 1px var(--line-strong);
   --badge-shadow: 0 0 0 0 transparent;
   --field-shadow: 0 0 0 0 transparent;
   --rail-shadow: 0 0 0 0 transparent;
 
-  --type-body: "Inter Variable", "Inter", "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --type-display: "Doto", "Space Mono", "Geist Mono Variable", ui-monospace, monospace;
   --type-code: "Space Mono", "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --type-tracking: -0.005em;
-  --type-tracking-display: 0.04em;
+  --type-tracking-display: 0em;
   --type-case-display: uppercase;
   --type-weight-display: 900;
+
+  --button-px: 1.15;
+  --button-weight: 400;
+  --button-tracking: var(--nothing-label);
+  --button-case: uppercase;
+  --button-sheen: none;
+
+  /* An empty pill with a hairline; the choice is a full one. */
+  --tray-fill: transparent;
+  --tray-line: var(--line-control);
+  --tray-radius: 9999px;
+  --tray-pad: 3px;
+  --tray-gap: 0px;
+  --mark-fill: var(--text);
+  --mark-shadow: 0 0 0 0 transparent;
+  --mark-text: var(--surface-page);
+  --underline-size: 2px;
+  --underline-radius: 0px;
+  --underline-fill: var(--nothing-red);
+
+  /* A scale: the track is cut into ticks (recipe), the handle is the needle. */
+  --slider-track: 14px;
+  --slider-track-radius: 0px;
+  --slider-track-fill: color-mix(in oklab, var(--text) 30%, transparent);
+  --slider-range-fill: var(--text);
+  --slider-gap: 5px;
+  --slider-thumb-w: 3px;
+  --slider-thumb-h: 26px;
+  --slider-thumb-radius: 1px;
+  --slider-thumb-fill: var(--nothing-red);
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+
+  --switch-w: 38px;
+  --switch-h: 20px;
+  --switch-pad: 3px;
+  --switch-line: color-mix(in oklab, var(--text) 52%, transparent);
+  --switch-line-width: 1px;
+  --switch-fill: transparent;
+  --switch-fill-on: var(--text);
+  --switch-thumb-w: 14px;
+  --switch-thumb-h: 14px;
+  --switch-thumb-fill: var(--text);
+  --switch-thumb-fill-on: var(--surface-page);
+  --switch-thumb-shadow: 0 0 0 0 transparent;
+  --switch-thumb-off: 0.72;
+  --switch-thumb-stretch: 3px;
+
+  --check-size: 16px;
+  --check-radius: 3px;
+  --check-line: color-mix(in oklab, var(--text) 55%, transparent);
+  --check-fill: transparent;
+  --check-shadow: 0 0 0 0 transparent;
+  --check-stroke: 1.5;
+
+  /* Squares, lit up to the value: the whole gauge is cut, lit part and rest. */
+  --progress-size: 6px;
+  --progress-radius: 0px;
+  --progress-mask: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+
+  --badge-weight: 400;
+  --badge-tracking: 0.04em;
+  --badge-case: uppercase;
+
+  --chart-line-width: 1.5px;
+  --chart-curve: linear;
+  --chart-wash: 0.3;
+  --chart-grid: 1 5;
+  --chart-bar-radius: 0px;
 }
 
-/* Dark — sleek OLED black canvas, elevated charcoal cards, crisp 1px hairlines. */
+/* Dark: true black, sheets a step above it, the same hairlines. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="nothing"][data-skin] {
-  --surface-page: oklch(0.05 0 0);
-  --surface-sunken: oklch(0.08 0 0);
-  --surface-base: oklch(0.065 0 0);
-  --surface-raised: oklch(0.13 0 0);
-  --surface-overlay: oklch(0.17 0 0);
-  --surface-floating: oklch(0.185 0 0);
+  --surface-page: oklch(0 0 0);
+  --surface-sunken: oklch(0.1 0 0);
+  --surface-base: oklch(0 0 0);
+  --surface-raised: oklch(0.145 0 0);
+  --surface-overlay: oklch(0.18 0 0);
+  --surface-floating: oklch(0.19 0 0);
 
-  --text: oklch(0.975 0 0);
+  --surface-overlay-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 16%, transparent), 0 16px 32px -12px oklch(0 0 0 / 0.8);
+  --surface-floating-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 20%, transparent), 0 32px 64px -16px oklch(0 0 0 / 0.9);
+  --scrim: oklch(0 0 0 / 0.74);
+
+  --text: oklch(0.97 0 0);
   --text-muted: oklch(0.74 0 0);
   --text-subtle: oklch(0.65 0 0);
 
-  --line-subtle: color-mix(in oklab, var(--text) 7%, transparent);
-  --line: color-mix(in oklab, var(--text) 12%, transparent);
-  --line-strong: color-mix(in oklab, var(--text) 45%, transparent);
-  --line-control: color-mix(in oklab, var(--text) 19%, transparent);
+  --line-subtle: color-mix(in oklab, var(--text) 10%, transparent);
+  --line: color-mix(in oklab, var(--text) 16%, transparent);
+  --line-strong: color-mix(in oklab, var(--text) 50%, transparent);
+  --line-control: color-mix(in oklab, var(--text) 30%, transparent);
 
-  --fill-secondary: oklch(0.19 0 0);
-  --fill-muted: oklch(0.16 0 0);
-  --fill-hover: color-mix(in oklab, var(--text) 8%, transparent);
-  --fill-hover-text: var(--text);
-  --fill-selected: oklch(0.2 0 0);
-  --fill-selected-text: var(--text);
-  --fill-thumb: oklch(0.24 0 0);
-  --field-fill: oklch(0.1 0 0);
-  --control-fill-outline: oklch(0.11 0 0);
-  --control-fill-outline-hover: oklch(0.17 0 0);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 65%, black);
+  --fill-secondary: oklch(0.25 0 0);
+  --fill-muted: oklch(0.2 0 0);
+  --fill-hover: color-mix(in oklab, var(--text) 10%, transparent);
+  --fill-selected: oklch(0.26 0 0);
+  --fill-thumb: oklch(0.28 0 0);
+  --field-fill: transparent;
+  --control-fill-outline: transparent;
+  --control-fill-outline-hover: color-mix(in oklab, var(--text) 9%, transparent);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 72%, black);
 
   --surface-inverse: oklch(0.96 0 0);
   --text-inverse: oklch(0.08 0 0);
 
-  --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent),
-    0 12px 32px -10px oklch(0 0 0 / 0.75);
-  --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--text) 18%, transparent),
-    0 24px 56px -16px oklch(0 0 0 / 0.85);
-  --scrim: oklch(0 0 0 / 0.72);
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--text) 14%, transparent);
+  --button-sheen: none;
+  --mark-line: transparent;
+  --mark-shadow: 0 0 0 0 transparent;
+  --slider-track-fill: color-mix(in oklab, var(--text) 34%, transparent);
+  --switch-fill: transparent;
 }
 
-/* Motion — taut, hardware-crisp timing with a subtle tactile press. */
+/* Motion — drawn at a constant hand: even, exact, no bounce. */
 [data-skin="nothing"][data-skin] {
-  --motion-duration-instant: 50ms;
-  --motion-duration-fast: 90ms;
-  --motion-duration-base: 140ms;
-  --motion-duration-slow: 200ms;
-  --motion-duration-slower: 300ms;
-  --motion-ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
-  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-duration-instant: 60ms;
+  --motion-duration-fast: 110ms;
+  --motion-duration-base: 180ms;
+  --motion-duration-slow: 260ms;
+  --motion-duration-slower: 360ms;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.25, 0.1, 0.25, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-emphasized: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-ease-spring: cubic-bezier(0.65, 0, 0.35, 1);
   --motion-bounce: 0;
   --motion-distance: 0.25rem;
-  --motion-scale-enter: 0.985;
-  --motion-press-scale: 0.97;
+  --motion-scale-enter: 1;
+  --motion-press-scale: 0.99;
   --motion-lift: 0px;
   --motion-stagger: 35ms;
 }
 
-/* Effects — LED dot matrix reserved for dedicated artwork/activity slots only. */
+/* Effects — LED dot matrix, on artwork and work in flight only. */
 [data-skin="nothing"][data-skin] {
   --fx-pattern: led;
   --fx-ink: var(--text);
@@ -194,4 +236,81 @@
   --fx-dialog: none;
   --fx-activity: dither;
   --fx-activity-gain: 0.9;
+}
+
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="nothing"]) to ([data-skin]:not([data-skin="nothing"])) {
+    /* Labels and controls speak in small capitals of the mono face. */
+    :scope :is([data-slot="button"], [data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
+      font-family: var(--type-code);
+      font-size: 0.75rem;
+    }
+    :scope :is([data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
+      font-weight: 400;
+      letter-spacing: var(--nothing-label);
+      text-transform: uppercase;
+    }
+    :scope [data-slot="button"]:is([data-size="xs"], [data-size="sm"]),
+    :scope [data-slot="segmented-control"] > button {
+      font-size: 0.6875rem;
+    }
+    :scope [data-slot="badge"] {
+      font-family: var(--type-code);
+      font-size: 0.625rem;
+      line-height: 1rem;
+    }
+    /* The name of a field, not the sentence beside a box to tick. */
+    :scope :is([data-slot="label"], [data-slot="field-label"], [data-slot="form-label"]):not(:has(button, input), button + *, [role] + *) {
+      font-family: var(--type-code);
+      font-size: 0.6875rem;
+      font-weight: 400;
+      letter-spacing: var(--nothing-label);
+      text-transform: uppercase;
+    }
+
+    /* A choice is a full pill, in a toggle group as in a tray. */
+    :scope [data-slot="toggle-group-item"][data-state="on"] {
+      background-color: var(--mark-fill);
+      color: var(--mark-text);
+    }
+
+    /* The matrix face is thin at the size of a title: its dots swell. */
+    :scope :is([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) {
+      -webkit-text-stroke: 0.35px currentColor;
+      font-size: 1.125rem;
+    }
+
+    /* No variant brings a shadow or a gradient. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+      background-image: none;
+      backdrop-filter: none;
+      --tw-shadow: var(--button-shadow);
+    }
+    /* Glass is over a picture: without its blur it needs a ground of its own. */
+    :scope [data-slot="button"][data-variant="glass"] {
+      background-color: var(--surface-raised);
+    }
+    :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+      background-color: var(--fill-hover);
+      color: var(--text);
+    }
+
+    /* "You are here" is red, on the variant that takes the accent too. */
+    :scope [data-slot="tabs-list"][data-variant="underline"] [data-slot="tabs-indicator"]::after {
+      background: var(--underline-fill);
+    }
+
+    /* The scale: a tick every 6px. */
+    :scope [data-slot="slider-track"] {
+      mask: repeating-linear-gradient(to right, #000 0 1.5px, transparent 1.5px 6px);
+    }
+    :scope [data-slot="slider-track"][data-orientation="vertical"] {
+      mask: repeating-linear-gradient(to top, #000 0 1.5px, transparent 1.5px 6px);
+    }
+    /* The gauge is cut as a whole: what is left is squares too. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      mask: var(--progress-mask);
+    }
+  }
 }

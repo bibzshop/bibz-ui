@@ -57,7 +57,7 @@ const renderContact = (c: Contact) => (
   </div>
 );
 
-const frame = "w-full rounded-(--card-radius) border border-line bg-background";
+const frame = "w-full rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card";
 
 export default function VirtualListDemo() {
   const [value, setValue] = React.useState<string | null>("0-1-2");

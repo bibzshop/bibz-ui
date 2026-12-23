@@ -88,7 +88,7 @@
       "type": "registry:ui",
       "title": "Graph search",
       "description": "Find a node of a Graph by label, pick it with the keyboard, and fly the camera to it.",
-      "registryDependencies": ["@bibz/graph", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/graph", "@bibz/search-input", "@bibz/utils"],
       "files": [
         {
           "path": "ui/graph/graph-search.tsx",
@@ -135,7 +135,7 @@
       "title": "Graph node details",
       "description": "Side panel for the selected node of a Graph: header, attributes and clickable neighbours, composable from parts.",
       "dependencies": ["graphology-types@0.24.8"],
-      "registryDependencies": ["@bibz/graph", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/graph", "@bibz/button", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/graph/graph-node-details.tsx",

@@ -184,7 +184,7 @@ export function FlowEtlPipeline({
         className,
       )}
     >
-      <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
+      <header className="flex items-center gap-3 border-b border-line bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden
           className="grid size-8 place-items-center rounded-(--button-radius) bg-success/15 text-success [&_svg]:size-4"
@@ -192,10 +192,10 @@ export function FlowEtlPipeline({
           <Database />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-medium type-display">{name}</h2>
+          <h2 className="type-display truncate text-base">{name}</h2>
           <p className="truncate text-xs text-muted-foreground">47,655 rows loaded last night</p>
         </div>
-        <Badge variant="outline" className="gap-1">
+        <Badge variant="outline" className="gap-1 max-sm:hidden">
           <CalendarClock aria-hidden />
           Every night, 2:00
         </Badge>

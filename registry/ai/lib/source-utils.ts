@@ -101,3 +101,11 @@ export function citationIndex(answer: string, sources: readonly Source[]): Reado
 export function tidyCitations(markdown: string): string {
   return markdown.replace(/\s?\(\s*((?:\[\d+\]\([^()\s]+\)\s*)+)\)/g, (_, refs: string) => ` ${refs.trim()}`);
 }
+
+/**
+ * A numbered reference holds to the word it backs: the space before it goes (the pill has its own margin), so a line
+ * never starts with a lone number. One that opens a line or a list item stays as it is.
+ */
+export function glueCitations(markdown: string): string {
+  return markdown.replace(/(?<=\S)(?<!^\s*(?:[-*+>]|\d+[.)]))[ \t]+(?=\[\d+\]\([^()\s]+\))/gm, "");
+}

@@ -1,11 +1,13 @@
 /**
  * Switching the Bibz style from the site. Picking a style takes its own proposals for palette,
- * icons, fonts and texture.
+ * icons, faces, behaviour and render.
  */
 import { useEffect, useRef } from "react";
-import { useTheme, withStyle } from "@/registry/core/lib/theme";
+import { useTheme } from "@/registry/core/lib/theme";
 import { SKINS, type SkinId, type StyleKind } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
+import { pickStyle } from "../studio/axis-ops";
+import { lookOf, StyleGlyph } from "./style-glyph";
 
 export const STYLE_GROUPS: readonly {
   readonly kind: StyleKind;
@@ -18,13 +20,14 @@ export const STYLE_GROUPS: readonly {
 
 export function useStyleSwitch() {
   const { theme, setTheme } = useTheme();
-  const pick = (id: SkinId) => setTheme((t) => withStyle(t, id));
+  const pick = (id: SkinId) => setTheme((t) => pickStyle(t, id));
   return { skin: theme.skin, pick };
 }
 
-/** Every style by name, on one line that scrolls sideways when it does not fit. */
+/** Every style by its shapes and its name, on one line that scrolls sideways when it does not fit. */
 export function StyleStrip({ className }: { className?: string }) {
   const { skin, pick } = useStyleSwitch();
+  const { theme } = useTheme();
   const strip = useRef<HTMLDivElement>(null);
   // The style on screen may be out of sight on a phone: bring it in, without moving the page.
   useEffect(() => {
@@ -41,27 +44,38 @@ export function StyleStrip({ className }: { className?: string }) {
       role="group"
       aria-label="Style"
       className={cn(
-        "flex h-11 items-stretch overflow-x-auto overscroll-x-contain font-mono text-[13px] [scrollbar-width:none]",
+        "flex items-stretch gap-2 overflow-x-auto overscroll-x-contain py-2.5 [scrollbar-width:none]",
         className,
       )}
     >
       {STYLE_GROUPS.map((group, g) => (
-        <div key={group.kind} role="group" aria-label={group.label} className="flex shrink-0 items-stretch">
-          {g > 0 && <span aria-hidden className="mx-3 my-3 w-px bg-line-strong" />}
-          {group.skins.map((s, i) => (
+        <div key={group.kind} role="group" aria-label={group.label} className="flex shrink-0 gap-2">
+          {g > 0 && <span aria-hidden className="mx-2 my-1 w-px bg-line-strong" />}
+          {group.skins.map((s) => (
             <button
               key={s.id}
               type="button"
               aria-pressed={skin === s.id}
               onClick={() => pick(s.id)}
-              className={cn(
-                "relative cursor-pointer px-2.5 whitespace-nowrap text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                g === 0 && i === 0 && "-ml-2.5",
-                skin === s.id &&
-                  "text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-primary",
-              )}
+              title={s.description}
+              className="group/style w-20 cursor-pointer text-left outline-none sm:w-24"
             >
-              {s.name}
+              <span
+                className={cn(
+                  "block overflow-hidden rounded-lg border border-line transition-colors duration-fast group-hover/style:border-line-strong group-focus-visible/style:outline-2 group-focus-visible/style:outline-offset-2 group-focus-visible/style:outline-ring",
+                  skin === s.id && "border-primary! ring-1 ring-primary",
+                )}
+              >
+                <StyleGlyph theme={lookOf(s.id, theme.mode)} className="h-12" />
+              </span>
+              <span
+                className={cn(
+                  "mt-1 block truncate text-xs text-muted-foreground transition-colors duration-fast group-hover/style:text-foreground",
+                  skin === s.id && "font-medium text-foreground",
+                )}
+              >
+                {s.name}
+              </span>
             </button>
           ))}
         </div>

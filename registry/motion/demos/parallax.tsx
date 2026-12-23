@@ -1,27 +1,14 @@
 import * as React from "react";
 
+import { DUNES, LAKE, STAIRS } from "@/registry/base/demos/shared/photos";
+import { Picture } from "@/registry/base/ui/picture";
+import { ThemeScope } from "@/registry/core/lib/theme-provider";
 import { Parallax } from "@/registry/motion/ui/parallax";
 
-import { Scenery } from "./shared/scenery";
-
-const SHOTS = ["Reine, 6:10 am", "The road to Å", "Kvalvika beach", "Last light, Henningsvær"];
-
-function Scene({ children }: { children: (scroller: React.RefObject<HTMLDivElement | null>) => React.ReactNode }) {
-  const scroller = React.useRef<HTMLDivElement>(null);
-  return (
-    <section
-      ref={scroller}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area must be reachable from the keyboard.
-      tabIndex={0}
-      aria-label="Scroll area"
-      className="h-96 w-full overflow-auto rounded-(--card-radius) border border-line"
-    >
-      <div className="flex h-56 items-end justify-center pb-4 text-sm text-muted-foreground">Scroll ↓</div>
-      {children(scroller)}
-      <div className="h-72" />
-    </section>
-  );
-}
+const SHOTS = [
+  { src: DUNES, title: "Erg Chebbi", offset: 20, ratio: "4 / 5" },
+  { src: STAIRS, title: "Kolumba", offset: 150, ratio: "3 / 4" },
+] as const;
 
 export default function ParallaxDemo() {
   const scroller = React.useRef<HTMLDivElement>(null);
@@ -30,26 +17,27 @@ export default function ParallaxDemo() {
       ref={scroller}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll area must be reachable from the keyboard.
       tabIndex={0}
-      aria-label="Lofoten, a photo essay"
-      className="absolute inset-0 overflow-auto bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      aria-label="Three places, a photo essay"
+      className="absolute inset-0 overflow-x-hidden overflow-y-auto bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <div className="relative h-[34rem] min-h-full overflow-hidden">
-        <Parallax container={scroller} offset={-260} className="absolute -inset-y-36 inset-x-0">
-          <Scenery />
+      {/* The picture barely moves, the title goes faster than the page: the lake seems far behind it. */}
+      <div className="relative h-[36rem] overflow-hidden">
+        <Parallax container={scroller} offset={-300} className="absolute inset-x-0 -top-10 -bottom-40">
+          <Picture src={LAKE} alt="A lake at first light" ratio="auto" radius="none" className="h-full" />
         </Parallax>
-        <Parallax container={scroller} offset={-90} className="absolute inset-x-0 top-24 px-6 text-center">
-          <h3 className="text-5xl font-semibold tracking-tight type-display sm:text-7xl">Lofoten</h3>
-          <p className="mt-2 text-foreground">Six days above the Arctic Circle</p>
+        <Parallax container={scroller} offset={170} className="absolute inset-x-0 top-24 px-6 text-center">
+          <ThemeScope theme={{ mode: "dark" }} className="bg-transparent">
+            <h3 className="text-6xl type-display sm:text-8xl">Halden</h3>
+            <p className="mt-3">Six days without a road</p>
+          </ThemeScope>
         </Parallax>
       </div>
-      <div className="mx-auto grid max-w-3xl grid-cols-2 gap-4 px-4 py-16 sm:gap-6">
-        {SHOTS.map((shot, i) => (
-          <Parallax key={shot} container={scroller} offset={i % 2 ? 90 : 20}>
+      <div className="mx-auto grid max-w-3xl grid-cols-2 gap-5 px-6 pt-20 pb-40 sm:gap-8">
+        {SHOTS.map(({ src, title, offset, ratio }) => (
+          <Parallax key={title} container={scroller} offset={offset}>
             <figure>
-              <div className="aspect-4/5 overflow-hidden rounded-(--card-radius) border border-line">
-                <Scenery style={{ scale: 1.2 + i * 0.35 }} />
-              </div>
-              <figcaption className="mt-2 text-sm text-muted-foreground">{shot}</figcaption>
+              <Picture src={src} alt={title} ratio={ratio} />
+              <figcaption className="mt-3 text-sm text-muted-foreground">{title}</figcaption>
             </figure>
           </Parallax>
         ))}
@@ -57,24 +45,6 @@ export default function ParallaxDemo() {
     </section>
   );
 }
-
-export const variants = {
-  "Locked to the scroll": () => (
-    <Scene>
-      {(scroller) => (
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-3">
-          {[-120, 0, 120].map((o) => (
-            <Parallax key={o} container={scroller} offset={o} smooth={0}>
-              <div className="h-40 overflow-hidden rounded-(--card-radius)">
-                <Scenery />
-              </div>
-            </Parallax>
-          ))}
-        </div>
-      )}
-    </Scene>
-  ),
-};
 
 export const props = [
   {

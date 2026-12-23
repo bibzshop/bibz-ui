@@ -14,6 +14,7 @@ import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Button } from "@/registry/base/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
+import { Download } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -198,7 +199,6 @@ function SketchStyleSwitch() {
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
       size="sm"
       value={style}
       onValueChange={apply}
@@ -252,13 +252,18 @@ function WireframeSketch({
         name={title}
         className="flex h-[clamp(28rem,calc(100dvh-9rem),52rem)] flex-col rounded-none border-0 max-sm:h-[38rem] [&_.App-bottom-bar]:hidden [&_.default-sidebar-trigger]:hidden"
       >
-        <header className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+        <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
+            <h2 className="type-display truncate text-base">{title}</h2>
             <p className="text-xs text-muted-foreground max-sm:hidden">Wireframe</p>
           </div>
           <SketchStyleSwitch />
-          <WhiteboardExportMenu fileName={`wireframe-${title.toLowerCase().replace(/\s+/g, "-")}`} />
+          <WhiteboardExportMenu fileName={`wireframe-${title.toLowerCase().replace(/\s+/g, "-")}`}>
+            <Button variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+              <Download />
+              <span className="max-sm:sr-only">Export</span>
+            </Button>
+          </WhiteboardExportMenu>
         </header>
         <div className="flex min-h-0 flex-1">
           <div className="relative min-w-0 flex-1">

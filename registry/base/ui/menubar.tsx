@@ -16,12 +16,14 @@ import {
   menuShortcut,
   menuSurface,
 } from "@/registry/base/lib/overlay";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 function Menubar({
   className,
   effect,
+  children,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Root> & {
   /** Material surface effect modifier. */
@@ -33,12 +35,20 @@ function Menubar({
       data-fx-surface=""
       {...effectProps(effect)}
       className={cn(
-        "flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
+        "group/menubar relative flex h-9 items-center gap-1 rounded-(--nav-radius) border bg-surface-raised p-1 shadow-(--nav-shadow) surface-raised",
         effectClass(effect),
         className,
       )}
       {...props}
-    />
+    >
+      <SelectionMark
+        data-slot="menubar-indicator"
+        active='[data-slot="menubar-trigger"][data-state="open"]'
+        follow={false}
+        className="rounded-[max(0px,calc(var(--nav-radius)-4px))] bg-accent"
+      />
+      {children}
+    </MenubarPrimitive.Root>
   );
 }
 
@@ -63,7 +73,7 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Men
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex h-full cursor-default items-center rounded-[max(0px,calc(var(--nav-radius)-4px))] px-2.5 text-sm font-medium outline-hidden select-none hover:bg-accent/60 focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
+        "relative flex h-full cursor-default items-center rounded-[max(0px,calc(var(--nav-radius)-4px))] px-2.5 text-sm font-medium outline-hidden select-none transition-colors duration-fast hover:bg-accent/60 focus-visible:bg-accent focus-visible:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground group-data-indicator/menubar:data-[state=open]:bg-transparent disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       {...props}
@@ -78,6 +88,7 @@ function MenubarContent({
   sideOffset = 8,
   collisionPadding = 8,
   effect,
+  onFocusOutside,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Content> & {
   /** Material surface effect modifier. */
@@ -99,6 +110,12 @@ function MenubarContent({
           effectClass(effect),
           className,
         )}
+        onFocusOutside={(event) => {
+          onFocusOutside?.(event);
+          // The menu next door has just taken focus: the one still leaving must not close the whole bar.
+          if (event.target instanceof Element && event.target.closest('[data-slot="menubar-content"]'))
+            event.preventDefault();
+        }}
         {...props}
       />
     </MenubarPortal>

@@ -19,7 +19,8 @@ import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/l
 // The status inks are the ones `status-indicator` uses; the solid fills pair each
 // status colour with its `-foreground`.
 const bannerVariants = cva(
-  "relative flex w-full items-center gap-3 border-b px-4 py-2.5 text-sm transition-[border-color,box-shadow,background-color] duration-base ease-standard [&>svg]:size-4 [&>svg]:shrink-0",
+  // The icon and the buttons sit on the first line when the text wraps on a phone.
+  "relative flex w-full items-start gap-3 border-b px-4 py-2.5 text-sm sm:items-center [&>svg]:size-4 [&>svg]:shrink-0 max-sm:[&>svg]:mt-0.5",
   {
     variants: {
       tone: {
@@ -216,7 +217,13 @@ function BannerContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function BannerTitle({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="banner-title" className={cn("font-medium sm:max-w-1/2 sm:shrink-0", className)} {...props} />;
+  return (
+    <p
+      data-slot="banner-title"
+      className={cn("leading-5 font-medium sm:max-w-1/2 sm:shrink-0", className)}
+      {...props}
+    />
+  );
 }
 
 function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
@@ -224,7 +231,7 @@ function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="banner-description"
       className={cn(
-        "min-w-0 text-pretty [[data-variant=outline]_&]:text-muted-foreground [[data-variant=soft]_&]:text-muted-foreground [[data-variant=subtle]_&]:text-muted-foreground",
+        "min-w-0 leading-5 text-pretty [[data-variant=solid]_&]:opacity-90 [[data-variant=outline]_&]:text-muted-foreground [[data-variant=soft]_&]:text-muted-foreground [[data-variant=subtle]_&]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -233,7 +240,9 @@ function BannerDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function BannerActions({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="banner-actions" className={cn("flex shrink-0 items-center gap-2", className)} {...props} />;
+  return (
+    <div data-slot="banner-actions" className={cn("-my-0.5 flex shrink-0 items-center gap-2", className)} {...props} />
+  );
 }
 
 /** Closes the banner; placed for you by `dismissible`, or put it where you want. */
@@ -252,7 +261,7 @@ function BannerClose({
       aria-label={label}
       title={label}
       className={cn(
-        "-my-1 -mr-1.5 inline-flex size-7 shrink-0 items-center justify-center relative cursor-pointer rounded-(--button-radius) outline-none transition-[background-color] duration-fast ease-standard after:absolute after:-inset-1.5 hover:bg-current/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4",
+        "press relative -my-1 -mr-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-(--button-radius) outline-none transition-[background-color] duration-fast ease-standard after:absolute after:-inset-1.5 hover:bg-current/10 focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4",
         className,
       )}
       onClick={(event) => {

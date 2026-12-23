@@ -1,62 +1,15 @@
 /**
- * Pure operations on whole themes: what a lock keeps, a theme drawn from a
- * word, and a theme packed into a link.
+ * Pure operations on whole themes: a theme drawn from a word, and a theme packed
+ * into a link. What a lock keeps and what picking a style does: `axis-ops`.
  */
-import { seedTheme } from "@/registry/core/lib/engine";
-import { DEFAULT_THEME, parseTheme, type Theme, withStyle } from "@/registry/core/lib/theme";
-import type { SkinId } from "@/registry/core/lib/theme-options";
+import { type NervesChoice, NO_FINISH, type RenderId, seedTheme } from "@/registry/core/lib/engine";
+import { DEFAULT_THEME, parseTheme, type Theme } from "@/registry/core/lib/theme";
 import { PAIRINGS } from "./pairings";
 import { type SchemeId, toHex, withPrimary, withScheme } from "./schemes";
 
+export * from "./axis-ops";
+
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-/* ── locks ───────────────────────────────────────────────────────────────── */
-
-export const PARTS = [
-  { id: "colour", name: "Colour" },
-  { id: "shape", name: "Shape" },
-  { id: "type", name: "Type" },
-  { id: "motion", name: "Motion" },
-  { id: "surface", name: "Surface" },
-] as const;
-export type Part = (typeof PARTS)[number]["id"];
-
-/** `next`, with the locked parts of `current` put back. */
-export function keepLocked(current: Theme, next: Theme, locks: readonly Part[]): Theme {
-  if (locks.length === 0) return next;
-  const has = (p: Part) => locks.includes(p);
-  const colour = has("colour") ? current.tweaks : next.tweaks;
-  const shape = has("shape") ? current.tweaks : next.tweaks;
-  return {
-    ...next,
-    ...(has("colour") && {
-      mode: current.mode,
-      palette: current.palette,
-      hue: current.hue,
-      chroma: current.chroma,
-    }),
-    ...(has("shape") && { skin: current.skin }),
-    ...(has("type") && { fonts: current.fonts, icons: current.icons }),
-    ...(has("motion") && { animation: current.animation, motion: current.motion }),
-    ...(has("surface") && {
-      material: current.material,
-      atmosphere: current.atmosphere,
-      effect: current.effect,
-      texture: current.texture,
-    }),
-    tweaks: { radius: shape.radius, shadow: shape.shadow, colors: colour.colors, dark: colour.dark },
-  };
-}
-
-/** Another style with its own colours, faces and effects, minus what is locked. */
-export function pickStyle(theme: Theme, skin: SkinId, locks: readonly Part[]): Theme {
-  const next = withStyle(theme, skin, [
-    ...(locks.includes("colour") ? (["palette"] as const) : []),
-    ...(locks.includes("type") ? (["icons", "fonts"] as const) : []),
-    ...(locks.includes("surface") ? (["texture", "effect"] as const) : []),
-  ]);
-  return locks.includes("colour") ? next : { ...next, tweaks: { ...next.tweaks, colors: undefined, dark: undefined } };
-}
 
 /* ── a theme from a word ─────────────────────────────────────────────────── */
 
@@ -153,10 +106,34 @@ export function themeFromWord(input: string): Theme {
     },
     tweaks: { radius: drawn.tweaks.radius },
   };
+  // A stream of their own: the rest of a word's theme is what it was before these two axes.
+  const v = stream(`voice:${word}`);
+  const say = <T>(odds: number, list: readonly T[]): T | "auto" =>
+    v() < odds ? (list[Math.floor(v() * list.length)] as T) : "auto";
+  const nerves = say<NervesChoice>(0.4, ["slide", "liquid", "elastic", "snap", "ink", "soft"]);
+  const render = say<RenderId>(
+    translucent ? 0 : 0.5,
+    drawn.material.id === "pixel"
+      ? ["pixel", "dither"]
+      : drawn.material.id === "paper"
+        ? ["halftone", "lines"]
+        : ["dot", "dither", "halftone", "lines", "noise"],
+  );
+  const { targets } = base.atmosphere;
+  const voiced: Theme = {
+    ...base,
+    nerves,
+    render,
+    // Data already drawn in marks does not take a second texture over them.
+    atmosphere:
+      render === "auto"
+        ? base.atmosphere
+        : { ...base.atmosphere, targets: { ...targets, primary: NO_FINISH, data: NO_FINISH } },
+  };
   const scheme = pick<SchemeId>(
     translucent ? ["bold", "ink", "tonal"] : ["neutral", "tonal", "tonal", "soft", "bold", "ink"],
   );
-  return withScheme(withPrimary(base, accent), scheme, accent);
+  return withScheme(withPrimary(voiced, accent), scheme, accent);
 }
 
 export const randomWord = () =>

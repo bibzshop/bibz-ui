@@ -123,9 +123,9 @@ function MultiSelectVariant() {
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Select up to 2 reference plates</span>
-        <span className="tabular-nums text-foreground">{values.length} / 2</span>
+      <div className="flex items-baseline justify-between text-sm leading-5">
+        <span className="font-medium">Two references at most</span>
+        <span className="text-muted-foreground tabular-nums">{values.length} of 2</span>
       </div>
       <ImageSelect
         options={MOOD_OPTIONS}

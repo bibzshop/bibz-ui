@@ -623,7 +623,7 @@ export function Chatbot({
       data-slot="chatbot-block"
       {...effectProps(effect)}
       className={cn(
-        "@container/chatbot relative flex h-full min-h-[38rem] w-full overflow-hidden rounded-(--card-radius) border border-line bg-background text-foreground",
+        "@container/chatbot relative flex h-full min-h-[38rem] w-full overflow-hidden rounded-(--card-radius) border border-line text-foreground",
         effectClass(effect),
         className,
       )}
@@ -643,7 +643,7 @@ export function Chatbot({
             className="absolute inset-y-0 left-0 z-30 flex w-64 max-w-[82%] shrink-0 flex-col border-r border-line bg-surface-sunken surface-sunken shadow-floating @2xl/chatbot:static @2xl/chatbot:z-auto @2xl/chatbot:max-w-none @2xl/chatbot:shadow-none"
           >
             <div className="flex h-13 items-center justify-between gap-2 ps-4 pe-2">
-              <span className="text-sm font-semibold">Chats</span>
+              <span className="type-display text-base font-heading">Chats</span>
               <IconButton label="New chat" onClick={createNewChat}>
                 <SquarePen />
               </IconButton>
@@ -758,7 +758,7 @@ export function Chatbot({
                 className="my-auto rounded-(--card-radius) px-2 py-12"
               >
                 <div className="flex flex-col items-center gap-8 text-center">
-                  <h2 className="type-display text-2xl font-semibold tracking-tight text-balance @2xl/chatbot:text-3xl">
+                  <h2 className="type-display text-3xl leading-tight font-heading text-balance @2xl/chatbot:text-4xl">
                     What are we working on?
                   </h2>
                   <Suggestions className="flex max-w-xl flex-wrap justify-center gap-2">

@@ -1,4 +1,6 @@
 import * as React from "react";
+
+import { ThemeScope } from "@/registry/core/lib/theme-provider";
 import {
   DeltaChip,
   Donut,
@@ -8,6 +10,7 @@ import {
   Rings,
   SparkBars,
   Sparkline,
+  sliceColor,
 } from "@/registry/data/ui/micro-chart";
 
 export const layout = "padded";
@@ -86,7 +89,7 @@ export default function MicroChartDemo() {
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
               >
-                <span className="size-2 rounded-full" style={{ background: `var(--cat-${i + 1})` }} />
+                <span className="size-2 rounded-full" style={{ background: sliceColor(i, CHANNELS.length) }} />
                 {c.label}
               </li>
             ))}
@@ -94,7 +97,7 @@ export default function MicroChartDemo() {
         </div>
       </Tile>
       <Tile title="Goals this week">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Rings
             size={84}
             items={[
@@ -206,6 +209,21 @@ export const variants = {
           <Meter value={v} thresholds={{ warning: 75, danger: 90 }} label={`CPU ${v}%`} />
           <span className="w-8 text-right text-xs tabular-nums">{v}%</span>
         </div>
+      ))}
+    </div>
+  ),
+  "In the style around them": () => (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      {(["flat", "brutalist", "nothing"] as const).map((skin) => (
+        <ThemeScope key={skin} theme={{ skin, mode: skin === "nothing" ? "dark" : "light" }} className="rounded-lg p-4">
+          <Tile title={`Traffic · ${skin}`}>
+            <div className="flex items-center justify-between gap-4">
+              <Donut data={CHANNELS} size={84} label="Traffic by channel" />
+              <Sparkline values={REVENUE} variant="area" labels={WEEKS} format={euro} className="h-14 min-w-0 flex-1" />
+            </div>
+            <Sparkline values={SIGNUPS} variant="bars" labels={DAYS} className="h-10 w-full" />
+          </Tile>
+        </ThemeScope>
       ))}
     </div>
   ),

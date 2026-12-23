@@ -13,12 +13,17 @@ async function verify(code: string) {
 export default function AuthOtpDemo() {
   return (
     <div className="h-svh overflow-y-auto">
-      <AuthOtp onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
+      <AuthOtp layout="split" onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
     </div>
   );
 }
 
 export const variants = {
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthOtp onVerify={verify} onResend={() => wait(400)} onBack={() => {}} />
+    </div>
+  ),
   "Wrong code": () => (
     <div>
       <AuthOtp

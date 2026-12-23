@@ -60,7 +60,11 @@ function WhiteboardViewer({
   React.useEffect(() => {
     if (!module || fontsLoaded) return;
     const fonts = document.fonts;
-    const onDone = () => setFontsLoaded(true);
+    // The page's own fonts finish loading too: only one the drawing is written in counts.
+    const onDone = (event: FontFaceSetLoadEvent) => {
+      const drawing = holder.current?.innerHTML ?? "";
+      if (event.fontfaces.some((face) => drawing.includes(face.family.replace(/["']/g, "")))) setFontsLoaded(true);
+    };
     fonts.addEventListener("loadingdone", onDone);
     return () => fonts.removeEventListener("loadingdone", onDone);
   }, [module, fontsLoaded]);

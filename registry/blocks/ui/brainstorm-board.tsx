@@ -8,8 +8,9 @@
  * Props: `topic`, `scene` (defaults to a sample board), `collaborators`, `onSceneChange`.
  */
 import * as React from "react";
-
 import { useIsMobile } from "@/registry/base/hooks/use-mobile";
+import { Button } from "@/registry/base/ui/button";
+import { Download } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -99,7 +100,7 @@ const sampleScene = (topic: string): WhiteboardScene => ({
     note(640, 40, "Onboarding\nemails", "blue"),
     note(-20, 300, "Template\ngallery", "pink"),
     note(680, 320, "Partner\nintegrations"),
-    note(320, 450, "Student\npricing", "green"),
+    note(345, 400, "Student\npricing", "green"),
     { type: "arrow", x: 190, y: 120, width: 120, height: 120, end: { id: "topic" }, strokeStyle: "dashed" },
     { type: "arrow", x: 670, y: 160, width: -110, height: 90, end: { id: "topic" }, strokeStyle: "dashed" },
   ],
@@ -109,8 +110,8 @@ const SKETCH_TOOLS = whiteboardTools.filter((t) =>
   ["hand", "selection", "freedraw", "arrow", "text", "eraser"].includes(t.tool),
 );
 
-/** Two fingers move the board on a phone: the hand leaves its place to the notes. */
-const PHONE_TOOLS = SKETCH_TOOLS.filter((t) => t.tool !== "hand");
+/** Two fingers move the board on a phone: the hand and the arrow leave their place to the notes. */
+const PHONE_TOOLS = SKETCH_TOOLS.filter((t) => t.tool !== "hand" && t.tool !== "arrow");
 
 function NoteButtons() {
   const insert = useWhiteboardInsert();
@@ -181,17 +182,22 @@ function BrainstormBoard({
       >
         <header className="flex items-center gap-3 border-b border-line px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-sm font-semibold">{topic}</h2>
+            <h2 className="type-display truncate text-base">{topic}</h2>
             <p className="text-xs text-muted-foreground">
               {ideas} {ideas === 1 ? "idea" : "ideas"}
               <span className="max-sm:hidden"> · double-click a note to edit it</span>
             </p>
           </div>
           <WhiteboardCollaborators collaborators={collaborators} cursors={!phone} />
-          <WhiteboardExportMenu />
+          <WhiteboardExportMenu>
+            <Button variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+              <Download />
+              <span className="max-sm:sr-only">Export</span>
+            </Button>
+          </WhiteboardExportMenu>
         </header>
         <div className="relative min-h-0 flex-1">
-          <WhiteboardCanvas />{" "}
+          <WhiteboardCanvas />
           <WhiteboardOverlay position="bottom">
             <WhiteboardToolbar>
               <WhiteboardTools tools={phone ? PHONE_TOOLS : SKETCH_TOOLS} />
@@ -199,7 +205,7 @@ function BrainstormBoard({
               <NoteButtons />
             </WhiteboardToolbar>
           </WhiteboardOverlay>
-        </div>{" "}
+        </div>
       </Whiteboard>
     </section>
   );

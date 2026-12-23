@@ -4,7 +4,9 @@
  *   style       the design language (`data-skin`), with `tweaks` over it
  *               (radius, shadow, colours) and the effect level (`texture`)
  *   material    what surfaces are made of and how overlays materialise
- *   animation   how things move (a preset or an `AnimationSpec`)
+ *   nerves      how the parts answer a hand and work together (`data-nerves`)
+ *   animation   how things enter and leave (a preset or an `AnimationSpec`)
+ *   render      what a tone is drawn with: plain, dots, pixels, dither (`data-render`)
  *   atmosphere  backdrop and textures, and which targets take them
  *   colours     palette (`data-palette`), or `custom` with a hue and a chroma
  *   icons       the icon set and its stroke (lib/icons)
@@ -26,13 +28,20 @@ import {
   type Atmosphere,
   DEFAULT_ATMOSPHERE,
   ENGINE_ATTRS,
+  type EngineOutput,
   engineOutput,
+  isNerves,
+  isRender,
   MATERIALS,
   type MaterialChoice,
+  type NervesChoice,
   parseAnimation,
   parseAtmosphere,
   parseTweaks,
   REVEALS,
+  type RenderId,
+  renderOutput,
+  resolveNerves,
   type Tweaks,
 } from "./engine";
 import { type FontChoice, fontFamily } from "./fonts";
@@ -40,11 +49,12 @@ import { type IconSet, type IconStroke, setIconAppearance } from "./icons/store"
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
 import { COMPONENT_EFFECTS, type ComponentEffect } from "./utils";
 
-export { ThemeProvider, type ThemeProviderProps, useTheme } from "./theme-provider";
+export { ThemeProvider, type ThemeProviderProps, ThemeScope, type ThemeScopeProps, useTheme } from "./theme-provider";
 export { type ThemeScriptOptions, themeScript } from "./theme-script";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ThemeEffect = "auto" | ComponentEffect;
+export type ThemeRender = "auto" | RenderId;
 
 export interface EffectStyleOption {
   readonly id: ThemeEffect;
@@ -54,14 +64,8 @@ export interface EffectStyleOption {
 
 /** The 5th theme axis: the effect & animation signature applied only where it belongs (media, reveals, charts, interaction edges). */
 export const EFFECT_STYLES: readonly EffectStyleOption[] = [
-  { id: "auto", name: "Auto (style)", description: "Follows the active design style's default effect language." },
+  { id: "auto", name: "Auto (style)", description: "The style as it is drawn, with the render it proposes." },
   { id: "none", name: "Clean", description: "Pure design style with no effect overrides." },
-  {
-    id: "dither",
-    name: "Dither",
-    description: "Bayer 8×8 dithering on images, dither reveals and dither chart fills.",
-  },
-  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, gauges and mosaic dissolve image reveals." },
   { id: "glass", name: "Glass", description: "Reeded glass image reveals and frosted floating media HUDs." },
   {
     id: "afterglow",
@@ -70,20 +74,31 @@ export const EFFECT_STYLES: readonly EffectStyleOption[] = [
   },
 ];
 
-const SKIN_DEFAULT_EFFECT: Partial<Record<SkinId, ComponentEffect>> = {
-  glass: "glass",
-  apple: "glass",
-  raycast: "glass",
-  linear: "afterglow",
-  myne: "dither",
-  bitmap: "dither",
-  nothing: "dot",
-};
-
-/** Resolves `theme.effect` (`"auto"` maps to the active skin's natural effect). */
+/** Resolves `theme.effect`. A style proposes none of its own: its surfaces, nerves and render are its look. */
 export function resolveThemeEffect(theme: Pick<Theme, "skin" | "effect">): ComponentEffect {
-  if (theme.effect && theme.effect !== "auto") return theme.effect;
-  return SKIN_DEFAULT_EFFECT[theme.skin] ?? "none";
+  return theme.effect === "auto" ? "none" : theme.effect;
+}
+
+const styleDefaults = (skin: SkinId): StyleDefaults => SKINS.find((s) => s.id === skin)?.defaults ?? {};
+
+/** The render the theme draws in: its own choice, else the one its effect implies, else the style's. */
+export function resolveThemeRender(theme: Pick<Theme, "skin" | "effect" | "render">): RenderId {
+  if (theme.render !== "auto") return theme.render;
+  if (theme.effect === "dot" || theme.effect === "dither") return theme.effect;
+  if (theme.effect !== "auto") return "plain";
+  const own = styleDefaults(theme.skin).render;
+  return isRender(own) ? own : "plain";
+}
+
+/** The personality of the theme's controls: its own choice, else the animation's, else the style's. */
+export const resolveThemeNerves = (theme: Pick<Theme, "skin" | "nerves" | "animation">) =>
+  resolveNerves(theme.nerves, theme.animation, styleDefaults(theme.skin).nerves);
+
+/** The material, a style's own when the theme leaves it on `auto`. */
+export function resolveThemeMaterial(theme: Pick<Theme, "skin" | "material">): MaterialChoice {
+  const own = styleDefaults(theme.skin).material;
+  if (theme.material.id !== "auto" || !own) return theme.material;
+  return { ...theme.material, id: own as MaterialChoice["id"] };
 }
 
 export interface Theme {
@@ -102,6 +117,10 @@ export interface Theme {
   readonly fonts: { readonly body: FontChoice; readonly display: FontChoice; readonly code: FontChoice };
   readonly mode: ThemeMode;
   readonly motion: "full" | "reduced";
+  /** How the controls answer and work together: `auto` (the style's own), or a personality. */
+  readonly nerves: NervesChoice;
+  /** What a tone is drawn with, in charts, gauges and pictures: `auto` (the style's own), or a render. */
+  readonly render: ThemeRender;
   /** How things move: `auto` (the style's own motion), a preset id, or an `AnimationSpec`. */
   readonly animation: AnimationChoice;
   /** What surfaces are made of (`auto` = the style as designed) and how overlays appear. */
@@ -126,6 +145,8 @@ export const DEFAULT_THEME: Theme = {
   fonts: { body: "style", display: "style", code: "style" },
   mode: "system",
   motion: "full",
+  nerves: "auto",
+  render: "auto",
   animation: "auto",
   material: { id: "auto", params: {}, reveal: "auto" },
   atmosphere: DEFAULT_ATMOSPHERE,
@@ -190,6 +211,8 @@ export function parseTheme(value: unknown): Theme {
     },
     mode: pick(v.mode, ["light", "dark", "system"] as ThemeMode[], d.mode),
     motion: pick(v.motion, ["full", "reduced"] as const, d.motion),
+    nerves: isNerves(v.nerves) ? v.nerves : d.nerves,
+    render: isRender(v.render) ? v.render : d.render,
     animation: parseAnimationChoice(v.animation),
     material: parseMaterialChoice(v.material),
     atmosphere: parseAtmosphere(v.atmosphere),
@@ -225,8 +248,18 @@ const engineVarsOf = new WeakMap<HTMLElement, readonly string[]>();
 
 const isDark = (theme: Theme) => theme.mode === "dark" || (theme.mode === "system" && systemDark());
 
-/** The engine's half of a theme (material, animation, atmosphere, tweaks). */
-export const themeEngine = (theme: Theme, dark = isDark(theme)) => engineOutput(theme, dark);
+/** The engine's half of a theme (material, nerves, animation, render, atmosphere, tweaks). */
+export function themeEngine(theme: Theme, dark = isDark(theme)): EngineOutput {
+  const engine = engineOutput({ ...theme, material: resolveThemeMaterial(theme) }, dark);
+  const nerves = resolveThemeNerves(theme);
+  // `slide` is what the stylesheet does by itself; it is only written when chosen over something else.
+  const plainNerves = nerves === "slide" && theme.nerves === "auto";
+  const render = renderOutput(theme.texture > 0 ? resolveThemeRender(theme) : "plain", dark);
+  return {
+    vars: { ...render.vars, ...engine.vars },
+    attrs: { ...engine.attrs, ...render.attrs, "data-nerves": plainNerves ? null : nerves },
+  };
+}
 
 /** What a theme writes on an element, in light or in dark: attributes (`null` = absent) and inline custom properties. */
 export interface ThemePaint {
@@ -285,13 +318,15 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
 export function withStyle(
   theme: Theme,
   skin: SkinId,
-  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect")[] = [],
+  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect" | "nerves" | "render")[] = [],
 ): Theme {
   const d: StyleDefaults = SKINS.find((s) => s.id === skin)?.defaults ?? {};
   return parseTheme({
     ...theme,
     skin,
     effect: keep.includes("effect") ? theme.effect : "auto",
+    nerves: keep.includes("nerves") ? theme.nerves : "auto",
+    render: keep.includes("render") ? theme.render : "auto",
     palette: keep.includes("palette") ? theme.palette : (d.palette ?? "default"),
     icons: keep.includes("icons") ? theme.icons : { ...DEFAULT_THEME.icons, ...d.icons },
     fonts: keep.includes("fonts") ? theme.fonts : { ...DEFAULT_THEME.fonts, ...d.fonts },

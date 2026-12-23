@@ -273,6 +273,9 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
     props: root,
   } = useShortcutRecorder();
   const shown = partial || chord;
+  // The keys land when they are caught, not when the page loads.
+  const live = React.useRef(false);
+  if (recording) live.current = true;
   const change = typeof labels.change === "function" ? labels.change(shown) : labels.change;
   return (
     <button
@@ -301,16 +304,27 @@ function ShortcutRecorderTrigger({ className, onClick, onBlur, ...props }: React
       className={cn(
         fieldTrigger,
         fieldHeight[root.size ?? "default"],
-        "inline-flex min-w-32 justify-center data-recording:border-ring data-recording:ring-[3px] data-recording:ring-ring/50",
+        "inline-flex min-w-32 justify-center text-sm data-recording:border-ring data-recording:ring-[3px] data-recording:ring-ring/50",
         effectClass(root.effect),
         className,
       )}
       {...props}
     >
       {recording && !partial ? (
-        <span className="text-muted-foreground">{labels.recording}</span>
+        <span className="inline-flex items-center gap-2 text-muted-foreground">
+          <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-primary motion-reduced:animate-none" />
+          {labels.recording}
+        </span>
       ) : shown ? (
-        <KeyChord chord={shown} platform={platform} />
+        // Remounted per chord: the keys land as they are caught.
+        <KeyChord
+          key={shown}
+          chord={shown}
+          platform={platform}
+          className={cn(
+            live.current && "animate-in duration-fast ease-enter zoom-in-90 fade-in-0 motion-reduced:animate-none",
+          )}
+        />
       ) : (
         <span className="text-muted-foreground">{labels.empty}</span>
       )}

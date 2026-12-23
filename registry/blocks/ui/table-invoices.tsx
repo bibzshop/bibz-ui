@@ -3,7 +3,8 @@
  * Table invoices — invoices in server mode: the table asks `fetchInvoices`
  * for one page per search, sort, filter or page change (a fake API with
  * latency here; swap in yours). Each status tab carries its total, and pins
- * that status on every query.
+ * that status on every query. A late invoice says by how many days; what is
+ * settled steps back.
  *
  *   <TableInvoices fetcher={(q, { signal }) => api.invoices(gridQueryToParams(q), signal)} />
  *
@@ -11,6 +12,7 @@
  * again (another workspace, an invoice created), change `refreshKey`.
  */
 import * as React from "react";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Plus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
@@ -44,10 +46,15 @@ const CUSTOMERS = [
 ];
 const CYCLE: InvoiceStatus[] = ["paid", "paid", "open", "paid", "overdue", "paid", "draft", "open", "paid", "void"];
 
+/** Midnight, so the server and the browser agree on how late an invoice is. */
+const TODAY = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+
 const INVOICES: Invoice[] = Array.from({ length: 236 }, (_, i) => {
-  const issued = new Date(Date.UTC(2026, 11, 8 - i * 2));
+  const issued = new Date(TODAY - (1 + i * 2) * 86_400_000);
   const planned = i < 2 ? "draft" : CYCLE[i % CYCLE.length]!;
-  const status = planned === "overdue" && i < 11 ? "open" : planned;
+  // An open invoice becomes an overdue one the day after its fourteenth.
+  const late = i * 2 + 1 > 14;
+  const status = planned === "overdue" || planned === "open" ? (!late ? "open" : i < 60 ? "overdue" : "paid") : planned;
   return {
     id: `inv-${i + 1}`,
     number: `INV-${String(2400 - i).padStart(5, "0")}`,
@@ -55,7 +62,7 @@ const INVOICES: Invoice[] = Array.from({ length: 236 }, (_, i) => {
     amount: 180 + ((i * 7919) % 12_000) + (i % 3) * 0.5,
     status,
     issuedAt: issued.toISOString(),
-    dueAt: new Date(issued.getTime() + 30 * 86_400_000).toISOString(),
+    dueAt: new Date(issued.getTime() + 14 * 86_400_000).toISOString(),
   };
 });
 
@@ -108,6 +115,21 @@ const profile = defineGrid<Invoice>({
   defaultSort: { id: "issuedAt", desc: true },
   pageSize: 10,
 });
+
+/** When the money is due: how late it is while it can still be chased, a quiet date once it is settled. */
+function Due({ invoice, locale }: { invoice: Invoice; locale: string }) {
+  const at = new Date(invoice.dueAt);
+  const late = Math.round((TODAY - at.getTime()) / 86_400_000);
+  const chased = invoice.status === "overdue";
+  return (
+    <span className="flex items-baseline gap-2 whitespace-nowrap tabular-nums">
+      <time dateTime={invoice.dueAt} className={cn(!chased && invoice.status !== "open" && "text-muted-foreground")}>
+        {at.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+      </time>
+      {chased && late > 0 && <span className="text-xs text-destructive">{late} d late</span>}
+    </span>
+  );
+}
 
 const TABS: { status: InvoiceStatus | ""; label: string }[] = [
   { status: "", label: "All" },
@@ -182,8 +204,12 @@ export function TableInvoices({
       <fieldset
         data-slot="table-invoices-tabs"
         aria-label="Invoice status"
-        className="m-0 flex min-w-0 overflow-x-auto border-0 border-b border-line p-0 [scrollbar-width:none]"
+        className="scroll-fade-x relative m-0 flex min-w-0 overflow-x-auto border-0 p-0 shadow-[inset_0_-1px_0_0_var(--line)] [scrollbar-width:none]"
       >
+        <SelectionMark
+          active="[aria-pressed=true]"
+          className="after:absolute after:inset-x-3 after:bottom-0 after:h-(--underline-size) after:rounded-(--underline-radius) after:bg-(--underline-fill)"
+        />
         {TABS.map((t) => {
           const active = tab === t.status;
           return (
@@ -192,14 +218,11 @@ export function TableInvoices({
               type="button"
               aria-pressed={active}
               onClick={() => setTab(t.status)}
-              className={cn(
-                "group/tab relative flex shrink-0 flex-col items-start gap-0.5 rounded-(--control-radius) px-4 pt-1 pb-3 text-left outline-none transition-colors duration-fast ease-standard first:pl-2 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset max-sm:px-3",
-                "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-base after:ease-standard first:after:left-2 aria-pressed:after:scale-x-100 motion-reduced:after:transition-none",
-              )}
+              className="group/tab flex shrink-0 flex-col items-start gap-1 rounded-(--nav-radius) px-3 pt-1.5 pb-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset sm:pr-6"
             >
               <span
                 className={cn(
-                  "text-xs transition-colors",
+                  "text-xs transition-colors duration-fast",
                   active ? "text-foreground" : "text-muted-foreground group-hover/tab:text-foreground",
                 )}
               >
@@ -207,7 +230,7 @@ export function TableInvoices({
               </span>
               <span
                 className={cn(
-                  "text-base font-semibold tracking-tight tabular-nums sm:text-lg",
+                  "type-display text-lg leading-none font-heading tabular-nums sm:text-xl",
                   t.status === "overdue" && total(t.status) > 0 && "text-destructive",
                 )}
               >
@@ -232,7 +255,17 @@ export function TableInvoices({
         overrides={{
           cell: {
             number: (r) => <span className="font-medium tabular-nums">{r.number}</span>,
-            amount: (r) => <span className="tabular-nums">{exact.format(r.amount)}</span>,
+            amount: (r) => (
+              <span
+                className={cn(
+                  "tabular-nums",
+                  r.status === "void" ? "text-muted-foreground line-through" : "font-medium",
+                )}
+              >
+                {exact.format(r.amount)}
+              </span>
+            ),
+            dueAt: (r) => <Due invoice={r} locale={locale} />,
           },
         }}
         actions={

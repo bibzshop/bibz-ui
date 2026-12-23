@@ -8,7 +8,6 @@ import IconCalendarCog from "@tabler/icons-react/icons/IconCalendarCog";
 import IconCalendarHeart from "@tabler/icons-react/icons/IconCalendarHeart";
 import IconCalendarMinus from "@tabler/icons-react/icons/IconCalendarMinus";
 import IconCalendarOff from "@tabler/icons-react/icons/IconCalendarOff";
-import IconCalendarPlus from "@tabler/icons-react/icons/IconCalendarPlus";
 import IconCalendarSearch from "@tabler/icons-react/icons/IconCalendarSearch";
 import IconCalendarX from "@tabler/icons-react/icons/IconCalendarX";
 import IconCameraOff from "@tabler/icons-react/icons/IconCameraOff";
@@ -138,7 +137,6 @@ export const icons: Table = {
   CalendarHeart: IconCalendarHeart,
   CalendarMinus: IconCalendarMinus,
   CalendarOff: IconCalendarOff,
-  CalendarPlus: IconCalendarPlus,
   CalendarSearch: IconCalendarSearch,
   CalendarX: IconCalendarX,
   CalendarX2: IconCalendarX,

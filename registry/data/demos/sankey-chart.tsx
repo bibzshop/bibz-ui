@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChartSwitch } from "@/registry/data/ui/chart-parts";
 import { SankeyChart, type SankeyLink, type SankeyNode } from "@/registry/data/ui/sankey-chart";
 
 export const layout = "padded";
@@ -45,40 +46,31 @@ const BUDGET_LINKS: readonly SankeyLink[] = [
   { source: "gross", target: "net", value: 190 },
 ];
 
+const RENDERS = (["page", "default", "dot", "pixel", "dither", "halftone", "lines"] as const).map((value) => ({
+  value,
+  label: value === "page" ? "Page" : value === "default" ? "Flat" : value[0]!.toUpperCase() + value.slice(1),
+}));
+
 export default function SankeyChartDemo() {
-  const [mode, setMode] = React.useState<"default" | "dot" | "dither">("default");
+  const [mode, setMode] = React.useState<(typeof RENDERS)[number]["value"]>("page");
   const [selected, setSelected] = React.useState<string>("Hover or focus a node to trace upstream & downstream flow");
 
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">{selected}</span>
-        <div
-          role="group"
-          aria-label="Sankey fill mode"
-          className="inline-flex h-7 items-center gap-0.5 rounded-(--button-radius) border border-line bg-muted p-0.5"
-        >
-          {(["default", "dot", "dither"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-              className={
-                mode === m
-                  ? "h-full rounded-xs bg-surface-raised px-2.5 text-xs font-medium text-foreground capitalize shadow-xs"
-                  : "h-full rounded-xs px-2.5 text-xs text-muted-foreground capitalize hover:text-foreground"
-              }
-            >
-              {m}
-            </button>
-          ))}
-        </div>
+        <ChartSwitch
+          aria-label="Render of the flows"
+          size="sm"
+          value={mode}
+          onValueChange={setMode}
+          options={RENDERS}
+        />
       </div>
       <SankeyChart
         nodes={FUNNEL_NODES}
         links={FUNNEL_LINKS}
-        mode={mode}
+        mode={mode === "page" ? undefined : mode}
         height={320}
         formatValue={(n) => `${n.toLocaleString("en")} users`}
         valueSuffix=" users"
@@ -160,8 +152,8 @@ export const props = [
   },
   {
     name: "mode",
-    type: '"default" | "dot" | "dither"',
-    default: "active effect",
+    type: '"default" | "dot" | "pixel" | "dither" | "halftone" | "lines"',
+    default: "the page's render",
     description: "Solid translucent ribbons, SVG dot-matrix or ordered dither pattern fills.",
   },
   {

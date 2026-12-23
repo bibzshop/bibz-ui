@@ -785,11 +785,10 @@ function DialTrigger({ className, children, style, ...props }: React.ComponentPr
         ctx.setLayer(open && !e.shiftKey ? null : e.shiftKey && ctx.hasHold ? "hold" : "tap");
       }}
       className={cn(
-        "pointer-events-auto absolute z-20 grid size-14 -translate-1/2 touch-none place-items-center rounded-full shadow-lg outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
-        "transition-transform duration-fast active:scale-95",
+        "pointer-events-auto absolute z-20 grid size-14 -translate-1/2 touch-none place-items-center rounded-full outline-none select-none press focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-6",
         ctx.appearance === "glass"
-          ? "border border-line bg-popover/60 text-foreground backdrop-blur-xl"
-          : "bg-primary text-primary-foreground",
+          ? "border border-line bg-popover/60 text-foreground shadow-floating backdrop-blur-xl"
+          : "bg-primary bg-[image:var(--button-sheen)] text-primary-foreground shadow-(--button-shadow)",
         ctx.variant === "floating" && "cursor-grab active:cursor-grabbing",
         className,
       )}
@@ -1200,7 +1199,7 @@ function DialReadout({ geo, outer, hub }: { geo: Geometry; outer: number; hub: P
   } else {
     const q = at(geo, geo.pointer, outer);
     const len = Math.hypot(q.x - geo.cx, q.y - geo.cy) || 1;
-    p = { x: q.x + ((q.x - geo.cx) / len) * 44, y: q.y + ((q.y - geo.cy) / len) * 44 };
+    p = { x: q.x + ((q.x - geo.cx) / len) * 60, y: q.y + ((q.y - geo.cy) / len) * 60 };
   }
   const inside = p.x >= 72 && p.x <= box.w - 72 && p.y >= 20 && p.y <= box.h - 20;
   const spot = freeSpot(box, hub);
@@ -1299,7 +1298,7 @@ function RingBody({
       <motion.div
         aria-hidden
         data-slot="dial-ring-track"
-        className="absolute -translate-1/2 rounded-2xl border border-line bg-popover/45 backdrop-blur-xl backdrop-saturate-150"
+        className="absolute -translate-1/2 rounded-(--card-radius) border border-line bg-popover/45 backdrop-blur-xl backdrop-saturate-150"
         style={{
           left: c.x,
           top: c.y,
@@ -2003,7 +2002,7 @@ function DialSlider({
         <motion.div className="absolute top-0 left-0 size-0" style={{ x, y }}>
           <div
             data-slot="dial-slider-thumb"
-            className="grid -translate-1/2 place-items-center rounded-full bg-primary px-2.5 text-xs font-semibold whitespace-nowrap text-primary-foreground tabular-nums shadow-md ring-2 ring-background"
+            className="grid -translate-1/2 place-items-center rounded-(--slider-thumb-radius) bg-primary bg-[image:var(--button-sheen)] px-2.5 text-xs font-semibold whitespace-nowrap text-primary-foreground tabular-nums shadow-(--slider-thumb-shadow) ring-2 ring-background"
             style={{ minWidth: Math.min(thick - 10, 44), height: Math.min(thick - 12, 30) }}
           >
             {format(v)}

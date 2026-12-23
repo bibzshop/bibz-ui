@@ -151,10 +151,7 @@ function DashboardTileTitle({
   return (
     <Comp
       data-slot="dashboard-tile-title"
-      className={cn(
-        "type-display col-start-1 row-start-1 m-0 min-w-0 truncate text-sm leading-6 font-medium",
-        className,
-      )}
+      className={cn("type-display col-start-1 row-start-1 m-0 min-w-0 truncate text-sm leading-6", className)}
       {...props}
     />
   );

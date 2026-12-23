@@ -14,6 +14,9 @@ export interface StyleDefaults {
   readonly icons?: { readonly set: string; readonly stroke: string };
   readonly fonts?: { readonly body: string; readonly display: string; readonly code: string };
   readonly texture?: number;
+  readonly nerves?: string;
+  readonly render?: string;
+  readonly material?: string;
 }
 
 export type StyleKind = "aesthetic" | "brand";
@@ -32,26 +35,29 @@ export const SKINS = [
       "The neutral base: white planes, grey hairlines, a soft corner, no depth. Every other style starts here.",
     swatch: ["oklch(1 0 0)", "oklch(0.922 0 0)", "oklch(0.205 0 0)"],
     kind: "aesthetic",
-    defaults: {},
+    defaults: {
+      nerves: "slide",
+    },
   },
   {
     id: "modern",
     name: "Modern",
     description:
-      "The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.",
-    swatch: ["oklch(0.145 0.006 264)", "oklch(0.205 0.007 264)", "oklch(0.965 0.003 264)"],
+      "A precision instrument: cool near-white plates, crisp graphite, small exact corners on everything, controls cut like machined keys.",
+    swatch: ["oklch(0.972 0.004 255)", "oklch(0.865 0.011 255)", "oklch(0.31 0.02 255)"],
     kind: "aesthetic",
     defaults: {
-      palette: "ink",
+      palette: "graphite",
       icons: {
         set: "lucide",
         stroke: "regular",
       },
       fonts: {
-        body: "inter",
-        display: "inter",
+        body: "instrument-sans",
+        display: "instrument-sans",
         code: "geist-mono",
       },
+      nerves: "slide",
       texture: 0,
     },
   },
@@ -59,39 +65,79 @@ export const SKINS = [
     id: "tonal",
     name: "Tonal",
     description:
-      "Material-like tones of the accent: tinted planes instead of borders and shadows, full pill buttons, filled fields.",
+      "Expressive tones of the accent: tinted planes instead of borders and shadows, pills that square up when pressed, bar handles, springs.",
     swatch: ["oklch(0.975 0.01 155)", "oklch(0.89 0.05 155)", "oklch(0.51 0.13 155)"],
     kind: "aesthetic",
     defaults: {
       palette: "forest",
+      fonts: {
+        body: "roboto",
+        display: "roboto",
+        code: "roboto-mono",
+      },
+      nerves: "elastic",
     },
   },
   {
     id: "glass",
     name: "Glass",
     description:
-      "Translucent panes over a softly lit ground: the accent and its chart colours glow through every card, menu and rail.",
-    swatch: ["oklch(0.955 0.02 252)", "oklch(0.53 0.18 252)", "oklch(0.17 0.02 262)"],
+      "Frosted panes over a softly lit ground: a bright top edge, the ground's colour bleeding in at the foot.",
+    swatch: ["oklch(0.9 0.05 245)", "oklch(0.985 0.01 245)", "oklch(0.53 0.18 252)"],
     kind: "aesthetic",
     defaults: {
       palette: "ocean",
+      nerves: "slide",
+    },
+  },
+  {
+    id: "liquid",
+    name: "Liquid",
+    description:
+      "Liquid Glass: clear drops with a bright rim over vivid colour. Controls swell under the finger, marks flow from one choice to the next.",
+    swatch: ["oklch(0.88 0.06 292)", "oklch(0.98 0.01 292)", "oklch(0.53 0.22 288)"],
+    kind: "aesthetic",
+    defaults: {
+      palette: "violet",
+      icons: {
+        set: "phosphor",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "figtree",
+        display: "figtree",
+        code: "style",
+      },
+      nerves: "liquid",
     },
   },
   {
     id: "neumorph",
     name: "Neumorphism",
-    description: "Everything extruded from one continuous surface — dual light and shadow, no borders.",
-    swatch: ["oklch(0.9 0.009 255)", "oklch(0.8 0.022 256)", "oklch(0.53 0.18 252)"],
+    description:
+      "One continuous slab under one light: keys pushed out of it, grooves carved into it, an accent dot where a hand goes.",
+    swatch: ["oklch(0.915 0.01 255)", "oklch(0.8 0.022 256)", "oklch(0.53 0.18 252)"],
     kind: "aesthetic",
     defaults: {
       palette: "ocean",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "plus-jakarta-sans",
+        display: "plus-jakarta-sans",
+        code: "geist-mono",
+      },
+      nerves: "slide",
+      texture: 0,
     },
   },
   {
     id: "clay",
     name: "Claymorphism",
     description:
-      "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, fields pressed into the clay.",
+      "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, balls that roll in carved tracks.",
     swatch: ["oklch(0.925 0.038 288)", "oklch(0.978 0.012 288)", "oklch(0.53 0.22 288)"],
     kind: "aesthetic",
     defaults: {
@@ -105,6 +151,7 @@ export const SKINS = [
         display: "nunito",
         code: "jetbrains-mono",
       },
+      nerves: "soft",
       texture: 0,
     },
   },
@@ -112,27 +159,30 @@ export const SKINS = [
     id: "brutalist",
     name: "Brutalist",
     description:
-      "Editorial neo-brutalism — crisp bone-white paper, refined architectural ink frames, disciplined hard offset shadows and bold grotesque type.",
-    swatch: ["oklch(0.98 0.008 90)", "oklch(1 0 0)", "oklch(0.15 0.006 90)"],
+      "Neo-brutalism: 2px ink frames, hard offset blocks that the press crushes flat, poster titles and one loud flat colour.",
+    swatch: ["oklch(0.97 0.018 90)", "oklch(0.666 0.179 58.318)", "oklch(0.15 0.006 90)"],
     kind: "aesthetic",
     defaults: {
+      palette: "amber",
       icons: {
         set: "tabler",
         stroke: "bold",
       },
       fonts: {
         body: "dm-sans",
-        display: "space-grotesk",
+        display: "bricolage-grotesque",
         code: "jetbrains-mono",
       },
-      texture: 0,
+      nerves: "snap",
+      render: "lines",
+      texture: 0.6,
     },
   },
   {
     id: "bitmap",
     name: "Bitmap",
     description:
-      "Retro-modern 1-bit interface — crisp ink on paper, sharp 1px rules, legible monospace body, pixel display headings and inverse-video selection.",
+      "A 1-bit screen: ink or paper and nothing between, stepped corners, greys made of a checker, and inverse video for whatever is chosen.",
     swatch: ["oklch(1 0 0)", "oklch(0.08 0 0)", "oklch(0.52 0 0)"],
     kind: "aesthetic",
     defaults: {
@@ -146,15 +196,17 @@ export const SKINS = [
         display: "silkscreen",
         code: "geist-mono",
       },
-      texture: 0,
+      nerves: "snap",
+      render: "dither",
+      texture: 0.5,
     },
   },
   {
     id: "apple",
     name: "Apple",
     description:
-      "macOS & iOS Human Interface — luminous platinum surfaces, frosted translucent overlays, squircle-like radii and refined ambient depth.",
-    swatch: ["oklch(0.975 0.003 255)", "oklch(1 0 0)", "oklch(0.18 0.006 255)"],
+      "macOS and iOS: grouped white cards on platinum, hairlines, a glossy blue action, white round handles that throw a real shadow.",
+    swatch: ["oklch(0.962 0.003 265)", "oklch(1 0 0)", "oklch(0.53 0.18 252)"],
     kind: "brand",
     defaults: {
       palette: "ocean",
@@ -162,11 +214,7 @@ export const SKINS = [
         set: "lucide",
         stroke: "regular",
       },
-      fonts: {
-        body: "inter",
-        display: "inter",
-        code: "jetbrains-mono",
-      },
+      nerves: "slide",
       texture: 0,
     },
   },
@@ -174,8 +222,8 @@ export const SKINS = [
     id: "claude",
     name: "Claude",
     description:
-      "Anthropic editorial craft — warm alabaster parchment, warm charcoal ink, humanist serif headings, soft taupe hairlines and calm radii.",
-    swatch: ["oklch(0.978 0.008 82)", "oklch(0.996 0.004 82)", "oklch(0.21 0.012 65)"],
+      "Warm paper, ink and clay: serif titles, sand trays holding a sheet of paper, lines drawn at a steady hand.",
+    swatch: ["oklch(0.972 0.011 88)", "oklch(0.918 0.02 86)", "oklch(0.23 0.014 65)"],
     kind: "brand",
     defaults: {
       palette: "sand",
@@ -184,10 +232,11 @@ export const SKINS = [
         stroke: "regular",
       },
       fonts: {
-        body: "inter",
+        body: "onest",
         display: "source-serif-4",
         code: "jetbrains-mono",
       },
+      nerves: "ink",
       texture: 0,
     },
   },
@@ -195,20 +244,21 @@ export const SKINS = [
     id: "perplexity",
     name: "Perplexity",
     description:
-      "Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.",
-    swatch: ["oklch(0.985 0.004 205)", "oklch(1 0 0)", "oklch(0.19 0.012 210)"],
+      "The question comes first: quiet teal-white planes, no borders, and a white field that is the one lifted thing.",
+    swatch: ["oklch(0.99 0.004 196)", "oklch(0.962 0.009 196)", "oklch(0.5 0.09 205)"],
     kind: "brand",
     defaults: {
       palette: "lagoon",
       icons: {
         set: "lucide",
-        stroke: "regular",
+        stroke: "light",
       },
       fonts: {
-        body: "inter",
-        display: "newsreader",
+        body: "instrument-sans",
+        display: "instrument-sans",
         code: "jetbrains-mono",
       },
+      nerves: "slide",
       texture: 0,
     },
   },
@@ -216,8 +266,8 @@ export const SKINS = [
     id: "linear",
     name: "Linear",
     description:
-      "Precision engineering workspace — taut 6px/10px geometry, razor-crisp 1px hairlines, top-edge specular sheen and deep obsidian dark mode.",
-    swatch: ["oklch(0.125 0.008 265)", "oklch(0.165 0.01 265)", "oklch(0.955 0.004 265)"],
+      "A quiet workspace built for the dark: near-black with a trace of blue, planes a breath apart, lit hairlines, floating chips and thin exact marks.",
+    swatch: ["oklch(0.135 0.006 270)", "oklch(0.185 0.009 270)", "oklch(0.62 0.14 280)"],
     kind: "brand",
     defaults: {
       palette: "violet",
@@ -230,6 +280,7 @@ export const SKINS = [
         display: "inter",
         code: "jetbrains-mono",
       },
+      nerves: "still",
       texture: 0,
     },
   },
@@ -237,11 +288,11 @@ export const SKINS = [
     id: "vercel",
     name: "Vercel",
     description:
-      "Geist architectural monochrome — stark pure white or pitch-black OLED, 1px gallery borders, tight Geist typography and zero excess depth.",
-    swatch: ["oklch(1 0 0)", "oklch(0.92 0 0)", "oklch(0.06 0 0)"],
+      "Black, white and one hairline: ink on gallery white or true black, square ends, straight lines, a bar for a handle, tabs on a rule.",
+    swatch: ["oklch(1 0 0)", "oklch(0.92 0 0)", "oklch(0.205 0 0)"],
     kind: "brand",
     defaults: {
-      palette: "default",
+      palette: "ink",
       icons: {
         set: "lucide",
         stroke: "regular",
@@ -251,6 +302,7 @@ export const SKINS = [
         display: "geist",
         code: "geist-mono",
       },
+      nerves: "slide",
       texture: 0,
     },
   },
@@ -258,8 +310,8 @@ export const SKINS = [
     id: "stripe",
     name: "Stripe",
     description:
-      "Stripe Dashboard & Docs — cool pearl-slate ground, crisp white cards lifted by silky indigo-tinted ambient shadows and Plus Jakarta Sans.",
-    swatch: ["oklch(0.972 0.007 255)", "oklch(1 0 0)", "oklch(0.205 0.024 258)"],
+      "White cards lifted off a cool ground by blue light: indigo actions, light tight titles, and one sweep of violet to magenta.",
+    swatch: ["oklch(0.978 0.007 250)", "oklch(0.53 0.22 288)", "oklch(0.27 0.06 262)"],
     kind: "brand",
     defaults: {
       palette: "violet",
@@ -268,10 +320,11 @@ export const SKINS = [
         stroke: "regular",
       },
       fonts: {
-        body: "plus-jakarta-sans",
-        display: "plus-jakarta-sans",
+        body: "figtree",
+        display: "figtree",
         code: "jetbrains-mono",
       },
+      nerves: "slide",
       texture: 0,
     },
   },
@@ -279,71 +332,8 @@ export const SKINS = [
     id: "raycast",
     name: "Raycast",
     description:
-      "Sleek command-launcher craft — frosted obsidian surfaces, 1px specular top rims, tactile 8px/12px panels and snappy 100ms keyboard motion.",
-    swatch: ["oklch(0.13 0.006 270)", "oklch(0.2 0.008 270)", "oklch(0.955 0.004 270)"],
-    kind: "brand",
-    defaults: {
-      palette: "rose",
-      icons: {
-        set: "lucide",
-        stroke: "regular",
-      },
-      fonts: {
-        body: "inter",
-        display: "inter",
-        code: "jetbrains-mono",
-      },
-      texture: 0,
-    },
-  },
-  {
-    id: "supabase",
-    name: "Supabase",
-    description:
-      "Supabase Studio console — low-glare studio canvas, deep charcoal dark mode, sharp 1px technical borders and disciplined 6px/8px geometry.",
-    swatch: ["oklch(0.145 0.004 160)", "oklch(0.185 0.005 160)", "oklch(0.96 0.003 160)"],
-    kind: "brand",
-    defaults: {
-      palette: "forest",
-      icons: {
-        set: "lucide",
-        stroke: "regular",
-      },
-      fonts: {
-        body: "inter",
-        display: "inter",
-        code: "jetbrains-mono",
-      },
-      texture: 0,
-    },
-  },
-  {
-    id: "notion",
-    name: "Notion",
-    description:
-      "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
-    swatch: ["oklch(0.993 0.003 85)", "oklch(0.972 0.004 85)", "oklch(0.29 0.008 70)"],
-    kind: "brand",
-    defaults: {
-      palette: "ink",
-      icons: {
-        set: "lucide",
-        stroke: "regular",
-      },
-      fonts: {
-        body: "style",
-        display: "source-serif-4",
-        code: "style",
-      },
-      texture: 0,
-    },
-  },
-  {
-    id: "nothing",
-    name: "Nothing",
-    description:
-      "Nothing OS — pure OLED black or crisp white, restrained dot-matrix display type, pill buttons and clean 1px hairlines.",
-    swatch: ["oklch(0.05 0 0)", "oklch(0.975 0 0)", "oklch(0.615 0.225 27)"],
+      "A command launcher: near-black panels, controls cut as keycaps, a white key that glows, one red accent.",
+    swatch: ["oklch(0.13 0.006 270)", "oklch(0.955 0.004 270)", "oklch(0.65 0.225 27)"],
     kind: "brand",
     defaults: {
       palette: "signal",
@@ -353,20 +343,101 @@ export const SKINS = [
       },
       fonts: {
         body: "inter",
+        display: "inter",
+        code: "jetbrains-mono",
+      },
+      nerves: "slide",
+      texture: 0,
+    },
+  },
+  {
+    id: "supabase",
+    name: "Supabase",
+    description:
+      "A database console: small dense type, neutral planes ruled by visible hairlines, and a brand line around what matters.",
+    swatch: ["oklch(0.185 0.002 160)", "oklch(0.3 0.003 160)", "oklch(0.75 0.15 157)"],
+    kind: "brand",
+    defaults: {
+      palette: "forest",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "figtree",
+        display: "figtree",
+        code: "source-code-pro",
+      },
+      nerves: "ink",
+      texture: 0,
+    },
+  },
+  {
+    id: "notion",
+    name: "Notion",
+    description:
+      "A page, not an app: white paper, soft ink, bold sans titles, pastel tags, and controls that stay flat until touched.",
+    swatch: ["oklch(1 0 0)", "oklch(0.965 0.003 85)", "oklch(0.327 0.011 90)"],
+    kind: "brand",
+    defaults: {
+      palette: "ink",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "inter",
+        display: "inter",
+        code: "style",
+      },
+      nerves: "slide",
+      texture: 0,
+    },
+  },
+  {
+    id: "nothing",
+    name: "Nothing",
+    description:
+      "Dot matrix on black or white: hairlines, spaced mono capitals, controls read off a scale, and one red.",
+    swatch: ["oklch(0.05 0 0)", "oklch(0.975 0 0)", "oklch(0.615 0.225 27)"],
+    kind: "brand",
+    defaults: {
+      palette: "signal",
+      icons: {
+        set: "lucide",
+        stroke: "light",
+      },
+      fonts: {
+        body: "inter",
         display: "doto",
         code: "space-mono",
       },
-      texture: 0,
+      nerves: "ink",
+      render: "dot",
+      texture: 0.5,
     },
   },
   {
     id: "myne",
     name: "Myne",
-    description: "Square, monospace, hairlines and a dither on everything: the look of Myne itself.",
+    description:
+      "Square, monospace, ruled in warm grey, and a two-pixel dither in the accent: the look of Myne itself.",
     swatch: ["oklch(0.985 0 0)", "oklch(0.205 0 0)", "oklch(0.666 0.179 58.318)"],
     kind: "brand",
     defaults: {
       palette: "amber",
+      icons: {
+        set: "lucide",
+        stroke: "regular",
+      },
+      fonts: {
+        body: "geist-mono",
+        display: "geist-mono",
+        code: "geist-mono",
+      },
+      nerves: "slide",
+      render: "dither",
+      texture: 1,
     },
   },
 ] as const satisfies readonly StyleOption[];

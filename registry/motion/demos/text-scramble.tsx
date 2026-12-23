@@ -12,14 +12,14 @@ const FLIGHTS = [
 export default function TextScrambleDemo() {
   return (
     <Replay>
-      <dl className="grid w-full max-w-md gap-px overflow-hidden rounded-(--card-radius) border border-line bg-line font-mono shadow-(--card-shadow)">
+      <dl className="w-full max-w-xl divide-y divide-line font-mono">
         {FLIGHTS.map((f, i) => (
-          <div key={f.to} className="grid grid-cols-[4rem_1fr_auto] items-baseline gap-4 bg-surface-raised px-5 py-3.5">
+          <div key={f.to} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-5 py-3.5">
             <dt className="text-sm text-muted-foreground tabular-nums">{f.time}</dt>
-            <dd className="text-lg font-semibold">
+            <dd className="text-xl sm:text-3xl">
               <TextScramble delay={i * 80}>{f.to}</TextScramble>
             </dd>
-            <dd className="text-sm">
+            <dd className="text-sm text-muted-foreground">
               <TextScramble delay={i * 80 + 120}>{f.status}</TextScramble>
             </dd>
           </div>
@@ -30,25 +30,25 @@ export default function TextScrambleDemo() {
 }
 
 export const variants = {
-  "Glyph sets": () => (
-    <Replay className="grid gap-3 font-mono text-xl text-foreground">
-      <TextScramble chars="blocks">Blocks glyph set</TextScramble>
-      <TextScramble chars="braille" from="center">
-        Braille, from the centre
-      </TextScramble>
-      <TextScramble chars="01" cursor="_" from="right">
-        Binary with a cursor
-      </TextScramble>
-    </Replay>
-  ),
-  Hover: () => (
-    <div className="flex gap-6 font-mono text-sm uppercase tracking-widest text-muted-foreground">
+  "Under the pointer": () => (
+    <nav aria-label="Sections" className="flex gap-8 font-mono text-lg text-muted-foreground">
       {["Work", "About", "Journal", "Contact"].map((label) => (
         <a key={label} href="#top" className="hover:text-foreground">
           <TextScramble trigger="hover">{label}</TextScramble>
         </a>
       ))}
-    </div>
+    </nav>
+  ),
+  "Other glyphs": () => (
+    <Replay className="flex w-full flex-col items-center gap-4 font-mono text-xl">
+      <TextScramble chars="blocks">Out of blocks</TextScramble>
+      <TextScramble chars="braille" from="center">
+        Out of braille, from the centre
+      </TextScramble>
+      <TextScramble chars="01" cursor="_" from="right">
+        Out of bits, behind a cursor
+      </TextScramble>
+    </Replay>
   ),
 };
 

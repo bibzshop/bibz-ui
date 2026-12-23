@@ -54,15 +54,45 @@ export default function PaginationDemo() {
   );
 }
 
+function UnderAList() {
+  const [page, setPage] = React.useState(3);
+  const go = (to: number) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    setPage(Math.min(5, Math.max(1, to)));
+  };
+  return (
+    <div className="flex w-full max-w-lg items-center justify-between gap-4 border-t border-line pt-3">
+      <p className="text-[0.8125rem] whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="font-medium text-foreground">
+          {page * 25 - 24}–{Math.min(page * 25, 118)}
+        </span>{" "}
+        of 118<span className="max-sm:hidden"> invoices</span>
+      </p>
+      <Pagination className="mx-0 w-auto">
+        <PaginationContent className="gap-0.5">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <PaginationItem key={n}>
+              <PaginationLink size="icon-sm" href={`#${n}`} isActive={n === page} onClick={go(n)}>
+                {n}
+              </PaginationLink>
+            </PaginationItem>
+          ))}
+        </PaginationContent>
+      </Pagination>
+    </div>
+  );
+}
+
 export const variants = {
+  "Under a list": UnderAList,
   "Previous and next": () => (
     <Pagination>
-      <PaginationContent>
+      <PaginationContent className="gap-3">
         <PaginationItem>
           <PaginationPrevious href="#previous" />
         </PaginationItem>
-        <PaginationItem>
-          <span className="px-2 text-sm text-muted-foreground tabular-nums">Page 2 of 24</span>
+        <PaginationItem className="text-sm text-muted-foreground tabular-nums">
+          Page <span className="font-medium text-foreground">2</span> of 24
         </PaginationItem>
         <PaginationItem>
           <PaginationNext href="#next" />

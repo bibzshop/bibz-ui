@@ -1,0 +1,146 @@
+/*
+ * Form roles — the shape of the small parts, where a style is recognised first.
+ *
+ * `roles.css` says what a surface is made of; this file says how a control is
+ * BUILT: how thick a slider's track is and whether its handle is a ball, a bar
+ * or a block; how wide a switch; how a tray of tabs holds its mark; how a chart
+ * draws its line. Same contract as the other role files (read the header of
+ * `roles.css`): defaults on `:root` and every `[data-skin]`, a style overrides
+ * what it changes, `FORM_ROLES` in `lib/roles.ts` mirrors the list.
+ *
+ * What does not vary: the HEIGHT of a button, a field or a tray. A row of
+ * controls lines up whatever the style; a style changes padding, weight, corner,
+ * line, sheen and depth.
+ *
+ * Sizes are lengths, `*-fill` and `*-line` are colours, `*-sheen` a
+ * background-image, `*-shadow` a box-shadow (never `none`: use the empty shadow
+ * `0 0 0 0 transparent`, which composes with a focus ring).
+ */
+:root,
+[data-skin] {
+  /* Button. `px` multiplies the horizontal padding of every size. `line` is the
+     outline of a FILLED button; `press-x/y` is where it goes when pressed. */
+  --button-px: 1;
+  --button-weight: 500;
+  --button-tracking: -0.006em;
+  --button-case: none;
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 30%);
+  --button-line: transparent;
+  --button-press-x: 0px;
+  --button-press-y: 0px;
+
+  /* Tray: what holds a set of choices (tabs, segmented control, toggle group),
+     and the mark that shows the chosen one. */
+  --tray-fill: var(--fill-muted);
+  --tray-line: transparent;
+  --tray-shadow: 0 0 0 0 transparent;
+  --tray-radius: var(--shape-lg);
+  --tray-pad: 3px;
+  --tray-gap: 2px;
+  --mark-fill: var(--fill-thumb);
+  --mark-sheen: none;
+  --mark-line: transparent;
+  --mark-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 10%, transparent),
+    0 2px 6px -2px color-mix(in oklab, var(--shade) 10%, transparent);
+  --mark-radius: max(0px, calc(var(--tray-radius) - var(--tray-pad)));
+  --mark-text: var(--text);
+  /* The line under a tab, in the variants that have one. */
+  --underline-size: 2px;
+  --underline-radius: 2px;
+  --underline-fill: var(--primary);
+
+  /* Slider. `w` runs along the track, `h` across it. `gap` opens the track on
+     each side of the handle. `press` is its scale while dragged. */
+  --slider-track: 5px;
+  --slider-track-radius: var(--shape-pill);
+  --slider-track-fill: color-mix(in oklab, var(--text) 13%, var(--surface-page));
+  --slider-track-line: transparent;
+  --slider-track-line-width: 0px;
+  --slider-track-shadow: 0 0 0 0 transparent;
+  --slider-range-fill: var(--primary);
+  --slider-range-sheen: none;
+  --slider-gap: 0px;
+  --slider-thumb-w: 16px;
+  --slider-thumb-h: 16px;
+  --slider-thumb-radius: var(--shape-pill);
+  --slider-thumb-fill: oklch(1 0 0);
+  --slider-thumb-sheen: none;
+  --slider-thumb-line: transparent;
+  --slider-thumb-line-width: 0px;
+  --slider-thumb-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 16%, transparent),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 22%, transparent),
+    0 3px 8px -1px color-mix(in oklab, var(--shade) 20%, transparent);
+  --slider-thumb-press: 1;
+
+  /* Switch. The thumb travels what the track leaves it: any size works. `off`
+     is the thumb's scale at rest, `stretch` how much it widens under the press. */
+  --switch-w: 36px;
+  --switch-h: 20px;
+  --switch-pad: 2px;
+  --switch-radius: var(--shape-pill);
+  --switch-line: transparent;
+  --switch-line-width: 0px;
+  --switch-fill: color-mix(in oklab, var(--text) 20%, var(--surface-page));
+  --switch-fill-on: var(--primary);
+  --switch-sheen: none;
+  --switch-shadow: 0 0 0 0 transparent;
+  --switch-thumb-w: 16px;
+  --switch-thumb-h: 16px;
+  --switch-thumb-radius: var(--shape-pill);
+  --switch-thumb-fill: oklch(1 0 0);
+  --switch-thumb-fill-on: var(--primary-foreground);
+  --switch-thumb-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent),
+    0 1px 3px 0 color-mix(in oklab, var(--shade) 26%, transparent);
+  --switch-thumb-off: 1;
+  --switch-thumb-stretch: 4px;
+
+  /* Checkbox and radio. */
+  --check-size: 16px;
+  --check-radius: var(--shape-sm);
+  --check-line-width: 1px;
+  --check-line: color-mix(in oklab, var(--line-control), var(--text) 32%);
+  --check-fill: var(--field-fill);
+  --check-shadow: var(--surface-sunken-shadow);
+  --check-stroke: 2;
+
+  /* Progress and meter. `mask` cuts the fill (blocks, ticks). */
+  --progress-size: 6px;
+  --progress-radius: var(--shape-pill);
+  --progress-line: transparent;
+  --progress-line-width: 0px;
+  --progress-shadow: 0 0 0 0 transparent;
+  --progress-sheen: none;
+  --progress-mask: none;
+
+  /* Badge. */
+  --badge-weight: 500;
+  --badge-tracking: 0em;
+  --badge-case: none;
+  --badge-line: transparent;
+
+  /* Charts. `curve`: monotone | linear | step | natural. `wash` is the opacity at the
+     top of an area; `glow` the blur of a line's halo; `grid` a stroke-dasharray. */
+  --chart-line-width: 2px;
+  --chart-line-cap: round;
+  --chart-curve: monotone;
+  --chart-wash: 0.18;
+  --chart-glow: 0px;
+  --chart-grid: none;
+  --chart-bar-radius: 4px;
+  --chart-bar-line: transparent;
+}
+
+.dark,
+:where(.dark, .dark :not([data-light], [data-light] *))[data-skin] {
+  --button-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 70%);
+  --mark-line: oklch(1 0 0 / 0.07);
+  --mark-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.06),
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 50%, transparent);
+  --slider-track-fill: color-mix(in oklab, var(--text) 18%, var(--surface-page));
+  --switch-fill: color-mix(in oklab, var(--text) 24%, var(--surface-page));
+}

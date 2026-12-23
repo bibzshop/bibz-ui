@@ -438,7 +438,7 @@ function VirtualList<T>({
                 data-slot="virtual-list-group"
                 data-index={section.header}
                 role={listbox ? "presentation" : undefined}
-                className="sticky top-0 z-1 bg-background"
+                className="sticky top-0 z-1 bg-background bg-[image:linear-gradient(var(--card),var(--card))]"
               >
                 {renderGroup ? (
                   renderGroup(header.group, header.count)

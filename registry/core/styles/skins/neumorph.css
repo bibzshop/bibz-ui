@@ -1,358 +1,331 @@
 /*
  * @id neumorph
  * @name Neumorphism
- * @description Everything extruded from one continuous surface — dual light and shadow, no borders.
- * @swatch oklch(0.9 0.009 255) oklch(0.8 0.022 256) oklch(0.53 0.18 252)
+ * @description One continuous slab under one light: keys pushed out of it, grooves carved into it, an accent dot where a hand goes.
+ * @swatch oklch(0.915 0.01 255) oklch(0.8 0.022 256) oklch(0.53 0.18 252)
  * @kind aesthetic
  * @palette ocean
+ * @icons lucide regular
+ * @font-body plus-jakarta-sans
+ * @font-display plus-jakarta-sans
+ * @font-code geist-mono
+ * @nerves slide
+ * @texture 0
  *
- * See `flat.css` for the selector, the role model and what a value may
- * reference.
- *
- * ONE material, ONE light. Cards, fields and primary controls are the slab
- * itself pushed out or pressed in, so every surface collapses onto
- * `--surface-page` and the depth comes from a single pair of shadows per
- * element: a highlight thrown up-left and a shade thrown down-right, by the
- * same light at the same angle everywhere. One shadow alone is a drop shadow;
- * the pair is the whole illusion.
+ * ONE material, ONE light. Cards, fields and controls are the slab itself, pushed out or
+ * pressed in, so every surface is `--surface-page` and depth is a single pair of shadows
+ * per element: a highlight thrown up-left, a shade thrown down-right, on a face that turns
+ * with them (145deg). One shadow alone is a drop shadow; the pair is the whole illusion.
  *
  * The four ways neumorphism usually fails, and what this file does instead:
  *
- *   1. Mush — fat 20px blurs that melt every edge. Here the pairs are shallow
- *      (offset ≈ blur/2, 2–6px at rest) and the two colours are tuned to the
- *      slab (`--neumorph-hi` / `--neumorph-lo`), not black and white at an
- *      opacity, so an edge stays an edge.
- *   2. Everything extruded. Only raised surfaces (cards, panels), overlays and
- *      controls carry relief. Rows, nav items, table lines and inner content
- *      stay flush (`--surface-base-shadow` is transparent, which also makes
- *      `shadow-xs` flat), and a badge is DEBOSSED, a label stamped into the
- *      slab rather than one more bump on it.
- *   3. No contrast. The slab is a mid-light grey — far enough off white for
- *      the highlight to read, light enough that text sits at AA and above —
- *      and the lines that a control's boundary depends on are kept (field
- *      outlines, the checkbox) instead of being thrown away for purity.
- *   4. No state language. Rest = extruded, pressed = the same pair inset,
- *      selected = inset AND tinted with the accent, hovered = a shallow well
- *      tone; focus stays the palette's ring. The accent is spent on state and
- *      on the primary action, nowhere else.
+ *   1. Mush. The pairs are shallow (5px on a card, 4 on a key, 2 on a knob) and tuned to
+ *      the slab, not black and white at an opacity.
+ *   2. No edge. Every part that takes a hand carries a hairline of light on its lit side
+ *      and one of shade on the other, so its outline holds where the pair is faint; a box
+ *      to tick and a field keep a drawn line on top.
+ *   3. Everything extruded. Only cards, menus and controls have relief. Rows, nav items
+ *      and rules stay flush; a badge is stamped in.
+ *   4. No state. Rest is out, pressed is the same key turned inside out, chosen is a raised
+ *      key in a carved groove with its label in the accent. The accent is spent on state,
+ *      on the primary action and on the dot of a knob, nowhere else.
  */
-
-/* ── The original Myne base, restated ─────────────────────────────────────────
-   This style was drawn on Myne's defaults. The library's base is now neutral, so
-   the roles the style leaves alone are spelled out here, unchanged. Its own rules
-   follow and win where they overlap (same specificity, later in the file). */
 [data-skin="neumorph"][data-skin] {
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0 0 0 / 0.5);
-  --scrim-backdrop: none;
-  --fill-hover-text: oklch(0.3740 0.0100 67.5580);
-  --fill-selected-text: var(--text);
-  --fill-destructive: var(--destructive);
-  --surface-inverse: var(--text);
-  --text-inverse: var(--surface-page);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --type-case-display: none;
-  --type-weight-display: 600;
-  --fx-ink: auto;
-  --fx-page-gain: 1;
-  --fx-dialog-gain: 1;
-}
-:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="neumorph"][data-skin] {
-  --fill-hover-text: oklch(0.9700 0.0010 106.4240);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 60%, transparent);
-}
+  /* `hi` is the ground lit, `lo` the ground in its own shade: opaque tones of the page, so
+     the relief stays right when a theme sets its own ground. */
+  --neumorph-slab: oklch(0.915 0.01 255);
+  --neumorph-hi: color-mix(in oklab, var(--surface-page) 8%, oklch(1 0 0));
+  --neumorph-lo: color-mix(in oklab, var(--surface-page) 48%, oklch(0.56 0.045 258));
+  --neumorph-lo-soft: color-mix(in oklab, var(--surface-page) 70%, oklch(0.56 0.045 258));
+  --neumorph-well: color-mix(in oklab, var(--surface-page) 93%, oklch(0.3 0.04 258));
 
-[data-skin="neumorph"][data-skin] {
-  /* The light comes from the top-left, everywhere. Both shadows are opaque
-     tones of the ground itself (`--surface-page`), so the relief stays right
-     when the theme sets its own page colour: `hi` is the ground lit, `lo` the
-     ground in its own shade, a deep slate of the same family and never
-     neutral black (which reads as dirt). The steps follow the classic soft-UI
-     pair (#E0E5EC with #FFFFFF and #A3B1C6): the shade sits much further from
-     the ground than the highlight, because the highlight cannot pass white. */
-  --neumorph-slab: oklch(0.9 0.009 255);
-  --neumorph-hi: color-mix(in oklab, var(--surface-page) 10%, oklch(1 0 0));
-  --neumorph-lo: color-mix(in oklab, var(--surface-page) 50%, oklch(0.56 0.045 258));
-  --neumorph-lo-soft: color-mix(in oklab, var(--surface-page) 72%, oklch(0.56 0.045 258));
-  /* The well: a pressed-in area's ground, one step below the slab. */
-  --neumorph-well: color-mix(in oklab, var(--surface-page) 94%, oklch(0.3 0.04 258));
-  /* The relief, by depth: a pair (highlight up-left, shade down-right) at
-     the same distance, blur twice the distance, distance about a tenth of the
-     element (cards 8px, keys 4px, knobs 2px). A 1px lit rim on the key's top
-     edge keeps its outline readable where the pair is faint. */
-  --neumorph-rim: inset 1px 1px 0 color-mix(in oklab, var(--neumorph-hi) 60%, transparent);
-  --neumorph-raise-xs: 1.5px 1.5px 3px var(--neumorph-lo), -1.5px -1.5px 3px var(--neumorph-hi);
-  --neumorph-raise-sm: 2px 2px 4px var(--neumorph-lo), -2px -2px 4px var(--neumorph-hi);
-  --neumorph-raise: var(--neumorph-rim), 4px 4px 8px var(--neumorph-lo), -4px -4px 8px var(--neumorph-hi);
-  --neumorph-press: inset 3px 3px 6px var(--neumorph-lo), inset -3px -3px 6px var(--neumorph-hi);
-  --neumorph-press-sm: inset 1px 1px 2px var(--neumorph-lo-soft), inset -1px -1px 2px var(--neumorph-hi);
-  /* A key's face: convex at rest (lit up-left, shaded down-right, 145deg like
-     the light), concave when pressed. The accent faces take the same curve in
-     white and black, which keep the accent's hue; an accent pressed in is
-     shaded in its own colour, not in the slab's slate. */
-  --neumorph-convex: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 70%, transparent), transparent 55%, color-mix(in oklab, var(--neumorph-lo) 30%, transparent));
-  --neumorph-concave: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-lo) 30%, transparent), transparent 60%, color-mix(in oklab, var(--neumorph-hi) 45%, transparent));
-  --neumorph-convex-ink: linear-gradient(145deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0) 55%, oklch(0 0 0 / 0.08));
-  --neumorph-press-ink: inset 3px 3px 6px oklch(0 0 0 / 0.28), inset -2px -2px 5px oklch(1 0 0 / 0.22);
-  --neumorph-press-ink-sm: inset 1px 1px 2px oklch(0 0 0 / 0.25), inset -1px -1px 2px oklch(1 0 0 / 0.2);
+  /* The edge: light on one side, shade on the other, a hair of each. */
+  --neumorph-rim:
+    inset 1px 1px 0 0 color-mix(in oklab, var(--neumorph-hi) 85%, transparent),
+    inset -1px -1px 0 0 color-mix(in oklab, var(--neumorph-lo) 38%, transparent);
+  --neumorph-out-xs: var(--neumorph-rim), 1px 1px 3px var(--neumorph-lo), -1px -1px 2px var(--neumorph-hi);
+  --neumorph-out-sm: var(--neumorph-rim), 2px 2px 5px var(--neumorph-lo), -2px -2px 5px var(--neumorph-hi);
+  --neumorph-out: var(--neumorph-rim), 4px 4px 9px var(--neumorph-lo), -4px -4px 9px var(--neumorph-hi);
+  --neumorph-in: inset 3px 3px 6px var(--neumorph-lo), inset -3px -3px 6px var(--neumorph-hi);
+  --neumorph-in-sm: inset 1.5px 1.5px 3px var(--neumorph-lo), inset -1.5px -1.5px 3px var(--neumorph-hi);
 
-  --shape-sm: 0.375rem;
-  --shape-md: 0.75rem;
-  --shape-lg: 0.875rem;
-  --shape-xl: 1.125rem;
-  --shape-2xl: 1.5rem;
-  --shape-pill: 9999px;
+  /* A face: convex at rest, concave when pressed. Over an accent the same curve in white
+     and black, which keep its hue. */
+  --neumorph-convex: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 78%, transparent), transparent 52%, color-mix(in oklab, var(--neumorph-lo) 34%, transparent));
+  --neumorph-concave: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-lo) 38%, transparent), transparent 58%, color-mix(in oklab, var(--neumorph-hi) 55%, transparent));
+  /* The same key in the accent: its lit edge is a glint, not a white rim. */
+  --neumorph-out-ink: inset 1px 1px 0 0 oklch(1 0 0 / 0.24), inset -1px -1px 0 0 oklch(0 0 0 / 0.14), 4px 4px 9px var(--neumorph-lo), -3px -3px 7px var(--neumorph-hi);
+  --neumorph-in-ink: inset 3px 3px 6px oklch(0 0 0 / 0.3), inset -2px -2px 5px oklch(1 0 0 / 0.22);
 
   --surface-page: var(--neumorph-slab);
   --surface-sunken: var(--neumorph-well);
   --surface-base: var(--neumorph-slab);
   --surface-raised: var(--neumorph-slab);
   /* What floats catches a little more light than the slab. */
-  --surface-overlay: color-mix(in oklab, var(--neumorph-slab) 88%, oklch(1 0 0));
-  --surface-floating: color-mix(in oklab, var(--neumorph-slab) 85%, oklch(1 0 0));
+  --surface-overlay: color-mix(in oklab, var(--neumorph-slab) 84%, oklch(1 0 0));
+  --surface-floating: color-mix(in oklab, var(--neumorph-slab) 80%, oklch(1 0 0));
 
-  /* Slate ink, in the slab's family. On the slab: text ≈ 11:1, muted ≈ 6:1,
-     subtle ≈ 4.6:1 (neumorphism's usual failure is grey on grey). */
-  /* Accent and status colours as text: held a step further, this ground being off the extremes. */
+  --surface-raised-sheen: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 46%, transparent), transparent 45%, color-mix(in oklab, var(--neumorph-lo) 14%, transparent));
+  --surface-raised-shadow: var(--neumorph-rim), 6px 6px 14px var(--neumorph-lo), -5px -5px 12px var(--neumorph-hi);
+  --surface-overlay-shadow: var(--neumorph-rim), 9px 9px 22px var(--neumorph-lo), -5px -5px 14px var(--neumorph-hi);
+  --surface-floating-shadow: var(--neumorph-rim), 16px 16px 40px color-mix(in oklab, var(--shade) 34%, transparent), -6px -6px 20px color-mix(in oklab, var(--neumorph-hi) 60%, transparent);
+  --surface-sunken-shadow: var(--neumorph-in-sm);
+
+  --scrim: oklch(0.42 0.03 258 / 0.42);
+
+  /* Slate ink, in the slab's family: neumorphism's usual failure is grey on grey. */
   --ink-ceiling: 0.4;
-  --text: oklch(0.255 0.02 258);
-  --text-muted: oklch(0.42 0.02 258);
-  --text-subtle: oklch(0.475 0.018 258);
+  --text: oklch(0.255 0.025 258);
+  --text-muted: oklch(0.42 0.025 258);
+  --text-subtle: oklch(0.475 0.022 258);
 
-  /* Everything is the slab: a field, a secondary or outline button. Their relief
-     is the shadow pair, not a fill. A muted area and a hovered row are the well; a
-     selected row, and anything else a component fills as secondary (a chat bubble,
-     a count), is the well tinted with the accent, since it carries no relief. */
-  --fill-secondary: color-mix(in oklab, var(--neumorph-well) 92%, var(--primary));
+  --fill-secondary: color-mix(in oklab, var(--neumorph-well) 90%, var(--primary));
   --fill-muted: var(--neumorph-well);
   --fill-hover: var(--neumorph-well);
-  --field-fill: var(--neumorph-slab);
-  --fill-thumb: var(--neumorph-well);
+  --fill-hover-text: var(--text);
+  --fill-selected: color-mix(in oklab, var(--neumorph-well) 86%, var(--primary) 14%);
+  --fill-selected-text: var(--text);
+  --fill-selected-muted: color-mix(in oklab, var(--text) 90%, var(--surface-raised));
+  --fill-thumb: var(--neumorph-slab);
+  --field-fill: color-mix(in oklab, var(--neumorph-slab) 60%, var(--neumorph-well));
   --control-fill-outline: var(--neumorph-slab);
-  --control-fill-outline-hover: color-mix(in oklab, var(--neumorph-slab) 70%, oklch(1 0 0));
-  --fill-selected: color-mix(in oklab, var(--neumorph-well) 88%, var(--primary) 12%);
+  --control-fill-outline-hover: color-mix(in oklab, var(--neumorph-slab) 72%, oklch(1 0 0));
 
-  /* Lines are etched: a hairline of the highlight reads as the lit edge of a
-     groove. A control's outline is a real, darker line, faint, because the
-     inset pair already draws the field's boundary. */
-  --line-subtle: oklch(1 0 0 / 0.3);
-  --line: oklch(1 0 0 / 0.5);
-  --line-strong: oklch(0.55 0.025 258 / 0.45);
-  --line-control: oklch(0.55 0.025 258 / 0.3);
+  /* Rules are etched: a groove, its shade then its light. A control's outline is a real line. */
+  --line-subtle: color-mix(in oklab, var(--neumorph-lo) 34%, transparent);
+  --line: color-mix(in oklab, var(--neumorph-lo) 52%, transparent);
+  --line-strong: oklch(0.5 0.03 258 / 0.55);
+  --line-control: oklch(0.5 0.03 258 / 0.34);
 
-  /* Raised (cards, panels): the reference pair. Overlays float, so they get
-     more distance at the same angle. */
-  --surface-raised-shadow: 8px 8px 16px var(--neumorph-lo), -8px -8px 16px var(--neumorph-hi);
-  --surface-overlay-shadow: 8px 8px 20px var(--neumorph-lo), -6px -6px 16px var(--neumorph-hi);
-  --surface-floating-shadow: 12px 12px 28px var(--neumorph-lo), -8px -8px 20px var(--neumorph-hi);
-  /* Fields and wells are pressed in. */
-  --surface-sunken-shadow: var(--neumorph-press);
+  --shape-sm: 0.375rem;
+  --shape-md: 0.75rem;
+  --shape-lg: 0.875rem;
+  --shape-xl: 1.25rem;
+  --shape-2xl: 1.625rem;
 
-  /* Controls: a key, shallower than a card. Pressed: the same pair turned
-     inward, so the key visibly goes down into the slab. */
-  --control-shadow: var(--neumorph-raise);
-  --control-shadow-pressed: var(--neumorph-press);
-  /* Selected (the active tab, a segment, a nav row): pressed in AND marked
-     with an accent wash, so the state reads without knowing the physics. */
-  --selected-shadow:
-    var(--neumorph-press),
-    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 10%, transparent);
-
-  /* Badges are labels stamped into the slab, not one more bump on it. */
-  --badge-shadow: var(--neumorph-press-sm);
-
-  /* The rail is the slab, flat; the content is what is raised. */
+  --control-shadow: var(--neumorph-out);
+  --control-shadow-pressed: var(--neumorph-in);
+  --selected-shadow: var(--neumorph-in-sm), inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 9%, transparent);
+  --badge-shadow: var(--neumorph-in-sm);
   --rail-shadow: 0 0 0 0 transparent;
-  --rail-sheen: none;
 
-  --type-body: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
-  --type-display: var(--font-geist-sans, "Geist"), ui-sans-serif, system-ui, sans-serif;
+  --type-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --type-code: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
-  --type-tracking: -0.005em;
+  --type-tracking: 0em;
   --type-tracking-display: -0.02em;
+  --type-weight-display: 700;
+
+  --button-px: 1.1;
+  --button-weight: 600;
+  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.12));
+
+  /* A groove, and the raised key that travels in it. */
+  --tray-fill: var(--neumorph-well);
+  --tray-shadow: var(--neumorph-in-sm);
+  --tray-pad: 4px;
+  --mark-fill: var(--neumorph-slab);
+  --mark-sheen: var(--neumorph-convex);
+  --mark-shadow: var(--neumorph-out-xs);
+  --mark-text: color-mix(in oklab, var(--primary) 62%, var(--text));
+  --underline-size: 3px;
+  --underline-radius: 3px;
+  --underline-fill: var(--primary);
+
+  --slider-track: 10px;
+  --slider-track-fill: var(--neumorph-well);
+  --slider-track-shadow: var(--neumorph-in-sm);
+  --slider-range-sheen: linear-gradient(to bottom, oklch(0 0 0 / 0.16), oklch(1 0 0 / 0) 45%, oklch(1 0 0 / 0.2));
+  --slider-thumb-w: 22px;
+  --slider-thumb-h: 22px;
+  --slider-thumb-fill: var(--neumorph-slab);
+  --slider-thumb-sheen: radial-gradient(circle at center, var(--primary) 3.2px, transparent 3.9px), var(--neumorph-convex);
+  --slider-thumb-shadow: var(--neumorph-rim), 0 0 0 0.5px color-mix(in oklab, var(--shade) 26%, transparent), 2px 3px 6px var(--neumorph-lo), -1px -1px 3px var(--neumorph-hi);
+
+  --switch-w: 48px;
+  --switch-h: 26px;
+  --switch-pad: 3px;
+  --switch-fill: color-mix(in oklab, var(--neumorph-well) 92%, var(--neumorph-lo));
+  --switch-shadow:
+    inset 2px 2px 5px color-mix(in oklab, var(--shade) 40%, transparent),
+    inset -1px -1px 2px color-mix(in oklab, var(--neumorph-hi) 70%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--shade) 46%, transparent);
+  --switch-thumb-w: 20px;
+  --switch-thumb-h: 20px;
+  --switch-thumb-fill: var(--neumorph-slab);
+  --switch-thumb-fill-on: var(--neumorph-slab);
+  --switch-thumb-shadow:
+    inset 1px 1px 1px 0 var(--neumorph-hi),
+    inset -2px -2px 4px 0 color-mix(in oklab, var(--neumorph-lo) 60%, transparent),
+    1px 2px 4px 0 color-mix(in oklab, var(--shade) 46%, transparent);
+
+  --check-size: 20px;
+  --check-radius: 6px;
+  --check-line: oklch(0.5 0.03 258 / 0.8);
+  --check-fill: var(--neumorph-well);
+  --check-shadow: var(--neumorph-in-sm);
+  --check-stroke: 2.25;
+
+  --progress-size: 10px;
+  --progress-shadow: var(--neumorph-in-sm);
+  --progress-sheen: linear-gradient(to bottom, oklch(1 0 0 / 0.26), oklch(1 0 0 / 0) 50%, oklch(0 0 0 / 0.14));
+
+  --badge-weight: 600;
+
+  /* No grid: a rule would be a scratch on the slab. */
+  --chart-line-width: 3px;
+  --chart-wash: 0.14;
+  --chart-grid: 0 9999;
+  --chart-bar-radius: 6px;
 }
 
-/* Dark: a deep slate slab with the SAME light. The slab sits well above black
-   so the shade has somewhere to fall, and the highlight is the slab lit, not
-   white. */
+/* Dark: a deep slate slab with the SAME light. It sits well above black so the shade has
+   somewhere to fall, and the highlight is the slab a step lighter, never white. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="neumorph"][data-skin] {
-  /* Dark soft UI is quieter by nature (#2A2D32 with #34383E and #1C1E21):
-     the highlight is the slab a step lighter, never white; the shade a step
-     darker, never black. These steps are a little wider than that reference
-     so a key still reads, and the lit rim and the curved face carry the rest. */
   --neumorph-slab: oklch(0.285 0.02 260);
-  --neumorph-hi: color-mix(in oklab, var(--surface-page) 81%, oklch(0.95 0.02 258));
-  --neumorph-lo: color-mix(in oklab, var(--surface-page) 30%, oklch(0.08 0.02 260));
-  --neumorph-lo-soft: color-mix(in oklab, var(--surface-page) 58%, oklch(0.08 0.02 260));
-  --neumorph-well: color-mix(in oklab, var(--surface-page) 88%, oklch(0.08 0.02 260));
-  --neumorph-convex: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 55%, transparent), transparent 55%, color-mix(in oklab, var(--neumorph-lo) 45%, transparent));
-  --neumorph-concave: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-lo) 45%, transparent), transparent 60%, color-mix(in oklab, var(--neumorph-hi) 40%, transparent));
+  --neumorph-hi: color-mix(in oklab, var(--surface-page) 80%, oklch(0.95 0.02 258));
+  --neumorph-lo: color-mix(in oklab, var(--surface-page) 26%, oklch(0.08 0.02 260));
+  --neumorph-lo-soft: color-mix(in oklab, var(--surface-page) 55%, oklch(0.08 0.02 260));
+  --neumorph-well: color-mix(in oklab, var(--surface-page) 80%, oklch(0.08 0.02 260));
+  --neumorph-rim:
+    inset 1px 1px 0 0 color-mix(in oklab, oklch(0.95 0.02 258) 15%, transparent),
+    inset -1px -1px 0 0 color-mix(in oklab, var(--neumorph-lo) 46%, transparent);
+  --neumorph-convex: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 62%, transparent), transparent 55%, color-mix(in oklab, var(--neumorph-lo) 42%, transparent));
+  --neumorph-concave: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-lo) 50%, transparent), transparent 60%, color-mix(in oklab, var(--neumorph-hi) 40%, transparent));
 
   --surface-overlay: color-mix(in oklab, var(--neumorph-slab) 94%, oklch(1 0 0));
   --surface-floating: color-mix(in oklab, var(--neumorph-slab) 92%, oklch(1 0 0));
+  --surface-raised-sheen: linear-gradient(145deg, color-mix(in oklab, var(--neumorph-hi) 34%, transparent), transparent 48%, color-mix(in oklab, var(--neumorph-lo) 22%, transparent));
+  /* The lit halo is held closer in the dark, where it would read as fog. */
+  --surface-raised-shadow: var(--neumorph-rim), 6px 6px 14px var(--neumorph-lo), -3px -3px 9px color-mix(in oklab, var(--neumorph-hi) 72%, transparent);
+  --surface-floating-shadow: var(--neumorph-rim), 18px 18px 44px color-mix(in oklab, var(--shade) 70%, transparent), -5px -5px 18px color-mix(in oklab, var(--neumorph-hi) 45%, transparent);
+  --scrim: oklch(0.1 0.02 260 / 0.6);
 
-  /* On the slab: text ≈ 12:1, muted ≈ 6.5:1, subtle ≈ 4.6:1. */
   --ink-floor: 0.775;
   --text: oklch(0.95 0.006 255);
   --text-muted: oklch(0.8 0.012 255);
-  --text-subtle: oklch(0.72 0.014 255);
+  --text-subtle: oklch(0.735 0.014 255);
 
   --control-fill-outline-hover: color-mix(in oklab, var(--neumorph-slab) 94%, oklch(1 0 0));
 
-  --line-subtle: oklch(0.42 0.02 258 / 0.28);
-  --line: oklch(0.46 0.02 258 / 0.45);
-  --line-strong: oklch(0.6 0.02 258 / 0.5);
-  --line-control: oklch(0.6 0.02 258 / 0.4);
+  --line-subtle: color-mix(in oklab, var(--neumorph-lo) 46%, transparent);
+  --line: color-mix(in oklab, var(--neumorph-lo) 70%, transparent);
+  --line-strong: oklch(0.7 0.02 258 / 0.5);
+  --line-control: oklch(0.7 0.02 258 / 0.26);
 
-  --selected-shadow:
-    var(--neumorph-press),
-    inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 16%, transparent);
+  --selected-shadow: var(--neumorph-in-sm), inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 14%, transparent);
+
+  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.16));
+  --mark-line: transparent;
+  --mark-shadow: var(--neumorph-out-xs);
+  --mark-text: color-mix(in oklab, var(--primary) 80%, var(--text));
+  --slider-track-fill: var(--neumorph-well);
+  --slider-thumb-shadow: var(--neumorph-rim), 2px 3px 7px var(--neumorph-lo), -1px -1px 3px var(--neumorph-hi);
+  --switch-fill: var(--neumorph-well);
+  --switch-shadow:
+    inset 2px 2px 5px color-mix(in oklab, var(--shade) 80%, transparent),
+    inset -1px -1px 2px color-mix(in oklab, var(--neumorph-hi) 70%, transparent),
+    inset 0 0 0 1px oklch(0.7 0.02 258 / 0.62);
+  --switch-thumb-fill: color-mix(in oklab, var(--neumorph-slab) 58%, oklch(1 0 0));
+  --switch-thumb-fill-on: var(--neumorph-slab);
+  --check-line: oklch(0.7 0.02 258 / 0.72);
 }
 
-/* Recipes: what no role can say. Each button variant gets its own place in
-   the material, so they never blur into one another:
-     primary, destructive  the accent, raised, a curved face; pressed in its own colour
-     secondary             the slab raised, a curved face (the archetypal soft key)
-     outline               flat on the slab with a drawn rim (3:1), rising on hover
-     soft                  an accent tint stamped into the slab, no relief
+/* Recipes: what no role can say. Each button variant gets its own place in the material:
+     default, destructive  the accent, raised; pressed in its own colour
+     secondary, elevated   the slab raised, a curved face (the archetypal soft key)
+     outline               flat on the slab with a drawn rim, rising on hover
+     soft                  an accent tint stamped into the slab
      ghost                 nothing until the pointer comes, then a shallow rise
-   State is carried by colour as well as by relief (an accent track, accent
-   text on the current tab), because a shadow alone is not a state. A recipe
-   that sets a depth at rest reads `--tweak-*` first, so a theme's shadow
-   tweak still reaches every control. */
+   A recipe that sets a depth at rest reads `--tweak-*` first, so a theme's shadow tweak
+   still reaches every control. */
 @layer bibz-recipes {
-  [data-skin="neumorph"] [data-slot="button"]:is(
-      [data-variant="default"],
-      [data-variant="secondary"],
-      [data-variant="destructive"],
-      [data-variant="soft"],
-      [data-variant="elevated"]
-    ) {
-    border-color: transparent;
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"]) {
-    background-color: var(--surface-raised);
-    background-image: var(--neumorph-convex);
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]) {
-    background-image: var(--neumorph-convex-ink);
-    --button-shadow-active: var(--neumorph-press-ink);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:not([aria-invalid="true"]) {
-    border-color: color-mix(in oklab, var(--text) 45%, var(--surface-raised));
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"] {
-    --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:hover {
-    --button-shadow: var(--tweak-control-shadow, var(--neumorph-raise-sm));
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="soft"] {
-    background-color: color-mix(in oklab, var(--primary) 14%, var(--neumorph-well));
-    color: color-mix(in oklab, var(--primary) 65%, var(--text));
-    --control-shadow-quiet: var(--neumorph-press-sm);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="soft"]:hover {
-    background-color: color-mix(in oklab, var(--primary) 20%, var(--neumorph-well));
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"]):hover {
-    background-color: var(--control-fill-outline-hover);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="ghost"]:hover {
-    background-color: var(--surface-raised);
-    --control-shadow-quiet: var(--neumorph-raise-sm);
-  }
-  [data-skin="neumorph"] [data-slot="button"]:not([data-variant="link"]):active {
-    background-image: var(--neumorph-concave);
-    --control-shadow-quiet: var(--neumorph-press);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:active {
-    --button-shadow: var(--tweak-control-shadow, var(--neumorph-press));
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]):active {
-    background-image: none;
-  }
-  /* Disabled: sunk back into the slab, no relief. */
-  [data-skin="neumorph"] [data-slot="button"]:disabled {
-    background-image: none;
-    --button-shadow: 0 0 0 0 transparent;
-    --control-shadow-quiet: 0 0 0 0 transparent;
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="neumorph"]) to ([data-skin]:not([data-skin="neumorph"])) {
+    /* The rim starts at the very edge: a transparent border would push it a pixel in. */
+    :scope
+      :is(
+        [data-slot="card"],
+        [data-slot="button"]:not([data-variant="outline"]),
+        [data-slot="badge"]:not([data-variant="outline"]),
+        [data-slot="tabs-list"][data-variant="default"],
+        [data-slot="segmented-control"],
+        [data-slot="tabs-indicator"],
+        [data-slot="segmented-control-indicator"]
+      ) {
+      border-width: 0;
+    }
 
-  /* Badges: a neutral label is stamped in, a filled one is a small raised
-     chip, a tinted one lies flat (an inset on a colour reads as a dirty rim). */
-  [data-skin="neumorph"] [data-slot="badge"] {
-    border-color: transparent;
-  }
-  [data-skin="neumorph"] [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]) {
-    background-image: var(--neumorph-convex-ink);
-    --badge-shadow: var(--tweak-badge-shadow, var(--neumorph-raise-xs));
-  }
-  [data-skin="neumorph"] [data-slot="badge"]:is(
-      [data-variant="soft"],
-      [data-variant="success"],
-      [data-variant="warning"],
-      [data-variant="info"]
-    ) {
-    --badge-shadow: var(--tweak-badge-shadow, 0 0 0 0 transparent);
-  }
+    :scope [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+      background-color: var(--surface-raised);
+      background-image: var(--neumorph-convex);
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):hover {
+      background-color: var(--control-fill-outline-hover);
+    }
+    :scope [data-slot="button"][data-variant="gradient"]:not(:active) {
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled) {
+      --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-ink));
+      --button-shadow-active: var(--neumorph-in-ink);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:not([aria-invalid="true"]) {
+      border-color: var(--line-strong);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:not(:active) {
+      --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:hover:not(:active) {
+      --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-sm));
+    }
+    :scope [data-slot="button"][data-variant="soft"] {
+      background-color: color-mix(in oklab, var(--primary) 13%, var(--neumorph-well));
+      color: color-mix(in oklab, var(--primary) 62%, var(--text));
+      --control-shadow-quiet: var(--neumorph-in-sm);
+    }
+    :scope [data-slot="button"][data-variant="soft"]:hover {
+      background-color: color-mix(in oklab, var(--primary) 20%, var(--neumorph-well));
+    }
+    :scope [data-slot="button"][data-variant="ghost"]:hover {
+      background-color: var(--surface-raised);
+      --control-shadow-quiet: var(--neumorph-out-sm);
+    }
+    /* Pressed: the same key, turned inside out. */
+    :scope [data-slot="button"]:not([data-variant="link"]):active {
+      background-image: var(--neumorph-concave);
+      --tw-shadow: var(--button-shadow-active);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):active {
+      background-image: none;
+    }
+    /* Disabled: sunk back into the slab, no relief. */
+    :scope [data-slot="button"]:disabled {
+      background-image: none;
+      --button-shadow: 0 0 0 0 transparent;
+      --control-shadow-quiet: 0 0 0 0 transparent;
+    }
 
-  [data-skin="neumorph"] :is([data-slot="tabs-list"][data-variant="default"], [data-slot="segmented-control"][data-variant="default"]) {
-    background-color: var(--surface-raised);
-    box-shadow: var(--neumorph-raise-sm);
-  }
-  [data-skin="neumorph"] [data-slot="tabs-indicator"] {
-    border-color: transparent;
-  }
-  [data-skin="neumorph"] [data-slot="segmented-control-indicator"] {
-    box-shadow: var(--selected-shadow);
-  }
-  [data-skin="neumorph"] [data-slot="segmented-control"] > button[aria-pressed="true"] {
-    color: color-mix(in oklab, var(--primary) 55%, var(--text));
-  }
-  [data-skin="neumorph"] [data-slot="tabs-trigger"][data-state="active"] {
-    color: color-mix(in oklab, var(--primary) 55%, var(--text));
-  }
+    /* A neutral badge is stamped in, a filled one is a small raised chip, a tinted one lies
+       flat (an inset on a colour reads as a dirty rim). */
+    :scope [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]) {
+      background-image: var(--button-sheen);
+      --badge-shadow: var(--tweak-badge-shadow, 1px 1px 3px var(--neumorph-lo), -1px -1px 2px var(--neumorph-hi));
+    }
+    :scope [data-slot="badge"]:is([data-variant="soft"], [data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"]) {
+      --badge-shadow: var(--tweak-badge-shadow, 0 0 0 0 transparent);
+    }
 
-  /* Toggles: an inset track with a raised knob. Off, the track is the well;
-     on, it fills with the accent and is shaded in the accent's own tones, so
-     the state reads by colour and the relief stays clean. */
-  [data-skin="neumorph"] [data-slot="switch"][data-state="unchecked"] {
-    background-color: var(--neumorph-well);
-  }
-  [data-skin="neumorph"] :is([data-slot="switch"], [data-slot="checkbox"]):is([data-state="checked"], [data-state="indeterminate"]) {
-    --field-shadow: var(--tweak-field-shadow, var(--neumorph-press-ink-sm));
-  }
-  [data-skin="neumorph"] [data-slot="checkbox"]:is([data-state="checked"], [data-state="indeterminate"]) {
-    border-color: transparent;
-  }
-  [data-skin="neumorph"] :is([data-slot="switch-thumb"], [data-slot="slider-thumb"]) {
-    background-color: var(--surface-raised);
-    --control-shadow: var(--tweak-control-shadow, var(--neumorph-raise-xs));
-  }
-  [data-skin="neumorph"] [data-slot="slider-track"] {
-    background-color: var(--neumorph-well);
-    box-shadow: var(--neumorph-press-sm);
+    /* A gauge is a groove in the slab, not a tint of its own colour. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      background-color: var(--neumorph-well);
+    }
   }
 }
 
-/* Motion — one material, so nothing lifts off it (`lift` 0: a card that rose
-   would become a separate object) and nothing travels far. Everything is
-   about the press: a control sinks deep (0.95) on a quick beat as its shadow
-   flips inward, then settles back with a soft, critically-damped ease — no
-   bounce, a rubbery key would be clay. */
+/* Motion — nothing lifts off the slab and nothing bounces: a key goes in on a quick beat
+   and settles back. */
 [data-skin="neumorph"][data-skin] {
   --motion-duration-instant: 90ms;
   --motion-duration-fast: 160ms;
@@ -366,33 +339,26 @@
   --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-bounce: 0;
   --motion-distance: 0.25rem;
-  --motion-scale-enter: 0.985;
-  --motion-press-scale: 0.95;
+  --motion-scale-enter: 0.98;
+  --motion-press-scale: 0.98;
   --motion-lift: 0px;
   --motion-stagger: 40ms;
 }
 
-/* Effects — the slab is pressed, not printed, so its dither is the softest
-   trame there is: round dots (`dot`) at low gain, like a texture moulded into
-   the material rather than inked on it. It shows where the surface has room
-   — a header strip, a hero panel, the chat's field, a card corner, an empty
-   state — always below Myne's own level, so the shadows stay what you read.
-   A view's ground and a dialog header stay smooth. Activity keeps its faint
-   moving dither: work in flight must visibly move. */
+/* Effects — the slab is pressed, not printed: the softest trame there is, only where the
+   surface has room, always below the shadows. */
 [data-skin="neumorph"][data-skin] {
   --fx-pattern: dot;
+  --fx-ink: auto;
   --fx-page: none;
   --fx-dialog: none;
-  --fx-chat-backdrop: dither;
-  --fx-chat-backdrop-gain: 0.45;
-  --fx-card-corner: dither;
-  --fx-card-corner-gain: 0.5;
+  --fx-chat-backdrop: none;
+  --fx-card-corner: none;
+  --fx-header: none;
   --fx-empty-state: dither;
-  --fx-empty-state-gain: 0.6;
-  --fx-header: dither;
-  --fx-header-gain: 0.5;
+  --fx-empty-state-gain: 0.5;
   --fx-hero: dither;
-  --fx-hero-gain: 0.55;
+  --fx-hero-gain: 0.45;
   --fx-activity: dither;
   --fx-activity-gain: 0.5;
 }

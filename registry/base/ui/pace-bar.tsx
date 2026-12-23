@@ -183,9 +183,11 @@ function PaceBarHeader({ className, children, ...props }: React.ComponentProps<"
     >
       {children ?? (
         <>
-          <p className="text-lg font-semibold tracking-tight tabular-nums">
+          <p className="type-display text-xl leading-tight tabular-nums">
             {format(value)}
-            <span className="ml-1 text-sm font-normal text-muted-foreground">/ {format(target)}</span>
+            <span className="ml-1 font-sans text-sm font-normal tracking-normal text-muted-foreground">
+              / {format(target)}
+            </span>
           </p>
           <p className={cn("text-xs font-medium tabular-nums", TEXT[kind][verdict])}>
             {left < 0 ? labels.exceeded(format(-left)) : labels.remaining(format(left))}
@@ -209,18 +211,16 @@ function PaceBarTrack({ className, ...props }: React.ComponentProps<"div">) {
         value={clamped}
         aria-label={label ?? labels.bar}
         getValueLabel={() => `${labels.used(Math.round(percent), kind)}, ${verdictLabel}`}
-        className={cn("bg-muted", size === "sm" ? "h-1.5" : "h-2.5", trackRing)}
-        indicatorClassName={cn(
-          "transition-[transform,background-color] duration-slow ease-enter motion-reduced:transition-none",
-          FILL[kind][verdict],
-        )}
+        size={size === "sm" ? "md" : "lg"}
+        className={cn("bg-foreground/10", trackRing)}
+        indicatorClassName={cn(FILL[kind][verdict])}
       />
       {elapsed > 0 && elapsed < 100 ? (
         <span
           data-slot="pace-bar-notch"
           title={labels.today}
           aria-hidden
-          className="absolute -inset-y-0.5 w-0.5 rounded-full bg-foreground ring-2 ring-background transition-[left] duration-slow ease-enter motion-reduced:transition-none"
+          className="absolute -inset-y-1 w-0.5 rounded-full bg-foreground ring-2 ring-background in-data-[slot=card]:ring-card"
           style={{ left: `calc(${elapsed}% - 1px)` }}
         />
       ) : null}

@@ -18,6 +18,7 @@ import * as React from "react";
 import {
   markDragging,
   SliderValueBubble,
+  sliderCut,
   sliderHitArea,
   sliderRange,
   sliderRoot,
@@ -72,6 +73,7 @@ function Slider({
   "aria-labelledby": ariaLabelledby,
   onValueChange,
   onValueCommit,
+  style,
   minStepsBetweenThumbs,
   inverted: _inverted,
   dir: _dir,
@@ -119,6 +121,7 @@ function Slider({
       {...effectProps(effect)}
       className={cn(sliderRoot, className)}
       {...(props as SliderPrimitive.Root.Props)}
+      style={{ ...sliderCut(currentValues, min, max), ...style }}
     >
       <SliderPrimitive.Control
         data-slot="slider-control"
@@ -128,9 +131,9 @@ function Slider({
           data-slot="slider-track"
           className={cn(
             sliderTrack,
-            isGlass && "border border-line data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2",
+            isGlass && "border border-line",
             isDot &&
-              "bg-transparent bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_32%,transparent)_1.5px,transparent_1.5px)] bg-size-[8px_8px] bg-center data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2",
+              "bg-transparent bg-[radial-gradient(color-mix(in_oklab,var(--foreground)_32%,transparent)_1.5px,transparent_1.5px)] bg-size-[8px_8px] bg-center",
             !isDot && effectClass(effect),
           )}
         >

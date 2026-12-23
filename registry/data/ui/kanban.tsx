@@ -598,15 +598,14 @@ function ColumnShell({
         {...rest}
         ref={ref}
         className={cn(
-          "flex min-w-0 flex-col rounded-(--card-radius) surface-sunken bg-surface-sunken/60 shadow-[0_0_0_1px_var(--color-line)] transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
+          "flex min-w-0 flex-col rounded-(--card-radius) border surface-sunken bg-surface-sunken/60 transition-[background-color,border-color,box-shadow,opacity] duration-fast ease-standard",
           closed
             ? "w-14 shrink-0 snap-start @2xl/kanban:w-12 @2xl/kanban:items-center"
             : narrow
               ? "w-[78%] shrink-0 snap-start @2xl/kanban:w-60"
               : "w-[78%] shrink-0 snap-start @2xl/kanban:w-auto @2xl/kanban:min-w-36 @2xl/kanban:flex-1 @2xl/kanban:basis-0",
           fill && "@2xl/kanban:min-h-0",
-          over &&
-            "bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-surface-sunken))] shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-primary)_50%,transparent)]",
+          over && "bg-[color-mix(in_oklab,var(--color-primary)_5%,var(--color-surface-sunken))] border-primary/50",
           dragging && "opacity-60",
           effectClass(resolvedEffect),
           className,
@@ -834,7 +833,8 @@ export function KanbanOverlay<T extends KanbanItem>({ children, className }: Kan
           <div
             {...effectProps(effect)}
             className={cn(
-              "rotate-1 scale-[1.02] cursor-grabbing rounded-(--card-radius) shadow-overlay transition-[scale,rotate,box-shadow] duration-base ease-enter starting:rotate-0 starting:scale-100 starting:shadow-none in-data-dnd-dropping:rotate-0 in-data-dnd-dropping:scale-100 in-data-dnd-dropping:shadow-none motion-reduced:rotate-0 motion-reduced:scale-100 motion-reduced:transition-none",
+              // Its own ground: through a glass card one would read the column under it.
+              "rotate-1 scale-[1.02] cursor-grabbing rounded-(--card-radius) bg-surface-page shadow-overlay transition-[scale,rotate,box-shadow] duration-base ease-enter starting:rotate-0 starting:scale-100 starting:shadow-none in-data-dnd-dropping:rotate-0 in-data-dnd-dropping:scale-100 in-data-dnd-dropping:shadow-none motion-reduced:rotate-0 motion-reduced:scale-100 motion-reduced:transition-none",
               effectClass(effect),
               className,
             )}

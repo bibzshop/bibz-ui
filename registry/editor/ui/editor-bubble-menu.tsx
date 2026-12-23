@@ -16,7 +16,12 @@ import * as React from "react";
 import { Link } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { EditorLinkEditor } from "@/registry/editor/ui/editor-link";
-import { EditorToolbarActions, EditorToolbarButton, EditorToolbarSeparator } from "@/registry/editor/ui/editor-toolbar";
+import {
+  EditorToolbarActions,
+  EditorToolbarButton,
+  EditorToolbarSeparator,
+  editorFloatingBar,
+} from "@/registry/editor/ui/editor-toolbar";
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { useEditorSelector, useRichTextEditor } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
@@ -62,7 +67,10 @@ function EditorBubbleMenu({
       <div
         data-slot="editor-bubble-menu"
         className={cn(
-          "flex items-center gap-0.5 rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay animate-in fade-in-0 zoom-in-95 duration-fast ease-enter",
+          editorFloatingBar,
+          placement.startsWith("bottom")
+            ? "origin-top [--pop-y:calc(var(--nerve-pop-y)*-1)]"
+            : "origin-bottom [--pop-y:var(--nerve-pop-y)]",
           className,
         )}
         {...props}
@@ -92,7 +100,7 @@ function EditorBubbleMenuLink(props: React.ComponentProps<typeof EditorToolbarBu
     <EditorToolbarButton
       tooltip="Link"
       data-active={active || undefined}
-      className="data-active:bg-accent data-active:text-accent-foreground"
+      className="data-active:bg-selected data-active:text-selected-foreground"
       onClick={() => setLinkOpen(true)}
       {...props}
     >

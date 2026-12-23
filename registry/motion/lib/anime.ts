@@ -7,7 +7,11 @@
  *   `useMotionRoles()`  the style's motion roles (`roles.motion.css`) in Anime.js
  *                       units: durations and stagger in ms, easings as Anime.js
  *                       easings (cubic-bezier, `linear()` and `steps()` become
- *                       easing functions), distances in px, a real spring.
+ *                       easing functions), distances in px, a real spring. Read
+ *                       on the page, or on the nearest `ThemeScope`.
+ *   `roles.nerve`       how the style moves (`nerves.css`): it glides, springs,
+ *                       snaps, inks or stands still. `entrance()` turns it into
+ *                       keyframes, so the same reveal is not the same everywhere.
  *   `useAnime(setup, deps)`  runs `setup` inside an Anime.js scope bound to the
  *                       returned ref and reverts it on unmount or when `deps`
  *                       (or the style) change — StrictMode-safe.
@@ -46,10 +50,44 @@ import {
 } from "animejs";
 import * as React from "react";
 
-import { type MotionPreset, motionPreset, useMotionPreset } from "@/registry/core/lib/motion";
+import {
+  createMotionPreset,
+  type MotionPreset,
+  motionPreset,
+  parseDuration,
+  parseEasing,
+  parseLength,
+  parseNumber,
+  readMotionRoles,
+} from "@/registry/core/lib/motion";
+import { ThemeRootContext } from "@/registry/core/lib/theme-root";
 import { isReducedMotion, watchView } from "@/registry/motion/lib/view";
 
 export { isReducedMotion };
+
+/**
+ * What the nerves of a style make of a movement:
+ *   `glide`   eased, no overshoot        `spring`  squashes and overshoots
+ *   `snap`    a few hard steps           `ink`     drawn on, edge first, hardly moving
+ *   `still`   appears where it is
+ */
+export type NerveCharacter = "glide" | "spring" | "snap" | "ink" | "still";
+
+/** The nerves of the style, in Anime.js units. */
+export interface NerveRoles {
+  readonly character: NerveCharacter;
+  readonly ease: EasingParam;
+  /** `ease` held at its end once it gets there: for what must not overshoot (opacity, a clip). */
+  readonly fade: EasingParam;
+  /** How long an entrance of a block takes, and its way out, ms. */
+  readonly enter: number;
+  readonly exit: number;
+  /** Where something that pops starts from. */
+  readonly scale: number;
+  readonly y: number;
+  /** How flat it gets on the way (1: not at all). */
+  readonly squash: number;
+}
 
 /** The style's motion roles, in Anime.js units. */
 export interface MotionRoles {
@@ -81,6 +119,7 @@ export interface MotionRoles {
   /** Gap between staggered siblings, ms. */
   readonly stagger: number;
   readonly bounce: number;
+  readonly nerve: NerveRoles;
   readonly reduced: boolean;
 }
 
@@ -94,8 +133,53 @@ export function toAnimeEase(ease: MotionPreset["ease"]["standard"] | undefined):
   return "linear";
 }
 
+const NERVES = {
+  "--nerve-ease-pop": "cubic-bezier(0.16, 1, 0.3, 1)",
+  "--nerve-pop": "170ms",
+  "--nerve-pop-out": "110ms",
+  "--nerve-pop-scale": "0.97",
+  "--nerve-pop-y": "4px",
+  "--nerve-squash": "1",
+} as const;
+type NerveToken = keyof typeof NERVES;
+
+/** Builds the nerves from their raw tokens (pure). */
+export function toNerveRoles(raw: Partial<Record<NerveToken, string>> = {}, slower = 450): NerveRoles {
+  const get = (name: NerveToken) => raw[name] || NERVES[name];
+  const ease = toAnimeEase(parseEasing(get("--nerve-ease-pop")));
+  const pop = (parseDuration(get("--nerve-pop")) ?? 0.17) * 1000;
+  const scale = parseNumber(get("--nerve-pop-scale")) ?? 1;
+  const y = parseLength(get("--nerve-pop-y")) ?? 0;
+  const squash = parseNumber(get("--nerve-squash")) ?? 1;
+  const curve = typeof ease === "function" ? ease : (t: number) => t;
+  const overshoots = [0.45, 0.6, 0.7, 0.8, 0.9].some((t) => curve(t) > 1.004);
+  const character: NerveCharacter = /^\s*steps\(/i.test(get("--nerve-ease-pop"))
+    ? "snap"
+    : overshoots || squash < 1
+      ? "spring"
+      : y === 0
+        ? "still"
+        : scale === 1
+          ? "ink"
+          : "glide";
+  // A popup is small and near; a block is large and comes from further: it takes longer, in proportion.
+  const enter = { snap: pop * 2.2, still: pop * 1.5, ink: Math.max(pop * 2.2, slower), spring: pop * 1.7, glide: 0 }[
+    character
+  ];
+  return {
+    character,
+    ease,
+    fade: overshoots ? (t: number) => (t > 0.45 ? 1 : Math.min(1, Math.max(0, curve(t)))) : ease,
+    enter: Math.round(enter || slower * 1.2),
+    exit: Math.round((parseDuration(get("--nerve-pop-out")) ?? 0.11) * 1000),
+    scale,
+    y,
+    squash,
+  };
+}
+
 /** Builds the roles from a parsed preset (pure: the hook and the tests use it). */
-export function toMotionRoles(preset: MotionPreset): MotionRoles {
+export function toMotionRoles(preset: MotionPreset, nerves?: Partial<Record<NerveToken, string>>): MotionRoles {
   const ms = (s: number) => Math.round(s * 1000);
   const ease = {
     standard: toAnimeEase(preset.ease.standard),
@@ -122,27 +206,140 @@ export function toMotionRoles(preset: MotionPreset): MotionRoles {
     lift: preset.lift,
     stagger: ms(preset.stagger),
     bounce: preset.bounce,
+    nerve: toNerveRoles(nerves, ms(preset.duration.slower)),
     reduced: preset.reduced,
   };
 }
 
-const cache = new WeakMap<MotionPreset, MotionRoles>();
-const rolesOf = (preset: MotionPreset): MotionRoles => {
-  let roles = cache.get(preset);
-  if (!roles) {
-    roles = toMotionRoles(preset);
-    cache.set(preset, roles);
-  }
-  return roles;
-};
-
 /** The Myne defaults, for code outside React. */
-export const motionRoles: MotionRoles = rolesOf(motionPreset);
+export const motionRoles: MotionRoles = toMotionRoles(motionPreset);
 
-/** The live roles of the active style; a stable object until the style, the
- *  mode or the motion preference changes. */
+/* One reading and one observer per themed element (<html>, each `ThemeScope`),
+   however many components move under it. */
+interface Themed {
+  readonly listeners: Set<() => void>;
+  readonly stop: () => void;
+  roles: MotionRoles;
+  key: string;
+}
+const themed = new Map<Element, Themed>();
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+function readRoles(el: Element): { key: string; make: () => MotionRoles } {
+  const style = getComputedStyle(el);
+  const raw = readMotionRoles(el);
+  const nerves = {} as Record<NerveToken, string>;
+  for (const name of Object.keys(NERVES) as NerveToken[]) nerves[name] = style.getPropertyValue(name).trim();
+  const reduced = isReducedMotion(el);
+  const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return {
+    key: JSON.stringify([raw, nerves, reduced, rootFontSize]),
+    make: () => toMotionRoles(createMotionPreset(raw, { reduced, rootFontSize }), nerves),
+  };
+}
+
+function rolesOn(el: Element): Themed {
+  const known = themed.get(el);
+  if (known) return known;
+  const { key, make } = readRoles(el);
+  const listeners = new Set<() => void>();
+  const refresh = () => {
+    const next = readRoles(el);
+    if (next.key === entry.key) return;
+    entry.key = next.key;
+    entry.roles = next.make();
+    for (const fn of listeners) fn();
+  };
+  // Not `style`: no motion role is ever set inline, and a hue dial writes there on every tick.
+  const watched = { attributes: true, attributeFilter: ["class", "data-skin", "data-motion", "data-nerves"] };
+  const observer = new MutationObserver(refresh);
+  observer.observe(document.documentElement, watched);
+  if (el !== document.documentElement) observer.observe(el, watched);
+  const query = typeof window.matchMedia === "function" ? window.matchMedia(REDUCED) : undefined;
+  query?.addEventListener("change", refresh);
+  const entry: Themed = {
+    listeners,
+    key,
+    roles: make(),
+    stop: () => {
+      observer.disconnect();
+      query?.removeEventListener("change", refresh);
+    },
+  };
+  themed.set(el, entry);
+  return entry;
+}
+
+/** The live roles of the active style, on the page or in the nearest `ThemeScope`; a stable
+ *  object until the style, the mode or the motion preference changes. */
 export function useMotionRoles(): MotionRoles {
-  return rolesOf(useMotionPreset());
+  const scope = React.use(ThemeRootContext);
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      const el = scope ?? document.documentElement;
+      const entry = rolesOn(el);
+      entry.listeners.add(listener);
+      return () => {
+        entry.listeners.delete(listener);
+        if (entry.listeners.size > 0) return;
+        entry.stop();
+        themed.delete(el);
+      };
+    },
+    [scope],
+  );
+  return React.useSyncExternalStore(
+    subscribe,
+    () => rolesOn(scope ?? document.documentElement).roles,
+    () => motionRoles,
+  );
+}
+
+/**
+ * How something enters in the active style: rises and settles, squashes and
+ * overshoots, steps in, is drawn on, or just appears. `travel` multiplies the
+ * way it covers, `px` sets it. Ends flat (no transform, no clip).
+ */
+export function entrance(
+  roles: MotionRoles,
+  { travel = 1, px }: { travel?: number; px?: number } = {},
+): AnimationParams {
+  const { nerve } = roles;
+  const d = px ?? roles.distance * 2.5 * travel;
+  const fade = { opacity: { from: 0, to: 1, ease: nerve.fade } };
+  switch (nerve.character) {
+    case "still":
+      return fade;
+    case "snap":
+      // On from the first step, then a few hard ones to its place.
+      return { opacity: { from: 0, to: 1, ease: (t: number) => (t > 0 ? 1 : 0) }, translateY: [d, 0] };
+    case "ink":
+      // The bottom and the sides stay open: a shadow is not cut on the way.
+      return {
+        ...fade,
+        clipPath: ["inset(-10% 100% -10% -10%)", "inset(-10% -10% -10% -10%)"],
+        translateY: [Math.min(d, nerve.y), 0],
+      };
+    case "spring":
+      return {
+        opacity: { from: 0, to: 1, ease: nerve.fade, duration: nerve.enter * 0.6 },
+        translateY: [d * 1.4, 0],
+        scaleX: [Math.min(1, nerve.scale + (1 - nerve.squash) * 0.5), 1],
+        scaleY: [nerve.scale - (1 - nerve.squash) * 0.6, 1],
+      };
+    default:
+      return { ...fade, translateY: [d, 0] };
+  }
+}
+
+/** Takes off what an entrance leaves behind: at rest a clip still cuts, and a transform still traps what is `fixed`. */
+export function settled(targets: Iterable<Element>): void {
+  for (const el of targets) {
+    const { style } = el as HTMLElement;
+    style.clipPath = "";
+    style.filter = "";
+    style.transform = "";
+  }
 }
 
 /**
@@ -368,8 +565,10 @@ export function useAnime<T extends Element = HTMLDivElement>(
           if (visible) {
             done = once;
             scope.execute(onEnter);
-          } else onLeave?.();
+          } else if (amount === 0) onLeave?.();
         });
+        // It leaves once nothing of it shows: put back at the threshold, the end would vanish in sight.
+        if (onLeave && amount > 0) observe(0, (visible) => !visible && alive && onLeave());
       },
       start: (tickable, on = "mount", { once = true, amount } = {}) => {
         if (reduced) return;

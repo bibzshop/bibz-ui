@@ -48,7 +48,13 @@ function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof Draw
   // Vaul draws no scrim around a panel that is not modal; one kept in a container still wants it.
   if (React.useContext(ContainerContext))
     return (
-      <div data-slot="drawer-overlay" data-state="open" className={cn(modalScrim, "absolute", className)} {...props} />
+      <div
+        data-slot="drawer-overlay"
+        data-state="open"
+        data-contained=""
+        className={cn(modalScrim, "absolute", className)}
+        {...props}
+      />
     );
   return <DrawerPrimitive.Overlay data-slot="drawer-overlay" className={cn(modalScrim, className)} {...props} />;
 }
@@ -96,7 +102,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left",
+        "flex shrink-0 flex-col gap-1 p-5 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:text-left",
         className,
       )}
       {...props}
@@ -105,12 +111,12 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DrawerBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <ModalBody data-slot="drawer-body" className={cn("px-4 py-1", className)} {...props} />;
+  return <ModalBody data-slot="drawer-body" className={cn("px-5 py-1", className)} {...props} />;
 }
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="drawer-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4", className)} {...props} />
+    <div data-slot="drawer-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-5", className)} {...props} />
   );
 }
 
@@ -118,7 +124,7 @@ function DrawerTitle({ className, ...props }: React.ComponentProps<typeof Drawer
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("type-display leading-snug font-heading text-balance text-foreground", className)}
+      className={cn("type-display text-base leading-snug font-heading text-balance text-foreground", className)}
       {...props}
     />
   );

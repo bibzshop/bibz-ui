@@ -146,7 +146,7 @@ function NumberFieldInput({ className, id, ...props }: React.ComponentProps<"inp
       id={id ?? context.id}
       {...context.naming}
       className={cn(
-        "h-full w-full min-w-0 flex-1 bg-transparent px-3 text-center tabular-nums outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed",
+        "h-full w-full min-w-0 flex-1 bg-transparent px-2 text-center tabular-nums only:px-3 only:text-start outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:cursor-not-allowed",
         className,
       )}
       render={renderPart("input", {}, slot("number-field-input"))}
@@ -155,14 +155,15 @@ function NumberFieldInput({ className, id, ...props }: React.ComponentProps<"inp
   );
 }
 
+/** A step button is a small key inside the frame: the same distance to three sides, corners concentric with it. */
 const stepButtonClassName =
-  "inline-flex aspect-square h-full shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none select-none transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground active:bg-selected active:text-selected-foreground disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 pointer-coarse:w-10";
+  "relative mx-1 my-auto inline-flex aspect-square h-[calc(100%-8px)] shrink-0 cursor-pointer items-center justify-center rounded-[min(var(--field-radius),max(3px,calc(var(--field-radius)-4px)))] bg-[color-mix(in_oklab,var(--text)_5%,transparent)] text-muted-foreground press outline-none select-none after:absolute after:-inset-1 hover:bg-[color-mix(in_oklab,var(--text)_10%,transparent)] hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 pointer-coarse:w-9";
 
 function NumberFieldDecrement({ className, children, ...props }: React.ComponentProps<"button">) {
   return (
     <NumberInputDecrement
       aria-label="Decrease"
-      className={cn(stepButtonClassName, "border-e border-line", className)}
+      className={cn(stepButtonClassName, className)}
       render={renderPart("button", {}, slot("number-field-decrement"))}
       {...props}
     >
@@ -175,7 +176,7 @@ function NumberFieldIncrement({ className, children, ...props }: React.Component
   return (
     <NumberInputIncrement
       aria-label="Increase"
-      className={cn(stepButtonClassName, "border-s border-line", className)}
+      className={cn(stepButtonClassName, className)}
       render={renderPart("button", {}, slot("number-field-increment"))}
       {...props}
     >

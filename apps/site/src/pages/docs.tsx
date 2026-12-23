@@ -88,7 +88,7 @@ export function DocsPage() {
       <div className="mx-auto flex w-full max-w-[84rem] flex-1 gap-10 px-4 sm:px-6 lg:px-8">
         <Sidebar />
         <main ref={article} tabIndex={-1} className="mx-auto w-full max-w-[44rem] min-w-0 pt-8 pb-16 outline-none">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance type-display">{doc.title}</h1>
+          <h1 className="text-3xl text-balance type-display">{doc.title}</h1>
           <p className="mt-2 text-lg text-pretty text-muted-foreground">{doc.line}</p>
           <div key={doc.path} className="mt-6 space-y-4 leading-relaxed text-pretty text-muted-foreground">
             <DocContext value={doc}>

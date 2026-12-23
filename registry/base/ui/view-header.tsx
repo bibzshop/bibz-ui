@@ -40,14 +40,17 @@ function ViewHeader({ title, subtitle, icon, tabs, actions, effect, className, .
           </span>
         )}
         <div className="flex min-w-0 flex-col justify-center">
-          <h1 className="m-0 truncate text-base leading-tight font-medium">{title}</h1>
+          <h1 className="type-display m-0 truncate text-[0.9375rem] leading-tight font-heading">{title}</h1>
           {subtitle === undefined ? null : (
-            <span className="truncate text-xs leading-tight text-subtle-foreground">{subtitle}</span>
+            <span className="truncate mt-0.5 text-xs leading-tight text-muted-foreground">{subtitle}</span>
           )}
         </div>
       </div>
       {tabs === undefined ? null : (
-        <div className="flex min-w-24 shrink-[100] items-center overflow-x-auto">{tabs}</div>
+        // Underlined tabs take the height of the bar, so their mark lies on its hairline.
+        <div className="-mb-px flex min-w-24 shrink-[100] items-center self-stretch [&>[data-slot=tabs-list][data-variant=line]]:h-full [&>[data-slot=tabs-list][data-variant=underline]]:h-full [&>[data-slot=tabs-list][data-variant=underline]]:shadow-none">
+          {tabs}
+        </div>
       )}
       {actions === undefined ? null : <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
     </header>

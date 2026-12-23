@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "clay",
   "texture": 1,
+  "nerves": "soft",
   "icons": {
     "set": "phosphor",
     "stroke": "bold",

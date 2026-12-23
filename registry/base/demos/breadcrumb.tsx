@@ -13,13 +13,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
+import { FileText, Folder, House } from "@/registry/core/lib/icons";
 
 export default function BreadcrumbDemo() {
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#workspace">Workspace</BreadcrumbLink>
+          <BreadcrumbLink href="#atlas">Atlas</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -31,18 +32,19 @@ export default function BreadcrumbDemo() {
               <BreadcrumbEllipsis />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem>Acme Studio</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>Finance</DropdownMenuItem>
+              <DropdownMenuItem>2026</DropdownMenuItem>
+              <DropdownMenuItem>Suppliers</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#billing">Billing</BreadcrumbLink>
+          <BreadcrumbLink href="#invoices">Invoices</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Invoices</BreadcrumbPage>
+          <BreadcrumbPage>Northwind, March</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -50,6 +52,30 @@ export default function BreadcrumbDemo() {
 }
 
 export const variants = {
+  "With icons": () => (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#home" aria-label="Home">
+            <House />
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#brand">
+            <Folder /> Brand
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>
+            <FileText />
+            Voice and tone.md
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  ),
   "Custom separator": () => (
     <Breadcrumb>
       <BreadcrumbList>

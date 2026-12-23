@@ -2,11 +2,40 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "items": [
     {
+      "name": "person-tone",
+      "type": "registry:lib",
+      "title": "Person tone",
+      "description": "The tint and the initials of a face without a photo: the same name always wears the same chart colour.",
+      "registryDependencies": [],
+      "files": [{ "path": "lib/person-tone.ts", "type": "registry:lib", "target": "@lib/person-tone.ts" }],
+      "categories": ["blocks"],
+      "meta": { "internal": true }
+    },
+    {
+      "name": "priority-mark",
+      "type": "registry:lib",
+      "title": "Priority mark",
+      "description": "How much a task presses, as signal bars on a ghost scale; urgent leaves it, in colour.",
+      "registryDependencies": ["@bibz/icons"],
+      "files": [{ "path": "lib/priority-mark.tsx", "type": "registry:lib", "target": "@lib/priority-mark.tsx" }],
+      "categories": ["blocks"],
+      "meta": { "internal": true }
+    },
+    {
       "name": "kanban-issues",
       "type": "registry:block",
       "title": "Kanban issues",
       "description": "An issue tracker board: workflow columns, cards with key, priority, labels and assignee avatars.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/badge", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/badge",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/priority-mark",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-issues.tsx",
@@ -25,7 +54,14 @@
       "type": "registry:block",
       "title": "Kanban CRM",
       "description": "A sales pipeline: deals by stage with amounts, a total per column, a weighted forecast, won deals locked.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-crm.tsx",
@@ -44,7 +80,14 @@
       "type": "registry:block",
       "title": "Kanban swimlanes",
       "description": "A sprint board with one folding swimlane per epic, column headers on top and progress per epic.",
-      "registryDependencies": ["@bibz/kanban", "@bibz/avatar", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/progress",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/kanban-swimlanes.tsx",
@@ -63,7 +106,14 @@
       "type": "registry:block",
       "title": "Users table",
       "description": "Workspace members: avatar and email, role and status filters, inline role edit, bulk suspend, invite and remove.",
-      "registryDependencies": ["@bibz/avatar", "@bibz/button", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/avatar",
+        "@bibz/button",
+        "@bibz/data-table",
+        "@bibz/person-tone",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/table-users.tsx",
@@ -82,7 +132,13 @@
       "type": "registry:block",
       "title": "Invoices table",
       "description": "Invoices in server mode with a fake async API: status tabs that carry their totals, amounts, search, sort and pages.",
-      "registryDependencies": ["@bibz/button", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/data-table",
+        "@bibz/selection-mark",
+        "@bibz/icons",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/table-invoices.tsx",
@@ -101,7 +157,7 @@
       "type": "registry:block",
       "title": "Virtual table",
       "description": "10,000 request logs in one table: virtual rows under a sticky header, search, sort, filter and selection.",
-      "registryDependencies": ["@bibz/button", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/badge", "@bibz/button", "@bibz/data-table", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/table-virtual.tsx",
@@ -159,7 +215,7 @@
       "title": "Gantt roadmap",
       "description": "A product roadmap over four quarters: areas, initiatives with progress, launch milestones, a legend.",
       "dependencies": ["date-fns@4.4.0"],
-      "registryDependencies": ["@bibz/gantt"],
+      "registryDependencies": ["@bibz/gantt", "@bibz/utils"],
       "files": [
         {
           "path": "ui/gantt-roadmap.tsx",
@@ -179,7 +235,7 @@
       "title": "Calendar planning",
       "description": "A team's week on the big calendar: colour per person, show or hide people, drag, resize and draw blocks; an agenda on a phone.",
       "dependencies": ["date-fns@4.4.0"],
-      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox"],
+      "registryDependencies": ["@bibz/big-calendar", "@bibz/checkbox", "@bibz/progress", "@bibz/utils"],
       "files": [
         {
           "path": "ui/calendar-planning.tsx",
@@ -221,14 +277,15 @@
       "title": "Login",
       "description": "Sign-in screen: email and password or a link by email, two providers, a passkey, field errors, a server error and a check-your-inbox state.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/label",
         "@bibz/password-input",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -250,14 +307,15 @@
       "title": "Sign up",
       "description": "Sign-up screen: two providers, name, email and password with rules that show when you type, terms, a server error, then confirm-your-email.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/label",
         "@bibz/password-input",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -279,13 +337,14 @@
       "title": "OTP verification",
       "description": "The verification step: a 6-digit code in boxes, resend with countdown, backup code, trust this device, wrong-code error.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/checkbox",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/input-otp",
         "@bibz/label",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -307,12 +366,13 @@
       "title": "Forgot password",
       "description": "Ask for a reset link then “check your inbox”, and the link's page: a new password with strength and confirmation.",
       "registryDependencies": [
+        "@bibz/auth-scene",
         "@bibz/auth-shell",
         "@bibz/button",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/password-input",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -366,22 +426,25 @@
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
-      "description": "Application frame: sidebar with workspaces, navigation and projects, a top bar with search on Cmd+K and notifications, and a small home page.",
+      "description": "Application frame: sidebar with workspaces, navigation and projects, a top bar with search on Cmd+K and notifications, and a home page that opens on what is due today.",
       "registryDependencies": [
         "@bibz/activity-feed",
         "@bibz/avatar",
         "@bibz/breadcrumb",
         "@bibz/button",
+        "@bibz/card",
         "@bibz/checkbox",
         "@bibz/command",
+        "@bibz/icons",
         "@bibz/kbd",
         "@bibz/notification-center",
+        "@bibz/picture",
+        "@bibz/scenes",
         "@bibz/separator",
         "@bibz/sidebar",
         "@bibz/user-menu",
-        "@bibz/workspace-switcher",
-        "@bibz/icons",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/workspace-switcher"
       ],
       "files": [
         {
@@ -400,18 +463,21 @@
       "name": "onboarding",
       "type": "registry:block",
       "title": "Onboarding",
-      "description": "Welcome flow in five screens: a hello, a choice, the workspace, invitations and a summary, with back, skip and step dots.",
+      "description": "Welcome flow in five screens with a live preview of the workspace: a hello, a choice, the workspace, invitations and a summary, with back, skip and step dots.",
       "registryDependencies": [
+        "@bibz/auth-scene",
+        "@bibz/avatar-group",
         "@bibz/button",
+        "@bibz/choice-cards",
         "@bibz/copy-button",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/input-group",
         "@bibz/kbd",
-        "@bibz/radio-group",
         "@bibz/select",
+        "@bibz/selection-mark",
         "@bibz/tags-input",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -431,14 +497,16 @@
       "name": "error-pages",
       "type": "registry:block",
       "title": "Error pages",
-      "description": "Full pages for 404 with a search, 500 with a reference to copy, offline, maintenance and private pages, with an optional dithered look.",
+      "description": "Full pages for 404 with a search, 500 with a reference to copy, offline, maintenance and private pages, as an icon, a dithered look or a landscape.",
       "registryDependencies": [
         "@bibz/button",
         "@bibz/copy-button",
         "@bibz/dither-empty-state",
         "@bibz/empty",
-        "@bibz/search-input",
         "@bibz/icons",
+        "@bibz/picture",
+        "@bibz/scenes",
+        "@bibz/search-input",
         "@bibz/utils"
       ],
       "files": [
@@ -464,9 +532,10 @@
         "@bibz/badge",
         "@bibz/button",
         "@bibz/collapsible",
+        "@bibz/icons",
+        "@bibz/number-roll",
         "@bibz/segmented-control",
         "@bibz/table",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -570,15 +639,16 @@
       "registryDependencies": [
         "@bibz/chart",
         "@bibz/icon-button",
+        "@bibz/icons",
         "@bibz/number-ticker",
         "@bibz/sankey-chart",
         "@bibz/select",
+        "@bibz/selection-mark",
         "@bibz/separator",
         "@bibz/sidebar",
         "@bibz/skeleton",
         "@bibz/stat-card",
         "@bibz/status-bars",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -801,7 +871,9 @@
         "@bibz/badge",
         "@bibz/button",
         "@bibz/input",
+        "@bibz/motion",
         "@bibz/panel",
+        "@bibz/progress",
         "@bibz/segmented-control",
         "@bibz/select",
         "@bibz/spinner",
@@ -809,7 +881,6 @@
         "@bibz/table",
         "@bibz/textarea",
         "@bibz/icons",
-        "@bibz/motion",
         "@bibz/utils"
       ],
       "files": [
@@ -829,14 +900,16 @@
       "name": "integrations",
       "type": "registry:block",
       "title": "Integrations",
-      "description": "Connected tools first, then the ones to add; the settings of each open in a sheet with a connection test and its signing secret.",
+      "description": "Connected tools in one list with their state, then the ones to add; the settings of each open in a sheet with a connection test and its signing secret.",
       "registryDependencies": [
         "@bibz/badge",
         "@bibz/button",
+        "@bibz/card",
         "@bibz/confirm-dialog",
         "@bibz/dither-veil",
         "@bibz/empty",
         "@bibz/field",
+        "@bibz/icons",
         "@bibz/input",
         "@bibz/search-input",
         "@bibz/sheet",
@@ -844,7 +917,6 @@
         "@bibz/spinner",
         "@bibz/switch",
         "@bibz/toggle-chip",
-        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -873,6 +945,7 @@
         "@bibz/icons",
         "@bibz/kbd",
         "@bibz/motion",
+        "@bibz/picture",
         "@bibz/progress",
         "@bibz/utils"
       ],
@@ -896,14 +969,18 @@
       "description": "One project list as a table, a kanban, a Gantt and a calendar: shared search, filters and sort, one detail sheet, edits seen in every view.",
       "dependencies": ["date-fns@4.4.0"],
       "registryDependencies": [
+        "@bibz/avatar",
         "@bibz/big-calendar",
         "@bibz/data-table",
         "@bibz/data-view",
         "@bibz/description-list",
         "@bibz/gantt",
-        "@bibz/icons",
         "@bibz/kanban",
+        "@bibz/person-tone",
+        "@bibz/priority-mark",
+        "@bibz/progress",
         "@bibz/toggle-chip",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -933,9 +1010,10 @@
         "@bibz/data-table",
         "@bibz/data-view",
         "@bibz/flex-carousel",
-        "@bibz/icons",
         "@bibz/media-grid",
         "@bibz/sand-away",
+        "@bibz/use-mobile",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -963,8 +1041,9 @@
         "@bibz/flow-handle",
         "@bibz/flow-layout",
         "@bibz/flow-node",
-        "@bibz/icons",
+        "@bibz/person-tone",
         "@bibz/use-mobile",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -1101,6 +1180,7 @@
       "title": "Flow CI pipeline",
       "description": "A CI/CD run: jobs grouped by stage with status and duration, needs as edges, a replay and a manual approval.",
       "registryDependencies": [
+        "@bibz/badge",
         "@bibz/button",
         "@bibz/flow",
         "@bibz/flow-edge",
@@ -1222,7 +1302,7 @@
       "name": "document-page",
       "type": "registry:block",
       "title": "Document page",
-      "description": "Notion-like page: breadcrumb, icon, editable title, authors and tags, block editor body, a live outline that marks the section being read, and autosave status.",
+      "description": "Page to write in: breadcrumb, cover, icon, editable title, authors and tags, block editor body, a live outline that marks the section being read, and autosave status.",
       "registryDependencies": [
         "@bibz/avatar",
         "@bibz/badge",
@@ -1230,7 +1310,10 @@
         "@bibz/button",
         "@bibz/editor-mention",
         "@bibz/icons",
+        "@bibz/picture",
         "@bibz/rich-text-editor",
+        "@bibz/scenes",
+        "@bibz/selection-mark",
         "@bibz/utils"
       ],
       "files": [
@@ -1254,9 +1337,11 @@
         "@bibz/editor-code-block",
         "@bibz/editor-composer",
         "@bibz/editor-mention",
-        "@bibz/icons",
+        "@bibz/person-tone",
+        "@bibz/popover",
         "@bibz/relative-time",
         "@bibz/rich-text-viewer",
+        "@bibz/icons",
         "@bibz/utils"
       ],
       "files": [
@@ -1300,12 +1385,14 @@
       "description": "Whiteboard brainstorm: a topic, sticky notes around it, sketch tools and one button per note colour, the people on the board, export.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
+        "@bibz/button",
         "@bibz/use-mobile",
-        "@bibz/utils",
         "@bibz/whiteboard",
         "@bibz/whiteboard-collaborators",
         "@bibz/whiteboard-export-menu",
-        "@bibz/whiteboard-toolbar"
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1327,11 +1414,12 @@
         "@bibz/popover",
         "@bibz/toggle-group",
         "@bibz/use-mobile",
-        "@bibz/utils",
         "@bibz/whiteboard",
         "@bibz/whiteboard-export-menu",
         "@bibz/whiteboard-library",
-        "@bibz/whiteboard-toolbar"
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1349,12 +1437,13 @@
       "description": "Sprint retrospective on a whiteboard: went well, to improve and actions columns of sticky notes, add-a-note per column, team, export.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
-        "@bibz/icons",
-        "@bibz/utils",
+        "@bibz/button",
         "@bibz/whiteboard",
         "@bibz/whiteboard-collaborators",
         "@bibz/whiteboard-export-menu",
-        "@bibz/whiteboard-toolbar"
+        "@bibz/whiteboard-toolbar",
+        "@bibz/icons",
+        "@bibz/utils"
       ],
       "files": [
         {
@@ -1471,8 +1560,8 @@
       "name": "landing-hero",
       "type": "registry:block",
       "title": "Landing hero",
-      "description": "The top of a marketing page: navigation, a full-width headline, two calls to action, and a stage that shows the product as an annotated notebook page.",
-      "registryDependencies": ["@bibz/button", "@bibz/dropdown-menu", "@bibz/icons", "@bibz/utils"],
+      "description": "The top of a marketing page: navigation, a full-width headline, two calls to action, a landscape drawn in the page's render and the product as a notebook page.",
+      "registryDependencies": ["@bibz/button", "@bibz/dropdown-menu", "@bibz/icons", "@bibz/picture", "@bibz/utils"],
       "files": [
         {
           "path": "ui/landing-hero.tsx",
@@ -1515,6 +1604,7 @@
         "@bibz/button",
         "@bibz/icons",
         "@bibz/input-group",
+        "@bibz/picture",
         "@bibz/spinner",
         "@bibz/status-indicator",
         "@bibz/utils"
@@ -1696,6 +1786,41 @@
         }
       ],
       "categories": ["blocks", "ops"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "scenes",
+      "type": "registry:lib",
+      "title": "Scenes",
+      "description": "Six landscapes drawn as SVG, for the screens that need a picture before you have your own.",
+      "files": [
+        {
+          "path": "lib/scenes.ts",
+          "type": "registry:lib",
+          "target": "@lib/scenes.ts"
+        }
+      ],
+      "categories": ["blocks"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "auth-scene",
+      "type": "registry:lib",
+      "title": "Auth scene",
+      "description": "The visual side of the sign-in screens: a picture in the page's render, with a short note on it.",
+      "registryDependencies": ["@bibz/card", "@bibz/picture", "@bibz/scenes", "@bibz/utils"],
+      "files": [
+        {
+          "path": "ui/auth-scene.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/auth-scene.tsx"
+        }
+      ],
+      "categories": ["blocks"],
       "meta": {
         "internal": true
       }

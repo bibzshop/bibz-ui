@@ -96,12 +96,15 @@ export interface FrameLoop {
   retint(): void;
   /** Starts or freezes the animation. */
   setAnimated(on: boolean): void;
+  /** Another rate from now on: a texture is slow, the gesture that opens it is not. */
+  setFps(fps: number): void;
   dispose(): void;
 }
 
 /** A canvas effect's loop. Paints a first frame at once. */
 export function createFrameLoop(el: Element, options: FrameLoopOptions): FrameLoop {
-  const { fps, resize, retint, draw } = options;
+  const { resize, retint, draw } = options;
+  let fps = options.fps;
   let animated = options.animated ?? true;
   let reduced = prefersReducedMotion(el);
   let onScreen = true;
@@ -170,7 +173,7 @@ export function createFrameLoop(el: Element, options: FrameLoopOptions): FrameLo
       reduced = prefersReducedMotion(el);
       sync();
     }),
-    watchTheme(recolor),
+    watchTheme(recolor, el),
   ];
   if (typeof ResizeObserver !== "undefined") {
     const observer = new ResizeObserver((entries) => {
@@ -192,6 +195,13 @@ export function createFrameLoop(el: Element, options: FrameLoopOptions): FrameLo
       if (on === animated) return;
       animated = on;
       sync();
+    },
+    setFps(next) {
+      if (next === fps) return;
+      fps = next;
+      if (!stop) return;
+      stop();
+      stop = onFrame(frame, fps);
     },
     dispose() {
       for (const fn of cleanups) fn();

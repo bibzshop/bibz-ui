@@ -59,30 +59,56 @@ export const watchPageVisibility = shared((fire) => {
   return () => document.removeEventListener("visibilitychange", fire);
 });
 
-/** What a theme change touches on <html>: mode, style, palette, trame, custom properties (texture, custom hue). */
-const THEME_ATTRIBUTES = ["class", "data-theme", "data-skin", "data-palette", "data-pattern"];
+/** What a theme change writes on its root: mode, style, palette, trame, render, custom properties (texture, custom hue). */
+const THEME_ATTRIBUTES = ["class", "data-theme", "data-skin", "data-palette", "data-pattern", "data-render"];
 
 /** The theme as one string. Only custom properties count in `style`: a scroll lock is not a theme change. */
-function themeSignature(): string {
-  const root = document.documentElement;
+function themeSignature(root: HTMLElement): string {
   const vars: string[] = [];
   for (const name of Array.from(root.style))
     if (name.startsWith("--")) vars.push(`${name}:${root.style.getPropertyValue(name)}`);
   return `${THEME_ATTRIBUTES.map((name) => root.getAttribute(name)).join("|")}|${vars.join(";")}`;
 }
 
-/** Calls `onChange` when the theme on <html> changes. Returns the cleanup. */
-export const watchTheme = shared((fire) => {
-  let before = themeSignature();
-  const observer = new MutationObserver(() => {
-    const now = themeSignature();
-    if (now === before) return;
-    before = now;
-    fire();
+const themeWatchers = new WeakMap<HTMLElement, (listener: () => void) => () => void>();
+
+/** The one watcher of a themed root (<html>, or a `ThemeScope`). */
+function themeWatcher(root: HTMLElement) {
+  const known = themeWatchers.get(root);
+  if (known) return known;
+  const watcher = shared((fire) => {
+    let before = themeSignature(root);
+    const observer = new MutationObserver(() => {
+      const now = themeSignature(root);
+      if (now === before) return;
+      before = now;
+      fire();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: [...THEME_ATTRIBUTES, "style"] });
+    return () => observer.disconnect();
   });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: [...THEME_ATTRIBUTES, "style"] });
-  return () => observer.disconnect();
-});
+  themeWatchers.set(root, watcher);
+  return watcher;
+}
+
+/** A style, a palette or a trame set on part of a page. */
+const THEMED = "[data-skin], [data-palette], [data-pattern]";
+
+/** The themed roots `el` inherits from: its `ThemeScope`s, then <html>. */
+function themeRoots(el?: Element | null): HTMLElement[] {
+  const roots: HTMLElement[] = [];
+  for (let at = el?.closest<HTMLElement>(THEMED); at; at = at.parentElement?.closest<HTMLElement>(THEMED))
+    if (at !== document.documentElement) roots.push(at);
+  return [...roots, document.documentElement];
+}
+
+/** Calls `onChange` when the theme `el` wears changes (<html>'s without `el`). Returns the cleanup. */
+export function watchTheme(onChange: () => void, el?: Element | null): () => void {
+  const cleanups = themeRoots(el).map((root) => themeWatcher(root)(onChange));
+  return () => {
+    for (const fn of cleanups) fn();
+  };
+}
 
 const seen = new Map<Element, Set<(visible: boolean) => void>>();
 let intersections: IntersectionObserver | undefined;

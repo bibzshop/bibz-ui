@@ -18,13 +18,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
+import { Progress } from "@/registry/base/ui/progress";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Textarea } from "@/registry/base/ui/textarea";
 import { Panel } from "@/registry/blocks/ui/panel";
-import { ArrowRight, CircleAlert, Upload } from "@/registry/core/lib/icons";
+import { ArrowRight, CircleAlert } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { Stamp } from "@/registry/motion/ui/stamp";
@@ -300,6 +301,36 @@ const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString(
 /** The rows drawn at once, and added by "Show more": a long file stays quick. */
 const SHOWN_ROWS = 50;
 
+/** The file it hopes for: the columns it needs, over rows that fade out. */
+function SheetSketch({ fields, lifted }: { fields: readonly CsvFieldSpec[]; lifted: boolean }) {
+  const shown = fields.slice(0, 4);
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "grid w-full max-w-sm auto-cols-fr grid-flow-col gap-px overflow-hidden rounded-t-[min(var(--field-radius),0.75rem)] border border-b-0 border-line bg-line text-start transition-[translate] duration-(--nerve-release) ease-(--nerve-ease-release) [mask-image:linear-gradient(#000_35%,transparent)] motion-reduced:transition-none",
+        lifted && "-translate-y-1.5",
+      )}
+    >
+      {shown.map((field, column) => (
+        <div key={field.key} className="grid min-w-0 gap-px">
+          <span className="truncate bg-[color-mix(in_oklab,var(--text)_6%,var(--surface-page))] px-2.5 py-1.5 text-2xs font-medium">
+            {field.label}
+          </span>
+          {[62, 78, 50].map((width, row) => (
+            <span key={width} className="flex h-6 items-center bg-surface-page px-2.5">
+              <span
+                className="h-[3px] rounded-pill bg-foreground/20"
+                style={{ width: `${width + ((column * 3 + row) % 4) * 6 - 8}%` }}
+              />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Footer({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -455,13 +486,7 @@ export function CsvImport({
             const reached = step >= index + 1;
             return (
               <li key={label} aria-current={current ? "step" : undefined} className="flex-1 space-y-2">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "block h-1 rounded-full transition-colors duration-slow motion-reduced:transition-none",
-                    reached ? "bg-primary" : "bg-muted",
-                  )}
-                />
+                <Progress aria-hidden value={reached ? 100 : 0} />
                 <span className={cn("block", current && "font-medium text-foreground")}>{label}</span>
               </li>
             );
@@ -530,13 +555,13 @@ export function CsvImport({
                       if (file) readFile(file);
                     }}
                     className={cn(
-                      "flex flex-col items-center gap-4 rounded-(--field-radius) border border-dashed px-6 py-12 text-center transition-colors duration-fast",
-                      dragging ? "border-primary bg-primary/5" : "border-line-strong",
+                      "flex flex-col items-center gap-4 rounded-[max(0px,calc(var(--card-radius)-4px))] border border-dashed px-4 pt-8 pb-9 text-center transition-[background-color,border-color] duration-fast",
+                      dragging ? "border-solid border-primary bg-primary/5" : "border-line-strong bg-field",
                     )}
                   >
-                    <Upload aria-hidden className="size-6 text-muted-foreground" />
+                    <SheetSketch fields={fields.filter((field) => field.required)} lifted={dragging} />
                     <div className="space-y-1">
-                      <p className="text-sm font-medium">{dragging ? "Let go to read it" : "Drop a CSV file here"}</p>
+                      <p className="font-medium">{dragging ? "Let go to read it" : "Drop a CSV file here"}</p>
                       <p className="text-sm text-pretty text-muted-foreground">
                         It needs{" "}
                         {listWords(fields.filter((field) => field.required).map((field) => field.label.toLowerCase()))}.
@@ -641,7 +666,7 @@ export function CsvImport({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="@lg/panel:-order-1"
+                  className="-ms-2 @lg/panel:-order-1"
                   onClick={() => setStep(1)}
                 >
                   Back
@@ -690,7 +715,7 @@ export function CsvImport({
                 <Table aria-label="Rows of the file">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="w-12 ps-4 @lg/panel:ps-5">Row</TableHead>
+                      <TableHead className="w-12 @lg/panel:first:pl-5">Row</TableHead>
                       {usedFields.map((field) => (
                         <TableHead key={field.key} className="whitespace-nowrap">
                           {field.label}
@@ -701,7 +726,7 @@ export function CsvImport({
                   <TableBody>
                     {listed.slice(0, shown).map((row) => (
                       <TableRow key={row.index}>
-                        <TableCell className="ps-4 align-top text-muted-foreground tabular-nums @lg/panel:ps-5">
+                        <TableCell className="align-top text-muted-foreground tabular-nums @lg/panel:first:pl-5">
                           <span className="flex h-8 items-center">{row.index + 1}</span>
                         </TableCell>
                         {usedFields.map((field) => {
@@ -765,7 +790,7 @@ export function CsvImport({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="@lg/panel:-order-1"
+                  className="-ms-2 @lg/panel:-order-1"
                   disabled={importing}
                   onClick={() => setStep(2)}
                 >
@@ -783,7 +808,7 @@ export function CsvImport({
             <div className="flex flex-col gap-8 border-t border-line px-4 py-10 @lg/panel:flex-row @lg/panel:items-center @lg/panel:justify-between @lg/panel:px-8">
               <div className="space-y-5">
                 <div className="space-y-1.5">
-                  <h3 className="text-xl font-semibold tracking-tight text-balance">
+                  <h3 className="type-display text-2xl leading-tight font-heading text-balance tabular-nums">
                     {count(summary.imported.length, "row")} imported
                   </h3>
                   <p className="text-sm text-pretty text-muted-foreground">

@@ -139,7 +139,7 @@ function UserMenu({
         data-slot="user-menu-trigger"
         {...effectProps(effect)}
         className={cn(
-          "rounded-full outline-none transition-shadow duration-fast ease-standard hover:ring-[3px] hover:ring-foreground/8 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:ring-[3px] data-[state=open]:ring-foreground/8",
+          "press cursor-pointer rounded-full outline-none hover:ring-[3px] hover:ring-foreground/8 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:ring-[3px] data-[state=open]:ring-foreground/8",
           effectClass(effect),
           className,
         )}
@@ -155,7 +155,7 @@ function UserMenu({
         data-slot="user-menu-trigger"
         {...effectProps(effect)}
         className={cn(
-          "flex w-full min-w-0 items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
+          "flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) p-2 text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0",
           effectClass(effect),
           className,
         )}
@@ -186,7 +186,7 @@ function UserMenu({
         effect={effect}
         className="w-64"
       >
-        <DropdownMenuLabel className="flex items-center gap-2.5 font-normal text-foreground">
+        <DropdownMenuLabel className="flex items-center gap-2.5 py-2 font-normal text-foreground">
           <UserAvatar user={user} />
           <span className="grid min-w-0 leading-tight">
             <span className="truncate text-sm font-medium">{user.name}</span>

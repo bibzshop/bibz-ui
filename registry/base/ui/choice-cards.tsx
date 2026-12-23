@@ -22,6 +22,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { CheckboxMark, checkboxBox, checkboxIndicator, radioBox, radioDot } from "@/registry/base/lib/control-styles";
 import {
   SelectNotchEdge,
   SelectNotchIndicator,
@@ -29,18 +30,19 @@ import {
   SelectNotchShadow,
   selectNotchMask,
 } from "@/registry/base/lib/select-notch";
-import { Check } from "@/registry/core/lib/icons";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type ChoiceCardsColumns = 1 | 2 | 3 | 4;
 export type ChoiceCardsIndicator = "check" | "notch";
 
+/** At most this many columns, fewer when the group itself is narrow: a card never gets under 11rem. */
 const COLUMNS_CLASS: Record<ChoiceCardsColumns, string> = {
   1: "grid-cols-1",
-  2: "grid-cols-1 sm:grid-cols-2",
-  3: "grid-cols-1 sm:grid-cols-3",
-  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+  2: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(11rem,calc((100%-0.75rem)/2))),1fr))]",
+  3: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(11rem,calc((100%-1.5rem)/3))),1fr))]",
+  4: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(11rem,calc((100%-2.25rem)/4))),1fr))]",
 };
 
 export interface ChoiceCardItem {
@@ -99,7 +101,6 @@ interface ChoiceCardsContextValue {
   effect?: ComponentEffect;
   indicator: ChoiceCardsIndicator;
   indicatorPosition: SelectNotchPosition;
-  highlightLayoutId: string;
   moveFocus(currentEl: HTMLButtonElement, key: string): void;
 }
 
@@ -146,7 +147,6 @@ function ChoiceCards(props: ChoiceCardsProps) {
   });
 
   const rootRef = React.useRef<HTMLDivElement | null>(null);
-  const highlightLayoutId = React.useId();
 
   const isSelected = React.useCallback(
     (cardValue: string) => (isMultiple ? multiValue.includes(cardValue) : singleValue === cardValue),
@@ -228,7 +228,6 @@ function ChoiceCards(props: ChoiceCardsProps) {
         effect,
         indicator,
         indicatorPosition,
-        highlightLayoutId,
         moveFocus,
       }}
     >
@@ -238,7 +237,7 @@ function ChoiceCards(props: ChoiceCardsProps) {
         data-slot="choice-cards"
         data-type={type}
         className={cn(
-          "grid w-full gap-3",
+          "relative grid w-full gap-3",
           // The notch draws its shadow on a layer wider than the card: kept off the page's sideways scroll.
           indicator === "notch" && "max-sm:-mx-3 max-sm:w-[calc(100%+1.5rem)] max-sm:overflow-x-clip max-sm:px-3",
           COLUMNS_CLASS[columns],
@@ -246,6 +245,14 @@ function ChoiceCards(props: ChoiceCardsProps) {
         )}
         {...rest}
       >
+        {isMultiple || indicator === "notch" ? null : (
+          <SelectionMark
+            data-slot="choice-card-highlight"
+            active='[data-slot="choice-card"][data-state="checked"]'
+            // A whole card thins far less than a tab: the outline would leave its corners.
+            className="z-10 rounded-(--card-radius) border-2 border-primary [--nerve-squash:0.985]"
+          />
+        )}
         {children ??
           items?.map((item) => (
             <ChoiceCard
@@ -322,9 +329,10 @@ function ChoiceCard({
       )
     : cn(
         "group/choice relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border border-border bg-card surface-card p-4 text-start text-card-foreground shadow-(--card-shadow) outline-none transition-[border-color,background-color,box-shadow,scale] duration-fast ease-standard",
-        "hover:border-primary/40 hover:bg-accent/35 active:scale-[0.99] motion-reduced:active:scale-100",
+        "hover:border-line-strong hover:bg-[color-mix(in_oklab,var(--card),var(--text)_2.5%)] active:scale-[0.99] motion-reduced:active:scale-100",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        selected && "border-primary/40 bg-linear-to-b from-primary/[0.04] to-primary/[0.04]",
+        selected &&
+          "bg-[color-mix(in_oklab,var(--card),var(--primary)_4%)] hover:bg-[color-mix(in_oklab,var(--card),var(--primary)_6%)]",
         disabled && "pointer-events-none cursor-not-allowed opacity-50",
         effectClass(effect),
         className,
@@ -377,19 +385,19 @@ function ChoiceCard({
           <div
             data-slot="choice-card-icon"
             className={cn(
-              "inline-flex size-9 shrink-0 items-center justify-center rounded-(--field-radius) border transition-colors [&_svg]:size-4",
+              "inline-flex size-9 shrink-0 items-center justify-center rounded-[min(var(--field-radius),0.75rem)] transition-colors duration-fast [&_svg]:size-[1.125rem]",
               selected
-                ? "border-primary/35 bg-primary/12 text-primary"
-                : "border-border/70 bg-muted/50 text-muted-foreground group-hover/choice:text-foreground",
+                ? "bg-primary/12 text-[var(--primary-ink)]"
+                : "bg-[color-mix(in_oklab,var(--text)_6%,transparent)] text-muted-foreground group-hover/choice:text-foreground",
             )}
           >
             {icon}
           </div>
         ) : (
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-            {title ? <span className="text-sm font-semibold leading-snug text-foreground">{title}</span> : null}
+            {title ? <span className="text-sm leading-5 font-medium text-foreground">{title}</span> : null}
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none whitespace-nowrap text-primary">
+              <span className="inline-flex h-5 items-center rounded-(--badge-radius) bg-primary/12 px-1.5 text-2xs leading-none font-medium whitespace-nowrap text-[var(--primary-ink)]">
                 {badge}
               </span>
             ) : null}
@@ -398,7 +406,7 @@ function ChoiceCard({
 
         <div className="ms-auto flex shrink-0 items-center gap-2">
           {meta ? (
-            <span data-slot="choice-card-meta" className="text-xs font-semibold text-foreground tabular-nums">
+            <span data-slot="choice-card-meta" className="text-sm leading-5 font-medium text-foreground tabular-nums">
               {meta}
             </span>
           ) : null}
@@ -407,18 +415,20 @@ function ChoiceCard({
       </div>
 
       {/* Body: Title (when icon was rendered above) + Description */}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-0.5">
         {icon && title ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-semibold leading-snug text-foreground">{title}</span>
+            <span className="text-sm leading-5 font-medium text-foreground">{title}</span>
             {badge ? (
-              <span className="inline-flex items-center rounded-(--badge-radius) border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium leading-none whitespace-nowrap text-primary">
+              <span className="inline-flex h-5 items-center rounded-(--badge-radius) bg-primary/12 px-1.5 text-2xs leading-none font-medium whitespace-nowrap text-[var(--primary-ink)]">
                 {badge}
               </span>
             ) : null}
           </div>
         ) : null}
-        {description ? <p className="text-xs leading-relaxed text-muted-foreground">{description}</p> : null}
+        {description ? (
+          <p className="text-[0.8125rem] leading-5 text-pretty text-muted-foreground">{description}</p>
+        ) : null}
       </div>
     </div>
   );
@@ -432,8 +442,9 @@ function ChoiceCard({
         style={selectNotchMask(position)}
         className={cn(
           "relative flex w-full flex-col justify-between gap-3 rounded-(--card-radius) border-border bg-card p-4 shadow-(--card-shadow) transition-[border-color,background-color]",
-          "group-hover/choice:border-primary/40 group-hover/choice:bg-accent/35 group-focus-visible/choice:border-ring",
-          selected && "border-primary/40 bg-[color-mix(in_oklab,var(--primary)_3%,var(--card))]",
+          "group-hover/choice:border-line-strong group-hover/choice:bg-[color-mix(in_oklab,var(--card),var(--text)_2.5%)] group-focus-visible/choice:border-ring",
+          selected &&
+            "bg-[color-mix(in_oklab,var(--card),var(--primary)_4%)] group-hover/choice:bg-[color-mix(in_oklab,var(--card),var(--primary)_6%)]",
           effectClass(effect),
         )}
       >
@@ -464,32 +475,16 @@ function ChoiceCard({
     </>
   ) : (
     <>
-      {/* Animated spring border highlight */}
-      {isRadio ? (
-        selected ? (
-          <motion.span
-            layoutId={`${ctx.highlightLayoutId}-ring`}
-            transition={m.spring.snappy}
-            aria-hidden
-            data-slot="choice-card-highlight"
-            className="pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-primary"
-          />
-        ) : null
-      ) : (
-        <AnimatePresence initial={false}>
-          {selected ? (
-            <motion.span
-              key="multi-ring"
-              initial={{ opacity: 0, scale: m.scaleEnter }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: m.scaleEnter }}
-              transition={m.spring.snappy}
-              aria-hidden
-              data-slot="choice-card-highlight"
-              className="pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-primary"
-            />
-          ) : null}
-        </AnimatePresence>
+      {/* A single choice has one outline that travels (SelectionMark, on the group); several have one each. */}
+      {isRadio ? null : (
+        <span
+          aria-hidden
+          data-slot="choice-card-highlight"
+          className={cn(
+            "pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-primary transition-opacity duration-fast ease-standard",
+            !selected && "opacity-0",
+          )}
+        />
       )}
       {body}
     </>
@@ -510,34 +505,25 @@ function ChoiceCard({
   );
 }
 
+/** The very box a Checkbox or a RadioGroup draws, as a picture: the card is the control. */
 function ChoiceCardIndicator({ selected, isRadio }: { selected: boolean; isRadio: boolean }) {
-  const m = useMotionPreset();
   return (
     <span
       aria-hidden
       data-slot="choice-card-indicator"
+      data-state={selected ? "checked" : "unchecked"}
       className={cn(
-        "inline-flex size-5 shrink-0 items-center justify-center border transition-colors",
-        isRadio ? "rounded-full" : "rounded-md",
-        selected
-          ? "border-primary bg-primary text-primary-foreground shadow-xs"
-          : "border-input bg-background/80 text-transparent group-hover/choice:border-primary/45",
+        isRadio ? radioBox : checkboxBox,
+        "pointer-events-none my-[calc((1.25rem-var(--check-size))/2)] cursor-[inherit]",
       )}
     >
-      <AnimatePresence initial={false}>
-        {selected ? (
-          <motion.span
-            key="check"
-            initial={{ opacity: 0, scale: m.reduced ? 1 : 0.4, rotate: m.reduced ? 0 : -15 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            exit={{ opacity: 0, scale: m.reduced ? 1 : 0.4 }}
-            transition={m.spring.snappy}
-            className="inline-flex items-center justify-center"
-          >
-            <Check className="size-3" strokeWidth={2.75} aria-hidden />
-          </motion.span>
-        ) : null}
-      </AnimatePresence>
+      {isRadio ? (
+        <span className={radioDot} />
+      ) : (
+        <span className={checkboxIndicator}>
+          <CheckboxMark />
+        </span>
+      )}
     </span>
   );
 }

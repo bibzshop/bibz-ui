@@ -111,9 +111,7 @@ function StatusIndicator({
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
-              className="opacity-30"
-              strokeDasharray={status === "error" ? "2 2" : undefined}
-              pathLength={status === "error" ? undefined : 1}
+              className={status === "error" ? undefined : "opacity-30"}
             />
             {fill > 0 && (
               <circle
@@ -128,6 +126,18 @@ function StatusIndicator({
                 strokeDasharray={`${fill} 1`}
               />
             )}
+            {/* Told apart without the colour. The ring starts at noon, so what is inside is turned back. */}
+            {status === "done" || status === "error" ? (
+              <path
+                d={status === "done" ? "M6.8 10.3l2.2 2.2 4.2-4.6" : "M10 6.4v4.2M10 13.5v.1"}
+                transform="rotate(90 10 10)"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ) : null}
           </svg>
         </span>
       )}

@@ -1,22 +1,24 @@
 "use client";
 
 /**
- * SandAway — organic sand-grain disintegration and reformation transition.
+ * SandAway — an element that turns to sand and leaves with the wind, or comes
+ * back together out of it. Whatever it holds is what the grains are made of: a
+ * photo, a card with its text, a row of a list.
  *
- * Samples real pixel colors from an image (`src` or a nested `<img>`) onto an
- * offscreen Canvas2D, or builds a theme-tokenized grain field for arbitrary DOM
- * elements (cards, list rows, badges, alerts). A directional sweep peels the
- * element away as wind-blown particles with curl turbulence, and can run in
- * reverse (`dissolved={false}`) to reform the element from drifting grains.
+ *   <SandAway dissolved={removed} onComplete={(s) => s === "dissolved" && drop(id)}>
+ *     <Card>…</Card>
+ *   </SandAway>
  *
- * Props: `dissolved`, `defaultDissolved`, `onDissolvedChange`, `onComplete`,
- * `direction`, `grainSize`, `duration`, `turbulence`, `wind`, `trigger`,
- * `src`, `alt`, `aspectRatio`, `effect`, `children`.
+ * It can be turned back half-way. The grains are one draw call on the page's
+ * shared WebGL context; without WebGL the element is swept away, under reduced
+ * motion it fades.
  */
 import * as React from "react";
 
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { paintShader } from "@/registry/fx/lib/fx-core/shader";
+import { likeness } from "@/registry/motion/lib/likeness";
 import { useReducedMotion } from "@/registry/motion/lib/view";
 
 export type SandDirection = "right" | "left" | "up" | "down" | "scatter";
@@ -39,7 +41,7 @@ export interface SandAwayProps extends React.ComponentPropsWithoutRef<"div"> {
   onComplete?: (state: "dissolved" | "reformed") => void;
   /** Wind sweep direction. Default `"right"`. */
   direction?: SandDirection;
-  /** Grain size in CSS pixels (2–6). Default `3`. */
+  /** Grain size in CSS pixels (2–6). Default `2`. */
   grainSize?: number;
   /** Animation duration in seconds. Default `0.9`. */
   duration?: number;
@@ -59,231 +61,87 @@ export interface SandAwayProps extends React.ComponentPropsWithoutRef<"div"> {
   effect?: EffectProp;
 }
 
-interface Grain {
-  /** Origin position in element CSS pixels. */
-  ox: number;
-  oy: number;
-  /** Normalized activation threshold along the sweep wave (0..0.68). */
-  delay: number;
-  /** Travel span in seconds (normalized fraction of total duration). */
-  span: number;
-  /** Horizontal and vertical drift velocity vector. */
-  vx: number;
-  vy: number;
-  /** Turbulence phase and amplitude. */
-  phase: number;
-  swirl: number;
-  /** Grain size in CSS pixels. */
-  size: number;
-  /** `rgb()` colour and its own alpha. */
-  color: string;
-  a: number;
-}
+/** How far past the frame the grains may fly, px. */
+const PAD = 96;
+/** The most grains: past it they get larger. */
+const MOST_GRAINS = 70_000;
 
-const MAX_GRAINS = 4200;
-const CANVAS_PAD = 72;
+/** Turns of the wind: where the sweep starts, and which way it blows. */
+const WIND: Record<SandDirection, readonly [number, number]> = {
+  right: [1, 0],
+  left: [-1, 0],
+  up: [0, -1],
+  down: [0, 1],
+  scatter: [0, 0],
+};
+/** Share of the time the sweep takes to cross, and how ragged its edge is. */
+const SWEEP = 0.56;
+const RAGGED = 0.14;
 
-function seeded(seed: number): () => number {
-  let s = seed | 0 || 1;
-  return () => {
-    s = (s * 1664525 + 1013904223) | 0;
-    return ((s >>> 0) % 100000) / 100000;
-  };
-}
+/* One point per grain. Its place says when it lifts, the wind and the eddies around it say where it goes. */
+const GRAINS = `
+uniform sampler2D uPicture;
+uniform vec2 uBox;
+uniform float uPad;
+uniform float uStep;
+uniform float uGone;
+uniform vec2 uWind;
+uniform float uPush;
+uniform float uSwirl;
+uniform float uLod;
+out vec4 vColor;
+out float vRound;
 
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, v));
-}
-
-function parseColorRgb(el: HTMLElement, token: string, fallback: [number, number, number]): [number, number, number] {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const probe = document.createElement("canvas");
-    probe.width = 1;
-    probe.height = 1;
-    const ctx = probe.getContext("2d");
-    if (!ctx) return fallback;
-    const raw = getComputedStyle(el).getPropertyValue(token).trim();
-    if (!raw) return fallback;
-    ctx.fillStyle = raw;
-    ctx.fillRect(0, 0, 1, 1);
-    const data = ctx.getImageData(0, 0, 1, 1).data;
-    return [data[0] ?? fallback[0], data[1] ?? fallback[1], data[2] ?? fallback[2]];
-  } catch {
-    return fallback;
+void main() {
+  int cols = int(ceil(uBox.x / uStep));
+  vec2 at = (vec2(float(gl_VertexID % cols), float(gl_VertexID / cols)) + 0.5) * uStep;
+  vec2 n = at / uBox;
+  bool burst = uWind == vec2(0.0);
+  vec2 out_ = (n - 0.5) * uBox;
+  float far = length(out_) / length(0.5 * uBox);
+  float order = burst ? 1.0 - far : abs(uWind.x) > 0.5 ? (uWind.x > 0.0 ? n.x : 1.0 - n.x) : (uWind.y > 0.0 ? n.y : 1.0 - n.y);
+  float edge = order * ${SWEEP};
+  float lifts = max(0.0, edge + (dice(gl_VertexID, 0) - 0.5) * ${RAGGED});
+  float t = clamp((uGone - lifts) / (0.33 + 0.04 * dice(gl_VertexID, 1)), 0.0, 1.0);
+  vColor = textureLod(uPicture, n, uLod);
+  // Not its turn yet: the element itself is still there. Just before, the grain already covers it.
+  if (uGone < edge - ${RAGGED / 2} - 0.02 || t >= 1.0 || vColor.a < 0.03) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 0.0;
+    return;
   }
-}
+  vec2 way = burst ? normalize(out_ + 0.01) : uWind;
+  float a = dice(gl_VertexID, 2);
+  float b = dice(gl_VertexID, 3) - 0.5;
+  float run = t * t * (1.9 - 0.9 * t) * uPush * (90.0 + 190.0 * a * a);
+  // Neighbours share an eddy, so the sand leaves in streams rather than as a cloud.
+  float eddy = sin(at.x * 0.017 + at.y * 0.031 + t * 3.4) + 0.6 * sin(at.y * 0.053 - at.x * 0.024 - t * 5.0);
+  vec2 across = vec2(-way.y, way.x);
+  vec2 px = at + way * run + across * (eddy * 26.0 * uSwirl + b * 30.0) * t;
+  px.y -= (burst ? 0.0 : abs(way.x) * 26.0) * t * t * uPush * (0.4 + a);
+  gl_Position = place(px + uPad);
+  gl_PointSize = max(1.0, uStep * uDpr * mix(1.0, 0.45 + 0.4 * a, smoothstep(0.0, 0.5, t)));
+  vRound = smoothstep(0.0, 0.25, t);
+  vColor.rgb /= max(vColor.a, 0.001);
+  vColor.a *= 1.0 - smoothstep(0.4, 1.0, t);
+}`;
+const GRAIN = `
+in vec4 vColor;
+in float vRound;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  outColor = ink(vColor.rgb, vColor.a * mix(1.0, smoothstep(0.55, 0.35, d), vRound));
+}`;
 
-function buildGrains(
-  host: HTMLElement,
-  width: number,
-  height: number,
-  direction: SandDirection,
-  grainSize: number,
-  turbulence: number,
-  wind: number,
-): Grain[] {
-  const safeW = Math.max(16, Math.round(width));
-  const safeH = Math.max(16, Math.round(height));
-  const targetStep = Math.max(2, Math.round(grainSize));
-  const minStepForCap = Math.ceil(Math.sqrt((safeW * safeH) / MAX_GRAINS));
-  const step = Math.max(targetStep, minStepForCap);
-
-  const rand = seeded(safeW * 31 + safeH * 17 + step * 7);
-
-  // Attempt to sample pixels from a direct or nested <img>.
-  let pixels: Uint8ClampedArray | null = null;
-  let imgW = safeW;
-  let imgH = safeH;
-  const img = host.querySelector("img");
-  if (img?.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
-    try {
-      const off = document.createElement("canvas");
-      off.width = safeW;
-      off.height = safeH;
-      const octx = off.getContext("2d", { willReadFrequently: true });
-      if (octx) {
-        // Object-cover math so sampled pixels match the rendered crop.
-        const imgRatio = img.naturalWidth / img.naturalHeight;
-        const boxRatio = safeW / safeH;
-        let dw = safeW;
-        let dh = safeH;
-        let dx = 0;
-        let dy = 0;
-        if (imgRatio > boxRatio) {
-          dw = safeH * imgRatio;
-          dx = (safeW - dw) / 2;
-        } else {
-          dh = safeW / imgRatio;
-          dy = (safeH - dh) / 2;
-        }
-        octx.drawImage(img, dx, dy, dw, dh);
-        pixels = octx.getImageData(0, 0, safeW, safeH).data;
-        imgW = safeW;
-        imgH = safeH;
-      }
-    } catch {
-      pixels = null;
-    }
-  }
-
-  // Fallback palette sampled from active theme tokens for arbitrary DOM nodes.
-  const fg = parseColorRgb(host, "--foreground", [225, 228, 236]);
-  const accent = parseColorRgb(host, "--primary", [110, 140, 255]);
-  const muted = parseColorRgb(host, "--muted-foreground", [145, 152, 168]);
-  const surface = parseColorRgb(host, "--card", [36, 40, 50]);
-  const border = parseColorRgb(host, "--border", [90, 96, 112]);
-
-  const grains: Grain[] = [];
-  const cx = safeW / 2;
-  const cy = safeH / 2;
-  const maxDist = Math.hypot(cx, cy) || 1;
-
-  for (let y = Math.floor(step / 2); y < safeH; y += step) {
-    for (let x = Math.floor(step / 2); x < safeW; x += step) {
-      let r: number;
-      let g: number;
-      let b: number;
-      let a = 1;
-
-      if (pixels) {
-        const idx = (clamp(y, 0, imgH - 1) * imgW + clamp(x, 0, imgW - 1)) * 4;
-        a = (pixels[idx + 3] ?? 255) / 255;
-        if (a < 0.08) continue;
-        r = pixels[idx] ?? 200;
-        g = pixels[idx + 1] ?? 200;
-        b = pixels[idx + 2] ?? 200;
-      } else {
-        // Structured DOM-card grain field: crisp border rim, accent band, text bands, card body.
-        const onEdge = x < step * 1.6 || x > safeW - step * 1.6 || y < step * 1.6 || y > safeH - step * 1.6;
-        const inAccent = y < safeH * 0.24 && x < safeW * 0.45 && rand() < 0.45;
-        const inTextBand = y > safeH * 0.3 && y < safeH * 0.78 && x > safeW * 0.08 && x < safeW * 0.82 && rand() < 0.36;
-        const pick = onEdge ? border : inAccent ? accent : inTextBand ? fg : rand() < 0.35 ? muted : surface;
-        const jitter = (rand() - 0.5) * 18;
-        r = clamp(Math.round(pick[0] + jitter), 0, 255);
-        g = clamp(Math.round(pick[1] + jitter), 0, 255);
-        b = clamp(Math.round(pick[2] + jitter), 0, 255);
-        a = onEdge ? 0.92 : inTextBand || inAccent ? 0.9 : 0.72;
-      }
-
-      const nx = x / safeW;
-      const ny = y / safeH;
-      const nRand = rand();
-
-      let wave = 0;
-      let vx = 0;
-      let vy = 0;
-      const drift = (64 + rand() * 96) * wind;
-
-      switch (direction) {
-        case "right":
-          wave = nx * 0.56 + (rand() - 0.5) * 0.14;
-          vx = drift * (0.85 + rand() * 0.6);
-          vy = (rand() - 0.54) * drift * 0.55 - 12 * wind;
-          break;
-        case "left":
-          wave = (1 - nx) * 0.56 + (rand() - 0.5) * 0.14;
-          vx = -drift * (0.85 + rand() * 0.6);
-          vy = (rand() - 0.54) * drift * 0.55 - 12 * wind;
-          break;
-        case "up":
-          wave = (1 - ny) * 0.56 + (rand() - 0.5) * 0.14;
-          vx = (rand() - 0.5) * drift * 0.7;
-          vy = -drift * (0.85 + rand() * 0.65);
-          break;
-        case "down":
-          wave = ny * 0.56 + (rand() - 0.5) * 0.14;
-          vx = (rand() - 0.5) * drift * 0.65;
-          vy = drift * (0.85 + rand() * 0.65);
-          break;
-        case "scatter": {
-          const dx = x - cx;
-          const dy = y - cy;
-          const d = Math.hypot(dx, dy) || 1;
-          wave = (1 - d / maxDist) * 0.45 + rand() * 0.18;
-          const radial = drift * (0.7 + rand() * 0.8);
-          vx = (dx / d) * radial + (rand() - 0.5) * 32;
-          vy = (dy / d) * radial + (rand() - 0.5) * 32;
-          break;
-        }
-      }
-
-      grains.push({
-        ox: x,
-        oy: y,
-        delay: clamp(wave, 0, 0.58),
-        span: 0.34 + nRand * 0.24,
-        vx,
-        vy,
-        phase: rand() * Math.PI * 2,
-        swirl: (10 + rand() * 26) * turbulence,
-        size: Math.max(1.25, step * (0.68 + rand() * 0.52)),
-        color: `rgb(${r} ${g} ${b})`,
-        a,
-      });
-    }
-  }
-
-  return grains;
-}
-
-function sweepMask(direction: SandDirection, progress: number): { opacity?: number; maskImage?: string } | undefined {
-  if (progress <= 0.001) return undefined;
-  if (progress >= 0.999) return { opacity: 0 };
-
-  if (direction === "scatter") {
-    return { opacity: clamp(1 - progress * 1.45, 0, 1) };
-  }
-
-  const angle =
-    direction === "right" ? "90deg" : direction === "left" ? "270deg" : direction === "up" ? "0deg" : "180deg";
-  // Sweep front leads slightly ahead of the dissolved grains so solid pixels vanish right as grains lift.
-  const front = clamp(progress * 128 - 14, -20, 118);
-  const soft = 22;
-  const start = clamp(front - soft, 0, 100);
-  const end = clamp(front + soft, 0, 100);
-  const grad = `linear-gradient(${angle}, transparent 0%, transparent ${start.toFixed(1)}%, black ${end.toFixed(1)}%, black 100%)`;
-  return { maskImage: grad };
+/** What is left of the element once `gone` of the sand has lifted: the part ahead of the sweep, cut clean. */
+function cut(direction: SandDirection, gone: number): string {
+  if (gone <= 0) return "";
+  const front = Math.min(1, Math.max(0, (gone + RAGGED / 2) / SWEEP));
+  if (direction === "scatter") return `circle(${((1 - front) * 71).toFixed(2)}% at 50% 50%)`;
+  const at = `${(front * 100).toFixed(2)}%`;
+  // Its shadow stays whole on the sides that are still there.
+  const sides = { down: 0, left: 1, up: 2, right: 3 }[direction];
+  return `inset(${[0, 1, 2, 3].map((side) => (side === sides ? at : "-64px")).join(" ")})`;
 }
 
 export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function SandAway(
@@ -293,7 +151,7 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     onDissolvedChange,
     onComplete,
     direction = "right",
-    grainSize = 3,
+    grainSize = 2,
     duration = 0.9,
     turbulence = 1,
     wind = 1,
@@ -362,38 +220,38 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     const host = hostRef.current;
     const canvas = canvasRef.current;
 
-    // Reduced motion or non-browser test environment: instant/soft opacity transition.
-    if (reduced || !host || !canvas) {
+    const finish = () => {
       progress.current = isDissolved ? 1 : 0;
       setAnimating(false);
       onCompleteRef.current?.(isDissolved ? "dissolved" : "reformed");
-      return;
-    }
+    };
+    // Under reduced motion it fades, in CSS.
+    if (reduced || !host || !canvas) return finish();
 
+    const content = contentRef.current;
     const rect = host.getBoundingClientRect();
-    const w = Math.max(1, rect.width);
-    const h = Math.max(1, rect.height);
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
     const ctx = canvas.getContext("2d");
+    if (!ctx || !content || w < 4 || h < 4) return finish();
 
-    if (!ctx || w < 4 || h < 4) {
-      progress.current = isDissolved ? 1 : 0;
-      setAnimating(false);
-      onCompleteRef.current?.(isDissolved ? "dissolved" : "reformed");
-      return;
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // A whole number of pixels per grain: side by side they are the picture, without a seam.
+    const step = Math.max(2, Math.round(grainSize), Math.ceil(Math.sqrt((w * h) / MOST_GRAINS)));
+    const ratio = Math.max(1, Math.round(step * Math.min(window.devicePixelRatio || 1, 2))) / step;
     // Grains fly past the frame, never past the page: that would make it scroll sideways.
     const page = document.documentElement;
-    const cw = Math.ceil(w + CANVAS_PAD + clamp(page.clientWidth - rect.right, 0, CANVAS_PAD));
-    const ch = Math.ceil(h + CANVAS_PAD + clamp(page.scrollHeight - rect.bottom - window.scrollY, 0, CANVAS_PAD));
-    canvas.style.width = `${cw}px`;
-    canvas.style.height = `${ch}px`;
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cw = Math.ceil(w + PAD + Math.min(PAD, Math.max(0, page.clientWidth - rect.right)));
+    const ch = Math.ceil(h + PAD + Math.min(PAD, Math.max(0, page.scrollHeight - rect.bottom - window.scrollY)));
+    canvas.width = Math.round(cw * ratio);
+    canvas.height = Math.round(ch * ratio);
+    canvas.style.width = `${canvas.width / ratio}px`;
+    canvas.style.height = `${canvas.height / ratio}px`;
 
-    const grains = buildGrains(host, w, h, direction, grainSize, turbulence, wind);
+    // Until the first frame it looks as it was left.
+    content.style.clipPath = cut(direction, progress.current);
+    const picture = { source: likeness(content, ratio), version: 0 };
+    const points = { vertex: GRAINS, count: Math.ceil(w / step) * Math.ceil(h / step) };
+    const [wx, wy] = WIND[direction];
     const totalMs = Math.max(240, duration * 1000);
     const dissolving = isDissolved;
     // Turned back half-way: carry on from where it is.
@@ -404,52 +262,41 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
 
     const tick = (now: number) => {
       if (startTime < 0) startTime = now - begun * totalMs;
-      const rawT = clamp((now - startTime) / totalMs, 0, 1);
-      // p: 0 = solid, 1 = dissolved
-      const p = dissolving ? rawT : 1 - rawT;
-      progress.current = p;
-      const content = contentRef.current;
-      if (content) {
-        const mask = sweepMask(direction, p);
-        content.style.maskImage = mask?.maskImage ?? "";
-        content.style.opacity = `${mask?.opacity ?? 1}`;
-      }
-
-      ctx.clearRect(0, 0, cw, ch);
-
-      for (let i = 0; i < grains.length; i += 1) {
-        const gr = grains[i]!;
-        const local = clamp((p - gr.delay) / gr.span, 0, 1);
-        if (local <= 0.002 || local >= 0.998) continue;
-
-        // Smooth acceleration as the grain lifts into the wind.
-        const travel = local * local * (1.85 - 0.85 * local);
-        const curlX = Math.sin(gr.phase + local * 5.2) * gr.swirl * local;
-        const curlY = Math.cos(gr.phase * 1.3 + local * 4.4) * gr.swirl * local;
-
-        const x = CANVAS_PAD + gr.ox + gr.vx * travel + curlX;
-        const y = CANVAS_PAD + gr.oy + gr.vy * travel + curlY;
-
-        // Fade in quickly on peel, then taper cleanly to dust.
-        const alpha = gr.a * Math.sin(Math.min(1, local * 4.5) * (Math.PI / 2)) * (1 - local) ** 1.15;
-        if (alpha <= 0.015) continue;
-
-        const sz = gr.size * (1 - local * 0.42);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = gr.color;
-        ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
-      }
-
-      if (rawT < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
+      const t = Math.min(1, (now - startTime) / totalMs);
+      const gone = dissolving ? t : 1 - t;
+      progress.current = gone;
+      content.style.clipPath = cut(direction, gone);
+      const painted = paintShader(
+        ctx,
+        GRAIN,
+        {
+          uSize: [canvas.width / ratio, canvas.height / ratio],
+          uDpr: ratio,
+          uTime: t,
+          uPicture: picture,
+          uBox: [w, h],
+          uPad: PAD,
+          uStep: step,
+          uGone: gone,
+          uWind: [wx, wy],
+          uPush: wind,
+          uSwirl: turbulence,
+          uLod: Math.log2(step * ratio),
+        },
+        points,
+      );
+      // No WebGL: the sweep alone tells the story.
+      if (!painted) content.style.opacity = `${1 - gone}`;
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
+      else {
         // An empty canvas holds no memory.
         canvas.width = 0;
         canvas.height = 0;
         rafRef.current = null;
-        progress.current = dissolving ? 1 : 0;
-        setAnimating(false);
-        onCompleteRef.current?.(dissolving ? "dissolved" : "reformed");
+        // React sets it too, one frame later: a frame of the whole card, for something that just left.
+        content.style.opacity = dissolving ? "0" : "1";
+        content.style.clipPath = "";
+        finish();
       }
     };
 
@@ -463,16 +310,11 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
     };
   }, [isDissolved, direction, grainSize, duration, turbulence, wind, reduced]);
 
-  const contentStyle = React.useMemo<React.CSSProperties | undefined>(() => {
-    if (reduced) {
-      return {
-        opacity: isDissolved ? 0 : 1,
-        transition: `opacity ${Math.min(0.22, m.duration.base)}s ease`,
-      };
-    }
-    // While it plays, the frames own the style; at rest this is where they left it.
-    return animating ? sweepMask(direction, progress.current) : { opacity: isDissolved ? 0 : 1 };
-  }, [direction, animating, isDissolved, reduced, m.duration.base]);
+  // While it plays, the frames own the clip; the opacity only counts at rest, or under reduced motion.
+  const contentStyle: React.CSSProperties = {
+    opacity: isDissolved && !animating ? 0 : 1,
+    ...(reduced ? { transition: `opacity ${Math.min(0.22, m.duration.base)}s ease` } : {}),
+  };
 
   const handleClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
     if (trigger === "click") setDissolved(!isDissolved);
@@ -551,8 +393,8 @@ export const SandAway = React.forwardRef<SandAwayHandle, SandAwayProps>(function
         data-slot="sand-away-canvas"
         className="pointer-events-none absolute z-30"
         style={{
-          left: -CANVAS_PAD,
-          top: -CANVAS_PAD,
+          left: -PAD,
+          top: -PAD,
           display: animating ? undefined : "none",
         }}
       />

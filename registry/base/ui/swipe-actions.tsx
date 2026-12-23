@@ -585,7 +585,7 @@ function SwipeActions({
     ...effectProps(effect),
     tabIndex: 0,
     className: cn(
-      "group/swipe relative isolate touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "group/swipe relative isolate touch-pan-y select-none overflow-hidden outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50",
       swipe.dragging && "select-none",
       effectClass(effect),
       className,
@@ -627,7 +627,8 @@ function SwipeActionsContent({ className, style, children, ...props }: React.Com
     <div
       data-slot="swipe-actions-content"
       className={cn(
-        "relative z-10 flex items-center gap-2 bg-background",
+        // Opaque over the plates, clear at rest: on another ground than the page, set `--swipe-ground` on a parent.
+        "relative z-10 flex items-center gap-2 group-data-open/swipe:bg-(--swipe-ground,var(--background))",
         !swipe.dragging && "transition-transform duration-base ease-standard motion-reduced:transition-none",
         className,
       )}
@@ -712,7 +713,8 @@ function SwipeActionsMenu({ className, ...props }: Omit<React.ComponentProps<typ
           size="sm"
           disabled={disabled || swipe.busy}
           className={cn(
-            "shrink-0 opacity-0 transition-opacity duration-fast group-hover/swipe:opacity-100 group-focus-within/swipe:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
+            // Faint at rest, so the room it takes at the end of the row has a reason.
+            "me-2 shrink-0 text-muted-foreground opacity-50 transition-opacity duration-fast group-hover/swipe:opacity-100 group-focus-within/swipe:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100",
             className,
           )}
           {...props}

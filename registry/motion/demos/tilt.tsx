@@ -1,36 +1,36 @@
-import { Tilt } from "@/registry/motion/ui/tilt";
-
-import { Scenery } from "./shared/scenery";
+import { DUNES, STAIRS } from "@/registry/base/demos/shared/photos";
+import { Picture } from "@/registry/base/ui/picture";
+import { ThemeScope } from "@/registry/core/lib/theme-provider";
+import { Tilt, TiltGlare } from "@/registry/motion/ui/tilt";
 
 export default function TiltDemo() {
   return (
-    <Tilt
-      className="w-full max-w-80 overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)"
-      max={12}
-    >
-      <div className="aspect-4/3">
-        <Scenery />
-      </div>
-      <div className="flex items-end justify-between gap-4 p-5">
-        <div>
-          <h3 className="text-lg font-semibold type-display">Cabin in Reine</h3>
-          <p className="text-sm text-muted-foreground">2 guests · 3 nights</p>
-        </div>
-        <div className="text-lg font-semibold tabular-nums">$249</div>
-      </div>
-    </Tilt>
+    <div className="p-6">
+      <Tilt asChild max={14} scale={1.04} perspective={800}>
+        <article className="relative w-72 rounded-(--card-radius) shadow-(--card-shadow) sm:w-80">
+          <Picture src={STAIRS} alt="Concrete stairs in raking light" ratio="4 / 5" />
+          <TiltGlare />
+          {/* Off the surface: the closer to you, the more it moves. */}
+          <ThemeScope
+            theme={{ mode: "dark" }}
+            className="absolute inset-0 flex flex-col justify-between rounded-[inherit] bg-transparent bg-linear-to-t from-background/85 via-background/10 via-55% to-background/45 p-6 transform-3d"
+          >
+            <p className="translate-z-10 text-sm">Until 12 January</p>
+            <div className="translate-z-16">
+              <h3 className="text-4xl text-balance type-display">An hour of sun</h3>
+              <p className="mt-2 text-sm">Kolumba, room 13</p>
+            </div>
+          </ThemeScope>
+        </article>
+      </Tilt>
+    </div>
   );
 }
 
 export const variants = {
-  "Strong, no glare": () => (
-    <Tilt
-      max={22}
-      scale={1.08}
-      glare={false}
-      className="grid size-40 place-items-center rounded-(--card-radius) bg-primary text-primary-foreground"
-    >
-      <span className="text-xl font-semibold">22°</span>
+  "A quiet one": () => (
+    <Tilt max={5} scale={1.01} className="w-full max-w-md rounded-(--card-radius)">
+      <Picture src={DUNES} alt="Dunes in the evening" ratio="16 / 9" />
     </Tilt>
   ),
 };

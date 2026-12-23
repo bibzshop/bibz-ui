@@ -14,7 +14,7 @@ const paragraphs = [
 export default function ScrollProgressDemo() {
   const scroller = React.useRef<HTMLElement>(null);
   return (
-    <div className="relative w-full max-w-lg overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow)">
+    <div className="relative w-full max-w-lg overflow-hidden rounded-(--card-radius) bg-surface-raised shadow-(--card-shadow) ring-1 ring-line">
       <ScrollProgress container={scroller} position="static" className="absolute inset-x-0 top-0 z-10" />
       <section
         ref={scroller}
@@ -23,11 +23,9 @@ export default function ScrollProgressDemo() {
         aria-label="Article"
         className="h-96 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <article className="space-y-4 p-6 leading-relaxed text-muted-foreground sm:p-8">
-          <h3 className="text-2xl font-semibold text-balance text-foreground type-display">
-            The night train to Narvik
-          </h3>
-          <p className="text-sm">Ines Carrow · 6 min read</p>
+        <article className="space-y-4 p-6 leading-relaxed sm:p-8">
+          <h3 className="text-3xl text-balance type-display">The night train to Narvik</h3>
+          <p className="text-sm text-muted-foreground">Ines Carrow · 6 min read</p>
           {paragraphs.map((text) => (
             <p key={text} className="text-pretty">
               {text}

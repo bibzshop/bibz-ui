@@ -16,7 +16,7 @@
         "@tiptap/extension-text-align@3.35.3",
         "@tiptap/markdown@3.35.3"
       ],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/slot"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/slot", "@bibz/field-styles"],
       "files": [
         {
           "path": "ui/rich-text-editor/rich-text-editor.tsx",
@@ -57,7 +57,9 @@
         "@bibz/toggle",
         "@bibz/tooltip",
         "@bibz/rich-text-editor",
-        "@bibz/slot"
+        "@bibz/slot",
+        "@bibz/selection-mark",
+        "@bibz/kbd"
       ],
       "files": [
         {
@@ -74,7 +76,7 @@
       "title": "Editor suggestion",
       "description": "Shared render and keyboard list for TipTap suggestion menus (slash, mention, emoji).",
       "dependencies": ["@tiptap/core@3.35.3", "@tiptap/pm@3.35.3", "@tiptap/react@3.35.3", "@tiptap/suggestion@3.35.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/command"],
+      "registryDependencies": ["@bibz/utils", "@bibz/command", "@bibz/kbd"],
       "files": [
         {
           "path": "lib/editor-suggestion.tsx",
@@ -188,11 +190,11 @@
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
-        "@bibz/input",
         "@bibz/popover",
         "@bibz/editor-suggestion",
         "@bibz/editor-toolbar",
-        "@bibz/rich-text-editor"
+        "@bibz/rich-text-editor",
+        "@bibz/search-input"
       ],
       "files": [
         {

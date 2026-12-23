@@ -439,7 +439,14 @@
       "type": "registry:component",
       "title": "Persona creator",
       "description": "Build an agent's character: design, kind, a picker for each of the thirteen parts by category, three colours, presets and random, with a stage that plays every mood.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/tabs", "@bibz/persona"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/tabs",
+        "@bibz/persona",
+        "@bibz/selection-mark"
+      ],
       "files": [
         {
           "path": "ui/persona-creator.tsx",
@@ -575,7 +582,9 @@
         "@bibz/switch",
         "@bibz/textarea",
         "@bibz/toggle-chip",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/selection-mark",
+        "@bibz/control-styles"
       ],
       "files": [
         {
@@ -634,7 +643,8 @@
         "@bibz/icons",
         "@bibz/agent-card",
         "@bibz/collapsible",
-        "@bibz/status-indicator"
+        "@bibz/status-indicator",
+        "@bibz/input-group"
       ],
       "files": [
         {
@@ -700,7 +710,9 @@
         "@bibz/agent-mascot",
         "@bibz/button",
         "@bibz/dialog",
-        "@bibz/dropdown-menu"
+        "@bibz/dropdown-menu",
+        "@bibz/selection-mark",
+        "@bibz/textarea"
       ],
       "files": [
         {

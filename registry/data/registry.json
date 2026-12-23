@@ -5,13 +5,18 @@
       "name": "effect-fill",
       "type": "registry:lib",
       "title": "Effect fill",
-      "description": "Paints HTML bars, cells and swatches as flat, dot-matrix or dither fills, following the active effect like the chart does.",
-      "registryDependencies": ["@bibz/utils"],
+      "description": "Which marks a data fill is drawn with (the component's mode, the effect, the page's render), as a CSS mask for HTML and an SVG pattern for charts.",
+      "registryDependencies": ["@bibz/utils", "@bibz/theme"],
       "files": [
         {
           "path": "lib/effect-fill.ts",
           "type": "registry:lib",
           "target": "@lib/effect-fill.ts"
+        },
+        {
+          "path": "lib/render-pattern.tsx",
+          "type": "registry:lib",
+          "target": "@lib/render-pattern.tsx"
         }
       ],
       "categories": ["data"],
@@ -237,9 +242,16 @@
       "type": "registry:ui",
       "title": "Big calendar",
       "description": "An event calendar (month, week, day, agenda) on react-big-calendar with drag and drop: a reading header, sliding navigation, series colours, dot and dither fills, a compact phone view.",
-      "dependencies": ["react-big-calendar@1.20.0", "date-fns@4.4.0", "motion"],
+      "dependencies": ["react-big-calendar@1.20.0", "date-fns@4.4.0"],
       "devDependencies": ["@types/react-big-calendar@1.16.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button", "@bibz/motion", "@bibz/number-roll"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/button",
+        "@bibz/motion",
+        "@bibz/number-roll",
+        "@bibz/selection-mark"
+      ],
       "files": [
         {
           "path": "ui/big-calendar/big-calendar.tsx",
@@ -263,9 +275,17 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
-      "description": "shadcn's chart kit on Recharts 3 (default, dot, dither modes) with hairline parts: card, rolling readout, delta chip, pill switch, key, gliding cursor, reveal.",
+      "description": "shadcn's chart kit on Recharts 3, drawn in the page's render (dots, pixels, dither, halftone, lines) with hairline parts: card, rolling readout, delta chip, switch, key, gliding cursor, reveal.",
       "dependencies": ["recharts@3.11.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/number-roll"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/number-roll",
+        "@bibz/theme",
+        "@bibz/effect-fill",
+        "@bibz/selection-mark"
+      ],
       "files": [
         {
           "path": "ui/chart.tsx",
@@ -280,7 +300,7 @@
       ],
       "meta": {
         "parts": {
-          "chart": "The Recharts kit: container, modes, pattern and wash defs, tooltip, legend, motion props.",
+          "chart": "The Recharts kit: container, renders, bar and area, wash defs, tooltip, legend, motion props.",
           "chart-parts": "The hairline shell: card, readout, delta, switch, key, scrub and gliding cursor."
         },
         "tags": ["chart", "recharts", "line", "bar", "area", "pie", "dither", "dot", "analytics"],
@@ -293,7 +313,7 @@
       "type": "registry:ui",
       "title": "Micro chart",
       "description": "Dependency-free inline SVG charts for cells, tiles and rows: sparkline, spark bars, meter, progress ring, rings, donut, delta chip, heatmap.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/theme", "@bibz/effect-fill"],
       "files": [
         {
           "path": "ui/micro-chart.tsx",
@@ -381,6 +401,8 @@
         "@bibz/motion",
         "@bibz/button",
         "@bibz/chart",
+        "@bibz/micro-chart",
+        "@bibz/effect-fill",
         "@bibz/number-roll",
         "@bibz/slot"
       ],
@@ -526,8 +548,8 @@
       "name": "sankey-chart",
       "type": "registry:ui",
       "title": "Sankey chart",
-      "description": "Pure-SVG Sankey flow diagram with upstream/downstream tracing, flat, dot or dither fills, a rolling readout header and keyboard navigation.",
-      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/number-roll"],
+      "description": "Pure-SVG Sankey flow diagram with upstream/downstream tracing, flows drawn in the page's render, a rolling readout header and keyboard navigation.",
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
           "path": "ui/sankey-chart.tsx",
@@ -545,7 +567,7 @@
       "name": "activity-heatmap",
       "type": "registry:ui",
       "title": "Activity heatmap",
-      "description": "Contribution calendar that fills its card: 1fr cells, weeks that fit the width, wave reveal, a header that reads the hovered day, flat, dot or dither levels, arrow-key navigation, streaks.",
+      "description": "Contribution calendar that fills its card: 1fr cells, weeks that fit the width, wave reveal, a header that reads the hovered day, levels drawn in the page's render, arrow-key navigation, streaks.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
@@ -564,7 +586,7 @@
       "name": "status-bars",
       "type": "registry:ui",
       "title": "Status bars",
-      "description": "Service uptime monitor: daily status hairlines that rise on view, a header that reads the hovered day, flat, dot or dither bars, incident log and grouped stacks.",
+      "description": "Service uptime monitor: daily status hairlines that rise on view, a header that reads the hovered day, bars drawn in the page's render, incident log and grouped stacks.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {
@@ -583,7 +605,7 @@
       "name": "ratio-balancer",
       "type": "registry:ui",
       "title": "Ratio balancer",
-      "description": "Constrained multi-segment allocation track with draggable dividers, locks, numeric inputs, rolling figures and flat, dot or dither fills.",
+      "description": "Constrained multi-segment allocation track with draggable dividers, locks, numeric inputs, rolling figures and a track drawn in the page's render.",
       "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/effect-fill", "@bibz/number-roll"],
       "files": [
         {

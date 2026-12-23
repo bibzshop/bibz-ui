@@ -20,12 +20,13 @@ import {
 
 export const layout = "padded";
 
-const RELEASE_NOTE = `<h2>Release 4.2</h2>
-<p>This release brings <strong>offline drafts</strong>, a faster search and <a href="https://example.com/changelog">a new changelog</a>.</p>
-<ul><li><p>Drafts sync when you are back online</p></li><li><p>Search is <mark>three times faster</mark></p></li></ul>
-<h3>Upgrading</h3>
-<ol><li><p>Update the app to 4.2 from Settings, About</p></li><li><p>Open a draft while offline to try it</p></li></ol>
-<blockquote><p>Ship small, ship often.</p></blockquote>`;
+const RELEASE_NOTE = `<h2>Atlas 4.2</h2>
+<p>Drafts now <strong>work offline</strong>, search answers before you finish typing, and <a href="https://example.com/changelog">the changelog</a> has a page of its own.</p>
+<h3>What changes for you</h3>
+<ul><li><p>A draft written on a train is there when the network comes back</p></li><li><p>Search is <mark>three times faster</mark> on large workspaces</p></li><li><p><code>⌘K</code> opens it from anywhere</p></li></ul>
+<h3>To upgrade</h3>
+<ol><li><p>Update from Settings, then About</p></li><li><p>Open a draft once while you are online</p></li></ol>
+<blockquote><p>We stopped counting milliseconds the day nobody asked about them.</p></blockquote>`;
 
 function FullToolbar() {
   return (
@@ -37,7 +38,7 @@ function FullToolbar() {
       <EditorToolbarActions actions={markActions} />
       <EditorLinkPopover />
       <EditorToolbarSeparator />
-      <EditorToolbarActions actions={alignActions} />
+      <EditorToolbarActions exclusive aria-label="Alignment" actions={alignActions.slice(0, 3)} />
     </EditorToolbar>
   );
 }
@@ -48,7 +49,7 @@ export default function RichTextEditorDemo() {
       <FullToolbar />
       <RichTextEditorContent className="min-h-56" />
       <RichTextEditorFooter>
-        <span>Markdown shortcuts work: # , - , &gt; , ```</span>
+        <span className="truncate">Markdown works as you type</span>
         <RichTextEditorCharacterCount mode="both" />
       </RichTextEditorFooter>
     </RichTextEditor>
@@ -86,7 +87,7 @@ export const variants = {
     <RichTextEditor
       variant="ghost"
       placeholder="Untitled — start writing"
-      defaultValue="<h1>Meeting notes</h1><p>Agenda, decisions and next steps.</p>"
+      defaultValue="<h1>Letter to the new tenants</h1><p>The boiler has a temper. Turn the left valve first, wait for the click, then the right one.</p><p>The neighbours on the second floor will bring you a cake. Accept it.</p>"
       className="mx-auto max-w-2xl"
     >
       <RichTextEditorContent />

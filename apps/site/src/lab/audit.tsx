@@ -57,7 +57,7 @@ export function Audit({ only, lib }: { only: string; lib: PrimitivesId }) {
     <div className="mx-auto w-full max-w-[110rem] space-y-14 px-4 py-8 sm:px-8">
       {shown.map(({ shelf, items }) => (
         <section key={shelf.id} data-lab-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`}>
-          <h2 id={`shelf-${shelf.id}`} className="text-xl font-semibold type-display">
+          <h2 id={`shelf-${shelf.id}`} className="text-xl type-display">
             {shelf.name} <span className="text-sm font-normal text-muted-foreground tabular-nums">{items.length}</span>
           </h2>
           <div className="mt-5 grid gap-x-4 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3">

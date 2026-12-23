@@ -249,14 +249,14 @@ function EditorMediaForm({ kind = "image", onUpload, onDone, className, ...props
       {kind === "image" && (
         <>
           <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void upload(e.target.files?.[0])} />
-          <Button type="button" variant="outline" size="sm" loading={busy} onClick={() => file.current?.click()}>
+          <Button type="button" variant="ghost" size="sm" loading={busy} onClick={() => file.current?.click()}>
             <Upload />
             Upload a file
           </Button>
         </>
       )}
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="px-1 text-xs text-pretty text-destructive">
           {error}
         </p>
       )}

@@ -17,6 +17,20 @@ import {
 import { FolderIcon, GitBranchIcon } from "@/registry/core/lib/icons";
 
 const E = "\u001b[";
+const THEMES = ["dark", "narrow", "reduced motion", "touch"];
+const CASES = [
+  ["button", "keeps its width while loading"],
+  ["dialog", "gives the focus back when it closes"],
+  ["combobox", "filters as one types, accents ignored"],
+  ["calendar", "moves by week with the arrow keys"],
+  ["table", "sorts numbers as numbers"],
+  ["composer", "sends on Enter, breaks on Shift+Enter"],
+  ["toast", "pauses while the pointer is on it"],
+  ["tree", "opens a folder with the right arrow"],
+  ["chart", "names each series for a screen reader"],
+  ["slider", "snaps to its steps"],
+  ["sidebar", "remembers that it was folded"],
+] as const;
 const script = [
   `${E}1m> bibz-ui@0.5.0 test${E}0m`,
   `${E}2m> vitest run${E}0m`,
@@ -24,10 +38,12 @@ const script = [
   ` ${E}36mRUN${E}0m  v5.1.2 /Users/dev/bibz-ui`,
   "",
   ...Array.from({ length: 60 }, (_, i) => {
-    const file = ["demos", "recipes", "icons", "skill", "agent", "mcp"][i % 6];
-    return i % 17 === 9
-      ? ` ${E}31m✗${E}0m tests/${file}.test.ts > renders item ${i} ${E}2m(12 ms)${E}0m`
-      : ` ${E}32m✓${E}0m tests/${file}.test.ts > renders item ${i} ${E}2m(${(i * 7) % 40} ms)${E}0m`;
+    const [file, title] = CASES[i % CASES.length] ?? ["", ""];
+    const [name, ms] =
+      i < CASES.length ? [title, (i * 7) % 40] : [`${title} (${THEMES[i % THEMES.length]})`, (i * 11) % 60];
+    return i === 21 || i === 38 || i === 47
+      ? ` ${E}31m✗${E}0m tests/${file}.test.tsx > ${name} ${E}2m(${ms + 90} ms)${E}0m`
+      : ` ${E}32m✓${E}0m tests/${file}.test.tsx > ${name} ${E}2m(${ms} ms)${E}0m`;
   }),
   "",
   `${E}33mwarn${E}0m  a demo used a deprecated prop: ${E}1mvariant="ghost-outline"${E}0m in tests/demos.test.tsx — prefer variant="outline" with a quiet tone, which every style supports`,

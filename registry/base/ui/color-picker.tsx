@@ -124,17 +124,21 @@ function parseColor(text: string): string | null {
 
 const DEFAULT_SWATCHES = [
   "#000000",
-  "#737373",
+  "#525252",
+  "#a3a3a3",
   "#ffffff",
   "#ef4444",
   "#f97316",
   "#eab308",
+  "#84cc16",
   "#22c55e",
   "#14b8a6",
+  "#06b6d4",
   "#3b82f6",
   "#6366f1",
   "#a855f7",
   "#ec4899",
+  "#f43f5e",
 ];
 
 export type ColorFormat = "hex" | "oklch";
@@ -306,11 +310,19 @@ function ColorPickerPanel({ className, children, ...props }: React.ComponentProp
   );
 }
 
-/** Pointer drag on an element, reporting the position as 0–1 fractions. */
-function usePointerFraction(onMove: (x: number, y: number) => void) {
+/** The width of the handle inside the element: the pointer drives its middle. */
+const handleWidth = (element: HTMLElement) =>
+  element.querySelector<HTMLElement>("[data-slot=color-picker-thumb]")?.offsetWidth ?? 0;
+
+/** Pointer drag on an element, reporting the position as 0–1 fractions. `inside`: the handle never leaves the element. */
+function usePointerFraction(onMove: (x: number, y: number) => void, inside = false) {
   const move = (event: React.PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    onMove(clamp((event.clientX - rect.left) / rect.width), clamp((event.clientY - rect.top) / rect.height));
+    const handle = inside ? handleWidth(event.currentTarget) : 0;
+    onMove(
+      clamp((event.clientX - rect.left - handle / 2) / (rect.width - handle)),
+      clamp((event.clientY - rect.top) / rect.height),
+    );
   };
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
@@ -324,8 +336,22 @@ function usePointerFraction(onMove: (x: number, y: number) => void) {
   };
 }
 
+/** The slider's own handle, with the colour set in it. */
 const thumbClassName =
-  "pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background shadow-(--card-shadow) ring-1 ring-foreground/40";
+  "pointer-events-none absolute top-1/2 rounded-(--slider-thumb-radius) border-(length:--slider-thumb-line-width) border-(--slider-thumb-line) bg-(--slider-thumb-fill) bg-[image:var(--slider-thumb-sheen)] shadow-(--slider-thumb-shadow) -translate-x-1/2 -translate-y-1/2 [transition:scale_var(--nerve-release)_var(--nerve-ease-release)] group-active/pick:scale-(--slider-thumb-press) group-active/pick:duration-(--nerve-press) motion-reduced:group-active/pick:scale-100";
+
+/** The colour of a handle, inset: its corner follows the handle's. */
+function ThumbInk({ color, inset }: { color: string; inset: string }) {
+  return (
+    <span
+      className={cn(
+        "absolute rounded-[max(0px,calc(var(--slider-thumb-radius)-3px))] shadow-[inset_0_0_0_0.5px_color-mix(in_oklab,var(--shade)_22%,transparent)]",
+        inset,
+      )}
+      style={{ background: color }}
+    />
+  );
+}
 
 /** Saturation (x) and brightness (y) for the current hue; arrows move by 1 %, Shift by 10 %. */
 function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
@@ -355,7 +381,8 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
         setHsv({ ...hsv, ...move });
       }}
       className={cn(
-        "relative h-36 w-full cursor-crosshair touch-none rounded-(--field-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        // A hairline inside its edge: white on white, the area still ends.
+        "group/pick relative h-36 w-full cursor-crosshair touch-none rounded-[min(var(--field-radius),0.875rem)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--text)_10%,transparent)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{
@@ -365,10 +392,14 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
       {...pointer}
       {...props}
     >
+      {/* Two axes: the handle is as wide as it is high, whatever the style's slider. */}
       <span
-        className={thumbClassName}
-        style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }}
-      />
+        data-slot="color-picker-thumb"
+        className={cn(thumbClassName, "size-[clamp(1.125rem,var(--slider-thumb-h),1.375rem)]")}
+        style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }}
+      >
+        <ThumbInk color={hex} inset="inset-[3px]" />
+      </span>
     </div>
   );
 }
@@ -376,7 +407,9 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
 /** The hue, 0–360°; arrows move by 1°, Shift by 10°. */
 function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
   const { hsv, setHsv } = useColorPicker();
-  const pointer = usePointerFraction((x) => setHsv({ ...hsv, h: x * 360 }));
+  const pointer = usePointerFraction((x) => setHsv({ ...hsv, h: x * 359.9 }), true);
+  const at = hsv.h / 360;
+  const left = `calc(${at * 100}% + var(--slider-thumb-w) * ${0.5 - at})`;
   return (
     <div
       role="slider"
@@ -399,20 +432,29 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         }
       }}
       className={cn(
-        "relative h-3 cursor-pointer touch-none before:absolute before:inset-x-0 before:-inset-y-1.5 pointer-coarse:before:-inset-y-3.5 rounded-(--badge-radius) outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "group/pick relative h-[max(var(--slider-track),0.5rem)] cursor-pointer touch-none rounded-(--slider-track-radius) border-(length:--slider-track-line-width) border-(--slider-track-line) bg-origin-border shadow-(--slider-track-shadow) before:absolute before:inset-x-0 before:-inset-y-2 outline-none pointer-coarse:before:-inset-y-4 focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       style={{
-        background:
+        backgroundImage:
           "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
       }}
       {...pointer}
       {...props}
     >
+      {/* A cut in the spectrum around the handle, which would melt into its own hue. */}
       <span
-        className={cn(thumbClassName, "top-1/2")}
-        style={{ left: `${(hsv.h / 360) * 100}%`, background: `hsl(${hsv.h} 100% 50%)` }}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 h-full w-[calc(var(--slider-thumb-w)+4px)] -translate-x-1/2 -translate-y-1/2 rounded-(--slider-thumb-radius) bg-(--surface-overlay)"
+        style={{ left }}
       />
+      <span
+        data-slot="color-picker-thumb"
+        className={cn(thumbClassName, "h-(--slider-thumb-h) w-(--slider-thumb-w)")}
+        style={{ left }}
+      >
+        <ThumbInk color={`hsl(${hsv.h} 100% 50%)`} inset="inset-[3px]" />
+      </span>
     </div>
   );
 }
@@ -443,7 +485,7 @@ function ColorPickerSwatches({
             aria-label={value}
             aria-pressed={value === hex}
             onClick={() => setHex(value)}
-            className="aspect-square rounded-(--badge-radius) border border-line cursor-pointer outline-none transition-transform duration-fast ease-standard hover:scale-110 motion-reduced:hover:scale-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:ring-2 aria-pressed:ring-ring aria-pressed:ring-offset-1 aria-pressed:ring-offset-background"
+            className="relative aspect-square cursor-pointer rounded-(--badge-radius) shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--text)_14%,transparent)] outline-none press after:absolute after:-inset-[3px] after:rounded-[calc(var(--badge-radius)+3px)] after:border-2 after:border-foreground after:opacity-0 after:transition-opacity after:duration-fast hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:scale-[0.82] aria-pressed:after:opacity-100 motion-reduced:hover:scale-100"
             style={{ background: value }}
           />
         );

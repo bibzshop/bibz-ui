@@ -8,6 +8,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { useMemo } from "react";
 import { Label } from "@/registry/base/ui/label";
 import { Separator } from "@/registry/base/ui/separator";
+import { CircleAlert } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
@@ -33,7 +34,11 @@ function FieldLegend({
     <legend
       data-slot="field-legend"
       data-variant={variant}
-      className={cn("mb-3 font-medium", "data-[variant=legend]:text-base", "data-[variant=label]:text-sm", className)}
+      className={cn(
+        "mb-3 data-[variant=label]:text-sm data-[variant=label]:font-medium data-[variant=legend]:text-base",
+        variant === "legend" && "type-display",
+        className,
+      )}
       {...props}
     />
   );
@@ -52,19 +57,21 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-const fieldVariants = cva("group/field flex w-full gap-2 data-[invalid=true]:text-destructive", {
+/** Invalid, the control and its message say it in red; the name stays a name. */
+const fieldVariants = cva("group/field flex w-full gap-2", {
   variants: {
     orientation: {
       vertical: ["flex-col [&>*:where(:not([popover]))]:w-full [&>.sr-only]:w-auto"],
       horizontal: [
+        // The control sits on the first line of its text, whatever its size in the style.
         "flex-row items-center gap-3",
         "[&>[data-slot=field-label]]:flex-auto",
-        "has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio]]:items-start [&>[role=checkbox]]:mt-[0.1rem] [&>[role=radio]]:mt-[0.1rem]",
+        "has-[>[data-slot=field-content]]:items-start has-[>[role=checkbox],>[role=radio]]:items-start [&>[role=checkbox]]:my-[calc((1.25rem-var(--check-size))/2)] [&>[role=radio]]:my-[calc((1.25rem-var(--check-size))/2)] [&>[role=switch]]:my-[calc((1.25rem-var(--switch-h))/2)]",
       ],
       responsive: [
         "flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:gap-3 [&>*:where(:not([popover]))]:w-full @md/field-group:[&>*:where(:not([popover]))]:w-auto [&>.sr-only]:w-auto",
         "@md/field-group:[&>[data-slot=field-label]]:flex-auto",
-        "@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[role=checkbox],>[role=radio]]:items-start @md/field-group:[&>[role=checkbox]]:mt-[0.1rem] @md/field-group:[&>[role=radio]]:mt-[0.1rem]",
+        "@md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[role=checkbox],>[role=radio]]:items-start @md/field-group:[&>[role=checkbox]]:my-[calc((1.25rem-var(--check-size))/2)] @md/field-group:[&>[role=radio]]:my-[calc((1.25rem-var(--check-size))/2)] @md/field-group:[&>[role=switch]]:my-[calc((1.25rem-var(--switch-h))/2)]",
       ],
     },
   },
@@ -93,7 +100,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-content"
-      className={cn("group/field-content flex flex-1 flex-col gap-1.5 leading-snug", className)}
+      className={cn("group/field-content flex min-w-0 flex-1 flex-col gap-0.5 leading-5", className)}
       {...props}
     />
   );
@@ -104,9 +111,9 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:cursor-pointer has-[>[data-slot=field]]:rounded-(--field-radius) has-[>[data-slot=field]]:border has-[>[data-slot=field]]:transition-[background-color,border-color] has-[>[data-slot=field]]:duration-fast has-[>[data-slot=field]]:hover:border-line-strong [&>*]:data-[slot=field]:p-3.5",
-        "has-[>[data-slot=field]]:has-data-[state=checked]:border-primary has-[>[data-slot=field]]:has-data-[state=checked]:bg-primary/5 dark:has-[>[data-slot=field]]:has-data-[state=checked]:bg-primary/10",
+        "group/field-label peer/field-label flex w-fit gap-2 leading-5 group-data-[disabled=true]/field:opacity-50",
+        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:cursor-pointer has-[>[data-slot=field]]:rounded-[min(var(--field-radius),var(--card-radius),1.25rem)] has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-input has-[>[data-slot=field]]:bg-field has-[>[data-slot=field]]:transition-[background-color,border-color] has-[>[data-slot=field]]:duration-fast has-[>[data-slot=field]]:hover:border-line-strong [&>*]:data-[slot=field]:p-3.5",
+        "has-[>[data-slot=field]]:has-data-[state=checked]:border-primary has-[>[data-slot=field]]:has-data-[state=checked]:bg-[color-mix(in_oklab,var(--field-fill),var(--primary)_7%)]",
         className,
       )}
       {...props}
@@ -119,7 +126,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
+        "flex w-fit items-center gap-2 text-sm leading-5 font-medium group-data-[disabled=true]/field:opacity-50",
         className,
       )}
       {...props}
@@ -132,7 +139,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-sm leading-normal font-normal text-muted-foreground text-pretty",
+        "text-[0.8125rem] leading-5 font-normal text-pretty text-muted-foreground",
         "[[data-variant=legend]+&]:-mt-1.5",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -153,17 +160,15 @@ function FieldSeparator({
     <div
       data-slot="field-separator"
       data-content={!!children}
-      className={cn("relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2", className)}
+      className={cn("-my-2 flex h-5 items-center gap-3 text-xs text-muted-foreground", className)}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
+      <Separator className="flex-1" />
       {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
+        <>
+          <span data-slot="field-separator-content">{children}</span>
+          <Separator className="flex-1" />
+        </>
       )}
     </div>
   );
@@ -207,10 +212,14 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn(
+        "flex animate-enter items-start gap-1.5 text-[0.8125rem] leading-5 font-normal text-destructive",
+        className,
+      )}
       {...props}
     >
-      {content}
+      <CircleAlert aria-hidden className="mt-[3px] size-3.5 shrink-0" />
+      <div className="min-w-0">{content}</div>
     </div>
   );
 }

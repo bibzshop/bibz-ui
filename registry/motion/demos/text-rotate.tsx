@@ -2,8 +2,8 @@ import { TextRotate } from "@/registry/motion/ui/text-rotate";
 
 export default function TextRotateDemo() {
   return (
-    <h2 className="text-center text-4xl font-semibold text-balance type-display sm:text-6xl">
-      Built for <TextRotate className="text-primary" words={["designers", "founders", "nurses", "everyone"]} />
+    <h2 className="text-center text-5xl text-balance type-display sm:text-7xl">
+      Made for <TextRotate className="text-primary" words={["designers", "founders", "night shifts", "everyone"]} />
     </h2>
   );
 }
@@ -11,16 +11,8 @@ export default function TextRotateDemo() {
 export const variants = {
   "By words": () => (
     <p className="text-2xl text-muted-foreground">
-      Built for{" "}
-      <TextRotate by="words" className="font-medium text-foreground" words={["small teams", "big launches", "you"]} />
+      Made for <TextRotate by="words" className="text-foreground" words={["small teams", "big launches", "you"]} />
     </p>
-  ),
-  Slow: () => (
-    <TextRotate
-      interval={3500}
-      className="text-3xl font-semibold text-foreground"
-      words={["Design", "Build", "Ship"]}
-    />
   ),
 };
 

@@ -51,7 +51,7 @@ export default function ConnectorCardDemo() {
 const SKILLS = [
   {
     name: "pdf-tools",
-    publisher: "Community",
+    publisher: "Nils Berg",
     description: "Read, split and fill PDF forms.",
     installs: 12840,
     verified: false,

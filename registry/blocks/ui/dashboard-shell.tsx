@@ -13,12 +13,13 @@
  *
  * Props: `data` (metrics per period), `sources` (`{ nodes, links, title?, formatValue? }`), `uptime`
  * (`{ services, title?, status?, sla? }`), `period` / `defaultPeriod`, `defaultView`, `defaultMetric`,
- * `chartMode` (`dot` or `dither` for a textured chart), `loading`, `onExport`, `locale`, `currency`.
+ * `chartMode` (the page's render by default; `plain`, `dot`, `dither`… to pin one), `loading`, `onExport`, `locale`, `currency`.
  * `sidebarAppearance` sets the sidebar's design and modes; the toggle hides when it cannot fold.
  */
 import * as React from "react";
 import { CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/base/ui/select";
 import { Separator } from "@/registry/base/ui/separator";
@@ -42,13 +43,15 @@ import { StatCardDelta } from "@/registry/base/ui/stat-card";
 import { Activity, BarChart3, Download, GitBranch, LayoutDashboard } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
+  ChartArea,
   type ChartConfig,
   ChartContainer,
   type ChartMode,
   ChartPatternDefs,
   ChartTooltip,
   ChartTooltipContent,
-  DotArea,
+  chartWash,
+  useChartCurve,
 } from "@/registry/data/ui/chart";
 import { SankeyChart, type SankeyLink, type SankeyNode } from "@/registry/data/ui/sankey-chart";
 import { type ServiceStatus, StatusBars, StatusBarsGroup, type StatusDay } from "@/registry/data/ui/status-bars";
@@ -115,8 +118,8 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   readonly defaultView?: DashboardView;
   /** The metric drawn first. Default: the first one. */
   readonly defaultMetric?: string;
-  /** How the charts are filled. Default `"default"`. */
-  readonly chartMode?: ChartMode;
+  /** What the charts are drawn with. The page's render by default. */
+  readonly chartMode?: ChartMode | undefined;
   readonly loading?: boolean;
   /** Adds an export button to the top bar. */
   readonly onExport?: (period: DashboardPeriod) => void;
@@ -359,13 +362,14 @@ function Overview({
 }: {
   metrics: readonly DashboardMetric[];
   defaultMetric: string | undefined;
-  chartMode: ChartMode;
+  chartMode: ChartMode | undefined;
   loading: boolean;
   locale: string;
   currency: string;
   effect: EffectProp;
 }) {
   const [chosen, setChosen] = React.useState(defaultMetric ?? metrics[0]?.id);
+  const curve = useChartCurve();
   const current = metrics.find((item) => item.id === chosen) ?? metrics[0];
 
   if (loading)
@@ -398,12 +402,16 @@ function Overview({
   } satisfies ChartConfig;
 
   return (
-    <div {...effectProps(effect)} className={cn(PANEL, effectClass(effect))}>
+    <div {...effectProps(effect)} className={cn(PANEL, "flex flex-1 flex-col", effectClass(effect))}>
       <div
         role="group"
         aria-label="Figure drawn below"
-        className="grid grid-cols-2 border-b border-line @3xl/dash:grid-cols-4"
+        className="relative grid grid-cols-2 border-b border-line @3xl/dash:grid-cols-4"
       >
+        <SelectionMark
+          active="[aria-pressed=true]"
+          className="z-1 before:absolute before:inset-x-0 before:bottom-0 before:h-(--underline-size) before:rounded-(--underline-radius) before:bg-(--underline-fill)"
+        />
         {metrics.map((item) => (
           <button
             key={item.id}
@@ -415,31 +423,27 @@ function Overview({
             <span className="truncate text-sm text-muted-foreground group-aria-pressed/metric:text-foreground">
               {item.label}
             </span>
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="flex flex-col items-start gap-1 @3xl/dash:flex-row @3xl/dash:flex-wrap @3xl/dash:items-center @3xl/dash:gap-x-2">
               <NumberTicker
                 value={item.value}
                 locale={locale}
                 format={formatOptions(item.format, currency)}
                 trigger="mount"
-                className="type-display text-xl font-semibold tracking-tight tabular-nums @3xl/dash:text-2xl"
+                className="type-display text-2xl font-heading tabular-nums @3xl/dash:text-3xl"
               />
               {item.delta === undefined ? null : (
                 <StatCardDelta value={item.delta} invert={item.lowerIsBetter ?? false} locale={locale} />
               )}
             </span>
-            <span
-              aria-hidden
-              className="absolute inset-x-0 bottom-0 h-0.5 bg-primary opacity-0 transition-opacity duration-base group-aria-pressed/metric:opacity-100"
-            />
           </button>
         ))}
       </div>
-      <div className="space-y-4 p-4 @3xl/dash:p-5">
+      <div className="flex flex-1 flex-col gap-4 p-4 @3xl/dash:p-5">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <h2 className="text-sm font-semibold">{current.label}</h2>
+          <h2 className="type-display text-base font-heading">{current.label}, day by day</h2>
           <ul className="flex gap-4 text-xs text-muted-foreground">
             <li className="flex items-center gap-1.5">
-              <span aria-hidden className="h-0.5 w-3 bg-chart-1" />
+              <span aria-hidden className="h-0.5 w-3 rounded-pill bg-chart-1" />
               This period
             </li>
             <li className="flex items-center gap-1.5">
@@ -451,7 +455,8 @@ function Overview({
         <ChartContainer
           config={config}
           mode={chartMode}
-          className="aspect-auto h-64 w-full @3xl/dash:h-80"
+          reveal="wipe"
+          className="aspect-auto min-h-64 w-full flex-1 @3xl/dash:min-h-80"
           role="group"
           aria-label={`${current.label} over the period`}
         >
@@ -480,10 +485,10 @@ function Overview({
                 />
               }
             />
-            <DotArea dataKey="value" type="monotone" strokeWidth={2} />
+            <ChartArea dataKey="value" fill={chartWash("value", chartMode)} fillOpacity={1} />
             <Line
               dataKey="previous"
-              type="monotone"
+              type={curve}
               stroke="var(--color-previous)"
               strokeWidth={1.5}
               strokeDasharray="4 4"
@@ -503,17 +508,17 @@ function Sources({
   effect,
 }: {
   sources: DashboardSources;
-  chartMode: ChartMode;
+  chartMode: ChartMode | undefined;
   locale: string;
   effect: EffectProp;
 }) {
   return (
     <section {...effectProps(effect)} className={cn("space-y-4", effectClass(effect))}>
-      <h2 className="text-sm font-semibold text-balance">{title}</h2>
+      <h2 className="type-display text-xl font-heading text-balance">{title}</h2>
       <SankeyChart
         nodes={nodes}
         links={links}
-        mode={chartMode === "default" ? "default" : "dot"}
+        mode={chartMode}
         formatValue={formatValue}
         height={360}
         locale={locale}
@@ -545,7 +550,7 @@ export function DashboardShell({
   onPeriodChange,
   defaultView = "overview",
   defaultMetric,
-  chartMode = "default",
+  chartMode,
   loading = false,
   onExport,
   locale = "en-US",
@@ -587,7 +592,9 @@ export function DashboardShell({
               <span className="flex size-7 shrink-0 items-center justify-center rounded-(--button-radius) bg-primary text-primary-foreground group-data-[collapsible=icon]:-ms-1">
                 <BarChart3 aria-hidden className="size-4" />
               </span>
-              <span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">{brand}</span>
+              <span className="truncate type-display text-sm font-heading group-data-[collapsible=icon]:hidden">
+                {brand}
+              </span>
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -621,7 +628,7 @@ export function DashboardShell({
               <SidebarTrigger className="-ms-1" />
               <Separator orientation="vertical" className="me-1 data-[orientation=vertical]:h-4" />
             </SidebarTriggerGroup>
-            <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
+            <h1 className="min-w-0 flex-1 truncate type-display text-sm font-heading">
               {VIEWS.find((item) => item.id === view)?.label}
             </h1>
             {view === "overview" ? (
@@ -646,9 +653,10 @@ export function DashboardShell({
           </header>
           <div
             data-slot="dashboard-shell-content"
-            className="@container/dash min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
+            className="@container/dash flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6"
           >
-            <div className="mx-auto w-full max-w-6xl">
+            {/* The panel takes the height the screen leaves it, up to a point. */}
+            <div className="mx-auto flex max-h-[52rem] w-full max-w-7xl flex-1 flex-col">
               {view === "sources" && sources ? (
                 <Sources sources={sources} chartMode={chartMode} locale={locale} effect={effect} />
               ) : view === "uptime" && uptime ? (

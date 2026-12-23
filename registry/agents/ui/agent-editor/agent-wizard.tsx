@@ -249,7 +249,7 @@ function AgentWizardSteps({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "grid size-6 shrink-0 place-items-center rounded-full border text-xs font-medium tabular-nums",
+                  "grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
                   state === "current" && "border-primary bg-primary text-primary-foreground",
                   state === "done" && "border-primary text-primary",
                   state === "upcoming" && "border-line",
@@ -257,9 +257,7 @@ function AgentWizardSteps({
               >
                 {state === "done" ? <Check className="size-3.5" /> : i + 1}
               </span>
-              <span className={cn("hidden truncate font-medium @2xl/wizard:inline", state === "current" && "inline")}>
-                {word}
-              </span>
+              <span className={cn("hidden truncate @5xl/wizard:inline", state === "current" && "inline")}>{word}</span>
             </button>
           </li>
         );

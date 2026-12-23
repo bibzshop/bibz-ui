@@ -109,10 +109,10 @@ export const ditherTokens = {
   // Gauge
   gauge: {
     pitchMax: 4,
-    height: 8,
+    height: 12,
     bodyValue: 0.62,
     trackOpacity: 0.12,
-    dotScale: 0.48,
+    dotScale: 0.42,
     trackDot: 0.2,
     edgeMin: 0.04,
     edgeCells: 3,
@@ -127,12 +127,12 @@ export const ditherTokens = {
     pitch: 3,
     gradientBase: 0.28,
     gradientRange: 0.72,
-    dimOpacity: 0.45,
-    dotRadius: 0.38,
+    dimSize: 0.6,
+    dotRadius: 0.42,
     glowBlur: 0.9,
     text: "BIBZ",
   },
 
   // Empty state: a dithered motif
-  emptyState: { size: 14, scale: 2, offset: 6.5, spread: 9, base: 0.3, range: 0.7 },
+  emptyState: { size: 22, scale: 5, radius: 9.6 },
 } as const;

@@ -3,38 +3,52 @@ import * as React from "react";
 import { KeyChord } from "@/registry/base/ui/kbd";
 import { ShortcutRecorder } from "@/registry/base/ui/shortcut-recorder";
 
-const TAKEN: Record<string, string> = {
-  "Mod+KeyK": "Open the command palette",
-  "Mod+KeyS": "Save",
-  "Mod+Shift+KeyP": "Print",
-};
+const ACTIONS = [
+  { id: "search", label: "Search everywhere", hint: "From any page", chord: "Mod+Shift+KeyF" },
+  { id: "palette", label: "Command palette", hint: "Every action, by name", chord: "Mod+KeyK" },
+  { id: "issue", label: "New issue", hint: "In the current project", chord: "Mod+KeyI" },
+  { id: "sidebar", label: "Toggle the sidebar", hint: "Not set yet", chord: "" },
+] as const;
+
+const DEFAULTS: Record<string, string> = Object.fromEntries(ACTIONS.map((action) => [action.id, action.chord]));
 
 export default function ShortcutRecorderDemo() {
-  const [chord, setChord] = React.useState("Mod+Shift+KeyF");
-  const clash = TAKEN[chord];
+  // One of them already clashes, so the message shows.
+  const [chords, setChords] = React.useState<Record<string, string>>({ ...DEFAULTS, issue: "Mod+KeyK" });
   return (
-    <div className="grid w-80 gap-2">
-      <span className="text-sm font-medium" id="search-shortcut">
-        Search everywhere
-      </span>
-      <ShortcutRecorder
-        aria-labelledby="search-shortcut"
-        value={chord}
-        onValueChange={setChord}
-        defaultChord="Mod+Shift+KeyF"
-        requireModifier
-        conflict={
-          clash ? (
-            <>
-              <KeyChord chord={chord} /> is already used by “{clash}”.
-            </>
-          ) : null
-        }
-      />
-      <code data-testid="shortcut-value" className="text-xs text-muted-foreground">
-        {chord || "(none)"}
-      </code>
-    </div>
+    <ul className="w-full max-w-lg divide-y divide-line rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card">
+      {ACTIONS.map((action) => {
+        const chord = chords[action.id] ?? "";
+        const clash = ACTIONS.find((other) => other.id !== action.id && chord !== "" && chords[other.id] === chord);
+        return (
+          <li key={action.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-4 py-3">
+            <div className="grid min-h-8 content-center">
+              <span className="text-sm font-medium" id={`shortcut-${action.id}`}>
+                {action.label}
+              </span>
+              <span className="text-xs text-muted-foreground">{action.hint}</span>
+            </div>
+            <ShortcutRecorder
+              size="sm"
+              className="justify-items-end"
+              aria-labelledby={`shortcut-${action.id}`}
+              value={chord}
+              onValueChange={(next) => setChords((all) => ({ ...all, [action.id]: next }))}
+              defaultChord={action.chord}
+              requireModifier
+              // The first of the two keeps it: only the later one is told.
+              conflict={
+                clash && ACTIONS.indexOf(clash) < ACTIONS.indexOf(action) ? (
+                  <>
+                    <KeyChord chord={chord} /> already opens “{clash.label}”.
+                  </>
+                ) : null
+              }
+            />
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -18,6 +18,9 @@
  *   @icons        <set> [light|regular|bold]      e.g. `phosphor regular`
  *   @font-body    a font id from lib/fonts.ts     (default: the style's own stack)
  *   @font-display, @font-code                     likewise
+ *   @nerves       slide | liquid | elastic | snap | ink | soft | still   (default slide)
+ *   @render       plain | dot | pixel | dither | halftone | lines | noise (default plain)
+ *   @material     a material id                   (default: the style's own surfaces)
  *   @texture      0 … 2.2                         effect loudness (default 1)
  *
  * Drop a CSS file in, run `pnpm gen`, and it appears everywhere.
@@ -35,6 +38,7 @@ const ORDER = [
   "modern",
   "tonal",
   "glass",
+  "liquid",
   "neumorph",
   "clay",
   "brutalist",
@@ -79,6 +83,9 @@ function read(dir) {
               },
             }
           : {}),
+        ...(field("nerves") ? { nerves: field("nerves") } : {}),
+        ...(field("render") ? { render: field("render") } : {}),
+        ...(field("material") ? { material: field("material") } : {}),
         ...(field("texture") ? { texture: Number(field("texture")) } : {}),
       };
       return {
@@ -116,6 +123,9 @@ export interface StyleDefaults {
   readonly icons?: { readonly set: string; readonly stroke: string };
   readonly fonts?: { readonly body: string; readonly display: string; readonly code: string };
   readonly texture?: number;
+  readonly nerves?: string;
+  readonly render?: string;
+  readonly material?: string;
 }
 
 export type StyleKind = "aesthetic" | "brand";

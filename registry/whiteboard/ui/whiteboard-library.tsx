@@ -93,17 +93,22 @@ function WhiteboardLibrary({
     <Comp
       data-slot="whiteboard-library"
       className={cn(
-        "flex w-56 flex-col gap-2 rounded-(--overlay-radius) border border-line surface-overlay bg-surface-overlay p-2 text-foreground shadow-(--overlay-shadow)",
+        "flex w-60 flex-col gap-1 rounded-[min(var(--overlay-radius),1.375rem)] border border-line surface-overlay bg-surface-overlay p-1.5 text-foreground shadow-(--overlay-shadow)",
+        // An item is nested: its corner is the panel's, less the padding between the two.
+        "[--library-item-radius:max(0px,calc(min(var(--overlay-radius),1.375rem)-7px))]",
         className,
       )}
       {...props}
     >
       {title ? (
-        <div data-slot="whiteboard-library-title" className="px-1 text-xs font-medium text-muted-foreground">
+        <div
+          data-slot="whiteboard-library-title"
+          className="px-1.5 pt-1 pb-0.5 text-xs font-medium text-muted-foreground"
+        >
           {title}
         </div>
       ) : null}
-      <div data-slot="whiteboard-library-items" className={cn("grid gap-1.5", COLUMNS[columns])}>
+      <div data-slot="whiteboard-library-items" className={cn("grid gap-0.5", COLUMNS[columns])}>
         {children ?? items.map((item) => <WhiteboardLibraryItem key={item.id} item={item} />)}
       </div>
     </Comp>
@@ -131,15 +136,24 @@ function WhiteboardLibraryItem({ item, preview, className, onClick, ...props }: 
         if (!event.defaultPrevented) insert(item.skeleton);
       }}
       className={cn(
-        "group/library-item flex flex-col items-stretch gap-1 rounded-(--shape-md) border border-line-subtle bg-background p-1.5 text-left transition-colors duration-fast outline-none hover:border-line-strong hover:bg-fill-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60",
+        // The panel is the frame: the drawings sit on it without a box each, and the one under the pointer lights up.
+        "group/library-item flex min-w-0 press flex-col items-stretch gap-1.5 rounded-(--library-item-radius) p-2 text-center outline-none hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-50",
         className,
       )}
       {...props}
     >
       {preview ?? (
-        <WhiteboardViewer scene={scene} inlineFonts={false} padding={8} label={item.name} className="h-14 min-h-0" />
+        <WhiteboardViewer
+          scene={scene}
+          inlineFonts={false}
+          padding={8}
+          label={item.name}
+          className="h-14 min-h-0 bg-transparent"
+        />
       )}
-      <span className="truncate px-0.5 text-xs">{item.name}</span>
+      <span className="truncate text-xs text-muted-foreground group-hover/library-item:text-foreground">
+        {item.name}
+      </span>
     </button>
   );
 }

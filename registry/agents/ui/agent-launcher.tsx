@@ -22,14 +22,17 @@ import * as React from "react";
 import { AgentAvatar } from "@/registry/agents/ui/agent-avatar";
 import type { AgentSummary } from "@/registry/agents/ui/agent-card";
 import { AgentMascot, DEFAULT_BOT_LOOK } from "@/registry/agents/ui/agent-mascot/agent-mascot";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/registry/base/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/registry/base/ui/dropdown-menu";
+import { Textarea } from "@/registry/base/ui/textarea";
 import { ChevronDown, Cpu, Folder, Play, ShieldCheck } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
@@ -88,36 +91,41 @@ function Chip({
   value,
   icon,
   danger,
+  current,
   items,
 }: {
   label: string;
   value: string;
   icon: React.ReactNode;
   danger?: boolean;
+  /** The key of the chosen item. */
+  current: string;
   items: { key: string; label: React.ReactNode; onSelect: () => void }[];
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={`${label}: ${value}`}
-        data-slot="agent-launcher-chip"
-        data-danger={danger || undefined}
-        className={cn(
-          "inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-(--field-radius) px-2 text-xs pointer-coarse:h-10 font-medium text-muted-foreground outline-none",
-          "transition-colors duration-fast hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
-          "data-danger:text-destructive",
-        )}
-      >
-        {icon}
-        <span className="truncate">{value}</span>
-        <ChevronDown aria-hidden="true" className="size-3!" />
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-label={`${label}: ${value}`}
+          data-slot="agent-launcher-chip"
+          data-danger={danger || undefined}
+          className="max-w-full min-w-0 gap-1.5 px-2 tracking-normal text-muted-foreground normal-case data-danger:text-destructive"
+        >
+          {icon}
+          <span className="truncate font-normal">{value}</span>
+          <ChevronDown aria-hidden="true" className="size-3 opacity-70" />
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-48">
-        {items.map((item) => (
-          <DropdownMenuItem key={item.key} onSelect={item.onSelect}>
-            {item.label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={current} onValueChange={(key) => items.find((i) => i.key === key)?.onSelect()}>
+          {items.map((item) => (
+            <DropdownMenuRadioItem key={item.key} value={item.key}>
+              {item.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -194,7 +202,7 @@ function AgentLauncherPanel({
         role="tablist"
         aria-label={l.agents}
         data-slot="agent-launcher-agents"
-        className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2"
+        className="scroll-fade-x relative flex gap-1 overflow-x-auto border-b border-line px-3 py-2 [scrollbar-width:none]"
         onKeyDown={(event) => {
           if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
           const at = agents.findIndex((a) => a.id === agent.id);
@@ -205,6 +213,7 @@ function AgentLauncherPanel({
           (event.currentTarget.querySelector(`[data-agent="${next.id}"]`) as HTMLElement | null)?.focus();
         }}
       >
+        <SelectionMark active='[aria-selected="true"]' className="rounded-full border-2 border-primary" />
         {agents.map((a) => {
           const active = a.id === agent.id;
           return (
@@ -217,10 +226,7 @@ function AgentLauncherPanel({
               title={a.name}
               tabIndex={active ? 0 : -1}
               onClick={() => choose(a.id)}
-              className={cn(
-                "shrink-0 cursor-pointer rounded-full border-2 border-transparent p-0.5 outline-none transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring aria-selected:border-primary",
-              )}
+              className="relative grid shrink-0 cursor-pointer place-items-center rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="sr-only">{a.name}</span>
               <AgentAvatar
@@ -239,7 +245,7 @@ function AgentLauncherPanel({
           data-slot="agent-launcher-stage"
           {...effectProps(effect)}
           className={cn(
-            "grid h-16 w-20 shrink-0 place-items-center overflow-hidden rounded-(--field-radius) bg-muted",
+            "grid h-16 w-20 shrink-0 place-items-center overflow-hidden rounded-(--shape-lg) bg-muted",
             effectClass(effect),
           )}
         >
@@ -247,23 +253,24 @@ function AgentLauncherPanel({
             look={agent.look ?? DEFAULT_BOT_LOOK}
             mood={pending ? "celebrating" : typing ? "working" : "idle"}
             work="typing"
+            frozen={!pending && !typing}
             size={40}
             seed={11}
           />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="m-0 truncate text-base font-medium">{agent.name}</div>
+          <div className="m-0 truncate text-base type-display">{agent.name}</div>
           {agent.description ? (
             <p className="m-0 line-clamp-2 text-sm text-muted-foreground">{agent.description}</p>
           ) : null}
         </div>
       </div>
       <div className="flex flex-col gap-2 px-4 pb-4">
-        <textarea
+        <Textarea
           data-slot="agent-launcher-prompt"
           aria-label={l.prompt(agent.name)}
           placeholder={l.prompt(agent.name)}
-          rows={Math.min(5, Math.max(2, prompt.split("\n").length))}
+          rows={2}
           value={prompt}
           onChange={(event) => {
             setPrompt(event.target.value);
@@ -275,16 +282,14 @@ function AgentLauncherPanel({
               launch();
             }
           }}
-          className={cn(
-            "w-full resize-none rounded-(--field-radius) border border-input bg-field p-3 text-sm outline-none transition-[border-color,box-shadow] duration-fast pointer-coarse:text-base",
-            "placeholder:text-muted-foreground focus-visible:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/25",
-          )}
+          className="max-h-40 min-h-16"
         />
         <div className="flex flex-wrap items-center gap-1">
           <div className="-ml-2 flex min-w-0 flex-1 flex-wrap items-center">
             <Chip
               label={l.model}
               value={modelName}
+              current={model ?? ""}
               icon={<Cpu aria-hidden="true" />}
               items={[
                 { key: "", label: l.defaultModel, onSelect: () => setModel(undefined) },
@@ -294,6 +299,7 @@ function AgentLauncherPanel({
             <Chip
               label={l.mode}
               value={l.modes[permission]}
+              current={permission}
               icon={<ShieldCheck aria-hidden="true" />}
               danger={permission === "bypassPermissions"}
               items={MODES.map((m) => ({ key: m, label: l.modes[m], onSelect: () => setMode(m) }))}
@@ -301,6 +307,7 @@ function AgentLauncherPanel({
             <Chip
               label={l.project}
               value={projects.find((p) => p.value === project)?.label ?? l.noProject}
+              current={project ?? ""}
               icon={<Folder aria-hidden="true" />}
               items={projects.map((p) => ({ key: p.value, label: p.label, onSelect: () => setProject(p.value) }))}
             />
@@ -330,8 +337,8 @@ function AgentLauncher({ open, defaultOpen, onOpenChange, labels, ...props }: Ag
       {...(defaultOpen !== undefined ? { defaultOpen } : {})}
       {...(onOpenChange ? { onOpenChange } : {})}
     >
-      <DialogContent className="gap-0 p-0 sm:max-w-xl" showCloseButton>
-        <DialogTitle className="px-4 pt-4 text-sm">{l.title}</DialogTitle>
+      <DialogContent className="gap-0 p-0 [--dialog-pad:1rem] sm:max-w-xl" showCloseButton>
+        <DialogTitle className="px-4 pt-4 pb-1 text-base">{l.title}</DialogTitle>
         <DialogDescription className="sr-only">{l.description}</DialogDescription>
         <AgentLauncherPanel {...props} {...(labels ? { labels } : {})} />
       </DialogContent>

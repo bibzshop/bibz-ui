@@ -17,6 +17,7 @@
 import * as React from "react";
 
 import { domainOf, type Source, sourceTint } from "@/registry/ai/lib/source-utils";
+import { buttonVariants } from "@/registry/base/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/registry/base/ui/sheet";
 import { ExternalLink } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
@@ -33,7 +34,7 @@ const SOURCE_TINTS = [
 
 /** A source's number, the same in the answer, the cards and the sheet: neutral, the tile has the colour. */
 export const sourceNumberClass =
-  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-secondary px-1 font-medium text-2xs text-secondary-foreground tabular-nums";
+  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-(--badge-radius) bg-secondary px-1 font-medium text-2xs text-secondary-foreground tabular-nums";
 
 /** A domain's accent (tinted background and ink), stable across every source surface. */
 export const sourceTintClass = (url: string): string => SOURCE_TINTS[sourceTint(url)] ?? SOURCE_TINTS[0];
@@ -90,12 +91,15 @@ export function SourceFaces({
   sources,
   faviconUrl,
   className,
+  counted = true,
 }: {
   readonly sources: readonly Source[];
   readonly faviconUrl?: FaviconUrl;
   readonly className?: string | undefined;
+  /** "+N" after the faces; off when the text beside them gives the number. */
+  readonly counted?: boolean | undefined;
 }) {
-  const rest = sources.length - SHOWN;
+  const rest = counted ? sources.length - SHOWN : 0;
   return (
     <span className={cn("inline-flex items-center", className)}>
       <span className="flex -space-x-1">
@@ -149,13 +153,14 @@ export function SourcesStrip({
       aria-haspopup="dialog"
       {...effectProps(effect)}
       className={cn(
-        "not-prose inline-flex min-h-7 w-fit items-center gap-2 rounded-full border border-line py-0.5 pr-2.5 pl-1.5 pointer-coarse:min-h-10 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        buttonVariants({ variant: "outline", size: "sm" }),
+        "not-prose h-7 w-fit gap-2 pr-2.5 pl-1.5 font-normal text-muted-foreground text-xs pointer-coarse:h-10",
         effectClass(fx),
         className,
       )}
     >
-      <SourceFaces sources={sources} faviconUrl={faviconUrl} />
-      <span>{text}</span>
+      <SourceFaces sources={sources} faviconUrl={faviconUrl} counted={false} />
+      <span className="font-normal normal-case tracking-normal">{text}</span>
     </button>
   );
 }
@@ -198,7 +203,7 @@ export function SourceCards({
   );
   return (
     <div data-slot="source-cards" className={cn("not-prose @container/sources w-full min-w-0", className)}>
-      <ol className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] @max-lg/sources:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]">
+      <ol className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] scroll-fade-x">
         {shown.map((s, i) => (
           <li
             key={s.url}
@@ -269,7 +274,7 @@ export function SourcesSheet({
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex min-w-0 gap-3 rounded-md p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex min-w-0 gap-3 rounded-md p-3 transition-colors duration-fast hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className={sourceNumberClass}>{i + 1}</span>
                 <span className="min-w-0 flex-1 space-y-1">

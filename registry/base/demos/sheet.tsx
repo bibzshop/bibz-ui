@@ -1,6 +1,9 @@
 import * as React from "react";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
+import { Checkbox } from "@/registry/base/ui/checkbox";
+import { Input } from "@/registry/base/ui/input";
+import { Label } from "@/registry/base/ui/label";
 import {
   Sheet,
   SheetBody,
@@ -12,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/registry/base/ui/sheet";
-import { ChevronRight } from "@/registry/core/lib/icons";
+import { ChevronRight, Package, Settings, SlidersHorizontal, Users } from "@/registry/core/lib/icons";
 
 const orders = [
   { id: "#4821", customer: "Northwind Traders", total: "$2,450.00", status: "Paid", items: 6 },
@@ -80,26 +83,113 @@ export default function SheetDemo() {
   );
 }
 
-const sides = ["left", "top", "bottom", "right"] as const;
+const filters = [
+  { title: "Status", options: ["Paid", "Pending", "Refunded", "Cancelled"] },
+  { title: "Shipping", options: ["Express", "Standard", "Pick-up"] },
+  { title: "Channel", options: ["Online store", "Point of sale", "Marketplace", "Phone"] },
+  { title: "Country", options: ["France", "Germany", "Italy", "Spain", "Netherlands", "Portugal"] },
+];
+
+function Filters() {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="outline">
+          <SlidersHorizontal /> Filters
+        </Button>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Filter orders</SheetTitle>
+          <SheetDescription>1,284 orders this year.</SheetDescription>
+        </SheetHeader>
+        <SheetBody>
+          <div className="grid gap-6 py-2">
+            {filters.map((group, index) => (
+              <fieldset key={group.title} className="grid gap-3">
+                <legend className="mb-3 text-sm font-medium">{group.title}</legend>
+                {group.options.map((option, at) => (
+                  <Label key={option} className="font-normal">
+                    <Checkbox defaultChecked={index === 0 && at < 2} /> {option}
+                  </Label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
+        </SheetBody>
+        <SheetFooter className="flex-row *:flex-1">
+          <SheetClose asChild>
+            <Button variant="outline">Clear</Button>
+          </SheetClose>
+          <SheetClose asChild>
+            <Button>Show 412 orders</Button>
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+const places = [
+  { label: "Orders", icon: Package },
+  { label: "Customers", icon: Users },
+  { label: "Settings", icon: Settings },
+];
 
 export const variants = {
-  Sides: () => (
+  "Header and footer stay": Filters,
+  "From the other sides": () => (
     <div className="flex flex-wrap justify-center gap-2">
-      {sides.map((side) => (
-        <Sheet key={side}>
-          <SheetTrigger asChild>
-            <Button variant="outline" className="capitalize">
-              {side}
-            </Button>
-          </SheetTrigger>
-          <SheetContent side={side}>
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Left</Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="sm:max-w-72">
+          <SheetHeader>
+            <SheetTitle>Northwind</SheetTitle>
+            <SheetDescription>ada@northwind.co</SheetDescription>
+          </SheetHeader>
+          <nav aria-label="Shop" className="grid gap-0.5 px-3">
+            {places.map(({ label, icon: Icon }) => (
+              <SheetClose key={label} asChild>
+                <Button variant="ghost" className="justify-start px-2">
+                  <Icon className="text-muted-foreground" /> {label}
+                </Button>
+              </SheetClose>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Top</Button>
+        </SheetTrigger>
+        <SheetContent side="top">
+          <SheetHeader className="mx-auto w-full max-w-2xl pb-6">
+            <SheetTitle>Maintenance on Sunday, 02:00 to 04:00</SheetTitle>
+            <SheetDescription>Orders keep coming in; invoices are printed once it is over.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Bottom</Button>
+        </SheetTrigger>
+        <SheetContent side="bottom">
+          <div className="mx-auto w-full max-w-md">
             <SheetHeader>
-              <SheetTitle>From the {side}</SheetTitle>
-              <SheetDescription>Escape, the × or a click on the page closes it.</SheetDescription>
+              <SheetTitle>Share order #4821</SheetTitle>
+              <SheetDescription>Anyone with the link sees its status, not its price.</SheetDescription>
             </SheetHeader>
-          </SheetContent>
-        </Sheet>
-      ))}
+            <SheetFooter className="flex-row pt-1">
+              <Input readOnly aria-label="Link" defaultValue="https://northwind.co/o/4821" className="flex-1" />
+              <SheetClose asChild>
+                <Button>Copy link</Button>
+              </SheetClose>
+            </SheetFooter>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   ),
 };

@@ -5,6 +5,10 @@
  * Props: DayPicker's (`mode`, `selected`, `onSelect`…), `buttonVariant`, `captionLayout`.
  * `calendarIntl("fr-FR")` gives the names, labels and first day of a BCP 47 locale with `Intl`
  * alone, to spread on the calendar; `locale` still takes a date-fns locale.
+ *
+ * A chosen day is a filled button and a day has the button's corner, so the grid wears the style;
+ * a range is one band of the accent, closed by its two ends. Today is outlined. A new month comes in
+ * from the side it lies on.
  */
 import * as React from "react";
 import { type DayButton, DayPicker, getDefaultClassNames, type Locale } from "react-day-picker";
@@ -80,7 +84,7 @@ function Calendar({
       <DayPicker
         showOutsideDays={showOutsideDays}
         className={cn(
-          "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] pointer-coarse:[--cell-size:--spacing(9)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+          "group/calendar bg-background p-3 [--cell-radius:var(--button-radius)] [--range-fill:color-mix(in_oklab,var(--primary)_15%,transparent)] [--cell-size:--spacing(8)] pointer-coarse:[--cell-size:--spacing(9)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
           String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
           String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
           effectClass(effect),
@@ -116,19 +120,19 @@ function Calendar({
             defaultClassNames.month_caption,
           ),
           dropdowns: cn(
-            "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
+            "flex h-(--cell-size) w-full items-center justify-center gap-0.5 text-sm font-semibold",
             defaultClassNames.dropdowns,
           ),
           dropdown_root: cn(
-            "cn-calendar-dropdown-root relative rounded-(--cell-radius)",
+            "cn-calendar-dropdown-root relative rounded-(--cell-radius) px-2 transition-colors duration-fast hover:bg-accent hover:text-accent-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
             defaultClassNames.dropdown_root,
           ),
-          dropdown: cn("absolute inset-0 bg-popover opacity-0", defaultClassNames.dropdown),
+          dropdown: cn("absolute inset-0 cursor-pointer bg-popover opacity-0", defaultClassNames.dropdown),
           caption_label: cn(
-            "font-medium select-none",
+            "font-semibold select-none",
             captionLayout === "label"
               ? "cn-calendar-caption text-sm"
-              : "cn-calendar-caption-label flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+              : "cn-calendar-caption-label flex h-7 items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
             defaultClassNames.caption_label,
           ),
           month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
@@ -148,20 +152,20 @@ function Calendar({
             defaultClassNames.day,
           ),
           range_start: cn(
-            "rounded-r-none! not-has-[[data-range-start=true][data-range-end=true]]:bg-selected",
+            "rounded-r-none! not-has-[[data-range-start=true][data-range-end=true]]:bg-(--range-fill)",
             defaultClassNames.range_start,
           ),
           range_middle: cn(
-            "rounded-none! bg-selected text-selected-foreground first:rounded-l-(--cell-radius)! last:rounded-r-(--cell-radius)!",
+            "rounded-none! bg-(--range-fill) text-foreground first:rounded-l-(--cell-radius)! last:rounded-r-(--cell-radius)!",
             defaultClassNames.range_middle,
           ),
           range_end: cn(
-            "rounded-l-none! not-has-[[data-range-start=true][data-range-end=true]]:bg-selected",
+            "rounded-l-none! not-has-[[data-range-start=true][data-range-end=true]]:bg-(--range-fill)",
             defaultClassNames.range_end,
           ),
-          today: cn("font-semibold text-primary", defaultClassNames.today),
+          today: cn("text-primary", defaultClassNames.today),
           outside: cn("text-subtle-foreground", defaultClassNames.outside),
-          disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),
+          disabled: cn("text-muted-foreground", defaultClassNames.disabled),
           hidden: cn("invisible", defaultClassNames.hidden),
           ...classNames,
         }}
@@ -169,7 +173,9 @@ function Calendar({
           Root: CalendarRoot,
           Chevron: CalendarChevron,
           DayButton: CalendarDayButton,
+          Month: CalendarMonth,
           WeekNumber: CalendarWeekNumber,
+          Weeks: CalendarWeeks,
           ...components,
         }}
         {...props}
@@ -188,6 +194,38 @@ const CalendarChevron: CalendarParts["Chevron"] = ({ className, orientation, ...
   if (orientation === "left") return <ChevronLeftIcon className={cn("cn-rtl-flip size-4", className)} {...props} />;
   if (orientation === "right") return <ChevronRightIcon className={cn("cn-rtl-flip size-4", className)} {...props} />;
   return <ChevronDownIcon className={cn("size-4", className)} {...props} />;
+};
+
+/** Which month its weeks belong to, and the side it came from (0 at first). */
+const CalendarTurnContext = React.createContext({ at: 0, turn: 0 });
+
+const CalendarMonth: CalendarParts["Month"] = ({ calendarMonth, displayIndex: _, ...props }) => {
+  const at = calendarMonth.date.getTime();
+  const [state, setState] = React.useState({ at, turn: 0 });
+  if (state.at !== at) setState({ at, turn: Math.sign(at - state.at) });
+  return (
+    <CalendarTurnContext.Provider value={state}>
+      <div {...props} />
+    </CalendarTurnContext.Provider>
+  );
+};
+
+const CalendarWeeks: CalendarParts["Weeks"] = ({ className, ...props }) => {
+  const { at, turn } = React.useContext(CalendarTurnContext);
+  return (
+    <tbody
+      // The key plays the entrance again at each month.
+      key={at}
+      className={cn(
+        "block",
+        turn !== 0 && "animate-in duration-slow ease-enter fade-in-0 motion-reduced:animate-none",
+        turn > 0 && "slide-in-from-end-8",
+        turn < 0 && "slide-in-from-start-8",
+        className,
+      )}
+      {...props}
+    />
+  );
 };
 
 const CalendarWeekNumber: CalendarParts["WeekNumber"] = ({ children, ...props }) => (
@@ -214,11 +252,14 @@ function CalendarDayButton({
     if (modifiers.focused) ref.current?.focus();
   }, [modifiers.focused]);
 
+  // A chosen day, or the end of a range, is a filled button: it takes the style's sheen and relief.
+  const filled = Boolean(modifiers.selected && !modifiers.range_middle);
   return (
     <Button
       ref={ref}
-      variant="ghost"
+      variant={filled ? "default" : "ghost"}
       size="icon"
+      data-today={modifiers.today || undefined}
       data-day={day.date.toLocaleDateString(locale?.code)}
       data-selected-single={
         modifiers.selected && !modifiers.range_start && !modifiers.range_end && !modifiers.range_middle
@@ -227,7 +268,11 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
-        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 rounded-(--cell-radius) border-0 leading-none font-[inherit] tabular-nums focus-visible:z-20 data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground [&>span]:text-xs",
+        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 rounded-(--cell-radius) leading-none [font-weight:400] tabular-nums disabled:opacity-40 focus-visible:z-20 data-[range-middle=true]:rounded-none data-[range-middle=true]:hover:bg-[color-mix(in_oklab,var(--primary)_14%,transparent)] data-[range-middle=true]:hover:text-foreground [&>span]:text-xs",
+        // The ends of a range close the band: flush with it, whatever the style's press or line.
+        filled
+          ? "[font-weight:600]"
+          : "border-0 data-[today=true]:[font-weight:600] data-[today=true]:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--primary)_42%,transparent)]",
         defaultClassNames.day,
         className,
       )}

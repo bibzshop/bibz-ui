@@ -124,7 +124,7 @@
       "title": "Avatar",
       "description": "A user picture with a fallback.",
       "dependencies": ["radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/picture", "@bibz/utils"],
       "files": [
         {
           "path": "ui/avatar.tsx",
@@ -206,6 +206,7 @@
       "registryDependencies": [
         "@bibz/icons",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/use-controllable-state",
         "@bibz/utils",
         "@bibz/slot"
@@ -246,7 +247,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A button with eight variants, eight sizes, loading state, micro-animations and component material effects.",
+      "description": "An action: twelve variants, eight sizes, three shapes, loading state and material effects.",
       "dependencies": ["class-variance-authority@0.7.1"],
       "registryDependencies": ["@bibz/utils", "@bibz/slot"],
       "files": [
@@ -307,7 +308,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A raised panel made of parts: header, title, description, action, content, footer.",
-      "registryDependencies": ["@bibz/utils", "@bibz/slot"],
+      "registryDependencies": ["@bibz/picture", "@bibz/utils", "@bibz/slot"],
       "files": [
         {
           "path": "ui/card.tsx",
@@ -327,7 +328,7 @@
       "title": "Carousel",
       "description": "A horizontal or vertical slider (Embla).",
       "dependencies": ["embla-carousel-react@8.6.0"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/carousel.tsx",
@@ -441,7 +442,14 @@
       "title": "Command",
       "description": "A searchable list of commands (cmdk), inline or in a dialog.",
       "dependencies": ["cmdk@1.1.1"],
-      "registryDependencies": ["@bibz/dialog", "@bibz/icons", "@bibz/overlay", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/dialog",
+        "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/skeleton",
+        "@bibz/spinner",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/command.tsx",
@@ -721,7 +729,7 @@
       "title": "Field",
       "description": "A form field layout: label, control, description and errors.",
       "dependencies": ["class-variance-authority@0.7.1"],
-      "registryDependencies": ["@bibz/label", "@bibz/separator", "@bibz/utils"],
+      "registryDependencies": ["@bibz/label", "@bibz/separator", "@bibz/utils", "@bibz/icons"],
       "files": [
         {
           "path": "ui/field.tsx",
@@ -769,7 +777,7 @@
       "title": "Form",
       "description": "React Hook Form bindings that wire labels, descriptions and errors to a field.",
       "dependencies": ["radix-ui@1.9.1", "react-hook-form@7.94.0"],
-      "registryDependencies": ["@bibz/label", "@bibz/utils", "@bibz/slot"],
+      "registryDependencies": ["@bibz/label", "@bibz/utils", "@bibz/slot", "@bibz/icons"],
       "files": [
         {
           "path": "ui/form.tsx",
@@ -972,7 +980,13 @@
       "type": "registry:ui",
       "title": "Lightbox",
       "description": "An image viewer on a dialog: previous and next, keyboard, swipe, zoom, caption, thumbnails; a Gallery grid opens it.",
-      "registryDependencies": ["@bibz/dialog", "@bibz/icon-button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/dialog",
+        "@bibz/icon-button",
+        "@bibz/icons",
+        "@bibz/selection-mark",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/lightbox.tsx",
@@ -996,7 +1010,8 @@
         "@bibz/icon-button",
         "@bibz/icons",
         "@bibz/slider",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/picture"
       ],
       "files": [
         {
@@ -1017,7 +1032,7 @@
       "title": "Menubar",
       "description": "A row of menus, as in a desktop app.",
       "dependencies": ["radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/utils"],
+      "registryDependencies": ["@bibz/icons", "@bibz/overlay", "@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/menubar.tsx",
@@ -1060,6 +1075,7 @@
       "registryDependencies": [
         "@bibz/icons",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/use-controllable-state",
         "@bibz/utils",
         "@bibz/slot"
@@ -1148,7 +1164,7 @@
       "title": "Navigation Menu",
       "description": "Site navigation with dropdown panels.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/icons", "@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/navigation-menu.tsx",
@@ -1227,6 +1243,24 @@
           "path": "lib/field-styles.ts",
           "type": "registry:lib",
           "target": "@lib/field-styles.ts"
+        }
+      ],
+      "categories": ["base", "utilities"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "selection-mark",
+      "type": "registry:lib",
+      "title": "Selection mark",
+      "description": "The piece that shows which one of a set is chosen and travels when the choice changes: tabs, segmented control, toggle group, dock.",
+      "registryDependencies": ["@bibz/utils"],
+      "files": [
+        {
+          "path": "lib/selection-mark.tsx",
+          "type": "registry:lib",
+          "target": "@lib/selection-mark.tsx"
         }
       ],
       "categories": ["base", "utilities"],
@@ -1330,7 +1364,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Page links with previous and next.",
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/pagination.tsx",
@@ -1413,6 +1447,31 @@
       "meta": {
         "tags": ["wheel", "rotary", "radial menu", "pie menu", "cogwheel", "picker", "switcher", "fab"],
         "useCases": ["theme or style switcher", "pick one of many with a spin", "settings quick menu"]
+      }
+    },
+    {
+      "name": "picture",
+      "type": "registry:ui",
+      "title": "Picture",
+      "description": "An image drawn in the page's render: a photo in dots, pixels, dither, halftone, lines or grain, in the theme's inks or its own colours, with the original one hover away.",
+      "registryDependencies": ["@bibz/utils", "@bibz/theme", "@bibz/fx-core", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "ui/picture.tsx",
+          "type": "registry:ui",
+          "target": "@ui/picture.tsx"
+        },
+        {
+          "path": "lib/picture-marks.ts",
+          "type": "registry:lib",
+          "target": "@lib/picture-marks.ts"
+        }
+      ],
+      "categories": ["base", "display", "media"],
+      "meta": {
+        "tags": ["image", "photo", "img", "halftone", "dither", "dots", "pixel", "duotone"],
+        "useCases": ["cover image that follows the style", "editorial photo in two inks"],
+        "parts": ["Picture", "PictureMarks"]
       }
     },
     {
@@ -1621,7 +1680,7 @@
       "type": "registry:ui",
       "title": "Segmented Control",
       "description": "One choice among a few values, all visible.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/segmented-control.tsx",
@@ -1753,6 +1812,7 @@
         "@bibz/input",
         "@bibz/mobile-dock",
         "@bibz/motion",
+        "@bibz/selection-mark",
         "@bibz/separator",
         "@bibz/sheet",
         "@bibz/skeleton",
@@ -1889,7 +1949,7 @@
       "type": "registry:ui",
       "title": "Stat Card",
       "description": "A KPI card: label, value, delta with trend and tone, helper text, icon, sparkline or chart.",
-      "registryDependencies": ["@bibz/card", "@bibz/icons", "@bibz/utils"],
+      "registryDependencies": ["@bibz/theme", "@bibz/card", "@bibz/icons", "@bibz/utils"],
       "files": [
         {
           "path": "ui/stat-card.tsx",
@@ -2069,7 +2129,7 @@
       "type": "registry:ui",
       "title": "Table of Contents",
       "description": "The headings of a page as a list that follows the reading, with a marker that glides to the current section.",
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/table-of-contents.tsx",
@@ -2089,7 +2149,7 @@
       "title": "Tabs",
       "description": "Switch between panels.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/utils"],
+      "registryDependencies": ["@bibz/selection-mark", "@bibz/utils"],
       "files": [
         {
           "path": "ui/tabs.tsx",
@@ -2216,7 +2276,7 @@
       "title": "Toggle Group",
       "description": "A set of toggles, single or multiple choice.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/toggle", "@bibz/utils"],
+      "registryDependencies": ["@bibz/toggle", "@bibz/utils", "@bibz/selection-mark"],
       "files": [
         {
           "path": "ui/toggle-group.tsx",
@@ -2256,7 +2316,14 @@
       "title": "Tour",
       "description": "A guided tour: steps anchored to elements, a spotlight on the target, next, back and skip, progress dots.",
       "dependencies": ["motion@15.0.3", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/button", "@bibz/icons", "@bibz/motion", "@bibz/popover", "@bibz/utils"],
+      "registryDependencies": [
+        "@bibz/button",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/popover",
+        "@bibz/selection-mark",
+        "@bibz/utils"
+      ],
       "files": [
         {
           "path": "ui/tour.tsx",
@@ -2385,11 +2452,12 @@
       "description": "Animated single or multi-select cards with icons, badges, trailing meta, spring border highlights, arrow navigation, and effects.",
       "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
-        "@bibz/icons",
         "@bibz/motion",
         "@bibz/select-notch",
         "@bibz/use-controllable-state",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/control-styles",
+        "@bibz/selection-mark"
       ],
       "files": [
         {
@@ -2509,7 +2577,15 @@
       "title": "Image viewer",
       "description": "Interactive precision media inspector with zoom/pan, cursor magnifying loupe, gallery filmstrip, frosted glass HUD media toggles, and fullscreen dialog.",
       "dependencies": ["motion@15.0.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/dialog", "@bibz/dither-image"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/dialog",
+        "@bibz/dither-image",
+        "@bibz/selection-mark",
+        "@bibz/picture"
+      ],
       "files": [
         {
           "path": "ui/image-viewer.tsx",
@@ -2529,7 +2605,7 @@
       "title": "Toolbar",
       "description": "A row or column of buttons, toggles and links with one tab stop and arrow-key focus.",
       "dependencies": ["class-variance-authority@0.7.1", "radix-ui@1.9.1"],
-      "registryDependencies": ["@bibz/button", "@bibz/toggle", "@bibz/utils"],
+      "registryDependencies": ["@bibz/button", "@bibz/selection-mark", "@bibz/toggle", "@bibz/utils"],
       "files": [
         {
           "path": "ui/toolbar.tsx",

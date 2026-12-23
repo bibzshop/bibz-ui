@@ -21,7 +21,7 @@ function Faq({ variant }: { variant?: AccordionVariant }) {
       {faq.map((item, i) => (
         <AccordionItem key={item.q} value={`item-${i}`}>
           <AccordionTrigger>{item.q}</AccordionTrigger>
-          <AccordionContent className="text-muted-foreground">{item.a}</AccordionContent>
+          <AccordionContent>{item.a}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>

@@ -46,6 +46,7 @@ import {
   personaPaletteVars,
   randomPersonaLook,
 } from "@/registry/agents/ui/persona/persona";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
 import { Dices, RotateCcw } from "@/registry/core/lib/icons";
@@ -197,7 +198,7 @@ function PersonaCreatorGroup({
   return (
     <div data-slot="persona-creator-group" className={cn("flex min-w-0 flex-col gap-2", className)}>
       <div className="flex items-baseline gap-2">
-        <span className="text-xs font-semibold tracking-tight">{title}</span>
+        <span className="text-xs font-medium">{title}</span>
         {hint ? <span className="truncate text-xs text-muted-foreground">{hint}</span> : null}
         {action ? <span className="ms-auto">{action}</span> : null}
       </div>
@@ -256,7 +257,7 @@ function TileGroup<T extends string>({
             data-state={selected ? "checked" : "unchecked"}
             onClick={() => onValueChange(option)}
             className={cn(
-              "group/tile flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-(--field-radius) border border-line-subtle p-1.5 pb-2 text-center outline-none",
+              "group/tile flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-(--shape-lg) border border-line-subtle p-1.5 pb-2 text-center outline-none",
               "transition-[border-color,background-color,box-shadow] duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
               "data-[state=checked]:border-[color-mix(in_oklab,var(--persona-color)_65%,transparent)] data-[state=checked]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--persona-color)_16%,transparent)]",
             )}
@@ -267,12 +268,7 @@ function TileGroup<T extends string>({
             }}
           >
             <span className="grid w-full place-items-center">{render(option, selected)}</span>
-            <span
-              className={cn(
-                "w-full truncate text-xs leading-tight",
-                selected ? "font-medium" : "text-muted-foreground",
-              )}
-            >
+            <span className={cn("w-full truncate text-xs leading-tight", !selected && "text-muted-foreground")}>
               {caption(option)}
             </span>
             {sub ? (
@@ -513,7 +509,7 @@ function PersonaPalettePicker({ value, onValueChange, labels, className }: Perso
       {rows.map(([title, current, picker]) => (
         <div key={title} className="contents">
           <span className="flex flex-col leading-tight">
-            <span className="text-xs font-semibold tracking-tight">{title}</span>
+            <span className="text-xs font-medium">{title}</span>
             <span className="text-2xs text-muted-foreground">{titleCase(current)}</span>
           </span>
           {picker}
@@ -553,13 +549,13 @@ function PersonaPresetPicker({
             aria-pressed={on}
             onClick={() => onValueChange(preset.look)}
             className={cn(
-              "flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card py-0.5 ps-0.5 pe-3 text-xs outline-none",
+              "press flex cursor-pointer items-center gap-1.5 rounded-pill border border-line bg-card py-0.5 ps-0.5 pe-3 text-xs outline-none pointer-coarse:py-1",
               "transition-colors duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              "aria-pressed:border-foreground aria-pressed:font-medium",
+              "aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary",
             )}
           >
             <span
-              className="grid size-7 place-items-center overflow-hidden rounded-full"
+              className="grid size-7 place-items-center overflow-hidden rounded-pill"
               style={{ background: `color-mix(in oklab, ${PERSONA_COLOR_VAR[preset.look.color]} 18%, var(--muted))` }}
             >
               <Persona look={preset.look} framing="head" size={28} frozen seed={i} />
@@ -609,14 +605,14 @@ function PersonaWardrobe({
       className={cn("min-w-0 gap-4", className)}
       style={colorVar(value)}
     >
-      <TabsList variant="ghost" aria-label={l.wardrobe} className="h-auto! w-full flex-wrap justify-start gap-0.5">
+      <TabsList variant="ghost" size="sm" aria-label={l.wardrobe} className="gap-0.5">
         {character ? (
-          <TabsTrigger value="character" className="h-8 flex-none px-2">
+          <TabsTrigger value="character" className="flex-none px-2.5">
             {l.character}
           </TabsTrigger>
         ) : null}
         {categories.map((category) => (
-          <TabsTrigger key={category.id} value={category.id} className="h-8 flex-none px-2">
+          <TabsTrigger key={category.id} value={category.id} className="flex-none px-2.5">
             {l.categories[category.id] ?? titleCase(category.id)}
           </TabsTrigger>
         ))}
@@ -687,16 +683,6 @@ function PersonaPreview({
       {...props}
     >
       <div className="relative grid flex-1 place-items-center px-4 py-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3"
-          style={{
-            background:
-              "repeating-linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 0 1px, transparent 1px 28px)",
-            maskImage: "linear-gradient(180deg, transparent, black)",
-            WebkitMaskImage: "linear-gradient(180deg, transparent, black)",
-          }}
-        />
         <Persona
           look={look}
           mood={mood}
@@ -710,8 +696,12 @@ function PersonaPreview({
           role="radiogroup"
           aria-label={l.stage}
           onKeyDown={onRadioKeys}
-          className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-0.5 border-t border-line-subtle bg-card/60 p-1.5"
+          className="relative grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-(--tray-gap) border-t border-line-subtle bg-(--tray-fill) p-1.5"
         >
+          <SelectionMark
+            active='[data-state="checked"]'
+            className="rounded-(--mark-radius) border border-(--mark-line) bg-(--mark-fill) bg-[image:var(--mark-sheen)] shadow-(--mark-shadow)"
+          />
           {PERSONA_MOODS.map((m) => (
             <button
               key={m}
@@ -722,9 +712,9 @@ function PersonaPreview({
               data-state={m === mood ? "checked" : "unchecked"}
               onClick={() => onMoodChange?.(m)}
               className={cn(
-                "min-w-0 cursor-pointer truncate rounded-(--field-radius) px-1 py-1.5 text-xs text-muted-foreground outline-none",
-                "transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                "data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-xs",
+                "relative z-10 h-7 min-w-0 cursor-pointer truncate rounded-(--mark-radius) px-1 text-xs text-muted-foreground outline-none pointer-coarse:h-10",
+                "transition-colors duration-fast hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "data-[state=checked]:text-(--mark-text)",
               )}
             >
               {l.moods[m]}

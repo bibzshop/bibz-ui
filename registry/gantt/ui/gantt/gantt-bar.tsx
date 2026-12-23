@@ -20,7 +20,8 @@ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/registry/
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/base/ui/tooltip";
 import { CheckIcon, RepeatIcon } from "@/registry/core/lib/icons";
 import { Slot } from "@/registry/core/lib/slot";
-import { cn, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn } from "@/registry/core/lib/utils";
+import { type FillMark, type FillMode, fillMask, useFillInk, useFillMode } from "@/registry/data/lib/effect-fill";
 import { useGantt, useGanttSelector, useGanttViewConfig } from "@/registry/gantt/ui/gantt/gantt";
 import { useGanttGestures, wasRecentDrag } from "@/registry/gantt/ui/gantt/gantt-dnd";
 import {
@@ -48,26 +49,24 @@ const GANTT_COLORS: Array<{ name: string; value: string }> = [
   { name: "Red", value: "var(--cat-8)" },
 ];
 
-type GanttMode = "default" | "dot" | "dither";
+type GanttMode = FillMode;
 
-/** The bar fill treatment: the view's `mode`, else the theme's live effect. */
-function useGanttMode(): GanttMode {
+/** What the done part is drawn with: the view's `mode`, else the effect, else the page's render. */
+function useGanttMode(): FillMark {
   const viewConfig = useGanttViewConfig();
-  const effect = useActiveEffect(viewConfig.effect);
-  return viewConfig.mode ?? (effect === "dot" ? "dot" : effect === "dither" ? "dither" : "default");
+  return useFillMode(viewConfig.mode, viewConfig.effect);
 }
 
 /**
- * Classes for a fill layer painted in `--gantt-event-color`: dot and dither
- * mask the colour into a dot matrix or a 2px ordered screen, the HTML twins
- * of the chart's `chart-dot-*` / `chart-dither-*` patterns.
+ * A fill layer in `--gantt-event-color`: a tint in plain mode, the solid colour cut into the
+ * charts' own marks otherwise. `across` is the thin side in px.
  */
-function ganttFillClass(mode: GanttMode): string {
-  if (mode === "dot")
-    return "[mask-image:radial-gradient(circle,currentColor_0.9px,transparent_1.25px)] [mask-size:4px_4px]";
-  if (mode === "dither")
-    return "[mask-image:conic-gradient(currentColor_25%,transparent_0_50%,currentColor_0_75%,transparent_0)] [mask-size:4px_4px]";
-  return "";
+function useGanttFill(across: number): CSSProperties {
+  const mode = useGanttMode();
+  const ink = useFillInk();
+  return mode === "default"
+    ? { background: "color-mix(in oklab, var(--gantt-event-color) 30%, transparent)" }
+    : { background: "var(--gantt-event-color)", mask: fillMask(mode, { density: 0.5, tint: 0.16, ink, across }) };
 }
 
 /* ── view-local UI state shared by the nav and the view ──────────────────
@@ -160,6 +159,9 @@ function useGanttBarContext<TData = unknown>(): GanttBarContextValue<TData> {
   return ctx as GanttBarContextValue<TData>;
 }
 
+/** The default lane, 1.375rem: enough for the marks to tell their size. */
+const BAR_PX = 22;
+
 interface GanttBarProps<TData = unknown> extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   segment: GanttSegment<TData>;
   /** Replaces the default bar CONTENT; the wrapper stays gantt-owned. */
@@ -175,6 +177,35 @@ interface GanttBarProps<TData = unknown> extends Omit<ButtonHTMLAttributes<HTMLB
    */
   rowTitle?: string;
   asChild?: boolean;
+}
+
+/**
+ * One end of the bar, to pull. It rises from the middle when the bar is under the pointer, and
+ * thickens under it; a touch screen has no hover, so it stays there.
+ */
+function ResizeHandle({
+  edge,
+  onPointerDown,
+}: {
+  edge: "start" | "end";
+  onPointerDown: (e: React.PointerEvent<HTMLElement>) => void;
+}) {
+  return (
+    <span
+      data-slot="gantt-resize-handle"
+      data-edge={edge}
+      className={cn(
+        "group/handle absolute inset-y-0 z-10 flex w-2.5 cursor-ew-resize items-center",
+        edge === "start" ? "start-0 justify-start ps-[3px]" : "end-0 justify-end pe-[3px]",
+      )}
+      onPointerDown={onPointerDown}
+    >
+      <span
+        aria-hidden
+        className="h-3 w-[3px] scale-y-0 rounded-full bg-(--gantt-event-color) opacity-0 shadow-[0_0_0_1.5px_var(--gantt-bar-ground)] transition-[scale,opacity] duration-(--nerve-release) ease-(--nerve-ease-release) group-hover/gantt-bar-group:scale-y-100 group-hover/gantt-bar-group:opacity-100 group-hover/handle:scale-x-150 group-focus-visible/gantt-bar-group:scale-y-100 group-focus-visible/gantt-bar-group:opacity-100 pointer-coarse:scale-y-100 pointer-coarse:opacity-100 motion-reduced:transition-none"
+      />
+    </span>
+  );
 }
 
 /**
@@ -196,6 +227,7 @@ function GanttBar<TData = unknown>({
   const gestures = useGanttGestures<TData>();
   const ui = useGanttUiStore();
   const mode = useGanttMode();
+  const fill = useGanttFill(BAR_PX);
   // a mounted readout reads the hovered bar in the header: no second,
   // floating copy of the same facts
   const readoutOn = useGanttUi((state) => state.readouts > 0);
@@ -254,8 +286,17 @@ function GanttBar<TData = unknown>({
   const baseline = viewConfig.baselineBars ? resolveEventBaseline(event) : null;
   const baselineVariance = baseline ? getBaselineVariance(event) : null;
 
+  const done = progress === 100 && !milestone;
+  // Over marks a name needs its own ground, like a place name on a map: only as wide as the name.
+  const plate = mode !== "default" && progress !== null && progress > 0;
   const defaultContent = (
-    <>
+    <span
+      className={cn(
+        "relative flex min-w-0 items-center gap-1",
+        plate && "-mx-0.5 rounded-[min(var(--gantt-bar-radius),3px)] bg-(--gantt-bar-ground) px-1 py-0.5",
+      )}
+    >
+      {done && <CheckIcon className="size-3 shrink-0 text-(--gantt-bar-ink)" aria-hidden="true" />}
       {occurrence.isRecurring && <RepeatIcon className="size-2.5 shrink-0 opacity-70" aria-hidden="true" />}
       <span className="truncate font-medium">{event.title}</span>
       {!occurrence.allDay && segment.isStart && (
@@ -268,7 +309,7 @@ function GanttBar<TData = unknown>({
           )}
         </span>
       )}
-    </>
+    </span>
   );
 
   const renderProps = { occurrence, segment, isDragging, isSelected };
@@ -321,31 +362,9 @@ function GanttBar<TData = unknown>({
   const resizeHandles = showResize && (
     <>
       {segment.isStart && (
-        <span
-          data-slot="gantt-resize-handle"
-          data-edge="start"
-          // grip hugs the start edge (justify-start + tight inset) so the
-          // indicator reads as "resize this end", not a centered pill.
-          // pointer-coarse keeps it visible on touch, where hover never fires
-          className="absolute inset-y-0 start-0.5 flex w-2 cursor-ew-resize items-center justify-start opacity-0 group-hover/gantt-bar-group:opacity-100 pointer-coarse:opacity-100"
-          onPointerDown={(e) => gestures.beginResize(e, segment, "start")}
-        >
-          <span aria-hidden className="bg-foreground/40 h-2.5 w-0.5 rounded-full" />
-        </span>
+        <ResizeHandle edge="start" onPointerDown={(e) => gestures.beginResize(e, segment, "start")} />
       )}
-      {segment.isEnd && (
-        <span
-          data-slot="gantt-resize-handle"
-          data-edge="end"
-          // grip hugs the end edge (justify-end + tight inset) so the
-          // indicator reads as "resize this end", not a centered pill.
-          // pointer-coarse keeps it visible on touch, where hover never fires
-          className="absolute inset-y-0 end-0.5 flex w-2 cursor-ew-resize items-center justify-end opacity-0 group-hover/gantt-bar-group:opacity-100 pointer-coarse:opacity-100"
-          onPointerDown={(e) => gestures.beginResize(e, segment, "end")}
-        >
-          <span aria-hidden className="bg-foreground/40 h-2.5 w-0.5 rounded-full" />
-        </span>
-      )}
+      {segment.isEnd && <ResizeHandle edge="end" onPointerDown={(e) => gestures.beginResize(e, segment, "end")} />}
     </>
   );
 
@@ -379,6 +398,11 @@ function GanttBar<TData = unknown>({
       style={
         {
           "--gantt-event-color": event.color ?? "var(--color-primary)",
+          // A glass surface lets the grid through; a bar must not.
+          "--gantt-solid": "oklch(from var(--gantt-surface, var(--color-background)) l c h / 1)",
+          // Opaque: a line that passes behind the bar never crosses its name.
+          "--gantt-bar-ground": "color-mix(in oklab, var(--gantt-event-color) 13%, var(--gantt-solid))",
+          "--gantt-bar-ink": "color-mix(in oklab, var(--gantt-event-color) 72%, var(--color-foreground))",
         } as CSSProperties
       }
       onPointerDown={(e: React.PointerEvent) => {
@@ -414,23 +438,24 @@ function GanttBar<TData = unknown>({
         props.onBlur?.(e);
       }}
       className={cn(
-        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-[0.3125rem] px-1.5 text-start text-2xs leading-none font-medium tracking-[-0.005em] select-none",
+        "group/gantt-bar-group text-foreground @container relative flex w-full min-w-0 cursor-pointer touch-none items-center gap-1.5 overflow-hidden rounded-(--gantt-bar-radius) px-2 text-start text-2xs leading-none font-medium select-none",
         "transition-[background-color,box-shadow] duration-fast",
-        "focus-visible:ring-ring/50 outline-none focus-visible:ring-2",
-        // hairline body: a light tint inside a 1px ring of the series colour,
-        // the bar's twin of a chart's area under its stroke
-        "bg-(--gantt-event-color)/10 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_30%,transparent)]",
-        "hover:bg-(--gantt-event-color)/16 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_55%,transparent)]",
+        "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--gantt-surface,var(--color-background))",
+        "bg-(--gantt-bar-ground) hover:[--gantt-bar-ground:color-mix(in_oklab,var(--gantt-event-color)_20%,var(--gantt-solid))]!",
+        // the outline is a layer of its own, over the done part: the style's bar line where it has
+        // one, else a hairline of the series colour
+        "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1.5px_var(--chart-bar-line),inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_34%,transparent)] after:transition-[box-shadow] after:duration-fast",
+        "hover:after:shadow-[inset_0_0_0_1.5px_var(--chart-bar-line),inset_0_0_0_1px_color-mix(in_oklab,var(--gantt-event-color)_60%,transparent)]",
         // move: hide the original (the smooth cursor clone represents it)
         "data-[drag-kind=move]:opacity-0",
         // resize: keep the original event exactly, just fade it to a soft
         // placeholder behind the dashed preview - no dramatic restyle
         "data-[drag-kind=resize-end]:opacity-40 data-[drag-kind=resize-start]:opacity-40",
-        "data-selected:bg-(--gantt-event-color)/18 data-selected:shadow-[inset_0_0_0_1px_var(--gantt-event-color),0_0_0_3px_color-mix(in_oklab,var(--gantt-event-color)_18%,transparent)]",
+        "data-selected:shadow-[0_0_0_3px_color-mix(in_oklab,var(--gantt-event-color)_24%,transparent)] data-selected:after:shadow-[inset_0_0_0_1.5px_var(--gantt-event-color)]",
         /* the diamond is the milestone's body, so the shell sheds its own
            tinted fill and centers the glyph on the instant */
         milestone &&
-          "justify-center overflow-visible bg-transparent px-0 shadow-none hover:bg-transparent hover:shadow-none data-selected:bg-transparent data-selected:shadow-none",
+          "justify-center overflow-visible bg-transparent px-0 after:hidden data-selected:shadow-none focus-visible:ring-offset-0",
         segment.continuesBefore && "rounded-s-none",
         segment.continuesAfter && "rounded-e-none",
         viewConfig.classNames?.event,
@@ -446,18 +471,17 @@ function GanttBar<TData = unknown>({
           aria-hidden
           data-slot="gantt-bar-milestone"
           className={cn(
-            "size-[0.6875rem] shrink-0 rotate-45 rounded-[2.5px] bg-(--gantt-event-color) shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background))] transition-transform duration-base ease-[cubic-bezier(0.34,1.36,0.64,1)] group-hover/gantt-bar-group:scale-125",
+            "size-3 shrink-0 rotate-45 rounded-[min(var(--gantt-bar-radius),3px)] bg-(--gantt-event-color) shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background)),inset_0_0_0_1.5px_var(--chart-bar-line)] transition-[scale] duration-(--nerve-release) ease-(--nerve-ease-release) group-hover/gantt-bar-group:scale-115 motion-reduced:transition-none",
             isSelected &&
               "shadow-[0_0_0_2px_var(--gantt-surface,var(--color-background)),0_0_0_3.5px_var(--gantt-event-color)]",
           )}
         />
       )}
       {progress !== null && !milestone && (
-        // Chrome, not content: it is an absolutely-positioned layer BEHIND
-        // whatever the bar renders, so a consumer bar (renderEvent) keeps its
-        // completion fill instead of silently losing it. The inline done-mark
-        // below stays gated, because that one really is content. A stronger
-        // tint (or the dot/dither screen) over a 2px rule along the base.
+        // Chrome, not content: an absolutely-positioned layer BEHIND whatever
+        // the bar renders, so a consumer bar (renderEvent) keeps its completion
+        // fill instead of silently losing it. Drawn like a chart's bar, in the
+        // page's render, with the solid end that says where the value stops.
         <span
           aria-hidden
           data-slot="gantt-bar-progress"
@@ -465,20 +489,16 @@ function GanttBar<TData = unknown>({
           className="pointer-events-none absolute inset-y-0 start-0"
           style={{ width: `${progress}%` }}
         >
-          <span
-            className={cn(
-              "absolute inset-0",
-              mode === "default" ? "bg-(--gantt-event-color)/22" : "bg-(--gantt-event-color)/70",
-              ganttFillClass(mode),
-            )}
-          />
-          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-(--gantt-event-color)" />
+          <span className="absolute inset-0" style={fill} />
+          {progress > 0 && progress < 100 && (
+            <span className="absolute inset-y-0 end-0 w-0.5 bg-(--gantt-event-color)/50" />
+          )}
         </span>
       )}
-      {progress === 100 && !consumerOwnsContent && !milestone && (
+      {done && labelOutside && !consumerOwnsContent && (
         // done mark: completion chrome like the fill itself, so it shows
         // for outside-label bars too (where the inner content is empty)
-        <CheckIcon className="relative size-2.5 shrink-0 opacity-80" aria-hidden="true" />
+        <CheckIcon className="relative size-3 shrink-0 text-(--gantt-bar-ink)" aria-hidden="true" />
       )}
       {content}
       {resizeHandles}
@@ -541,8 +561,8 @@ export type { GanttBarContextValue, GanttBarProps, GanttMode, GanttUiState, Gant
 export {
   GANTT_COLORS,
   GanttBar,
-  ganttFillClass,
   useGanttBarContext,
+  useGanttFill,
   useGanttHovered,
   useGanttMode,
   useGanttUi,

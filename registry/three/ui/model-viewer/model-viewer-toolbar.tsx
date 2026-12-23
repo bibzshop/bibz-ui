@@ -175,7 +175,8 @@ function ModelViewerSectionControl() {
             size="sm"
             options={AXIS_OPTIONS}
             value={axis}
-            onValueChange={(next) => setSection({ axis: next, offset: middle(next), flip: section?.flip })}
+            // Seen from the front, where the camera starts: each axis opens on the near side.
+            onValueChange={(next) => setSection({ axis: next, offset: middle(next), flip: next === "y" })}
           />
           <div className="flex items-center gap-0.5">
             <ModelViewerButton

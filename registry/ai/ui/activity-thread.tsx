@@ -260,19 +260,27 @@ export function ActivityThread({
   ].join(" · ");
   const failuresText = failures > 0 ? labels.failures(failures) : "";
 
+  const unfolded = open && steps.length > 0;
+
   const line = {
     icon: live ? (
       <DotGrid className="size-3 text-foreground" />
     ) : (
       <Sparkles className={failures > 0 ? "text-destructive" : undefined} />
     ),
-    // The headline can be a whole sentence: as the label, it gives way to the clock.
-    label: live ? (
-      <Shimmer as="span" duration={1.6} className="max-w-full truncate align-bottom">
-        {liveHeadline(steps, labels)}
-      </Shimmer>
-    ) : undefined,
-    verb: live ? undefined : (
+    // One light at a time. Folded, the headline says what runs, and carries it; it can be a whole sentence: as the
+    // label, it gives way to the clock. Open, the running step says it itself.
+    label:
+      live && !unfolded ? (
+        <Shimmer as="span" className="max-w-full truncate align-bottom">
+          {liveHeadline(steps, labels)}
+        </Shimmer>
+      ) : undefined,
+    verb: live ? (
+      unfolded ? (
+        labels.steps(steps.length)
+      ) : undefined
+    ) : (
       <>
         {summary}
         {failures > 0 ? <span className="text-destructive"> · {failuresText}</span> : null}
@@ -286,7 +294,7 @@ export function ActivityThread({
     <ThreadContext.Provider value={env}>
       <Collapsible
         data-slot="activity-thread"
-        open={open && steps.length > 0}
+        open={unfolded}
         onOpenChange={setOpen}
         className={cn("not-prose w-full min-w-0", className)}
         data-live={live || undefined}
@@ -334,6 +342,8 @@ const StepRow = React.memo(function StepRow({ step, live }: { readonly step: Act
   const { labels } = env;
   const line = stepLine(step, labels);
   const failed = step.status === "failed";
+  // With no label there is no light: the step keeps its mark.
+  const running = live && step.status === "running" && line.label !== "";
   const [open, setOpen] = React.useState(failed);
   const [details, setDetails] = React.useState(false);
   React.useEffect(() => {
@@ -375,13 +385,23 @@ const StepRow = React.memo(function StepRow({ step, live }: { readonly step: Act
         data-status={step.status}
         icon={<Icon className={cn("size-3.5", step.tone && stepToneClasses[step.tone].ink)} />}
         verb={line.verb}
-        label={line.label}
+        label={
+          running && line.label ? (
+            <Shimmer as="span" className="max-w-full truncate align-bottom">
+              {line.label}
+            </Shimmer>
+          ) : (
+            line.label
+          )
+        }
         detail={line.detail}
         actions={sources}
-        // Done is the rule, so it goes without a mark; a screen reader still hears it.
-        status={step.status === "done" ? undefined : step.status}
+        // Done is the rule, so it goes without a mark, and the light says what runs; a screen reader still hears both.
+        status={step.status === "done" || running ? undefined : step.status}
         statusLabel={labels.status[step.status]}
-        meta={step.status === "done" ? <span className="sr-only">{labels.status.done}</span> : undefined}
+        meta={
+          step.status === "done" || running ? <span className="sr-only">{labels.status[step.status]}</span> : undefined
+        }
       />
       {step.extra ? <div className="py-1.5 pl-[34px]">{step.extra}</div> : null}
       {hasBody ? (

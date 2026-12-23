@@ -22,7 +22,7 @@ export function FormsScene() {
   const wrong = !/^\d{5}$/.test(zip);
   return (
     <div data-enter className="mx-auto w-full max-w-4xl space-y-6 p-4 @3xl:py-10">
-      <h2 className="text-2xl font-semibold type-display">Order a dinner</h2>
+      <h2 className="text-2xl type-display">Order a dinner</h2>
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader>
@@ -100,7 +100,7 @@ export function FormsScene() {
             </Label>
             <div className="flex items-baseline justify-between border-t border-line pt-4">
               <span className="font-medium">Total</span>
-              <span className="text-2xl font-semibold tabular-nums type-display">
+              <span className="text-2xl tabular-nums type-display">
                 ${(guests[0] ?? 1) * 32 + (way === "van" ? 8 : 0)}
               </span>
             </div>

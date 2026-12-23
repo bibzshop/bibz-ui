@@ -6,7 +6,7 @@ import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
 const CONTENT =
-  '<p>Select a word and press the link button. Put the caret on <a href="https://example.com/docs">this link</a> to edit, open or remove it.</p>';
+  '<p>The archive opens on Tuesdays. Its catalogue is <a href="https://example.com/catalogue">online</a>, and the reading room asks for a card.</p>';
 
 export default function EditorLinkDemo() {
   return (

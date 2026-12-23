@@ -85,7 +85,7 @@ function SectionTitle({ title, lead, children }: { title: string; lead: string; 
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight type-display">{title}</h2>
+        <h2 className="text-xl type-display">{title}</h2>
         <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{lead}</p>
       </div>
       {children}
@@ -207,7 +207,7 @@ export function PersonasPage() {
       </Panel>
 
       <Panel>
-        <h2 className="text-xl font-semibold tracking-tight type-display">Use it</h2>
+        <h2 className="text-xl type-display">Use it</h2>
         <CopyLine text="npx shadcn@latest add @bibz/persona @bibz/persona-creator" className="mt-1 mb-3" />
         <CodeBlock code={snippet(look, mood)} file="persona.tsx" />
       </Panel>

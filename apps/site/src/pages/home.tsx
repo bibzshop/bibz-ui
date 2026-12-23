@@ -1,10 +1,10 @@
 /**
  * The home page: the name cut out of the living field, one sentence, one line to copy, the
- * switch. Under it a real screen that follows the switch, four proofs, and the way in.
+ * switch. Under it a real screen that follows the switch, cut in slices of other styles, four proofs,
+ * and the way in.
  */
 import { lazy, Suspense, useRef } from "react";
 import { Button } from "@/registry/base/ui/button";
-import { useTheme } from "@/registry/core/lib/theme";
 import { CopyLine } from "../copy-line";
 import { useInView } from "../hooks";
 import { SiteLink } from "../link";
@@ -12,10 +12,9 @@ import { Meta, TAGLINE } from "../meta";
 import { INSTALL } from "../nav";
 import { useFieldCalm, useFieldSection } from "../signal/field";
 import { KineticHeadline } from "../signal/headline";
-import { Print } from "../signal/print";
 import { StyleStrip } from "../signal/style-switch";
 
-const Screen = lazy(async () => ({ default: (await import("../home/screen")).Screen }));
+const Seams = lazy(async () => ({ default: (await import("../home/seams")).Seams }));
 const Proofs = lazy(async () => ({ default: (await import("../home/proofs")).Proofs }));
 
 const GUTTER = "px-4 sm:px-6 lg:px-8";
@@ -34,7 +33,7 @@ function Hero() {
         className="mt-[3svh] h-[30svh] sm:h-[38svh]"
       />
       <div ref={words} className="mt-[4svh] w-fit max-w-full bg-background py-5 pr-6 max-sm:pr-0">
-        <p className="max-w-[24ch] text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.06] tracking-tight text-balance type-display">
+        <p className="max-w-[24ch] text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.06] text-balance type-display">
           {TAGLINE}
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-3">
@@ -51,9 +50,11 @@ function Hero() {
   );
 }
 
-/** The switch and the screen it switches. The switch stays under the bar as long as the screen is on view. */
+/**
+ * The switch and the screen it switches, which is also cut open: two other styles show through it.
+ * The switch stays under the bar as long as the screen is on view.
+ */
 function Stage() {
-  const { theme } = useTheme();
   const stage = useRef<HTMLDivElement>(null);
   const near = useInView(stage, "0px", true);
   return (
@@ -61,12 +62,10 @@ function Stage() {
       <div className="sticky top-12 z-20 border-y border-line bg-background">
         <StyleStrip className={GUTTER} />
       </div>
-      <div ref={stage} className={`min-h-[44rem] py-6 sm:py-10 lg:min-h-[40rem] ${GUTTER}`}>
+      <div ref={stage} className="min-h-[52rem] border-b border-line lg:min-h-[40rem]">
         {near && (
           <Suspense fallback={null}>
-            <Print printKey={theme.skin} className="mx-auto max-w-[92rem]">
-              <Screen />
-            </Print>
+            <Seams className={`pt-6 pb-14 sm:pt-10 ${GUTTER}`} />
           </Suspense>
         )}
       </div>
@@ -99,7 +98,7 @@ function Start() {
         <h2 id="home-start" className="mx-auto max-w-[92rem]">
           <SiteLink
             to="/components"
-            className="inline-block max-w-[14ch] rounded-sm text-[clamp(2.4rem,7vw,6.5rem)] leading-[0.92] font-semibold tracking-tight transition-colors duration-fast type-display hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="inline-block max-w-[14ch] rounded-sm text-[clamp(2.4rem,7vw,6.5rem)] leading-[0.92] transition-colors duration-fast type-display hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
             See all {__COMPONENT_COUNT__} components
           </SiteLink>

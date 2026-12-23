@@ -6,7 +6,7 @@ import type * as React from "react";
  * springs back when it leaves. For a call-to-action, an icon button, a logo.
  * Off under reduced motion and for touch.
  *
- * Props: `strength` (0–1, share of the pointer offset followed), `radius`
+ * Props: `strength` (share of the pointer offset followed, negative to push away), `radius`
  * (px around the element where the pull starts), `asChild` (move the child
  * itself instead of a wrapping span).
  */
@@ -46,15 +46,18 @@ export function Magnetic({ strength = 0.35, radius = 64, asChild = false, classN
           box = {
             x: r.left - (pull.x() as number) + r.width / 2,
             y: r.top - (pull.y() as number) + r.height / 2,
-            w: r.width / 2 + radius,
-            h: r.height / 2 + radius,
+            w: r.width / 2,
+            h: r.height / 2,
           };
         }
         const dx = e.clientX - box.x;
         const dy = e.clientY - box.y;
-        if (Math.abs(dx) < box.w && Math.abs(dy) < box.h) {
+        // Full pull on the element, none at the edge of its reach: it neither jumps in nor lets go.
+        const off = Math.hypot(Math.max(0, Math.abs(dx) - box.w), Math.max(0, Math.abs(dy) - box.h));
+        const pulled = strength * (1 - off / Math.max(1, radius));
+        if (off < radius) {
           near = true;
-          go(dx * strength, dy * strength, roles.duration.fast, "out(3)");
+          go(dx * pulled, dy * pulled, roles.duration.fast, "out(3)");
         } else if (near) {
           near = false;
           go(0, 0, roles.duration.slower, back);

@@ -102,13 +102,13 @@ export const RELEASES: readonly ChangelogRelease[] = [
         id: "300-14",
         category: "improved",
         title:
-          "The nineteen styles were redrawn: shades, borders, depth and chart colours, with no text under the AA contrast ratio",
+          "The twenty styles were redrawn, each with its own light, handle, tray, switch and chart line, and no text under the AA contrast ratio",
         ref: "theme",
       },
       {
         id: "300-15",
         category: "improved",
-        title: "Fields and buttons share one look and one height scale: 32, 36 and 40 px",
+        title: "Fields and buttons share one height scale, 32, 36 and 40 px, in every style",
         ref: "input · select · button · date-picker · time-field",
       },
       {
@@ -208,6 +208,81 @@ export const RELEASES: readonly ChangelogRelease[] = [
         category: "fixed",
         title: "Environment variables: pasting a development file no longer changes a value shared with production",
         ref: "env-editor",
+      },
+      {
+        id: "300-33",
+        category: "breaking",
+        title:
+          "A style no longer proposes an `effect`: dots and dither are a render now. A saved theme that asked for them keeps them",
+        ref: "theme",
+      },
+      {
+        id: "300-34",
+        category: "breaking",
+        title:
+          "Charts, gauges and progress bars follow the page's render; `ChartPatternDefs` ignores `dotRadius`, `dotSpacing`, `ditherPixel` and `washOpacity`",
+        detail: 'Flat colour again: `"render": "plain"` in the theme, or `mode="default"` on one chart.',
+        ref: "chart · progress · meter",
+      },
+      {
+        id: "300-35",
+        category: "breaking",
+        title: "`effectFill`, `resolveFillMode`, `DashSparkline` and `DashDonut` are gone",
+        detail: "Use `fillMask` and `chartFill`, and `Sparkline` and `Donut` from the micro charts.",
+        ref: "chart · dashboard · micro-chart",
+      },
+      {
+        id: "300-36",
+        category: "added",
+        title:
+          "Nerves, how the parts answer a hand: slide, liquid, elastic, snap, ink, soft or still. A mark stretches, snaps or flows, a pressed button pushes its neighbours",
+        ref: "theme · selection-mark",
+      },
+      {
+        id: "300-37",
+        category: "added",
+        title:
+          "Render, what a tone is drawn with: dots, pixels, dither, halftone, lines or grain, on one lattice, strong on a landing page and silent in a table",
+        detail: '`data-render-role="hero"` turns it up, `data-render="plain"` turns it off.',
+        ref: "theme · chart · progress · button",
+      },
+      {
+        id: "300-38",
+        category: "added",
+        title: "Liquid, the twentieth style: clear drops with a bright rim over vivid colour",
+        ref: "style-liquid",
+      },
+      {
+        id: "300-39",
+        category: "added",
+        title:
+          "Form roles: a style sets the shape of the small parts, from a slider's handle to a chart's line, without touching a component",
+        ref: "theme · slider · switch · tabs",
+      },
+      {
+        id: "300-40",
+        category: "added",
+        title: "Four button variants, `gradient`, `inverse`, `glass` and `keycap`, the `xl` size, and a `shape`",
+        ref: "button",
+      },
+      {
+        id: "300-43",
+        category: "added",
+        title:
+          "ThemeScope: a region wears a style of its own, charts and pictures included, and the page's style stops at its edge",
+        ref: "theme",
+      },
+      {
+        id: "300-41",
+        category: "added",
+        title: "Picture: an image drawn in the page's render, dots, pixels or one bit",
+        ref: "picture",
+      },
+      {
+        id: "300-42",
+        category: "improved",
+        title:
+          "Site: one screen cut in several styles on the home page, every component in all twenty styles on its own page, and Behaviour and Render in the Studio and the Lab",
       },
     ],
     technicalNotes: ["Follow the upgrade guide, /docs/upgrade: packages to add, names that changed, new defaults."],

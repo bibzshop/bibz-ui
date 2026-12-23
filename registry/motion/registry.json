@@ -25,12 +25,30 @@
       "title": "Anime bridge",
       "description": "Anime.js v5 for React: a scoped useAnime hook, the style's motion roles in Anime.js units, one reduced-motion policy.",
       "dependencies": ["animejs@5.1.0"],
-      "registryDependencies": ["@bibz/motion", "@bibz/motion-view"],
+      "registryDependencies": ["@bibz/motion", "@bibz/motion-view", "@bibz/utils"],
       "files": [
         {
           "path": "lib/anime.ts",
           "type": "registry:lib",
           "target": "@lib/anime.ts"
+        }
+      ],
+      "categories": ["motion"],
+      "meta": {
+        "internal": true
+      }
+    },
+    {
+      "name": "develop",
+      "type": "registry:lib",
+      "title": "Develop",
+      "description": "Draws an image coming into being on the page's shared WebGL context: focus, reeded glass, cells, dots, film, curtain or lines.",
+      "registryDependencies": ["@bibz/fx-core", "@bibz/dither-kit"],
+      "files": [
+        {
+          "path": "lib/develop.ts",
+          "type": "registry:lib",
+          "target": "@lib/develop.ts"
         }
       ],
       "categories": ["motion"],
@@ -281,7 +299,7 @@
       "name": "magnetic",
       "type": "registry:ui",
       "title": "Magnetic",
-      "description": "Pulls its content toward a nearby pointer, springing back when it leaves.",
+      "description": "Pulls its content toward a nearby pointer (or pushes it away), springing back when it leaves.",
       "dependencies": ["animejs@5.1.0"],
       "registryDependencies": ["@bibz/utils", "@bibz/anime", "@bibz/slot"],
       "files": [
@@ -463,7 +481,7 @@
       "title": "Stamp",
       "description": "A rubber stamp that slams onto a document (approved, paid, void, confidential…), with date and code.",
       "dependencies": ["motion@15.0.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/motion-view"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/motion-view", "@bibz/anime"],
       "files": [
         {
           "path": "ui/stamp.tsx",
@@ -483,7 +501,15 @@
       "title": "Refine frame",
       "description": "A frame that shows an AI image or video being made: queued, generating, refining, then done or failed.",
       "dependencies": ["motion@15.0.3"],
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/motion", "@bibz/motion-view"],
+      "registryDependencies": [
+        "@bibz/utils",
+        "@bibz/icons",
+        "@bibz/motion",
+        "@bibz/motion-view",
+        "@bibz/button",
+        "@bibz/theme",
+        "@bibz/develop"
+      ],
       "files": [
         {
           "path": "ui/refine-frame.tsx",
@@ -502,12 +528,17 @@
       "type": "registry:ui",
       "title": "Sand away",
       "description": "Dissolves an image or a card into drifting sand grains, and rebuilds it on the way back.",
-      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/motion-view"],
+      "registryDependencies": ["@bibz/utils", "@bibz/motion", "@bibz/motion-view", "@bibz/fx-core"],
       "files": [
         {
           "path": "ui/sand-away.tsx",
           "type": "registry:ui",
           "target": "@ui/sand-away.tsx"
+        },
+        {
+          "path": "lib/likeness.ts",
+          "type": "registry:lib",
+          "target": "@lib/likeness.ts"
         }
       ],
       "categories": ["motion", "reveal"],
@@ -521,13 +552,14 @@
       "type": "registry:ui",
       "title": "Image reveal",
       "description": "Shows an image with a styled entrance: reeded glass, mist, dither, film develop, curtain, mosaic or sand.",
-      "dependencies": ["motion@15.0.3"],
       "registryDependencies": [
         "@bibz/utils",
-        "@bibz/motion",
         "@bibz/motion-view",
-        "@bibz/dither-image",
-        "@bibz/sand-away"
+        "@bibz/sand-away",
+        "@bibz/anime",
+        "@bibz/picture",
+        "@bibz/theme",
+        "@bibz/develop"
       ],
       "files": [
         {

@@ -45,7 +45,7 @@ export function BlocksPage() {
       <div className="flex flex-col gap-16">
         {(only ? [only] : KINDS).map((k) => (
           <section key={k.id} aria-labelledby={`kind-${k.id}`}>
-            <h2 id={`kind-${k.id}`} className="mb-5 text-lg font-semibold tracking-tight type-display">
+            <h2 id={`kind-${k.id}`} className="mb-5 text-lg type-display">
               {k.label}
             </h2>
             <div className="grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-2">

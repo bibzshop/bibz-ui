@@ -1,3 +1,4 @@
+import { SCENES } from "@/registry/blocks/lib/scenes";
 import { LandingFooter, type LandingFooterGroup } from "@/registry/blocks/ui/landing-footer";
 
 export const layout = "fullscreen";
@@ -57,12 +58,14 @@ export default function LandingFooterDemo() {
         }}
         status={{ label: "All systems normal", tone: "done", href: "#status" }}
         legal={legal}
+        picture={{ src: SCENES.dusk, darkSrc: SCENES.valley }}
       />
     </div>
   );
 }
 
 export const variants = {
+  "A quiet name": () => <LandingFooter brand="Fieldnote" groups={GROUPS} legal={legal} />,
   "Links only": () => (
     <LandingFooter
       brand="Fieldnote"
@@ -90,5 +93,10 @@ export const props = [
   },
   { name: "newsletter", type: "{ title?, labels? }", description: "The texts of the field." },
   { name: "status", type: "{ label, tone?, href? }", description: "`tone`: working, waiting, error, done or idle." },
+  {
+    name: "picture",
+    type: "{ src, darkSrc? }",
+    description: "Seen through the letters of the big name, in the page's render. Without it they are a quiet tint.",
+  },
   { name: "legal", type: "ReactNode", default: '"© <year> <brand>"' },
 ];

@@ -1,3 +1,4 @@
+import { PEOPLE } from "@/registry/base/demos/shared/photos";
 import {
   type ActivityEvent,
   ActivityFeed,
@@ -9,7 +10,7 @@ import {
   ActivityFeedTime,
   ActivityFeedTitle,
 } from "@/registry/base/ui/activity-feed";
-import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
 import { GitBranchIcon, GitCommitHorizontalIcon, MessageSquareIcon, RocketIcon } from "@/registry/core/lib/icons";
 
@@ -36,13 +37,14 @@ const EVENTS: ActivityEvent[] = [
     id: "comment",
     title: (
       <>
-        <strong>Grace Hopper</strong> commented on <strong>Billing page</strong>
+        <strong>Inès Moreau</strong> commented on <strong>Billing page</strong>
       </>
     ),
     time: at(0, 11, 5),
     avatar: (
       <Avatar>
-        <AvatarFallback>GH</AvatarFallback>
+        <AvatarImage src={PEOPLE.ines} alt="" />
+        <AvatarFallback>IM</AvatarFallback>
       </Avatar>
     ),
     body: "Let's ship the yearly plan first, then the coupons.",
@@ -51,7 +53,7 @@ const EVENTS: ActivityEvent[] = [
     id: "branch",
     title: (
       <>
-        <strong>Ada Lovelace</strong> opened <strong>feat/invoices</strong>
+        <strong>Idris Bah</strong> opened <strong>feat/invoices</strong>
       </>
     ),
     time: at(1, 18, 20),
@@ -73,13 +75,14 @@ export const variants = {
       <ActivityFeedItem>
         <ActivityFeedIndicator>
           <Avatar>
-            <AvatarFallback>SC</AvatarFallback>
+            <AvatarImage src={PEOPLE.marcus} alt="" />
+            <AvatarFallback>MH</AvatarFallback>
           </Avatar>
         </ActivityFeedIndicator>
         <ActivityFeedContent>
           <ActivityFeedHeader>
             <ActivityFeedTitle>
-              <strong>shadcn</strong> moved the issue to <Badge variant="secondary">In review</Badge>
+              <strong>Marcus Holt</strong> moved the issue to <Badge variant="secondary">In review</Badge>
             </ActivityFeedTitle>
             <ActivityFeedTime>2h ago</ActivityFeedTime>
           </ActivityFeedHeader>
@@ -94,7 +97,7 @@ export const variants = {
             <ActivityFeedTitle>New comment</ActivityFeedTitle>
             <ActivityFeedTime>5h ago</ActivityFeedTime>
           </ActivityFeedHeader>
-          <ActivityFeedBody className="rounded-(--card-radius) border bg-card p-3 text-card-foreground">
+          <ActivityFeedBody className="rounded-(--card-radius) border border-line bg-card p-3 text-card-foreground shadow-(--card-shadow) surface-card">
             The totals are off by one cent when the tax rate has three decimals.
           </ActivityFeedBody>
         </ActivityFeedContent>

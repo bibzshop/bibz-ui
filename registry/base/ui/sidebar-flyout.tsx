@@ -6,6 +6,7 @@
  */
 import * as React from "react";
 import { usePresence } from "@/registry/base/hooks/use-presence";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import {
   isEditableTarget,
   SidebarInstanceContext,
@@ -123,7 +124,9 @@ function SidebarFlyout({
       inert={!open}
       onKeyDown={handleKeyDown}
       className={cn(
-        "absolute top-2 bottom-2 z-30 flex w-68 max-w-[calc(100vw-6rem)] flex-col overflow-hidden rounded-(--overlay-radius) border border-line bg-surface-overlay text-foreground shadow-overlay surface-overlay",
+        "absolute top-2 bottom-2 z-30 flex w-68 max-w-[calc(100vw-6rem)] flex-col overflow-hidden rounded-(--overlay-radius) border border-line bg-background text-foreground shadow-overlay surface-overlay",
+        // Inside a rail that already blurs, a translucent pane cannot blur what is under it: its tint lies on the page's own colour.
+        "[background-image:var(--overlay-sheen),linear-gradient(var(--surface-overlay),var(--surface-overlay))]",
         "duration-base ease-enter data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-fast data-[state=closed]:ease-exit data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduced:animate-none!",
         side === "left"
           ? "left-[calc(100%+0.5rem)] origin-left data-[state=closed]:slide-out-to-left-2 data-[state=open]:slide-in-from-left-3"
@@ -136,8 +139,14 @@ function SidebarFlyout({
         // A new section replaces the old one at once and fades in: nothing to wait for.
         key={contentKey ?? "flyout-body"}
         data-slot="sidebar-flyout-body"
-        className="flex min-h-0 flex-1 animate-in flex-col overflow-y-auto duration-fast ease-enter fade-in-0 motion-reduced:animate-none"
+        className="relative flex min-h-0 flex-1 animate-in flex-col overflow-y-auto duration-fast ease-enter fade-in-0 motion-reduced:animate-none"
       >
+        <SelectionMark
+          data-slot="sidebar-flyout-indicator"
+          active='[data-slot="sidebar-flyout-item"][data-active]'
+          follow={false}
+          className="rounded-(--nav-radius) bg-selected shadow-(--nav-shadow-active)"
+        />
         {children}
       </div>
     </aside>
@@ -192,9 +201,10 @@ function SidebarFlyoutItem({
       data-active={active || undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/flyout-item flex w-full items-center gap-3 rounded-(--nav-radius) px-2.5 py-2 text-left outline-none transition-colors duration-fast ease-standard",
+        "group/flyout-item relative flex w-full items-center gap-3 rounded-(--nav-radius) px-2.5 py-2 text-left outline-none transition-colors duration-fast ease-standard",
         "hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring",
-        active && "bg-accent font-medium text-accent-foreground",
+        active &&
+          "bg-selected text-selected-foreground hover:bg-selected in-[[data-slot=sidebar-flyout-body][data-indicator]]:bg-transparent in-[[data-slot=sidebar-flyout-body][data-indicator]]:hover:bg-transparent",
         className,
       )}
       {...props}
@@ -204,16 +214,18 @@ function SidebarFlyoutItem({
           aria-hidden
           className={cn(
             "flex size-8 shrink-0 items-center justify-center rounded-(--nav-radius) border border-line/70 bg-background text-muted-foreground transition-colors [&_svg]:size-4",
-            active ? "border-primary/25 bg-primary/10 text-primary" : "group-hover/flyout-item:text-foreground",
+            active ? "text-primary" : "group-hover/flyout-item:text-foreground",
           )}
         >
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm leading-tight font-medium text-foreground">{title}</span>
+        <span className="block truncate text-sm leading-tight font-medium">{title}</span>
         {description ? (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{description}</span>
+          <span className={cn("mt-0.5 block truncate text-xs", active ? "opacity-80" : "text-muted-foreground")}>
+            {description}
+          </span>
         ) : null}
       </span>
       {badge !== undefined ? (

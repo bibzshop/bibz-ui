@@ -3,15 +3,17 @@
 /**
  * Whiteboard collaborators — who is on the board, as an avatar stack, from
  * props: no server, no socket. With `cursors`, each collaborator's `pointer`
- * (scene coordinates) is drawn on the canvas with their name. Excalidraw picks
- * each person's colour from their `id`; the avatar's ring wears the same one.
+ * (scene coordinates) is drawn over the canvas with their name, and glides from
+ * one position to the next. A person has one colour, from their `id`: the disc
+ * behind their initials and their cursor wear the same one.
  * Parts: WhiteboardCollaborators (`collaborators`, `max`, `size`, `cursors`),
- * WhiteboardCollaborator (one avatar ringed with its colour, with a tooltip).
+ * WhiteboardCollaborator (one avatar in its colour, with a tooltip),
+ * WhiteboardCursors (the cursors alone, `collaborators`).
  *
  *   <WhiteboardCanvas topRight={<WhiteboardCollaborators collaborators={people} />} />
  */
-import type { Collaborator, SocketId } from "@excalidraw/excalidraw/types";
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 import {
   Avatar,
@@ -31,16 +33,27 @@ export interface WhiteboardPresence {
   avatarUrl?: string;
   /** Pointer in scene coordinates; drawn when `cursors` is on. */
   pointer?: { x: number; y: number };
-  /** Away: dimmed avatar, idle cursor. */
+  /** Away: quiet avatar, quiet cursor. */
   idle?: boolean;
 }
 
-/** Excalidraw's colour for a collaborator id (its `getClientColor`), so ring and cursor match. */
+/** One colour per collaborator id: Excalidraw's own hue for it (its `getClientColor`). */
 function collaboratorColor(id: string) {
   let hash = 0;
   for (let i = 0; i < id.length; i++) hash = (hash << 5) - hash + id.charCodeAt(i);
   return `hsl(${(Math.abs(hash) % 37) * 10}, 100%, 83%)`;
 }
+
+/**
+ * The hue at one depth for everyone, with a paper white on it: a name reads the same on a yellow
+ * person and on a blue one, on a light board and on a dark one.
+ */
+const personInk =
+  "bg-[oklch(from_var(--collaborator-color)_0.5_0.16_h)] text-[oklch(from_var(--collaborator-color)_0.99_0.01_h)]";
+const personQuiet = "bg-[color-mix(in_oklab,var(--collaborator-color)_22%,var(--muted))] text-muted-foreground";
+
+const personColor = (id: string, style?: React.CSSProperties) =>
+  ({ "--collaborator-color": collaboratorColor(id), ...style }) as React.CSSProperties;
 
 const initials = (name: string) =>
   name
@@ -63,16 +76,14 @@ function WhiteboardCollaborator({ person, tooltip = true, className, style, ...p
       role="img"
       aria-label={person.idle ? `${person.name} (away)` : person.name}
       tabIndex={tooltip ? 0 : undefined}
-      className={cn(
-        "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-idle:opacity-50",
-        "ring-offset-1 ring-offset-background ring-(--collaborator-color)!",
-        className,
-      )}
-      style={{ "--collaborator-color": collaboratorColor(person.id), ...style } as React.CSSProperties}
+      className={cn("outline-none focus-visible:ring-ring!", className)}
+      style={personColor(person.id, style)}
       {...props}
     >
-      {person.avatarUrl ? <AvatarImage src={person.avatarUrl} alt="" /> : null}
-      <AvatarFallback>{initials(person.name)}</AvatarFallback>
+      {person.avatarUrl ? (
+        <AvatarImage src={person.avatarUrl} alt="" className={person.idle ? "opacity-55 grayscale" : undefined} />
+      ) : null}
+      <AvatarFallback className={person.idle ? personQuiet : personInk}>{initials(person.name)}</AvatarFallback>
     </Avatar>
   );
   if (!tooltip) return avatar;
@@ -81,6 +92,93 @@ function WhiteboardCollaborator({ person, tooltip = true, className, style, ...p
       <TooltipTrigger asChild>{avatar}</TooltipTrigger>
       <TooltipContent>{person.idle ? `${person.name} · away` : person.name}</TooltipContent>
     </Tooltip>
+  );
+}
+
+export interface WhiteboardCursorsProps extends React.ComponentProps<"div"> {
+  collaborators: readonly WhiteboardPresence[];
+}
+
+/**
+ * The pointers over the canvas, under Excalidraw's own bars. The layer carries the pan and the
+ * zoom, written straight on the element: a pan moves everyone at once, without a render and
+ * without a glide. Only a pointer that moved in the scene glides.
+ */
+function WhiteboardCursors({ collaborators, className, style, ...props }: WhiteboardCursorsProps) {
+  const { api } = useWhiteboard();
+  const anchor = React.useRef<HTMLSpanElement>(null);
+  const layer = React.useRef<HTMLDivElement>(null);
+  const [host, setHost] = React.useState<Element | null>(null);
+
+  // The canvas is a stacking context of its own: inside it, the layer sits between the drawing and the bars.
+  React.useEffect(() => {
+    const board = anchor.current?.closest('[data-slot="whiteboard"]');
+    setHost(board?.querySelector('[data-slot="whiteboard-canvas"]') ?? null);
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (!api || !host) return;
+    const place = (x: number, y: number, zoom: { value: number }) => {
+      const el = layer.current;
+      if (!el) return;
+      el.style.transform = `translate(${x * zoom.value}px, ${y * zoom.value}px) scale(${zoom.value})`;
+      el.style.setProperty("--unzoom", String(1 / zoom.value));
+    };
+    const { scrollX, scrollY, zoom } = api.getAppState();
+    place(scrollX, scrollY, zoom);
+    return api.onScrollChange(place);
+  }, [api, host]);
+
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {host
+        ? createPortal(
+            <div aria-hidden className="pointer-events-none absolute inset-0 z-3 overflow-hidden">
+              <div
+                ref={layer}
+                data-slot="whiteboard-cursors"
+                className={cn("absolute top-0 left-0 size-0 origin-top-left", className)}
+                style={style}
+                {...props}
+              >
+                {collaborators.map((person) =>
+                  person.pointer ? (
+                    <div
+                      key={person.id}
+                      data-slot="whiteboard-cursor"
+                      data-idle={person.idle || undefined}
+                      className="group/cursor absolute top-0 left-0 transition-[translate] duration-150 ease-out will-change-[translate] motion-reduced:transition-none"
+                      style={personColor(person.id, { translate: `${person.pointer.x}px ${person.pointer.y}px` })}
+                    >
+                      <div className="flex origin-top-left scale-(--unzoom) items-start">
+                        <svg
+                          viewBox="0 0 16 18"
+                          className="h-5 w-[1.125rem] shrink-0 fill-[oklch(from_var(--collaborator-color)_0.5_0.16_h)] stroke-background [stroke-width:1.5] group-data-idle/cursor:fill-[color-mix(in_oklab,var(--collaborator-color)_30%,var(--muted-foreground))]"
+                        >
+                          <path
+                            d="M1.2 1.9c-.2-.7.5-1.3 1.1-1L14 6.7c.7.3.6 1.4-.1 1.6L9 9.6c-.2.1-.4.2-.5.4l-2.4 4.7c-.4.7-1.4.6-1.6-.2z"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span
+                          className={cn(
+                            "mt-4 -ml-1 rounded-(--badge-radius) px-1.5 py-0.5 text-2xs font-medium whitespace-nowrap",
+                            person.idle ? personQuiet : personInk,
+                          )}
+                        >
+                          {person.name}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null,
+                )}
+              </div>
+            </div>,
+            host,
+          )
+        : null}
+    </>
   );
 }
 
@@ -101,38 +199,16 @@ function WhiteboardCollaborators({
   className,
   ...props
 }: WhiteboardCollaboratorsProps) {
-  const { api } = useWhiteboard();
-
-  React.useEffect(() => {
-    if (!api) return;
-    const map = new Map<SocketId, Collaborator>();
-    if (cursors) {
-      for (const person of collaborators) {
-        map.set(person.id as SocketId, {
-          id: person.id,
-          username: person.name,
-          avatarUrl: person.avatarUrl,
-          pointer: person.pointer ? { ...person.pointer, tool: "pointer" } : undefined,
-          userState: person.idle ? ("idle" as Collaborator["userState"]) : undefined,
-        });
-      }
-    }
-    api.updateScene({ collaborators: map });
-    // Excalidraw resets the collaborators when it (re)initialises the scene: put them back.
-    return api.onChange((_elements, appState) => {
-      if (appState.collaborators !== map) api.updateScene({ collaborators: map });
-    });
-  }, [api, collaborators, cursors]);
-
   const shown = collaborators.length > max + 1 ? collaborators.slice(0, max) : collaborators;
   const hidden = collaborators.slice(shown.length);
   return (
     <TooltipProvider>
+      {cursors ? <WhiteboardCursors collaborators={collaborators} /> : null}
       <AvatarGroup
         size={size}
         data-slot="whiteboard-collaborators"
         aria-label={`${collaborators.length} on this board`}
-        className={cn("items-center space-x-1! data-[size=xs]:space-x-1!", className)}
+        className={cn("items-center", className)}
         {...props}
       >
         {shown.map((person) => (
@@ -145,7 +221,7 @@ function WhiteboardCollaborators({
                 role="img"
                 tabIndex={0}
                 aria-label={`${hidden.length} more`}
-                className="text-xs font-medium outline-none focus-visible:ring-ring/50"
+                className="outline-none focus-visible:ring-ring!"
               >
                 +{hidden.length}
               </AvatarGroupCount>
@@ -158,4 +234,4 @@ function WhiteboardCollaborators({
   );
 }
 
-export { collaboratorColor, WhiteboardCollaborator, WhiteboardCollaborators };
+export { collaboratorColor, WhiteboardCollaborator, WhiteboardCollaborators, WhiteboardCursors };

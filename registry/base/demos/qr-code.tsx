@@ -5,11 +5,7 @@ import { Sparkles } from "@/registry/core/lib/icons";
 
 export default function QrCodeDemo() {
   return (
-    <QrCode
-      value="https://bibz.dev/components/qr-code"
-      label="Link to the QR code page"
-      className="[&_[data-slot=qr-code-plate]]:bg-white [&_[data-slot=qr-code-plate]]:text-black"
-    >
+    <QrCode value="https://bibz.dev/components/qr-code" label="Link to the QR code page">
       <figcaption className="text-sm text-muted-foreground">Scan to open the docs</figcaption>
       <QrCodeDownload filename="bibz-qr" />
     </QrCode>

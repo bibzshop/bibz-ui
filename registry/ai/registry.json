@@ -188,7 +188,6 @@
         "@bibz/ai-types",
         "@bibz/highlighter",
         "@bibz/button",
-        "@bibz/button-group",
         "@bibz/tooltip",
         "@bibz/code-block"
       ],
@@ -219,7 +218,9 @@
         "@bibz/kbd",
         "@bibz/slot",
         "@bibz/tooltip",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/button",
+        "@bibz/skeleton"
       ],
       "files": [
         {
@@ -355,7 +356,7 @@
       "type": "registry:ui",
       "title": "Suggestion",
       "description": "Follow-up prompts as a list of buttons.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button"],
       "files": [
         {
           "path": "ui/suggestion.tsx",
@@ -374,7 +375,7 @@
       "type": "registry:ui",
       "title": "Actions",
       "description": "The small buttons under a message (copy, retry, rate), shown on hover or focus.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/button"],
       "files": [
         {
           "path": "ui/actions.tsx",
@@ -393,7 +394,7 @@
       "type": "registry:ui",
       "title": "Sources",
       "description": "The pages a turn read: source cards, a favicon strip, a sources sheet, and the URL helpers behind citations.",
-      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sheet"],
+      "registryDependencies": ["@bibz/utils", "@bibz/icons", "@bibz/sheet", "@bibz/button"],
       "files": [
         {
           "path": "lib/source-utils.ts",
@@ -443,7 +444,9 @@
         "@bibz/drawer",
         "@bibz/kbd",
         "@bibz/popover",
-        "@bibz/use-mobile"
+        "@bibz/use-mobile",
+        "@bibz/badge",
+        "@bibz/segmented-control"
       ],
       "files": [
         {
@@ -532,7 +535,8 @@
         "@bibz/popover",
         "@bibz/motion",
         "@bibz/citations",
-        "@bibz/loader"
+        "@bibz/loader",
+        "@bibz/button"
       ],
       "files": [
         {
@@ -583,7 +587,8 @@
         "@bibz/motion",
         "@bibz/slot",
         "@bibz/textarea",
-        "@bibz/utils"
+        "@bibz/utils",
+        "@bibz/selection-mark"
       ],
       "files": [
         {

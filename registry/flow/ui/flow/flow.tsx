@@ -292,7 +292,9 @@ function FlowTexture({ gap, trame }: { gap: number; trame: EffectPattern }) {
 const panelVariants = cva("m-3 text-sm animate-enter", {
   variants: {
     variant: {
-      floating: "rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay",
+      // The corner of a bar 40px tall at most, and its keys nested inside it.
+      floating:
+        "rounded-[min(var(--overlay-radius),1.375rem)] border bg-popover shadow-(--overlay-shadow) surface-overlay [--button-radius:max(0px,calc(min(var(--overlay-radius),1.375rem)-5px))]",
       raised: "rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card",
       plain: "",
     },
@@ -344,9 +346,9 @@ function FlowControlSeparator({ className, ...props }: React.ComponentProps<"spa
       aria-hidden
       data-slot="flow-control-separator"
       className={cn(
-        "shrink-0 bg-border",
-        "group-data-[orientation=horizontal]/controls:mx-0.5 group-data-[orientation=horizontal]/controls:h-5 group-data-[orientation=horizontal]/controls:w-px",
-        "group-data-[orientation=vertical]/controls:my-0.5 group-data-[orientation=vertical]/controls:h-px group-data-[orientation=vertical]/controls:w-5",
+        "shrink-0 bg-line",
+        "group-data-[orientation=horizontal]/controls:mx-1.5 group-data-[orientation=horizontal]/controls:h-4 group-data-[orientation=horizontal]/controls:w-px",
+        "group-data-[orientation=vertical]/controls:my-1.5 group-data-[orientation=vertical]/controls:h-px group-data-[orientation=vertical]/controls:w-4",
         className,
       )}
       {...props}
@@ -469,7 +471,7 @@ function FlowControls({
             tooltipSide={side}
             aria-pressed={!interactive}
             onClick={toggleLock}
-            className={cn(!interactive && "text-primary")}
+            className={cn(!interactive && "text-(--primary-ink)")}
           >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
@@ -593,7 +595,7 @@ const statusNodeColor = (node: Node): string => {
   const status = (node.data as { status?: string } | undefined)?.status;
   if (status && MINIMAP_TONE[status]) return MINIMAP_TONE[status];
   if (node.selected) return "var(--primary)";
-  return "var(--line-strong)";
+  return "var(--flow-map-node)";
 };
 
 /** React Flow's minimap on an overlay surface; nodes take their status tone and the style's corner. */
@@ -602,6 +604,7 @@ function FlowMiniMap({
   position = "bottom-right",
   nodeColor = statusNodeColor,
   nodeBorderRadius,
+  style,
   ...props
 }: MiniMapProps) {
   const roles = useFlowRoles();
@@ -613,12 +616,13 @@ function FlowMiniMap({
       zoomable
       nodeBorderRadius={nodeBorderRadius ?? roles.radius}
       nodeColor={nodeColor}
-      nodeStrokeColor="var(--surface-floating)"
-      nodeStrokeWidth={2}
-      maskStrokeColor="var(--primary)"
-      maskStrokeWidth={1.5}
+      nodeStrokeColor="transparent"
+      // The view's frame is a hint, not a second border around the map.
+      maskStrokeColor="color-mix(in oklab, var(--primary) 65%, transparent)"
+      maskStrokeWidth={1}
+      style={{ width: 168, height: 112, ...style }}
       className={cn(
-        "m-3! overflow-hidden rounded-(--overlay-radius) border bg-popover shadow-(--overlay-shadow) surface-overlay animate-enter",
+        "m-3! max-sm:hidden overflow-hidden rounded-[min(var(--overlay-radius),1rem)] border bg-popover shadow-(--overlay-shadow) surface-overlay animate-enter",
         className,
       )}
       {...props}

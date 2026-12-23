@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/registry/ai/ui/reasoning";
 import { Run, RunContent, RunRow, type RunStatus, RunStep } from "@/registry/ai/ui/run";
 import { Task, TaskContent, TaskItem, TaskTrigger } from "@/registry/ai/ui/task";
-import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/registry/ai/ui/tool";
+import { Tool, ToolContent, ToolHeader, ToolOutput } from "@/registry/ai/ui/tool";
 import { Button } from "@/registry/base/ui/button";
 import { Bot, FilePen, FileText, Rocket, Terminal } from "@/registry/core/lib/icons";
 
@@ -17,19 +17,17 @@ export default function RunDemo() {
           suite.
         </ReasoningContent>
       </Reasoning>
-      <Tool>
-        <ToolHeader
-          type="tool-read"
-          title="Read"
-          detail="packages/api/orders.spec.ts"
+      <RunStep>
+        <RunRow
           icon={<FileText />}
-          state="output-available"
-          duration={400}
+          verb="Read"
+          label="api/orders.spec.ts"
+          detail="lines 40–96"
+          meta="0.4s"
+          status="done"
         />
-        <ToolContent>
-          <ToolInput input={{ path: "packages/api/orders.spec.ts" }} />
-        </ToolContent>
-      </Tool>
+        <RunContent>`expect(body.currency)` is the line that fails.</RunContent>
+      </RunStep>
       <RunStep>
         <RunRow icon={<FilePen />} verb="Edited" label="fixtures/orders.ts" detail="+3 −3" status="done" />
         <RunContent>Renamed `currency` to `currencyCode` in three orders.</RunContent>

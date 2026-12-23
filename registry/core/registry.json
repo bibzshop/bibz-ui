@@ -12,6 +12,11 @@
           "path": "lib/utils.ts",
           "type": "registry:lib",
           "target": "@lib/utils.ts"
+        },
+        {
+          "path": "lib/theme-root.ts",
+          "type": "registry:lib",
+          "target": "@lib/theme-root.ts"
         }
       ],
       "categories": ["core"]
@@ -404,6 +409,11 @@
           "target": "@lib/fonts.ts"
         },
         {
+          "path": "lib/live-theme.ts",
+          "type": "registry:lib",
+          "target": "@lib/live-theme.ts"
+        },
+        {
           "path": "lib/engine/animation.ts",
           "type": "registry:lib",
           "target": "@lib/engine/animation.ts"
@@ -422,6 +432,16 @@
           "path": "lib/engine/material.ts",
           "type": "registry:lib",
           "target": "@lib/engine/material.ts"
+        },
+        {
+          "path": "lib/engine/nerves.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/nerves.ts"
+        },
+        {
+          "path": "lib/engine/render.ts",
+          "type": "registry:lib",
+          "target": "@lib/engine/render.ts"
         },
         {
           "path": "lib/engine/runtime.ts",
@@ -454,6 +474,11 @@
           "target": "~/src/styles/bibz/roles.css"
         },
         {
+          "path": "styles/roles.form.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/roles.form.css"
+        },
+        {
           "path": "styles/roles.motion.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/roles.motion.css"
@@ -464,9 +489,19 @@
           "target": "~/src/styles/bibz/roles.effects.css"
         },
         {
+          "path": "styles/nerves.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/nerves.css"
+        },
+        {
           "path": "styles/engine.css",
           "type": "registry:file",
           "target": "~/src/styles/bibz/engine.css"
+        },
+        {
+          "path": "styles/render.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/render.css"
         },
         {
           "path": "styles/palettes/amber.css",
@@ -547,7 +582,7 @@
       "name": "style-modern",
       "type": "registry:item",
       "title": "Style: Modern",
-      "description": "The product-tool look: 1px hairlines, small exact corners, a near-black dark mode with lifted panels, tight shadows only on what floats.",
+      "description": "A precision instrument: cool near-white plates, crisp graphite, small exact corners on everything, controls cut like machined keys.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -563,7 +598,7 @@
       "name": "style-tonal",
       "type": "registry:item",
       "title": "Style: Tonal",
-      "description": "Material-like tones of the accent: tinted planes instead of borders and shadows, full pill buttons, filled fields.",
+      "description": "Expressive tones of the accent: tinted planes instead of borders and shadows, pills that square up when pressed, bar handles, springs.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -579,7 +614,7 @@
       "name": "style-glass",
       "type": "registry:item",
       "title": "Style: Glass",
-      "description": "Translucent panes over a softly lit ground: the accent and its chart colours glow through every card, menu and rail.",
+      "description": "Frosted panes over a softly lit ground: a bright top edge, the ground's colour bleeding in at the foot.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -592,10 +627,26 @@
       "categories": ["core", "style", "aesthetic"]
     },
     {
+      "name": "style-liquid",
+      "type": "registry:item",
+      "title": "Style: Liquid",
+      "description": "Liquid Glass: clear drops with a bright rim over vivid colour. Controls swell under the finger, marks flow from one choice to the next.",
+      "registryDependencies": ["@bibz/theme"],
+      "files": [
+        {
+          "path": "styles/skins/liquid.css",
+          "type": "registry:file",
+          "target": "~/src/styles/bibz/skins/liquid.css"
+        }
+      ],
+      "docs": "Add `@import \"./styles/bibz/skins/liquid.css\";` after bibz.css, then set `skin: \"liquid\"` in your theme.",
+      "categories": ["core", "style", "aesthetic"]
+    },
+    {
       "name": "style-neumorph",
       "type": "registry:item",
       "title": "Style: Neumorphism",
-      "description": "Everything extruded from one continuous surface — dual light and shadow, no borders.",
+      "description": "One continuous slab under one light: keys pushed out of it, grooves carved into it, an accent dot where a hand goes.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -611,7 +662,7 @@
       "name": "style-clay",
       "type": "registry:item",
       "title": "Style: Claymorphism",
-      "description": "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, fields pressed into the clay.",
+      "description": "Plump, soft-lit volumes in the accent's own tint: puffed cards, squeezable buttons, balls that roll in carved tracks.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -627,7 +678,7 @@
       "name": "style-brutalist",
       "type": "registry:item",
       "title": "Style: Brutalist",
-      "description": "Editorial neo-brutalism — crisp bone-white paper, refined architectural ink frames, disciplined hard offset shadows and bold grotesque type.",
+      "description": "Neo-brutalism: 2px ink frames, hard offset blocks that the press crushes flat, poster titles and one loud flat colour.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -643,7 +694,7 @@
       "name": "style-bitmap",
       "type": "registry:item",
       "title": "Style: Bitmap",
-      "description": "Retro-modern 1-bit interface — crisp ink on paper, sharp 1px rules, legible monospace body, pixel display headings and inverse-video selection.",
+      "description": "A 1-bit screen: ink or paper and nothing between, stepped corners, greys made of a checker, and inverse video for whatever is chosen.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -659,7 +710,7 @@
       "name": "style-apple",
       "type": "registry:item",
       "title": "Style: Apple",
-      "description": "macOS & iOS Human Interface — luminous platinum surfaces, frosted translucent overlays, squircle-like radii and refined ambient depth.",
+      "description": "macOS and iOS: grouped white cards on platinum, hairlines, a glossy blue action, white round handles that throw a real shadow.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -675,7 +726,7 @@
       "name": "style-claude",
       "type": "registry:item",
       "title": "Style: Claude",
-      "description": "Anthropic editorial craft — warm alabaster parchment, warm charcoal ink, humanist serif headings, soft taupe hairlines and calm radii.",
+      "description": "Warm paper, ink and clay: serif titles, sand trays holding a sheet of paper, lines drawn at a steady hand.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -691,7 +742,7 @@
       "name": "style-perplexity",
       "type": "registry:item",
       "title": "Style: Perplexity",
-      "description": "Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.",
+      "description": "The question comes first: quiet teal-white planes, no borders, and a white field that is the one lifted thing.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -707,7 +758,7 @@
       "name": "style-linear",
       "type": "registry:item",
       "title": "Style: Linear",
-      "description": "Precision engineering workspace — taut 6px/10px geometry, razor-crisp 1px hairlines, top-edge specular sheen and deep obsidian dark mode.",
+      "description": "A quiet workspace built for the dark: near-black with a trace of blue, planes a breath apart, lit hairlines, floating chips and thin exact marks.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -723,7 +774,7 @@
       "name": "style-vercel",
       "type": "registry:item",
       "title": "Style: Vercel",
-      "description": "Geist architectural monochrome — stark pure white or pitch-black OLED, 1px gallery borders, tight Geist typography and zero excess depth.",
+      "description": "Black, white and one hairline: ink on gallery white or true black, square ends, straight lines, a bar for a handle, tabs on a rule.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -739,7 +790,7 @@
       "name": "style-stripe",
       "type": "registry:item",
       "title": "Style: Stripe",
-      "description": "Stripe Dashboard & Docs — cool pearl-slate ground, crisp white cards lifted by silky indigo-tinted ambient shadows and Plus Jakarta Sans.",
+      "description": "White cards lifted off a cool ground by blue light: indigo actions, light tight titles, and one sweep of violet to magenta.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -755,7 +806,7 @@
       "name": "style-raycast",
       "type": "registry:item",
       "title": "Style: Raycast",
-      "description": "Sleek command-launcher craft — frosted obsidian surfaces, 1px specular top rims, tactile 8px/12px panels and snappy 100ms keyboard motion.",
+      "description": "A command launcher: near-black panels, controls cut as keycaps, a white key that glows, one red accent.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -771,7 +822,7 @@
       "name": "style-supabase",
       "type": "registry:item",
       "title": "Style: Supabase",
-      "description": "Supabase Studio console — low-glare studio canvas, deep charcoal dark mode, sharp 1px technical borders and disciplined 6px/8px geometry.",
+      "description": "A database console: small dense type, neutral planes ruled by visible hairlines, and a brand line around what matters.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -787,7 +838,7 @@
       "name": "style-notion",
       "type": "registry:item",
       "title": "Style: Notion",
-      "description": "A page, not an app: warm paper, soft ink, vanishing hairlines, quiet controls and serif titles — writing in a notebook.",
+      "description": "A page, not an app: white paper, soft ink, bold sans titles, pastel tags, and controls that stay flat until touched.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -803,7 +854,7 @@
       "name": "style-nothing",
       "type": "registry:item",
       "title": "Style: Nothing",
-      "description": "Nothing OS — pure OLED black or crisp white, restrained dot-matrix display type, pill buttons and clean 1px hairlines.",
+      "description": "Dot matrix on black or white: hairlines, spaced mono capitals, controls read off a scale, and one red.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -819,7 +870,7 @@
       "name": "style-myne",
       "type": "registry:item",
       "title": "Style: Myne",
-      "description": "Square, monospace, hairlines and a dither on everything: the look of Myne itself.",
+      "description": "Square, monospace, ruled in warm grey, and a two-pixel dither in the accent: the look of Myne itself.",
       "registryDependencies": ["@bibz/theme"],
       "files": [
         {
@@ -841,6 +892,7 @@
         "@bibz/style-modern",
         "@bibz/style-tonal",
         "@bibz/style-glass",
+        "@bibz/style-liquid",
         "@bibz/style-neumorph",
         "@bibz/style-clay",
         "@bibz/style-brutalist",

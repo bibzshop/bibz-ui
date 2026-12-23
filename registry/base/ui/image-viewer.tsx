@@ -15,7 +15,9 @@
 import { motion } from "motion/react";
 import * as React from "react";
 
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/registry/base/ui/dialog";
+import { PICTURE_IMAGE_CLASS, PictureMarks } from "@/registry/base/ui/picture";
 import { ChevronLeft, ChevronRight, Crosshair, Maximize2, RotateCcw, ZoomIn, ZoomOut } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
@@ -330,7 +332,7 @@ function ViewerStage({
       <div
         className={cn(
           "relative size-full overflow-hidden bg-surface-sunken surface-sunken",
-          useGlassFrame && "rounded-(--radius-md) border border-foreground/15 shadow-inner",
+          useGlassFrame && "rounded-(--radius-md) border border-foreground/15",
         )}
       >
         <motion.div
@@ -453,9 +455,7 @@ function ViewerStage({
                   onClick={() => onMediaModeChange(opt.value)}
                   className={cn(
                     "rounded-pill px-2 py-1 text-2xs font-medium transition-colors duration-fast outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    active
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground",
+                    active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {opt.label}
@@ -474,7 +474,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Previous image"
             onClick={onPrev}
-            className="fx-glass absolute top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute top-1/2 left-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-pill border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -483,7 +483,7 @@ function ViewerStage({
             data-viewer-hud="true"
             aria-label="Next image"
             onClick={onNext}
-            className="fx-glass absolute top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
+            className="fx-glass absolute top-1/2 right-3 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-pill border border-line text-foreground press outline-none pointer-coarse:size-10 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -496,7 +496,7 @@ function ViewerStage({
         data-slot="image-viewer-toolbar"
         className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center"
       >
-        <div className="fx-glass pointer-events-auto inline-flex items-center gap-0.5 rounded-pill border border-line px-1.5 py-1 shadow-sm">
+        <div className="fx-glass pointer-events-auto inline-flex items-center gap-0.5 rounded-pill border border-line px-1.5 py-1">
           <button
             type="button"
             aria-label="Zoom out"
@@ -506,7 +506,7 @@ function ViewerStage({
               onZoomChange(next);
               if (next <= 1) onPanChange({ x: 0, y: 0 });
             }}
-            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-pill text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ZoomOut className="size-3.5" />
           </button>
@@ -520,7 +520,7 @@ function ViewerStage({
             aria-label="Zoom in"
             disabled={zoom >= maxZoom}
             onClick={() => onZoomChange(clamp(Math.round((zoom + zoomStep) * 100) / 100, minZoom, maxZoom))}
-            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-pill text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ZoomIn className="size-3.5" />
           </button>
@@ -532,7 +532,7 @@ function ViewerStage({
             aria-label="Reset view"
             disabled={!isResettable}
             onClick={onReset}
-            className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative flex size-7 items-center justify-center rounded-pill text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RotateCcw className="size-3.5" />
           </button>
@@ -558,7 +558,7 @@ function ViewerStage({
                 type="button"
                 aria-label="Open fullscreen inspector"
                 onClick={onOpenFullscreen}
-                className="relative flex size-7 items-center justify-center rounded-full text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative flex size-7 items-center justify-center rounded-pill text-foreground outline-none transition-colors duration-fast pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Maximize2 className="size-3.5" />
               </button>
@@ -708,8 +708,13 @@ export function ImageViewer({
           data-slot="image-viewer-filmstrip"
           role="group"
           aria-label="Thumbnails"
-          className="-m-1 flex items-center gap-2 overflow-x-auto p-1"
+          className="relative -m-1 flex items-center gap-2 overflow-x-auto p-1"
         >
+          {/* A frame around the one on the stage: it travels from thumbnail to thumbnail. */}
+          <SelectionMark
+            active="[aria-current]"
+            className="pointer-events-none z-10 rounded-[max(4px,calc(var(--card-radius)-0.5rem))] ring-2 ring-primary ring-offset-2 ring-offset-surface-raised"
+          />
           {items.map((entry, idx) => {
             const selected = idx === activeIndex;
             return (
@@ -720,16 +725,17 @@ export function ImageViewer({
                 aria-label={entry.title ?? entry.alt}
                 onClick={() => selectIndex(idx)}
                 className={cn(
-                  "relative h-12 w-20 shrink-0 overflow-hidden rounded-[max(4px,calc(var(--card-radius)-0.5rem))] ring-offset-2 ring-offset-surface-raised outline-none transition-[box-shadow,filter] duration-fast focus-visible:ring-2 focus-visible:ring-ring",
-                  selected ? "ring-2 ring-primary" : "saturate-50 hover:saturate-100",
+                  "relative h-12 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[max(4px,calc(var(--card-radius)-0.5rem))] bg-muted outline-none transition-opacity duration-fast focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  !selected && "opacity-60 hover:opacity-100",
                 )}
               >
                 <img
                   src={entry.src}
                   alt=""
                   data-dither-raw={mediaMode === "original" ? "true" : undefined}
-                  className="block size-full object-cover"
+                  className={cn("block size-full object-cover", mediaMode !== "original" && PICTURE_IMAGE_CLASS)}
                 />
+                {mediaMode === "original" ? null : <PictureMarks />}
               </button>
             );
           })}

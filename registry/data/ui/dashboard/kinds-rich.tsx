@@ -1,12 +1,11 @@
 "use client";
 
 /**
- * The three "rich" kinds: heatmap, timeline, spotlight — where the
- * dither stops being decoration and becomes the material. A heatmap day is a cell of the
- * style's trame (halftone dot, Bayer block, LED, glyph); a timeline's free time is
- * hatched in the same trame; a spotlight's image sits under the `hero` effect.
+ * The three "rich" kinds: heatmap, timeline, spotlight. A heatmap day is a cell of the
+ * page's render (a dot, a pixel, a screen: the more, the larger); a timeline's free time
+ * is hatched in the same marks.
  *
- * The year washes in as a diagonal wave and today breathes; the timeline's
+ * The year washes in as a diagonal wave and today wears a ring; the timeline's
  * "now" glows and the event under it lights up; the spotlight tilts toward the pointer.
  * All of it settles to its final frame under reduced motion.
  */
@@ -15,10 +14,11 @@ import { Button } from "@/registry/base/ui/button";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 
 import { cn } from "@/registry/core/lib/utils";
+import { fillMask, useFillInk, useFillMode } from "@/registry/data/lib/effect-fill";
 import { clockHour, clockTime, shortDay, TONE_FILL, TONE_TINT } from "./format";
 import { DashboardLink as Link } from "./link";
 import { useElementSize } from "./motion-bits";
-import { TrameCell, useTrame } from "./trame";
+import { cellMasks, TrameCell } from "./trame";
 import type { HeatmapData, SpotlightData, TimelineData } from "./types";
 
 type Served<T> = T;
@@ -66,7 +66,8 @@ export function fitDays<T extends { readonly date: string }>(
 }
 
 export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) {
-  const [ref, pattern] = useTrame<HTMLDivElement>();
+  const mode = useFillMode();
+  const ink = useFillInk();
   const [sizeRef, size] = useElementSize<HTMLDivElement>();
   const [areaRef, area] = useElementSize<HTMLDivElement>();
   const [hover, setHover] = React.useState<{
@@ -89,7 +90,7 @@ export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) 
   const today = all[all.length - 1]?.date;
 
   return (
-    <div ref={ref} className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3" style={cellMasks(mode, ink)}>
       <div ref={areaRef} className="min-h-0 flex-1">
         <div ref={sizeRef} className="relative" onMouseLeave={() => setHover(null)}>
           <div
@@ -126,20 +127,14 @@ export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) 
                   }}
                   title={`${shortDay(d.date)} — ${d.value} ${data.unit}`}
                 >
-                  {isToday ? (
-                    <span
-                      aria-hidden
-                      className="dash-live absolute -inset-0.5 animate-ping rounded-xs bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_16%,transparent)]"
-                    />
-                  ) : null}
                   <TrameCell
                     level={level(d.value)}
-                    pattern={pattern}
+                    mode={mode}
                     ink="bg-[color:var(--dash-accent,var(--primary))]"
                     className={cn(
-                      "transition-transform duration-fast ease-standard hover:scale-150",
-                      isToday &&
-                        "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--dash-accent,var(--primary))_28%,transparent)] rounded-xs",
+                      "ring-foreground/70 hover:ring-[1.5px]",
+                      // Today: a quiet ring, the newest cell of the grid.
+                      isToday && "ring-[1.5px] ring-[color:var(--dash-accent,var(--primary))]",
                     )}
                   />
                 </span>
@@ -173,7 +168,7 @@ export function HeatmapWidget({ data }: { readonly data: Served<HeatmapData> }) 
           less
           {[0, 1, 2, 3, 4].map((l) => (
             <span key={l} className="w-2.5">
-              <TrameCell level={l} pattern={pattern} ink="bg-[color:var(--dash-accent,var(--primary))]" />
+              <TrameCell level={l} mode={mode} ink="bg-[color:var(--dash-accent,var(--primary))]" />
             </span>
           ))}
           more
@@ -217,7 +212,7 @@ export function placeBlocks(data: TimelineData): Placed[] {
 }
 
 export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }) {
-  const [ref, pattern] = useTrame<HTMLDivElement>();
+  const mode = useFillMode();
   const placed = placeBlocks(data);
   const lanes = Math.max(1, ...placed.map((p) => p.lane + 1));
   const from = Date.parse(data.from);
@@ -230,7 +225,7 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
   );
 
   return (
-    <div ref={ref} className="flex flex-1 flex-col gap-2">
+    <div className="flex flex-1 flex-col gap-2">
       {current ? (
         <p className="animate-enter text-xs">
           <span className="text-muted-foreground">Now · </span>
@@ -246,10 +241,9 @@ export function TimelineWidget({ data }: { readonly data: Served<TimelineData> }
         {data.gaps ? (
           <div
             aria-hidden
-            className={cn(
-              "absolute inset-0 rounded-md bg-muted-foreground/25",
-              pattern === "ascii" ? "trame-dot" : `trame-${pattern}`,
-            )}
+            className="absolute inset-0 rounded-[inherit] bg-muted-foreground/30"
+            // Free time is a hatch on every page: it means "nothing here", whatever the render.
+            style={{ mask: fillMask(mode === "default" ? "lines" : mode, { density: 0.3, tint: 0 }) }}
           />
         ) : null}
         {/* The part of the day already gone is quieter. */}
@@ -376,7 +370,7 @@ export function SpotlightWidget({ data }: { readonly data: Served<SpotlightData>
       <div className="relative flex min-w-0 flex-1 flex-col gap-2">
         {data.kicker ? (
           <span
-            className="w-fit animate-enter rounded-pill px-2 py-0.5 text-2xs font-medium tracking-wide uppercase bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_10%,transparent)] text-[color:var(--dash-accent,var(--primary))]"
+            className="w-fit animate-enter rounded-pill px-2 py-0.5 text-xs font-medium bg-[color-mix(in_oklab,var(--dash-accent,var(--primary))_10%,transparent)] text-[color:var(--dash-accent,var(--primary))]"
             style={{ "--stagger": 1 } as React.CSSProperties}
           >
             {data.kicker}
@@ -394,15 +388,9 @@ export function SpotlightWidget({ data }: { readonly data: Served<SpotlightData>
         {data.body ? (
           data.quote ? (
             <blockquote
-              className="relative animate-enter pt-3 pl-7 text-sm text-muted-foreground italic"
+              className="animate-enter border-l-2 border-[color:var(--dash-accent,var(--primary))] pl-3 text-sm text-muted-foreground"
               style={{ "--stagger": 3 } as React.CSSProperties}
             >
-              <span
-                aria-hidden
-                className="type-display absolute -top-1 left-0 text-5xl leading-none not-italic text-[color:var(--dash-accent,var(--primary))]"
-              >
-                “
-              </span>
               {data.body}
             </blockquote>
           ) : (

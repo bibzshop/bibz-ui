@@ -10,6 +10,10 @@
  * chart is an image to assistive tech (`role="img"`) with a `label` that says
  * what it shows; a sensible one is built from the data when none is given.
  *
+ * They are drawn in the page's render (dots, pixels, dither…) like the big charts:
+ * an area fades by density, a narrow bar becomes a column of whole marks, a ring a
+ * circle of them. `mode="default"` keeps one plain.
+ *
  * The sparkline draws itself in on first view, tweens when its values change
  * and can be scrubbed (pointer or finger): a dashed hairline, a dot on the
  * point, a micro readout. `tone="auto"` reads the trend (up success, down
@@ -21,7 +25,18 @@
  */
 import * as React from "react";
 import { ArrowUp, Minus } from "@/registry/core/lib/icons";
-import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
+import { useThemeRole } from "@/registry/core/lib/live-theme";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import {
+  type FillMark,
+  type FillMode,
+  fillMask,
+  hasRoom,
+  seriesDensity,
+  useFillInk,
+  useFillMode,
+} from "@/registry/data/lib/effect-fill";
+import { FinePattern, markColumn, RenderPattern, RingArc, svgId } from "@/registry/data/lib/render-pattern";
 
 /* ── tones ─────────────────────────────────────────────────────────────── */
 
@@ -55,7 +70,7 @@ export const MICRO_TONE: Record<MicroTone, string> = {
   "chart-5": "text-chart-5",
 };
 
-/** Identity colours for categories (donut slices): the theme's categorical slots. */
+/** Eight fixed identity colours, the same in every style, for a set too large for the theme's own series. */
 export const CATEGORICAL = [
   "var(--cat-1)",
   "var(--cat-2)",
@@ -67,13 +82,20 @@ export const CATEGORICAL = [
   "var(--cat-8)",
 ] as const;
 
+/**
+ * The colour of slice `index` out of `count`. Up to five, the style's own
+ * series (`--chart-1…5`), so a monochrome style stays monochrome; past five,
+ * its inks would repeat, and the categorical slots take over.
+ */
+export const sliceColor = (index: number, count: number): string =>
+  count <= 5 ? `var(--chart-${index + 1})` : (CATEGORICAL[index % CATEGORICAL.length] as string);
+
 const fmt = (n: number) => n.toLocaleString("en", { maximumFractionDigits: 2 });
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
 
 /* ── motion helpers ────────────────────────────────────────────────────── */
 
 const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-const EASE_THROW = "cubic-bezier(0.34, 1.36, 0.64, 1)";
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = React.useState(false);
@@ -129,7 +151,7 @@ function useBox<T extends Element>(ref: React.RefObject<T | null>, fallback: [nu
   return box;
 }
 
-/** `values`, tweened over 640 ms when they change (same length); at once otherwise. */
+/** `values`, tweened over 420 ms when they change (same length); at once otherwise. */
 function useTweened(values: readonly number[], reduced: boolean): readonly number[] {
   const [shown, setShown] = React.useState(values);
   const from = React.useRef(values);
@@ -145,7 +167,7 @@ function useTweened(values: readonly number[], reduced: boolean): readonly numbe
     const t0 = performance.now();
     let raf = 0;
     const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / 640);
+      const t = Math.min(1, (now - t0) / 420);
       const k = 1 - (1 - t) ** 3;
       const next = values.map((v, i) => (start[i] ?? v) + (v - (start[i] ?? v)) * k);
       from.current = next;
@@ -190,6 +212,21 @@ export function monotonePath(pts: readonly (readonly [number, number])[]): strin
   return d;
 }
 
+/** The line through the points, in the style's curve (`--chart-curve`). */
+function linePath(pts: readonly (readonly [number, number])[], curve: string): string {
+  if (curve !== "linear" && curve !== "step") return monotonePath(pts);
+  let d = "";
+  let last: readonly [number, number] | undefined;
+  for (const point of pts) {
+    const [x, y] = point;
+    if (!last) d = `M${x.toFixed(2)} ${y.toFixed(2)}`;
+    else if (curve === "linear") d += ` L${x.toFixed(2)} ${y.toFixed(2)}`;
+    else d += ` H${((last[0] + x) / 2).toFixed(2)} V${y.toFixed(2)} H${x.toFixed(2)}`;
+    last = point;
+  }
+  return d;
+}
+
 /** A tone, or `auto`: success when the series ends at or above its start, destructive below. */
 export type SparkTone = MicroTone | "auto";
 
@@ -228,12 +265,14 @@ export interface SparklineProps extends Omit<React.ComponentProps<"span">, "chil
   labels?: readonly string[];
   /** Read aloud; default "Trend from <first> to <last>". */
   label?: string;
-  /** Material effect (`dot` / `dither` switch area/bars into dot-matrix or halftone fills). Default `"inherit"`. */
+  /** What the fill is drawn with. Default: the page's render. */
+  mode?: FillMode;
+  /** Material effect (`dot` / `dither` pick that render). Default `"inherit"`. */
   effect?: EffectProp;
 }
 
 /**
- * A 1.35px monotone line drawn in pixel space (crisp at any size), that draws
+ * A thin line in the style's curve drawn in pixel space (crisp at any size), that draws
  * itself in on first view and tweens when the values change. Hover or drag
  * across it to read a point.
  */
@@ -247,14 +286,16 @@ function Sparkline({
   format = fmt,
   labels,
   label,
+  mode: modeProp,
   effect = "inherit",
   className,
   ...props
 }: SparklineProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const gradientId = `spark-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const activeEffect = useActiveEffect(effect);
-  const patternMode = activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default";
+  const fillId = `spark-${svgId(React.useId())}`;
+  const mode = useFillMode(modeProp, effect);
+  const dim = useFillInk();
+  const curve = useThemeRole("--chart-curve", "monotone");
   const reduced = useReducedMotion();
   const seen = useSeen(ref);
   const [w, h] = useBox(ref, [80, 24]);
@@ -273,7 +314,7 @@ function Sparkline({
   const xOf = (i: number) => (bars ? slot * i + slot / 2 : padX + (i / (shown.length - 1)) * (w - padX * 2));
   const yOf = (v: number) => h - padY - ((v - min) / span) * (h - padY * 2);
   const pts = shown.map((v, i) => [xOf(i), yOf(v)] as const);
-  const line = monotonePath(pts);
+  const line = linePath(pts, curve);
   const drawn = seen || reduced;
   const transition = (what: string, ms: number, ease = EASE_OUT) => (reduced ? undefined : `${what} ${ms}ms ${ease}`);
   const at = active ?? (showLast && !bars ? shown.length - 1 : null);
@@ -295,7 +336,7 @@ function Sparkline({
       data-slot="sparkline"
       data-variant={variant}
       data-tone={ink}
-      data-chart-mode={patternMode}
+      data-chart-mode={mode}
       onPointerMove={onPointer}
       onPointerDown={onPointer}
       onPointerLeave={() => setActive(null)}
@@ -314,77 +355,27 @@ function Sparkline({
         className="absolute inset-0 size-full overflow-visible"
         aria-hidden
       >
-        {(variant === "area" || bars) && patternMode !== "default" && (
-          <defs>
-            {patternMode === "dot" ? (
-              <pattern id={`${gradientId}-pat`} width={4} height={4} patternUnits="userSpaceOnUse">
-                <circle cx={2} cy={2} r={1} fill="currentColor" />
-              </pattern>
-            ) : (
-              <pattern id={`${gradientId}-pat`} width={4} height={4} patternUnits="userSpaceOnUse">
-                <rect
-                  x={0}
-                  y={0}
-                  width={1.5}
-                  height={1.5}
-                  fill="currentColor"
-                  fillOpacity={0.9}
-                  shapeRendering="crispEdges"
-                />
-                <rect
-                  x={2}
-                  y={2}
-                  width={1.5}
-                  height={1.5}
-                  fill="currentColor"
-                  fillOpacity={0.9}
-                  shapeRendering="crispEdges"
-                />
-                <rect
-                  x={2}
-                  y={0}
-                  width={1.5}
-                  height={1.5}
-                  fill="currentColor"
-                  fillOpacity={0.35}
-                  shapeRendering="crispEdges"
-                />
-                <rect
-                  x={0}
-                  y={2}
-                  width={1.5}
-                  height={1.5}
-                  fill="currentColor"
-                  fillOpacity={0.35}
-                  shapeRendering="crispEdges"
-                />
-              </pattern>
-            )}
-          </defs>
-        )}
+        {bars && <FinePattern id={fillId} mode={mode} ink={dim} />}
         {bars ? (
           shown.map((v, i) => {
-            const top = yOf(v);
+            const top = Math.min(yOf(v), h - 1.5);
             const gap = Math.min(2, slot * 0.28);
+            const width = Math.max(0.5, slot - gap);
+            const x = slot * i + gap / 2;
             return (
-              <rect
+              <MicroBar
                 key={i}
                 data-slot="sparkline-bar"
-                x={slot * i + gap / 2}
-                y={Math.min(top, h - 1.5)}
-                width={Math.max(0.5, slot - gap)}
-                height={Math.max(1.5, h - top)}
-                rx={patternMode === "dither" ? 0 : 1}
-                fill={patternMode !== "default" ? `url(#${gradientId}-pat)` : "currentColor"}
+                mode={mode}
+                x={x}
+                foot={h}
+                width={width}
+                height={h - top}
                 fillOpacity={active == null ? (i === shown.length - 1 ? 1 : 0.4) : i === active ? 1 : 0.3}
-                style={{
-                  transformBox: "fill-box",
-                  transformOrigin: "bottom",
-                  transform: drawn ? "none" : "scaleY(0)",
-                  transition: reduced
-                    ? undefined
-                    : `transform 700ms ${EASE_OUT} ${i * 28}ms, fill-opacity 160ms ${EASE_OUT}`,
-                }}
+                risen={drawn}
+                still={reduced}
+                delay={i * 16}
+                paint={`url(#${fillId})`}
               />
             );
           })
@@ -392,20 +383,25 @@ function Sparkline({
           <>
             {variant === "area" && (
               <>
-                {patternMode === "default" && (
-                  <defs>
-                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="currentColor" stopOpacity={0.22} />
-                      <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+                <defs>
+                  {mode === "default" ? (
+                    <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0"
+                        stopColor="currentColor"
+                        style={{ stopOpacity: "calc(var(--chart-wash) * 1.3)" }}
+                      />
+                      <stop offset="1" stopColor="currentColor" stopOpacity={0} />
                     </linearGradient>
-                  </defs>
-                )}
+                  ) : (
+                    <RenderPattern id={fillId} render={mode} density={0.85 * dim} ramp={{ top: 0, height: h }} />
+                  )}
+                </defs>
                 <path
                   data-slot="sparkline-area"
                   d={`${line} L${pts[pts.length - 1]![0].toFixed(2)} ${h} L${pts[0]![0].toFixed(2)} ${h} Z`}
-                  fill={patternMode !== "default" ? `url(#${gradientId}-pat)` : `url(#${gradientId})`}
-                  fillOpacity={patternMode !== "default" ? 0.55 : 1}
-                  style={{ opacity: drawn ? 1 : 0, transition: transition("opacity", 900) }}
+                  fill={`url(#${fillId})`}
+                  style={{ opacity: drawn ? 1 : 0, transition: transition("opacity", 500) }}
                 />
               </>
             )}
@@ -414,13 +410,15 @@ function Sparkline({
               d={line}
               fill="none"
               stroke="currentColor"
-              strokeWidth={1.35}
-              strokeLinecap="round"
               strokeLinejoin="round"
               pathLength={1}
               strokeDasharray={1}
               strokeDashoffset={drawn ? 0 : 1}
-              style={{ transition: transition("stroke-dashoffset", 1200) }}
+              style={{
+                strokeWidth: "calc(var(--chart-line-width) * 0.75)",
+                strokeLinecap: "var(--chart-line-cap)" as "round",
+                transition: transition("stroke-dashoffset", 700),
+              }}
             />
           </>
         )}
@@ -442,14 +440,13 @@ function Sparkline({
         <span
           aria-hidden
           data-slot="sparkline-dot"
-          className="pointer-events-none absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current shadow-[0_0_0_1.5px_var(--color-surface-raised)]"
+          className="pointer-events-none absolute -top-[3px] -left-[3px] size-1.5 rounded-full bg-current ring-[1.5px] ring-card"
           style={{
-            left: point[0],
-            top: point[1],
+            transform: `translate(${point[0].toFixed(1)}px, ${point[1].toFixed(1)}px)`,
             opacity: drawn ? 1 : 0,
             transition: reduced
               ? undefined
-              : `left 260ms ${EASE_THROW}, top 260ms ${EASE_THROW}, opacity 300ms ${EASE_OUT} ${active == null ? 900 : 0}ms`,
+              : `transform 120ms ${EASE_OUT}, opacity 200ms ${EASE_OUT} ${active == null ? 500 : 0}ms`,
           }}
         />
       )}
@@ -457,10 +454,10 @@ function Sparkline({
         <span
           aria-hidden
           data-slot="sparkline-readout"
-          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-sm bg-surface-raised surface-raised px-1 py-px text-2xs leading-tight font-medium whitespace-nowrap text-foreground tabular-nums shadow-[0_0_0_1px_var(--color-line)]"
+          className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-[min(var(--overlay-radius),0.375rem)] bg-inverse px-1.5 py-0.5 text-2xs leading-tight font-medium whitespace-nowrap text-inverse-foreground tabular-nums"
           style={{ left: Math.max(14, Math.min(w - 14, point[0])) }}
         >
-          {labels?.[active] ? <span className="text-muted-foreground">{labels[active]} </span> : null}
+          {labels?.[active] ? <span className="opacity-70">{labels[active]} </span> : null}
           {format(values[active] ?? 0)}
         </span>
       )}
@@ -470,6 +467,60 @@ function Sparkline({
 
 /* ── spark bars ────────────────────────────────────────────────────────── */
 
+/** One bar on its foot: the style's corner, or a column of whole marks in a render. */
+function MicroBar({
+  mode,
+  x,
+  foot,
+  width,
+  height,
+  fillOpacity,
+  risen,
+  still,
+  delay,
+  paint,
+  ...props
+}: {
+  "data-slot": string;
+  /** The pattern of a render whose marks are too fine for a column. */
+  paint?: string;
+  mode: FillMark;
+  x: number;
+  foot: number;
+  width: number;
+  height: number;
+  fillOpacity: number;
+  risen: boolean;
+  still: boolean;
+  delay: number;
+}) {
+  const marks = markColumn(mode, x, foot, width, height, foot);
+  const style: React.CSSProperties = {
+    transformBox: "fill-box",
+    transformOrigin: "bottom",
+    transform: risen ? "none" : "scaleY(0)",
+    transition: still ? undefined : `transform 420ms ${EASE_OUT} ${delay}ms, fill-opacity 120ms ${EASE_OUT}`,
+  };
+  if (marks) return <path {...props} d={marks} fill="currentColor" fillOpacity={fillOpacity} style={style} />;
+  return (
+    <rect
+      {...props}
+      x={x}
+      y={foot - height}
+      width={width}
+      height={height}
+      fill={paint && hasRoom(mode, width) ? paint : "currentColor"}
+      fillOpacity={fillOpacity}
+      style={
+        {
+          ...style,
+          rx: `min(var(--chart-bar-radius), ${Math.min(1.5, width / 4).toFixed(2)}px)`,
+        } as React.CSSProperties
+      }
+    />
+  );
+}
+
 export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "children"> {
   values: readonly number[];
   tone?: SparkTone;
@@ -478,7 +529,9 @@ export interface SparkBarsProps extends Omit<React.ComponentProps<"span">, "chil
   /** Fixed top of the scale; default the largest value. */
   max?: number;
   label?: string;
-  /** Material effect (`dot` / `dither` apply pattern fills). Default `"inherit"`. */
+  /** What the bars are drawn with. Default: the page's render. */
+  mode?: FillMode;
+  /** Material effect (`dot` / `dither` pick that render). Default `"inherit"`. */
   effect?: EffectProp;
 }
 
@@ -493,14 +546,16 @@ function SparkBars({
   highlight = "last",
   max,
   label,
+  mode: modeProp,
   effect = "inherit",
   className,
   ...props
 }: SparkBarsProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const patId = `sbars-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const activeEffect = useActiveEffect(effect);
-  const patternMode = activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default";
+  const mode = useFillMode(modeProp, effect);
+  const dim = useFillInk();
+  const fillId = `bars-${svgId(React.useId())}`;
+  const [boxW, boxH] = useBox(ref, [80, 24]);
   const reduced = useReducedMotion();
   const seen = useSeen(ref);
   if (values.length === 0) return null;
@@ -511,7 +566,7 @@ function SparkBars({
     (highlight === "last" && i === values.length - 1) ||
     (highlight === "max" && i === peak) ||
     highlight === i;
-  const w = SPARK_W / values.length;
+  const w = boxW / values.length;
   const gap = Math.min(2, w * 0.25);
   return (
     <span
@@ -519,47 +574,28 @@ function SparkBars({
       role="img"
       aria-label={label ?? `${values.length} bars, latest ${fmt(values[values.length - 1]!)}`}
       data-slot="spark-bars"
-      data-chart-mode={patternMode}
+      data-chart-mode={mode}
       className={cn("inline-block h-6 w-20 shrink-0 align-middle", MICRO_TONE[trendTone(values, tone)], className)}
       {...props}
     >
-      <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" className="size-full" aria-hidden>
-        {patternMode !== "default" && (
-          <defs>
-            {patternMode === "dot" ? (
-              <pattern id={patId} width={4} height={4} patternUnits="userSpaceOnUse">
-                <circle cx={2} cy={2} r={1.1} fill="currentColor" />
-              </pattern>
-            ) : (
-              <pattern id={patId} width={4} height={4} patternUnits="userSpaceOnUse">
-                <rect x={0} y={0} width={2} height={2} fill="currentColor" shapeRendering="crispEdges" />
-                <rect x={2} y={2} width={2} height={2} fill="currentColor" shapeRendering="crispEdges" />
-              </pattern>
-            )}
-          </defs>
-        )}
-        {values.map((v, i) => {
-          const h = top > 0 ? Math.max(1.5, (Math.max(0, v) / top) * SPARK_H) : 1.5;
-          return (
-            <rect
-              key={i}
-              data-slot="spark-bars-bar"
-              x={i * w + gap / 2}
-              y={SPARK_H - h}
-              width={Math.max(0.5, w - gap)}
-              height={h}
-              rx={patternMode === "dither" ? 0 : 0.75}
-              fill={patternMode !== "default" ? `url(#${patId})` : "currentColor"}
-              fillOpacity={on(i) ? 1 : 0.35}
-              style={{
-                transformBox: "fill-box",
-                transformOrigin: "bottom",
-                transform: seen || reduced ? "none" : "scaleY(0)",
-                transition: reduced ? undefined : `transform 700ms ${EASE_OUT} ${i * 28}ms`,
-              }}
-            />
-          );
-        })}
+      <svg width={boxW} height={boxH} viewBox={`0 0 ${boxW} ${boxH}`} className="size-full" aria-hidden>
+        <FinePattern id={fillId} mode={mode} ink={dim} />
+        {values.map((v, i) => (
+          <MicroBar
+            key={i}
+            data-slot="spark-bars-bar"
+            mode={mode}
+            x={i * w + gap / 2}
+            foot={boxH}
+            width={Math.max(0.5, w - gap)}
+            height={top > 0 ? Math.max(1.5, (Math.max(0, v) / top) * boxH) : 1.5}
+            fillOpacity={on(i) ? 1 : 0.35}
+            risen={seen || reduced}
+            still={reduced}
+            delay={i * 16}
+            paint={`url(#${fillId})`}
+          />
+        ))}
       </svg>
     </span>
   );
@@ -589,9 +625,13 @@ export interface MeterProps extends Omit<React.ComponentProps<"span">, "children
   thresholds?: MeterThresholds;
   size?: "sm" | "md" | "lg";
   label?: string;
-  /** Material effect (`dot` / `dither` apply textured fills). Default `"inherit"`. */
+  /** What the fill is drawn with. Default: the page's render. */
+  mode?: FillMode;
+  /** Material effect (`dot` / `dither` pick that render). Default `"inherit"`. */
   effect?: EffectProp;
 }
+
+const METER_H = { sm: 4, md: 6, lg: 10 } as const;
 
 /** A thin horizontal gauge: the fill says the level, the rail is the same ink, faded. */
 function Meter({
@@ -601,11 +641,12 @@ function Meter({
   thresholds,
   size = "md",
   label,
+  mode: modeProp,
   effect = "inherit",
   className,
   ...props
 }: MeterProps) {
-  const activeEffect = useActiveEffect(effect);
+  const mode = useFillMode(modeProp, effect);
   const ratio = clamp01(value / (max || 1));
   const ink = thresholdTone(value, thresholds, tone);
   return (
@@ -617,9 +658,9 @@ function Meter({
       aria-label={label}
       data-slot="meter"
       data-tone={ink}
-      data-chart-mode={activeEffect === "dot" ? "dot" : activeEffect === "dither" ? "dither" : "default"}
+      data-chart-mode={mode}
       className={cn(
-        "relative block w-full overflow-hidden rounded-full",
+        "relative block w-full overflow-hidden rounded-(--progress-radius)",
         size === "sm" ? "h-1" : size === "lg" ? "h-2.5" : "h-1.5",
         MICRO_TONE[ink] || "text-primary",
         className,
@@ -631,13 +672,10 @@ function Meter({
         aria-hidden
         data-slot="meter-fill"
         className={cn(
-          "absolute inset-y-0 left-0 rounded-full bg-current transition-[width] duration-base ease-enter",
-          activeEffect === "dot" &&
-            "[mask-image:radial-gradient(circle,currentColor_1px,transparent_1.4px)] [mask-size:4px_4px]",
-          activeEffect === "dither" &&
-            "rounded-none [mask-image:conic-gradient(currentColor_25%,transparent_0_50%,currentColor_0_75%,transparent_0)] [mask-size:4px_4px]",
+          "absolute inset-y-0 left-0 bg-current transition-[width] duration-base ease-enter",
+          mode === "default" && "rounded-[inherit]",
         )}
-        style={{ width: `${ratio * 100}%` }}
+        style={{ width: `${ratio * 100}%`, mask: fillMask(mode, { across: METER_H[size], cap: "right" }) }}
       />
     </span>
   );
@@ -655,6 +693,8 @@ export interface ProgressRingProps extends React.ComponentProps<"span"> {
   tone?: MicroTone;
   thresholds?: MeterThresholds;
   label?: string;
+  /** What the stroke is drawn with. Default: the page's render. */
+  mode?: FillMode;
 }
 
 /**
@@ -670,14 +710,15 @@ function ProgressRing({
   tone = "primary",
   thresholds,
   label,
+  mode: modeProp,
   className,
   style,
   children,
   ...props
 }: ProgressRingProps) {
+  const mode = useFillMode(modeProp);
   const ratio = max > 0 ? clamp01(value / max) : 0;
   const r = (size - thickness) / 2;
-  const c = 2 * Math.PI * r;
   const ink = thresholdTone(value, thresholds, tone);
   return (
     <span
@@ -704,19 +745,7 @@ function ProgressRing({
           strokeWidth={thickness}
         />
         {max > 0 && (
-          <circle
-            data-slot="progress-ring-fill"
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={thickness}
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - ratio)}
-            className="transition-[stroke-dashoffset] duration-slower ease-enter"
-          />
+          <RingArc slot="progress-ring-fill" size={size} r={r} thickness={thickness} ratio={ratio} mode={mode} />
         )}
       </svg>
       {children != null && (
@@ -748,10 +777,23 @@ export interface RingsProps extends React.ComponentProps<"span"> {
   size?: number;
   thickness?: number;
   label?: string;
+  /** What the strokes are drawn with. Default: the page's render. */
+  mode?: FillMode;
 }
 
 /** Concentric rings, each filling to its ratio, with any centre (a big number). */
-function Rings({ items, size = 72, thickness, label, className, style, children, ...props }: RingsProps) {
+function Rings({
+  items,
+  size = 72,
+  thickness,
+  label,
+  mode: modeProp,
+  className,
+  style,
+  children,
+  ...props
+}: RingsProps) {
+  const mode = useFillMode(modeProp);
   const rings = items.slice(0, 3);
   const stroke = thickness ?? Math.max(3, size / 12);
   const gap = Math.max(1.5, stroke / 3);
@@ -768,7 +810,6 @@ function Rings({ items, size = 72, thickness, label, className, style, children,
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
         {rings.map((ring, i) => {
           const r = radiusOf(i);
-          const c = 2 * Math.PI * r;
           return (
             <g key={ring.label} data-slot="rings-ring" className={MICRO_TONE[ring.tone ?? RING_TONES[i]!]}>
               <circle
@@ -780,18 +821,7 @@ function Rings({ items, size = 72, thickness, label, className, style, children,
                 strokeOpacity={0.15}
                 strokeWidth={stroke}
               />
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={r}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={stroke}
-                strokeLinecap="round"
-                strokeDasharray={c}
-                strokeDashoffset={c * (1 - clamp01(ring.ratio))}
-                className="transition-[stroke-dashoffset] duration-slower ease-enter"
-              />
+              <RingArc size={size} r={r} thickness={stroke} ratio={clamp01(ring.ratio)} mode={mode} />
             </g>
           );
         })}
@@ -827,11 +857,28 @@ export interface DonutProps extends React.ComponentProps<"span"> {
   defaultActive?: number | null;
   onActiveChange?: (index: number | null) => void;
   label?: string;
+  /** What the slices are drawn with. Default: the page's render. */
+  mode?: FillMode;
+}
+
+/** A slice of ring between two turns (0-1, from the top, clockwise). */
+function slicePath(c: number, outer: number, inner: number, from: number, to: number): string {
+  if (to - from >= 0.9999) {
+    const ring = (r: number, sweep: 0 | 1) =>
+      `M${c} ${c - r}A${r} ${r} 0 1 ${sweep} ${c} ${c + r}A${r} ${r} 0 1 ${sweep} ${c} ${c - r}Z`;
+    return ring(outer, 1) + ring(inner, 0);
+  }
+  const at = (r: number, turn: number) => {
+    const a = (turn - 0.25) * 2 * Math.PI;
+    return `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+  };
+  const large = to - from > 0.5 ? 1 : 0;
+  return `M${at(outer, from)}A${outer} ${outer} 0 ${large} 1 ${at(outer, to)}L${at(inner, to)}A${inner} ${inner} 0 ${large} 0 ${at(inner, from)}Z`;
 }
 
 /**
- * A donut drawn as one dashed circle per slice, with a hair of gap so
- * neighbours never merge. The hovered slice thickens; the others fade.
+ * A donut with a hair of gap so neighbours never merge. The hovered slice steps out;
+ * the others fade. In a render the slices also differ by density, inside an outline.
  */
 function Donut({
   data,
@@ -841,11 +888,15 @@ function Donut({
   defaultActive = null,
   onActiveChange,
   label,
+  mode: modeProp,
   className,
   style,
   children,
   ...props
 }: DonutProps) {
+  const id = `donut-${svgId(React.useId())}`;
+  const page = useFillMode(modeProp);
+  const dim = useFillInk();
   const [inner, setInner] = React.useState<number | null>(defaultActive);
   const active = activeProp !== undefined ? activeProp : inner;
   const setActive = (i: number | null) => {
@@ -853,8 +904,11 @@ function Donut({
     onActiveChange?.(i);
   };
   const total = data.reduce((s, x) => s + Math.max(0, x.value), 0) || 1;
-  const stroke = 50 * thickness;
-  const r = 50 - stroke / 2 - 2;
+  // Drawn in px, so the marks keep the page's lattice. The margin is the hovered slice's.
+  const outer = size / 2 - Math.max(1.5, size * 0.02);
+  const inside = outer - (size / 2) * thickness;
+  const mode = page !== "default" && hasRoom(page, (outer - inside) * 1.5) ? page : "default";
+  const gap = data.length > 1 ? 1.5 / (2 * Math.PI * outer) : 0;
   let acc = 0;
   return (
     <span
@@ -868,36 +922,47 @@ function Donut({
       {...props}
     >
       <svg
-        viewBox="0 0 100 100"
-        className="absolute inset-0 size-full -rotate-90"
-        onMouseLeave={() => setActive(null)}
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="absolute inset-0 overflow-visible"
+        onPointerLeave={() => setActive(null)}
         aria-hidden
       >
+        {mode !== "default" && (
+          <defs>
+            {data.map((s, i) => (
+              <RenderPattern
+                key={s.label}
+                id={`${id}-${i}`}
+                render={mode}
+                color={s.color ?? sliceColor(i, data.length)}
+                density={seriesDensity(i, data.length) * dim}
+              />
+            ))}
+          </defs>
+        )}
         {data.map((s, i) => {
           const frac = Math.max(0, s.value) / total;
-          const start = acc;
+          const from = acc;
           acc += frac;
+          if (frac === 0) return null;
           const on = active === i;
+          const color = s.color ?? sliceColor(i, data.length);
           return (
-            <circle
+            <path
               key={s.label}
               data-slot="donut-slice"
               data-active={on || undefined}
-              cx={50}
-              cy={50}
-              r={r}
-              fill="none"
-              stroke={s.color ?? CATEGORICAL[i % CATEGORICAL.length]}
-              strokeWidth={on ? stroke + 4 : stroke}
-              pathLength={1}
-              strokeDasharray={`${Math.max(0, frac - (data.length > 1 ? 0.008 : 0))} 1`}
-              strokeDashoffset={-start}
+              d={slicePath(size / 2, outer, inside, from + gap / 2, Math.max(from + gap / 2, from + frac - gap / 2))}
+              fill={mode === "default" ? color : `url(#${id}-${i})`}
+              stroke={mode === "default" ? undefined : color}
               opacity={active == null || on ? 1 : 0.4}
-              className="transition-[stroke-width,opacity] duration-base ease-enter"
-              onMouseEnter={() => setActive(i)}
+              className="origin-center transition-[transform,opacity] duration-fast ease-enter data-active:scale-[1.04]"
+              onPointerEnter={() => setActive(i)}
             >
               <title>{`${s.label}: ${fmt(s.value)}`}</title>
-            </circle>
+            </path>
           );
         })}
       </svg>
@@ -999,7 +1064,9 @@ export interface HeatmapProps extends Omit<React.ComponentProps<"div">, "childre
   /** Show the hovered cell (or the peak) above the grid. Default true. */
   readout?: boolean;
   label?: string;
-  /** Material effect (`dot` renders circular cells; `dither` renders crisp pixels). Default `"inherit"`. */
+  /** What the cells are drawn with. Default: the page's render. */
+  mode?: FillMode;
+  /** Material effect (`dot` / `dither` pick that render). Default `"inherit"`. */
   effect?: EffectProp;
 }
 
@@ -1020,6 +1087,33 @@ function peakOf(values: readonly (readonly number[])[]): [number, number] | null
   return at;
 }
 
+/** Tones of a heatmap drawn in marks: an eye tells five sizes of dot, not a hundred. */
+const HEAT_STEPS = 5;
+
+function HeatmapReadout({
+  say,
+  rest,
+  name,
+}: {
+  say: React.RefObject<(at: [number, number] | null) => void>;
+  rest: string;
+  name: (row: number, col: number) => string;
+}) {
+  const [at, setAt] = React.useState<[number, number] | null>(null);
+  React.useEffect(() => {
+    say.current = setAt;
+  }, [say]);
+  return (
+    <div
+      data-slot="heatmap-readout"
+      aria-live="polite"
+      className={cn("h-4 text-xs text-muted-foreground tabular-nums", at && "text-foreground")}
+    >
+      {at ? name(at[0], at[1]) : rest}
+    </div>
+  );
+}
+
 /**
  * A grid of cells whose ink grows with the value (zero stays the muted
  * ground). Hover reads a cell; at rest the readout names the peak.
@@ -1032,12 +1126,16 @@ function Heatmap({
   describe,
   readout = true,
   label,
+  mode: modeProp,
   effect = "inherit",
   className,
+  style,
   ...props
 }: HeatmapProps) {
-  const activeEffect = useActiveEffect(effect);
-  const [hover, setHover] = React.useState<[number, number] | null>(null);
+  const mode = useFillMode(modeProp, effect);
+  const dim = useFillInk();
+  // The hovered cell is read by the line above the grid only: the cells never render for it.
+  const say = React.useRef<(at: [number, number] | null) => void>(() => {});
   const cols = Math.max(0, ...values.map((r) => r.length));
   const top = Math.max(0, ...values.flat());
   const peak = peakOf(values);
@@ -1045,21 +1143,34 @@ function Heatmap({
     const v = values[r]?.[c] ?? 0;
     return describe ? describe(r, c, v) : `${rowLabels[r] ?? r + 1} ${String(c).padStart(2, "0")}:00 — ${fmt(v)}`;
   };
-  const shown = hover ?? peak;
+  const masks: Record<string, string | undefined> = {};
+  if (mode !== "default")
+    for (let l = 1; l <= HEAT_STEPS; l++)
+      masks[`--heat-${l}`] = fillMask(mode, {
+        density: (l / HEAT_STEPS) ** 1.4,
+        ink: dim,
+        cell: true,
+        tint: 0.12,
+      });
   const colLabels = columnLabels ?? Array.from({ length: cols }, (_, c) => (c % 6 === 0 ? String(c) : null));
   return (
-    <div data-slot="heatmap" className={cn("flex min-w-0 flex-col gap-1.5", MICRO_TONE[tone], className)} {...props}>
-      {readout && (
-        <div data-slot="heatmap-readout" aria-live="polite" className="h-4 text-xs text-muted-foreground tabular-nums">
-          {shown ? `${hover ? "" : "Peak: "}${name(shown[0], shown[1])}` : "No activity"}
-        </div>
-      )}
+    <div
+      data-slot="heatmap"
+      className={cn("flex min-w-0 flex-col gap-2", MICRO_TONE[tone], className)}
+      style={{ ...masks, ...style } as React.CSSProperties}
+      {...props}
+    >
+      {readout && <HeatmapReadout say={say} rest={peak ? `Peak: ${name(...peak)}` : "No activity"} name={name} />}
       <div
         role="img"
         aria-label={label ?? (peak ? `Heatmap, peak ${name(peak[0], peak[1])}` : "Heatmap, no activity")}
         className="grid w-fit max-w-full gap-0.5"
         style={{ gridTemplateColumns: `auto repeat(${cols}, minmax(0, var(--heatmap-cell, 1rem)))` }}
-        onMouseLeave={() => setHover(null)}
+        onPointerOver={(event) => {
+          const cell = (event.target as HTMLElement).closest<HTMLElement>("[data-cell]")?.dataset.cell?.split(",");
+          if (cell) say.current([Number(cell[0]), Number(cell[1])]);
+        }}
+        onPointerLeave={() => say.current(null)}
       >
         {values.map((row, r) => (
           <React.Fragment key={rowLabels[r] ?? r}>
@@ -1071,26 +1182,27 @@ function Heatmap({
             </span>
             {Array.from({ length: cols }, (_, c) => {
               const v = row[c] ?? 0;
-              const on = hover?.[0] === r && hover[1] === c;
+              const share = v > 0 && top > 0 ? v / top : 0;
               return (
                 <span
                   key={c}
                   data-slot="heatmap-cell"
-                  data-active={on || undefined}
+                  data-cell={`${r},${c}`}
                   title={name(r, c)}
-                  onMouseEnter={() => setHover([r, c])}
                   className={cn(
-                    "relative aspect-square overflow-hidden bg-muted transition-transform duration-fast",
-                    activeEffect === "dot"
-                      ? "rounded-full"
-                      : activeEffect === "dither"
-                        ? "rounded-none"
-                        : "rounded-[2px]",
-                    on && "ring-1 ring-foreground/60",
+                    "aspect-square rounded-[min(var(--shape-sm),3px)] ring-foreground/70 hover:ring-[1.5px]",
+                    mode === "default" || share === 0 ? "bg-muted" : "bg-muted/50",
                   )}
                 >
-                  {v > 0 && top > 0 && (
-                    <span className="absolute inset-0 bg-current" style={{ opacity: 0.15 + 0.85 * (v / top) }} />
+                  {share > 0 && (
+                    <span
+                      className="block size-full rounded-[inherit] bg-current"
+                      style={
+                        mode === "default"
+                          ? { opacity: 0.15 + 0.85 * share }
+                          : { mask: `var(--heat-${Math.max(1, Math.ceil(share * HEAT_STEPS))})` }
+                      }
+                    />
                   )}
                 </span>
               );

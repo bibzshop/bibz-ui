@@ -68,7 +68,7 @@ export function KitScene() {
     <div data-enter className="mx-auto grid w-full max-w-5xl gap-4 p-4 @3xl:grid-cols-2 @3xl:p-6">
       <Card>
         <CardContent className="space-y-3">
-          <h2 className="text-4xl leading-tight font-semibold text-balance type-display">The quiet part, out loud</h2>
+          <h2 className="text-4xl leading-tight text-balance type-display">The quiet part, out loud</h2>
           <p className="leading-relaxed text-pretty">
             Body text, as most of an interface is written. It should be read without being noticed.
           </p>
@@ -141,7 +141,7 @@ export function KitScene() {
         </div>
         <div className="w-80 space-y-4 rounded-(--overlay-radius) border border-line bg-surface-floating p-5 text-foreground shadow-(--overlay-shadow) surface-floating">
           <div className="space-y-1">
-            <h3 className="font-semibold type-display">Publish the changes?</h3>
+            <h3 className="type-display">Publish the changes?</h3>
             <p className="text-sm text-muted-foreground">Everyone on the team will see them.</p>
           </div>
           <div className="flex justify-end gap-2">

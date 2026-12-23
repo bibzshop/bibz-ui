@@ -219,7 +219,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
     >
       <div>
         <div className="flex items-baseline gap-x-3 gap-y-1 @3xl/changelog:sticky @3xl/changelog:top-6 @3xl/changelog:flex-col">
-          <span className="flex items-center gap-2 text-sm font-semibold tabular-nums">
+          <span className="type-display flex items-center gap-2 text-2xl leading-tight font-heading tabular-nums">
             {release.version}
             {release.latest ? (
               <Badge variant="soft" size="sm">
@@ -234,7 +234,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
       </div>
       <div className="min-w-0 space-y-6">
         <div className="space-y-2">
-          <h3 id={headingId} className="type-display text-xl font-semibold tracking-tight text-balance">
+          <h3 id={headingId} className="type-display text-2xl leading-tight font-heading text-balance">
             {release.title}
           </h3>
           {release.summary ? (
@@ -253,7 +253,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
                 data-category={category.id}
               >
                 <h4 className="flex items-center gap-2 self-start py-1.5 text-sm font-medium text-muted-foreground">
-                  <span aria-hidden className={cn("size-1.5 rounded-full", category.dot)} />
+                  <span aria-hidden className={cn("size-1.5 rounded-pill", category.dot)} />
                   {category.label}
                 </h4>
                 <ul>
@@ -334,7 +334,7 @@ export function ChangelogTimeline({
     >
       <header className="space-y-5 pb-10">
         <div className="space-y-2">
-          <h2 className="type-display text-3xl font-semibold tracking-tight text-balance">{title}</h2>
+          <h2 className="type-display text-4xl leading-tight font-heading text-balance">{title}</h2>
           {description ? <p className="max-w-prose text-pretty text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex flex-col gap-3 @lg/changelog:flex-row @lg/changelog:items-center @lg/changelog:justify-between">

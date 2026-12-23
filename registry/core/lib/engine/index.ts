@@ -20,6 +20,8 @@ import { type Tweaks, tweakVars } from "./tweaks";
 export * from "./animation";
 export * from "./atmosphere";
 export * from "./material";
+export * from "./nerves";
+export * from "./render";
 export * from "./seed";
 export * from "./tweaks";
 
@@ -53,6 +55,8 @@ export const resolveReveal = (m: MaterialChoice): RevealId =>
 
 /** Every attribute the engine may write, so a re-apply can clear the stale ones. */
 export const ENGINE_ATTRS = [
+  "data-nerves",
+  "data-render",
   "data-animation",
   "data-animation-kind",
   "data-material",

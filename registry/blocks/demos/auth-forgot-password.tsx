@@ -7,12 +7,17 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 export default function AuthForgotPasswordDemo() {
   return (
     <div className="h-svh overflow-y-auto">
-      <AuthForgotPassword onRequest={() => wait(700)} onBack={() => {}} />
+      <AuthForgotPassword layout="split" onRequest={() => wait(700)} onBack={() => {}} />
     </div>
   );
 }
 
 export const variants = {
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthForgotPassword onRequest={() => wait(700)} onBack={() => {}} />
+    </div>
+  ),
   "New password (the link's page)": () => (
     <div>
       <AuthForgotPassword step="reset" onReset={() => wait(700)} onBack={() => {}} />

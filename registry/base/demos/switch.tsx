@@ -1,4 +1,4 @@
-import { Label } from "@/registry/base/ui/label";
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/registry/base/ui/field";
 import { Switch } from "@/registry/base/ui/switch";
 
 const SETTINGS = [
@@ -9,24 +9,34 @@ const SETTINGS = [
 
 export default function SwitchDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-5">
-      {SETTINGS.map((s) => (
-        <div key={s.id} className="flex items-start justify-between gap-4">
-          <div className="grid min-w-0 gap-1.5">
-            <Label htmlFor={s.id}>{s.label}</Label>
-            <p id={`${s.id}-hint`} className="text-sm text-pretty text-muted-foreground">
-              {s.hint}
-            </p>
-          </div>
-          <Switch
-            className="-mt-[3px]"
-            id={s.id}
-            defaultChecked={s.on}
-            disabled={"disabled" in s}
-            aria-describedby={`${s.id}-hint`}
-          />
-        </div>
-      ))}
-    </div>
+    <FieldGroup className="w-full max-w-sm gap-5">
+      {SETTINGS.map((s) => {
+        const disabled = "disabled" in s;
+        return (
+          <Field key={s.id} orientation="horizontal" data-disabled={disabled || undefined}>
+            <FieldContent>
+              <FieldLabel htmlFor={s.id}>{s.label}</FieldLabel>
+              <FieldDescription id={`${s.id}-hint`}>{s.hint}</FieldDescription>
+            </FieldContent>
+            <Switch id={s.id} defaultChecked={s.on} disabled={disabled} aria-describedby={`${s.id}-hint`} />
+          </Field>
+        );
+      })}
+    </FieldGroup>
   );
 }
+
+export const variants = {
+  "Before its label": () => (
+    <div className="grid gap-5">
+      <Field orientation="horizontal">
+        <Switch id="sw-snap" defaultChecked />
+        <FieldLabel htmlFor="sw-snap">Snap to grid</FieldLabel>
+      </Field>
+      <Field orientation="horizontal">
+        <Switch id="sw-rulers" />
+        <FieldLabel htmlFor="sw-rulers">Rulers</FieldLabel>
+      </Field>
+    </div>
+  ),
+};

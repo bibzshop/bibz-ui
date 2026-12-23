@@ -6,11 +6,22 @@ A **style** is a design language: Flat, Modern, Notion, Glass, Neumorphism, Myne
 
 Components are flat and neutral. They never state a colour, a radius or a shadow: they read **roles** (`bg-surface-raised`, `border-line`, `rounded-(--card-radius)`, `shadow-(--card-shadow)`, `duration-base`). The base (`registry/core/styles/roles.css`) gives every role a neutral value. A style is one CSS file, `registry/core/styles/skins/<id>.css`, that gives some roles another value, on the element that carries `data-skin="<id>"` — `<html>`, or any subtree.
 
+A component is drawn by four layers, and a style owns the second:
+
+| Layer    | Says                                                                                     | Written in       | A style                 |
+| -------- | ---------------------------------------------------------------------------------------- | ---------------- | ----------------------- |
+| Skeleton | the parts, the states, the height of a control                                           | the component    | never touches it        |
+| **Skin** | the value of every role: colour, line, depth, type, and the **shape of the small parts** | `skins/<id>.css` | is this                 |
+| Nerves   | what happens between two states                                                          | `nerves.css`     | proposes one: `@nerves` |
+| Render   | what a tone is drawn with                                                                | `render.css`     | proposes one: `@render` |
+
+`docs/engine.md` describes the last two. A style writes neither their tokens nor their marks: it names the one that suits it, and the user may choose another.
+
 Three things a style owns, from the most to the least common:
 
-1. **Values** — the roles. This is 95% of a style, and it is enough for most looks: Glass, Neumorphism, Clay and Bitmap are roles only.
+1. **Values** — the roles. This is 95% of a style. The form roles are where it is recognised first: a handle, a tray and a mark say "clay" or "instrument" before any colour does.
 2. **Recipes** — a few CSS rules on a component's parts, for the rare case where the _structure_ of a component changes (underlined tabs instead of a pill, a field that is only a bottom line). Kept short on purpose.
-3. **Defaults for the other axes** — the palette, icon set, fonts and effect loudness the style proposes when it is picked. The user's own choice still wins.
+3. **Defaults for the other axes** — the palette, icon set, fonts, nerves, render and effect level the style proposes when it is picked. The user's own choice still wins.
 
 A style never sets the accent colour (`--primary`): that is the **palette**'s job, and the two compose. A style must look right with every palette.
 
@@ -28,6 +39,7 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
  * @font-body inter
  * @font-display source-serif
  * @font-code jetbrains-mono
+ * @nerves ink
  * @texture 0
  *
  * The idea, in a paragraph: what the style separates with (tone, lines, depth),
@@ -42,17 +54,18 @@ A style never sets the accent colour (`--primary`): that is the **palette**'s jo
 }
 
 @layer bibz-recipes {
-  [data-skin="notion"] [data-slot="tabs-list"] {
+  /* inside: @scope ([data-skin="notion"]) to ([data-skin]:not([data-skin="notion"])) { … } */
+  :scope [data-slot="tabs-list"] {
     /* a structural change, on a part */
   }
 }
 ```
 
-The role defaults live in three files: `roles.css` (look), `roles.motion.css` (tempo), `roles.effects.css` (textures).
+The role defaults live in four files: `roles.css` (look), `roles.form.css` (the small parts), `roles.motion.css` (tempo), `roles.effects.css` (textures).
 
 `@font-*` and `--type-*` are two different things. `--type-body|display|code` in the rule is the style's OWN stack: what shows when the theme's font is "the style's own" (always write it, with fallbacks). `@font-*` in the header only names the font the builder proposes when the style is picked; it must be an id of `lib/fonts.ts` whose roles include that slot.
 
-Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`aesthetic` for general design styles like Flat, Glass or Clay, or `brand` for recognizable product/brand design systems like Apple, Claude, Linear or Notion) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) and `@texture` (0–2.2) are the optional defaults.
+Header: `@id` (the file name), `@name`, `@description` (one line), `@swatch` (2 or 3 colours for the picker chip: page, a surface or line, the ink) and `@kind` (`aesthetic` for general design styles like Flat, Glass or Clay, or `brand` for recognizable product/brand design systems like Apple, Claude, Linear or Notion) are required. `@palette`, `@icons <set> [light|regular|bold]`, `@font-body`, `@font-display`, `@font-code` (ids from `registry/core/lib/fonts.ts`) `@nerves` (`slide`, `liquid`, `elastic`, `snap`, `ink`, `soft`, `still`), `@render` (`plain`, `dot`, `pixel`, `dither`, `halftone`, `lines`, `noise`), `@material` and `@texture` (0–2.2) are the optional defaults. Without them a style is `slide`, `plain`, and its own surfaces. `@render` shows only when `@texture` is above 0: write both.
 
 The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys the specificity that beats the base from any import position, and it matches a nested element, so a preview tile can wear a style of its own. The dark rule is `:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="x"][data-skin]`: inside a dark page, an element marked `data-light` (a preview tile in light mode, set by `applyTheme`) is a light island no dark rule reaches.
 
@@ -60,22 +73,45 @@ The selector is written twice on purpose (`[data-skin="x"][data-skin]`): it buys
 
 A root rule may set only these (the lists live in `registry/core/lib/roles.ts`; `pnpm style:check` enforces them), plus private variables named `--<id>-*`.
 
-| Group            | Roles                                                                                                                                                                                                                                                   | What they are                                                                                                                                                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces         | `--surface-page`, `-sunken`, `-base`, `-raised`, `-overlay`, `-floating`                                                                                                                                                                                | By elevation: the ground; wells; the rail and flush rows; cards; menus and popovers; dialogs, sheets, toasts                                                                                                                                          |
-| Depth            | `--surface-<level>-shadow`, `-sheen`, `-backdrop`                                                                                                                                                                                                       | Per elevation: box-shadow (never `none`: use `0 0 0 0 transparent`), background-image, backdrop-filter                                                                                                                                                |
-| Ground           | `--page-backdrop`, `--page-backdrop-size`, `--scrim`, `--scrim-backdrop`, `--rail-sheen`                                                                                                                                                                | The page's own image; the layer behind a modal; the rail's wash                                                                                                                                                                                       |
-| Text             | `--text`, `--text-muted`, `--text-subtle`, `--text-inverse`                                                                                                                                                                                             | Strongest to faintest; the ink on the inverse surface                                                                                                                                                                                                 |
-| Inks             | `--ink-floor`, `--ink-ceiling`, `--primary-ink`, `--success-ink`, `--warning-ink`, `--info-ink`, `--destructive-ink`                                                                                                                                    | The accent and the status colours used as TEXT: their fill, held to a readable lightness. A style moves them with `--ink-floor` and `--ink-ceiling` (a ground neither near white nor near black); the `--*-ink` variables are results, for custom CSS |
-| Seeds            | `--shade`, `--accent-seed`                                                                                                                                                                                                                              | What every shadow is mixed from (the ground in its own shade); what a style reads to tint its own surfaces and text with the accent                                                                                                                   |
-| Lines            | `--line-subtle`, `--line`, `--line-strong`, `--line-control`                                                                                                                                                                                            | Rules and borders; `control` is a field's outline                                                                                                                                                                                                     |
-| Fills            | `--fill-secondary`, `--fill-muted`, `--fill-hover`, `--fill-hover-text`, `--fill-selected`, `--fill-selected-text`, `--fill-selected-muted`, `--fill-thumb`, `--field-fill`, `--control-fill-outline`, `--control-fill-outline-hover`, `--fill-destructive`, `--surface-inverse` | A secondary control, a well, a hovered row and its ink, a selected row with its ink and its quiet ink, a segmented control's thumb, a field, the outline button, a destructive fill, a tooltip                                                                                       |
-| Shape            | `--shape-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `--shape-pill`                                                                                                                                                                                               | The radius scale: `rounded-sm…2xl` map onto it                                                                                                                                                                                                        |
-| Controls         | `--control-shadow`, `--control-shadow-pressed`, `--control-shadow-quiet`, `--selected-shadow`                                                                                                                                                           | A button at rest, pressed; a ghost button; a selected nav row                                                                                                                                                                                         |
-| Type             | `--type-body`, `--type-display`, `--type-code`, `--type-code-adjust`, `--type-tracking`, `--type-tracking-display`, `--type-case-display`, `--type-weight-display`                                                                                      | Faces (always with fallbacks), a `font-size-adjust` for a code face with a small x-height, tracking, the case and weight of titles                                                                                                                    |
-| Motion           | `--motion-duration-instant…slower`, `--motion-ease-standard`, `-enter`, `-exit`, `-emphasized`, `-spring`, `--motion-bounce`, `--motion-distance`, `--motion-scale-enter`, `--motion-press-scale`, `--motion-lift`, `--motion-stagger`                  | The style's tempo; CSS and the animation libraries both read them                                                                                                                                                                                     |
-| Effects          | `--fx-pattern`, `--fx-ink`, `--fx-<slot>`, `--fx-<slot>-gain`                                                                                                                                                                                           | Which engine (`dither`, `ascii`, `gradient`, `solid`, `liquid-glass`, `none`) paints each slot (`page`, `header`, `hero`, `chat-backdrop`, `card-corner`, `empty-state`, `dialog`, `activity`), in which trame (`dot`, `block`, `ascii`, `led`)       |
-| Component tokens | `--card-radius`, `--card-shadow`, `--button-radius`, `--button-shadow`, `--field-radius`, `--badge-radius`, `--overlay-radius`, `--nav-radius`…                                                                                                         | Where a role is the wrong grain: a pill button on square cards. Each defaults to a role                                                                                                                                                               |
+| Group            | Roles                                                                                                                                                                                                                                                                            | What they are                                                                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces         | `--surface-page`, `-sunken`, `-base`, `-raised`, `-overlay`, `-floating`                                                                                                                                                                                                         | By elevation: the ground; wells; the rail and flush rows; cards; menus and popovers; dialogs, sheets, toasts                                                                                                                                          |
+| Depth            | `--surface-<level>-shadow`, `-sheen`, `-backdrop`                                                                                                                                                                                                                                | Per elevation: box-shadow (never `none`: use `0 0 0 0 transparent`), background-image, backdrop-filter                                                                                                                                                |
+| Ground           | `--page-backdrop`, `--page-backdrop-size`, `--scrim`, `--scrim-backdrop`, `--rail-sheen`                                                                                                                                                                                         | The page's own image; the layer behind a modal; the rail's wash                                                                                                                                                                                       |
+| Text             | `--text`, `--text-muted`, `--text-subtle`, `--text-inverse`                                                                                                                                                                                                                      | Strongest to faintest; the ink on the inverse surface                                                                                                                                                                                                 |
+| Inks             | `--ink-floor`, `--ink-ceiling`, `--primary-ink`, `--success-ink`, `--warning-ink`, `--info-ink`, `--destructive-ink`                                                                                                                                                             | The accent and the status colours used as TEXT: their fill, held to a readable lightness. A style moves them with `--ink-floor` and `--ink-ceiling` (a ground neither near white nor near black); the `--*-ink` variables are results, for custom CSS |
+| Seeds            | `--shade`, `--accent-seed`                                                                                                                                                                                                                                                       | What every shadow is mixed from (the ground in its own shade); what a style reads to tint its own surfaces and text with the accent                                                                                                                   |
+| Lines            | `--line-subtle`, `--line`, `--line-strong`, `--line-control`                                                                                                                                                                                                                     | Rules and borders; `control` is a field's outline                                                                                                                                                                                                     |
+| Fills            | `--fill-secondary`, `--fill-muted`, `--fill-hover`, `--fill-hover-text`, `--fill-selected`, `--fill-selected-text`, `--fill-selected-muted`, `--fill-thumb`, `--field-fill`, `--control-fill-outline`, `--control-fill-outline-hover`, `--fill-destructive`, `--surface-inverse` | A secondary control, a well, a hovered row and its ink, a selected row with its ink and its quiet ink, a segmented control's thumb, a field, the outline button, a destructive fill, a tooltip                                                        |
+| Shape            | `--shape-sm`, `-md`, `-lg`, `-xl`, `-2xl`, `--shape-pill`                                                                                                                                                                                                                        | The radius scale: `rounded-sm…2xl` map onto it                                                                                                                                                                                                        |
+| Controls         | `--control-shadow`, `--control-shadow-pressed`, `--control-shadow-quiet`, `--selected-shadow`                                                                                                                                                                                    | A button at rest, pressed; a ghost button; a selected nav row                                                                                                                                                                                         |
+| Type             | `--type-body`, `--type-display`, `--type-code`, `--type-code-adjust`, `--type-tracking`, `--type-tracking-display`, `--type-case-display`, `--type-weight-display`                                                                                                               | Faces (always with fallbacks), a `font-size-adjust` for a code face with a small x-height, tracking, the case and weight of titles                                                                                                                    |
+| Motion           | `--motion-duration-instant…slower`, `--motion-ease-standard`, `-enter`, `-exit`, `-emphasized`, `-spring`, `--motion-bounce`, `--motion-distance`, `--motion-scale-enter`, `--motion-press-scale`, `--motion-lift`, `--motion-stagger`                                           | The style's tempo; CSS and the animation libraries both read them                                                                                                                                                                                     |
+| Effects          | `--fx-pattern`, `--fx-ink`, `--fx-<slot>`, `--fx-<slot>-gain`                                                                                                                                                                                                                    | Which engine (`dither`, `ascii`, `gradient`, `solid`, `liquid-glass`, `none`) paints each slot (`page`, `header`, `hero`, `chat-backdrop`, `card-corner`, `empty-state`, `dialog`, `activity`), in which trame (`dot`, `block`, `ascii`, `led`)       |
+| Component tokens | `--card-radius`, `--card-shadow`, `--button-radius`, `--button-shadow`, `--field-radius`, `--badge-radius`, `--overlay-radius`, `--nav-radius`…                                                                                                                                  | Where a role is the wrong grain: a pill button on square cards. Each defaults to a role                                                                                                                                                               |
+
+### The form roles
+
+How the small parts are built. Defaults and one comment per role in `roles.form.css`; the list is `FORM_ROLES`. This is the first place to work after the surfaces.
+
+| Part            | Roles                                                                                                                                                                                            | What they are                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button          | `--button-px`, `-weight`, `-tracking`, `-case`, `-sheen`, `-line`, `-press-x`, `-press-y`                                                                                                        | `px` multiplies the side padding of every size; `line` outlines a **filled** button; `press-x/y` is where it goes under the finger (a hard-shadow button lands on its shadow) |
+| Tray            | `--tray-fill`, `-line`, `-shadow`, `-radius`, `-pad`, `-gap`                                                                                                                                     | What holds a set of choices: tabs, a segmented control, a toggle group                                                                                                        |
+| Mark            | `--mark-fill`, `-sheen`, `-line`, `-shadow`, `-radius`, `-text`                                                                                                                                  | The piece that shows the chosen one. Its corner follows the tray's, less the pad                                                                                              |
+| Underline       | `--underline-size`, `-radius`, `-fill`                                                                                                                                                           | The line under a tab, in the variants that have one                                                                                                                           |
+| Slider track    | `--slider-track` (its thickness), `-track-radius`, `-track-fill`, `-track-line`, `-track-line-width`, `-track-shadow`, `--slider-range-fill`, `-range-sheen`, `--slider-gap`                     | `gap` opens the track on each side of the handle                                                                                                                              |
+| Slider handle   | `--slider-thumb-w`, `-h`, `-radius`, `-fill`, `-sheen`, `-line`, `-line-width`, `-shadow`, `-press`                                                                                              | `w` along the track, `h` across it: 16 by 16 is a ball, 4 by 36 a bar, 3 by 26 a needle. `press` is its scale while held                                                      |
+| Switch          | `--switch-w`, `-h`, `-pad`, `-radius`, `-line`, `-line-width`, `-fill`, `-fill-on`, `-sheen`, `-shadow`, `--switch-thumb-w`, `-h`, `-radius`, `-fill`, `-fill-on`, `-shadow`, `-off`, `-stretch` | The thumb travels what the track leaves it, so any size works. `off` is its scale at rest, `stretch` how much it widens under the press                                       |
+| Checkbox, radio | `--check-size`, `-radius`, `-line-width`, `-line`, `-fill`, `-shadow`, `-stroke`                                                                                                                 | `stroke` is the weight of the tick                                                                                                                                            |
+| Progress, meter | `--progress-size`, `-radius`, `-line`, `-line-width`, `-shadow`, `-sheen`, `-mask`                                                                                                               | `mask` cuts the fill into blocks or ticks; the render then stands aside                                                                                                       |
+| Badge           | `--badge-weight`, `-tracking`, `-case`, `-line`                                                                                                                                                  |                                                                                                                                                                               |
+| Chart           | `--chart-line-width`, `-line-cap`, `-curve`, `-wash`, `-glow`, `-grid`, `-bar-radius`, `-bar-line`                                                                                               | `curve` is `monotone`, `linear`, `step` or `natural`; `wash` the opacity at the top of an area; `grid` a dash                                                                 |
+
+- `*-fill` and `*-line` are colours, `*-sheen` a background-image, `*-shadow` a box-shadow (never `none`: `0 0 0 0 transparent`), the others lengths or numbers.
+- **The height of a button, a field or a tray is not a role.** Two styles never disagree on the height of a row. A style changes padding, weight, corner, line, sheen and depth.
+- The parts nest: a mark's corner is its tray's less the pad. If you set `--tray-radius`, leave `--mark-radius` alone.
+- A handle keeps an edge that reads on the track **and** on the page, at 3:1.
 
 Rules for values:
 
@@ -93,7 +129,8 @@ Use one only when no role can express the change. They go in `@layer bibz-recipe
 
 ```css
 @layer bibz-recipes {
-  [data-skin="notion"] [data-slot="tabs-list"] {
+  /* inside: @scope ([data-skin="notion"]) to ([data-skin]:not([data-skin="notion"])) { … } */
+  :scope [data-slot="tabs-list"] {
     background: transparent;
     border-bottom: 1px solid var(--line);
     border-radius: 0;
@@ -117,14 +154,15 @@ So a style may pin any of these to a literal (`--card-radius: 14px` is fine) and
 
 ## Known limits
 
-Found by the first styles written against this contract; each needs a change in the components, so each is a decision for the library:
+Each needs a change in the components, so each is a decision for the library:
 
-- **Line width**: no role. Components draw 1px borders; a 2px outline is faked with a ring in a shadow.
+- **The width of a surface's border**: components draw 1px. A 2px frame on a card is still a ring in its shadow; the small parts have their own `*-line-width`.
 - **Focus ring**: its width and strength are written in the components (`ring-[3px] ring-ring/50`).
-- **A press that moves** (not scales), and a **hover shadow on controls**.
-- **Density**: control heights and paddings are fixed.
-- **Tab thumb shadow**, **card border colour**, **menu item corners**, **a font weight for selected rows**: no token.
+- **A shadow that answers the hover** on controls.
+- **Density**: control heights are fixed, on purpose.
 - **A component's default variant** (underlined tabs): only a recipe can change it.
+- **A style inside another**: recipes live in `@scope ([data-skin="<id>"]) to ([data-skin]:not([data-skin="<id>"]))` and start with `:scope`, so a page's recipes stop where a subtree wears a style of its own (`<ThemeScope theme={{ skin: "clay" }}>`). `pnpm style:check` refuses a recipe outside it.
+- **Charts inside such a subtree** take their curve and their render from the page: pass `mode` to the chart.
 
 ## What a style must hold
 
@@ -132,16 +170,20 @@ Found by the first styles written against this contract; each needs a change in 
 - Every state visible: hover, focus ring, pressed, selected, disabled, invalid.
 - An overlay must read as above the page (a shadow, a ring, or a tone), a field as something to type in.
 - It works with **every palette** and both modes.
+- Beside two other styles, with the colour removed, it is still recognised: by its handle, its tray, its mark, its titles.
 - Reduced motion is not a style's concern: the base clamps the spatial roles.
 
 ## Writing one
 
-1. Write the idea (the header paragraph). Pick the closest existing style and read it.
-2. Create `registry/core/styles/skins/<id>.css`. Start from the roles the idea changes.
-3. `pnpm gen` (registers the style: the picker, the index, its registry item `style-<id>`).
-4. `pnpm style:check <id>` — the static rules above. `pnpm style:audit all --palette all` measures every style with every palette in a few seconds.
-5. `pnpm dev`, then `pnpm style:audit <id>` (add `--palette ocean` to try another accent) — contrast in light and dark, and one screenshot per shelf of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`: `light-actions.png`, `dark-forms.png`… **Read them all**: actions, forms, menus and overlays, navigation, display, feedback, layout. Open a dialog, a menu, a select by hand at least once.
-6. Iterate until the whole lab is right, not only the buttons.
-7. Optional: a preset in `registry/themes/presets/<name>.json` that wears the style, then `pnpm gen`.
+1. **Write the idea** (the header paragraph): what is it made of, where does the light come from, what does it never do? Pick the closest existing style and read it.
+2. **Name its nerves and its render.** How would this thing answer a finger? Would it be printed, engraved, or neither? Most styles are `plain`.
+3. Create `registry/core/styles/skins/<id>.css`. Surfaces and text first, then lines and shapes, then the **form roles**, in this order: button, tray and mark, slider, switch, checkbox, progress, chart. Dark is a design of its own: decide where the light comes from again.
+4. `pnpm gen` (registers the style: the picker, the index, its registry item `style-<id>`).
+5. `pnpm style:check <id>` — the static rules above. `pnpm style:audit all --palette all` measures every style with every palette in a few seconds.
+6. `pnpm dev`, then `node scripts/specimen.mjs <id>`: one photograph in light, one in dark, of a real screen with everything the style proposes (`.sheets/specimen/`). Look at it beside three other styles: if yours could be one of them, the form roles are too shy.
+7. `pnpm style:audit <id>` (add `--palette ocean` to try another accent) — contrast in light and dark, and one screenshot per shelf of the style lab (`/lab?skin=<id>`) in `.style-audit/<id>/`: `light-actions.png`, `dark-forms.png`… **Read them all**: actions, forms, menus and overlays, navigation, display, feedback, layout. `node scripts/sheet.mjs --skin <id>` puts every demo of the library on contact sheets.
+8. **Use it by hand**: press a button, drag a slider, change a tab, open a menu, a dialog and a select. A screenshot does not show nerves.
+9. Iterate until the whole lab is right, not only the buttons.
+10. Optional: a preset in `registry/themes/presets/<name>.json` that wears the style, then `pnpm gen`.
 
 In Claude Code, `/new-style <a description>` runs these steps.

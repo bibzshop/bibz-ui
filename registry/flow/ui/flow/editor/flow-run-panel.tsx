@@ -19,9 +19,9 @@ import { FlowPanel, type FlowPanelProps } from "@/registry/flow/ui/flow/flow";
 import type { FlowNodeStatus } from "@/registry/flow/ui/flow/flow-node";
 
 const STEP: Partial<Record<FlowNodeStatus, { icon: typeof Check; className: string }>> = {
-  success: { icon: Check, className: "text-success" },
-  warning: { icon: TriangleAlert, className: "text-warning" },
-  error: { icon: X, className: "text-destructive" },
+  success: { icon: Check, className: "text-(--success-ink)" },
+  warning: { icon: TriangleAlert, className: "text-(--warning-ink)" },
+  error: { icon: X, className: "text-(--destructive-ink)" },
   disabled: { icon: Ban, className: "text-muted-foreground" },
   running: { icon: LoaderCircle, className: "text-primary [&_svg]:animate-spin" },
 };
@@ -119,15 +119,15 @@ function FlowRunPanel({ position = "top-right", log = true, className, children,
           </Button>
         )}
       </div>
-      {total ? (
+      {total && run.outcome !== "idle" ? (
         <div className="h-0.5 bg-muted" aria-hidden>
           <div
             className={cn(
-              "h-full bg-primary transition-[width] duration-base ease-standard",
+              "h-full origin-left bg-primary transition-[scale] duration-base ease-standard",
               run.outcome === "success" && "bg-success",
               run.outcome === "error" && "bg-destructive",
             )}
-            style={{ width: `${(done / total) * 100}%` }}
+            style={{ scale: `${done / total} 1` }}
           />
         </div>
       ) : null}

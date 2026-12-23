@@ -219,7 +219,7 @@ function WhiteboardFallback({ status = "loading", className, children, ...props 
       {children ?? (
         <span
           className={cn(
-            "rounded-(--badge-radius) bg-background/80 px-3 py-1.5",
+            "max-w-[calc(100%-2rem)] rounded-(--badge-radius) bg-background px-3 py-1.5 text-center text-balance",
             status === "loading" && "animate-pulse",
           )}
         >

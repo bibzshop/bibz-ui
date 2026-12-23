@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Chat bubble — the floating entry point to an assistant: a liquid orb that rests
+ * Chat bubble — the floating entry point to an assistant: a round button that rests
  * in the top-right corner, can be dragged anywhere (its place survives a reload
  * with `storageKey`) and opens a chat panel on the half of the screen it is parked
  * in, expandable to fullscreen. Pulses while `busy`, shows a count `badge`.
@@ -11,15 +11,14 @@
  * panel's material; inherits the global effect). In a narrow box the panel becomes a sheet
  * across the bottom.
  *
- * Layering of the orb (bottom → top), each with its own period so it never visibly
- * loops: glow (only while `busy`: it breathes) · body (morphing silhouette) · sheen
- * (rotating inside the body) · specular (a fixed wet spot).
+ * At rest it is the style's own button and nothing moves. While `busy` it turns liquid: a glow
+ * breathes under it, its outline morphs and a sheen turns inside, each on its own period.
  */
 import { AnimatePresence, motion, useMotionValue } from "motion/react";
 import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
-import { Maximize2, MessageCircle, Minimize2, X } from "@/registry/core/lib/icons";
+import { ChevronDown, Maximize2, MessageCircle, Minimize2, X } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
@@ -156,6 +155,8 @@ export interface ChatBubbleProps {
 }
 
 const DRAG_MARGIN = 20;
+/** Between the orb and its panel. */
+const PANEL_GAP = 12;
 
 export function ChatBubble({
   children,
@@ -228,6 +229,8 @@ export function ChatBubble({
   const top = !position || position.y + size / 2 < box.height / 2;
   // A phone-wide box: the panel is a sheet across the bottom, not a floating card.
   const narrow = position !== null && box.width > 0 && box.width < 520;
+  // The panel starts where the orb ends, and grows from it.
+  const clear = !position ? 0 : (top ? position.y : box.height - position.y - size) + size + PANEL_GAP;
 
   return (
     <div
@@ -240,20 +243,28 @@ export function ChatBubble({
             key="panel"
             role="dialog"
             aria-labelledby={titleId}
-            variants={m.variants.enter}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
+            initial={{ opacity: 0, scale: narrow ? 1 : 0.94, y: narrow ? 24 : 0 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: narrow ? 1 : 0.97, y: narrow ? 16 : 0, transition: m.transition.exit }}
+            transition={m.transition.enter}
+            style={
+              fullscreen || narrow
+                ? undefined
+                : ({
+                    [top ? "top" : "bottom"]: clear,
+                    transformOrigin: `${right ? "right" : "left"} ${top ? "top" : "bottom"}`,
+                    "--panel-room": `${Math.max(0, box.height - clear - 16)}px`,
+                  } as React.CSSProperties)
+            }
             className={cn(
               "pointer-events-auto absolute flex flex-col overflow-hidden shadow-overlay",
               fullscreen
                 ? "inset-0 rounded-none"
                 : narrow
-                  ? "inset-x-0 bottom-0 h-[min(680px,calc(100%-4.5rem))] rounded-t-2xl"
+                  ? "inset-x-0 bottom-0 h-[min(680px,calc(100%-4.5rem))] rounded-t-(--overlay-radius)"
                   : cn(
-                      "h-[min(680px,calc(100%-7rem))] w-[min(440px,calc(100%-2rem))] rounded-(--card-radius)",
-                      right ? "right-4" : "left-4",
-                      top ? "top-[5.5rem]" : "bottom-4",
+                      "h-[min(680px,var(--panel-room))] w-[min(440px,calc(100%-2.5rem))] rounded-(--overlay-radius)",
+                      right ? "right-5" : "left-5",
                     ),
               panelClassName,
             )}
@@ -263,20 +274,20 @@ export function ChatBubble({
             <div
               {...effectProps(effect)}
               className={cn(
-                "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] border border-line bg-background",
+                "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] border border-line bg-surface-raised [--background:var(--surface-raised)]",
                 fullscreen ? "border-0" : narrow && "border-x-0 border-b-0",
                 effectClass(fx),
               )}
             >
               <header className="flex h-11 shrink-0 items-center gap-2 border-line border-b pr-1.5 pl-4 pointer-coarse:h-14">
-                <h2 id={titleId} className="min-w-0 flex-1 truncate font-medium text-sm">
+                <h2 id={titleId} className="type-display min-w-0 flex-1 truncate text-sm">
                   {title}
                 </h2>
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setFullscreen((v) => !v)}
-                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-10"
+                  className="text-muted-foreground pointer-coarse:size-10"
                   aria-label={fullscreen ? l.exitFullscreen : l.fullscreen}
                 >
                   {fullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
@@ -285,7 +296,7 @@ export function ChatBubble({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setOpen(false)}
-                  className="text-muted-foreground hover:text-foreground pointer-coarse:size-10"
+                  className="text-muted-foreground pointer-coarse:size-10"
                   aria-label={l.close}
                 >
                   <X className="size-4" />
@@ -298,8 +309,7 @@ export function ChatBubble({
       </AnimatePresence>
 
       {position && !(open && fullscreen) ? (
-        // motion only for the drag gesture — the liquid itself is CSS keyframes
-        // on co-prime periods (`animate-blob-*`), not a preset.
+        // motion only for the drag gesture; the liquid is CSS keyframes (`animate-blob-*`).
         <motion.div
           drag
           dragConstraints={areaRef}
@@ -323,8 +333,8 @@ export function ChatBubble({
             }}
             className={cn(
               "group relative grid size-full cursor-grab place-items-center",
-              "rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-              "transition-[scale] duration-base hover:scale-105 active:scale-95",
+              "rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "transition-[scale] duration-base ease-standard hover:scale-104 active:scale-96 active:duration-instant",
             )}
           >
             {face ? (
@@ -333,32 +343,35 @@ export function ChatBubble({
               </span>
             ) : (
               <>
+                {busy ? (
+                  <span
+                    aria-hidden
+                    className="absolute -inset-1.5 animate-blob-glow rounded-full bg-primary/40 blur-lg [animation-duration:1.6s]"
+                  />
+                ) : null}
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute -inset-1.5 rounded-full bg-primary/40 opacity-0 blur-lg transition-opacity duration-slow",
-                    busy && "animate-blob-glow opacity-100 [animation-duration:1.6s]",
-                  )}
-                />
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute inset-0 animate-blob-morph overflow-hidden bg-linear-to-br from-primary to-primary/80",
-                    "shadow-floating ring-1 ring-primary-foreground/20",
+                    "absolute inset-0 overflow-hidden rounded-pill border border-(--button-line) bg-primary bg-[image:var(--button-sheen)] bg-origin-border shadow-floating",
+                    busy && "animate-blob-morph",
                   )}
                 >
-                  <span className="absolute -inset-1/2 animate-blob-sheen bg-[conic-gradient(from_0deg,transparent_0%,color-mix(in_oklab,var(--primary-foreground)_45%,transparent)_18%,transparent_38%,color-mix(in_oklab,var(--primary-foreground)_25%,transparent)_62%,transparent_85%)] opacity-60" />
+                  {busy ? (
+                    <span className="absolute -inset-1/2 animate-blob-sheen bg-[conic-gradient(from_0deg,transparent_0%,color-mix(in_oklab,var(--primary-foreground)_45%,transparent)_18%,transparent_38%,color-mix(in_oklab,var(--primary-foreground)_25%,transparent)_62%,transparent_85%)] opacity-60" />
+                  ) : null}
                 </span>
+                {/* Open, it says what a press does: put the panel away. */}
                 <span
-                  aria-hidden
-                  className="absolute top-2 left-2.5 size-3.5 rounded-full bg-primary-foreground/60 blur-[5px]"
-                />
-                {icon ? <span className="relative animate-blob-float text-primary-foreground">{icon}</span> : null}
+                  key={open ? "close" : "open"}
+                  className="relative inline-flex animate-pop-in text-primary-foreground"
+                >
+                  {open && children ? <ChevronDown className="size-5" /> : icon}
+                </span>
               </>
             )}
 
             {badge > 0 && !open ? (
-              <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-warning px-1 font-semibold text-2xs text-warning-foreground leading-none">
+              <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-(--badge-radius) bg-destructive-fill px-1 font-medium text-2xs text-destructive-foreground tabular-nums leading-none ring-2 ring-background">
                 {badge > 9 ? "9+" : badge}
               </span>
             ) : null}

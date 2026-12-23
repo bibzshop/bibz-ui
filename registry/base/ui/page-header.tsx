@@ -85,7 +85,7 @@ function PageHeaderTitle({ asChild = false, className, ...props }: React.Compone
     <Comp
       data-slot="page-header-title"
       className={cn(
-        "type-display m-0 text-xl leading-tight font-heading tracking-tight text-balance text-foreground sm:text-2xl",
+        "type-display m-0 text-xl leading-tight font-heading text-balance text-foreground sm:text-2xl",
         className,
       )}
       {...props}
@@ -130,7 +130,11 @@ function PageHeaderTabs({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="page-header-tabs"
-      className={cn("-mx-3.5 -mb-px flex items-center overflow-x-auto pt-1", className)}
+      className={cn(
+        // Pulled out by the pad of a tab (the words line up with the title) and down onto the hairline.
+        "-mx-3 -mb-px flex items-center",
+        className,
+      )}
       {...props}
     />
   );

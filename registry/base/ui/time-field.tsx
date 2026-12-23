@@ -367,7 +367,7 @@ export function TimeField({
                   setOpen(false);
                 }}
                 className={cn(
-                  "shrink-0 justify-start font-normal tabular-nums",
+                  "shrink-0 justify-start text-muted-foreground [font-weight:400] hover:text-foreground tabular-nums",
                   preset === value && "bg-selected text-selected-foreground",
                 )}
               >
@@ -385,7 +385,7 @@ export function TimeField({
                   commit(now.getHours(), now.getMinutes());
                   setOpen(false);
                 }}
-                className="shrink-0 justify-start font-normal"
+                className="shrink-0 justify-start text-muted-foreground [font-weight:400] hover:text-foreground"
               >
                 {nowLabel}
               </Button>
@@ -488,7 +488,7 @@ export function TimeColumn({
           tabIndex={value === tabStop ? 0 : -1}
           disabled={isDisabled?.(value)}
           onClick={() => onPick(value)}
-          className="flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--overlay-radius)-4px))] px-2 text-sm tabular-nums transition-colors duration-fast outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-primary data-[active=true]:font-medium data-[active=true]:text-primary-foreground pointer-coarse:h-10"
+          className="flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--overlay-radius)-4px))] px-2 text-sm tabular-nums transition-colors duration-fast outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-primary data-[active=true]:bg-[image:var(--button-sheen)] data-[active=true]:font-medium data-[active=true]:text-primary-foreground pointer-coarse:h-10"
         >
           {value}
         </button>

@@ -1,4 +1,5 @@
-import { Alert, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
+import { Alert, AlertActions, AlertDescription, AlertTitle } from "@/registry/base/ui/alert";
+import { Button } from "@/registry/base/ui/button";
 import { AlertCircle, CircleCheck, Info, Terminal, TriangleAlert } from "@/registry/core/lib/icons";
 
 export const layout = "center";
@@ -8,8 +9,8 @@ export default function AlertDemo() {
     <div className="mx-auto grid w-full max-w-lg gap-3" data-enter>
       <Alert>
         <Terminal />
-        <AlertTitle>New CLI available</AlertTitle>
-        <AlertDescription>Update with one command to get faster installs and offline search.</AlertDescription>
+        <AlertTitle>Version 4.2 of the CLI is out</AlertTitle>
+        <AlertDescription>Installs are twice as fast, and search works offline.</AlertDescription>
       </Alert>
       <Alert variant="success">
         <CircleCheck />
@@ -24,7 +25,15 @@ export default function AlertDemo() {
       <Alert variant="destructive">
         <AlertCircle />
         <AlertTitle>Payment failed</AlertTitle>
-        <AlertDescription>Your card was declined. Update your billing details and try again.</AlertDescription>
+        <AlertDescription>
+          The card ending in 4242 was declined. Your projects stay online until 30 June.
+        </AlertDescription>
+        <AlertActions>
+          <Button size="xs">Update the card</Button>
+          <Button size="xs" variant="ghost">
+            See the invoice
+          </Button>
+        </AlertActions>
       </Alert>
     </div>
   );

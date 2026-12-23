@@ -4,7 +4,7 @@ import { ShowMore } from "@/registry/base/ui/show-more";
 export default function ShowMoreDemo() {
   return (
     <article className="flex w-full max-w-md flex-col gap-2 text-left">
-      <h3 className="text-sm font-medium">A quiet cabin by the lake</h3>
+      <h3 className="type-display font-heading">A quiet cabin by the lake</h3>
       <ShowMore lines={3} contentClassName="text-sm leading-relaxed text-pretty text-muted-foreground">
         We arrived after dark and the fire was already lit. The kitchen has everything you need for a long weekend, the
         beds are firm, and the only sound in the morning is the water against the jetty. There is a small rowing boat

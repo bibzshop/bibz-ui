@@ -11,12 +11,30 @@ const SECTIONS = [
 ];
 
 const TEXT = [
-  "You need a React project and ten minutes. Nothing here changes the code you already have.",
-  "One command adds a component and what it needs. The files land in your project, and they are yours.",
-  "Each component names the packages it uses, and only those are installed.",
-  "Colors, corners and motion come from one set of tokens. Change them once and every component follows.",
-  "Import a button, press it, tab to it. Hover, focus and disabled states are already there.",
-  "Build as usual: only what a page imports ends up in its bundle.",
+  [
+    "You need a React project and ten minutes. Nothing here changes the code you already have.",
+    "If the project has no Tailwind yet, add it first: every component reads its colours and corners from there.",
+  ],
+  [
+    "One command adds a component and what it needs. The files land in your project, and they are yours.",
+    "Run it again later to compare your copy with the latest one. It never writes over a file you changed.",
+  ],
+  [
+    "Each component names the packages it uses, and only those are installed.",
+    "A dialog brings one, a chart brings two. A badge brings none.",
+  ],
+  [
+    "Colours, corners and motion come from one set of tokens. Change them once and every component follows.",
+    "Start from a style close to yours, then move the accent. The contrast is computed for you, in light and in dark.",
+  ],
+  [
+    "Import a button, press it, tab to it. Hover, focus and disabled states are already there.",
+    "Set asChild to turn your router's link into the same button.",
+  ],
+  [
+    "Build as usual: only what a page imports ends up in its bundle.",
+    "Before the first release, open the page with a keyboard only, then with reduced motion.",
+  ],
 ];
 
 export default function TableOfContentsDemo() {
@@ -34,12 +52,18 @@ export default function TableOfContentsDemo() {
         {SECTIONS.map((section, index) => {
           const Heading = section.depth ? "h4" : "h3";
           return (
-            <section key={section.id} className="pb-10">
-              <Heading id={section.id} className={section.depth ? "text-sm font-medium" : "text-base font-semibold"}>
+            <section key={section.id} className="pb-9">
+              <Heading
+                id={section.id}
+                className={section.depth ? "text-sm font-medium" : "type-display text-base font-heading"}
+              >
                 {section.title}
               </Heading>
-              <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">{TEXT[index]}</p>
-              <div aria-hidden className="mt-4 h-16 rounded-(--nav-radius) bg-muted" />
+              {TEXT[index]?.map((text) => (
+                <p key={text} className="mt-2.5 text-sm leading-relaxed text-pretty text-muted-foreground">
+                  {text}
+                </p>
+              ))}
             </section>
           );
         })}

@@ -401,26 +401,21 @@ export const SpeechInput = ({
         <span
           aria-hidden
           className={cn(
-            "absolute -inset-1 animate-ping rounded-full bg-destructive/25 [animation-duration:1.8s] motion-reduced:hidden",
+            "absolute -inset-1 animate-pulse rounded-[calc(var(--prompt-control-radius,var(--button-radius))+4px)] bg-destructive/25 [animation-duration:1.8s] motion-reduced:animate-none",
             trame && cn(trame, "bg-destructive/60"),
           )}
         />
       ) : null}
 
-      {/* Main record button */}
+      {/* Quiet at rest: beside a send button, only one of the two may be filled. */}
       <Button
+        variant={isListening ? "destructive" : "ghost"}
+        size="icon"
         className={cn(
-          "relative z-10 rounded-full transition-[background-color,color,scale] duration-base ease-standard active:scale-95",
+          "relative z-10 rounded-[var(--prompt-control-radius,var(--button-radius))]",
           // `icon-sm` is the composer's size: the toolbar's 32px, 40px under a coarse pointer.
           props.size === "icon-sm" && "size-8 pointer-coarse:size-10",
-          isListening
-            ? "bg-destructive text-destructive-foreground hover:bg-destructive/85 hover:text-destructive-foreground"
-            : // Idle used to be a filled primary circle, which read as the
-              // composer's main action and out-shouted the send button sitting
-              // beside it. Toned down here rather than via a caller `className`,
-              // because that would land after the `bg-destructive` above and
-              // silently kill the recording state too.
-              "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+          !isListening && "text-muted-foreground",
           className,
         )}
         disabled={isDisabled}

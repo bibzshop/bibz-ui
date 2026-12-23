@@ -19,6 +19,7 @@ import {
 } from "@xyflow/react";
 import * as React from "react";
 
+import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { Clock, GitBranch, Hand, Play } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -123,6 +124,16 @@ function Stage({ data }: NodeProps<StageNode>) {
 
 const NODE_TYPES: NodeTypes = { job: Job, stage: Stage };
 const EDGE_TYPES: EdgeTypes = { flow: FlowEdge };
+
+/** The run in one word, the worst news first. */
+function verdict(states: FlowNodeStatus[], gate: boolean) {
+  const count = (s: FlowNodeStatus) => states.filter((x) => x === s).length;
+  if (count("error")) return { label: `${count("error")} failed`, tone: "danger" } as const;
+  if (gate) return { label: "Needs approval", tone: "warning" } as const;
+  if (count("running")) return { label: `${count("success")} of ${states.length} done`, tone: "info" } as const;
+  if (states.length > 0 && count("success") === states.length) return { label: "Passed", tone: "success" } as const;
+  return { label: "Waiting", tone: "outline" } as const;
+}
 
 const edgeStatus = (s: FlowNodeStatus) =>
   s === "success" ? "success" : s === "error" ? "error" : s === "running" ? "active" : "idle";
@@ -238,6 +249,11 @@ export function FlowCiPipeline({
     tick();
   };
 
+  const outcome = verdict(
+    nodes.flatMap((node) => (node.type === "job" ? [(node as JobNode).data.status] : [])),
+    gate !== null,
+  );
+
   return (
     <div
       className={cn(
@@ -264,6 +280,9 @@ export function FlowCiPipeline({
         <FlowPanel position="top-left" className="flex items-center gap-2 p-1.5 pl-3 text-xs">
           <GitBranch className="size-3.5 text-muted-foreground" aria-hidden />
           <span className="font-mono">{reference}</span>
+          <Badge variant={outcome.tone} size="sm" aria-live="polite">
+            {outcome.label}
+          </Badge>
           <Button size="sm" variant={gate ? "ghost" : "outline"} onClick={run} disabled={running}>
             <Play />
             {running ? "Running…" : "Run again"}

@@ -77,10 +77,11 @@ export interface ImageSelectProps extends Omit<React.ComponentPropsWithoutRef<"d
   name?: string;
 }
 
+/** At most this many columns, fewer when the group itself is narrow. */
 const COLUMN_CLASSES: Record<ImageSelectColumns, string> = {
-  2: "grid-cols-1 sm:grid-cols-2",
-  3: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3",
-  4: "grid-cols-2 sm:grid-cols-2 md:grid-cols-4",
+  2: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(9rem,calc((100%-0.75rem)/2))),1fr))]",
+  3: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(9rem,calc((100%-1.5rem)/3))),1fr))]",
+  4: "grid-cols-[repeat(auto-fill,minmax(min(100%,max(9rem,calc((100%-2.25rem)/4))),1fr))]",
 };
 
 const ASPECT_CLASSES: Record<ImageSelectAspectRatio, string> = {
@@ -292,8 +293,7 @@ export function ImageSelect({
                 )}
               </div>
 
-              {/* Optional badge, in the corner the indicator leaves free. `fx-glass` sets
-                  `position: relative`, so the placement lives on a wrapper. */}
+              {/* Optional badge, in the corner the indicator leaves free. */}
               {opt.badge ? (
                 <span
                   className={cn(
@@ -303,7 +303,8 @@ export function ImageSelect({
                 >
                   <span
                     data-slot="image-select-badge"
-                    className="fx-glass inline-flex items-center rounded-pill border border-line px-2 py-0.5 text-2xs font-medium text-foreground shadow-xs"
+                    // Solid: the words must read on any picture, bright or dark.
+                    className="inline-flex h-5 items-center rounded-(--badge-radius) bg-background px-2 text-2xs font-medium text-foreground shadow-xs"
                   >
                     {opt.badge}
                   </span>
@@ -324,7 +325,7 @@ export function ImageSelect({
                         transition={m.spring.snappy}
                         className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
                       >
-                        <Check className="size-3.5" aria-hidden="true" />
+                        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
                       </motion.span>
                     ) : (
                       <span
@@ -342,11 +343,11 @@ export function ImageSelect({
                 <div className="absolute inset-x-2 bottom-2 z-10">
                   <div
                     data-slot="image-select-caption"
-                    className="fx-glass flex flex-col gap-0.5 rounded-(--radius-md) border border-line px-2.5 py-2"
+                    className="fx-glass flex flex-col rounded-[max(0px,calc(var(--card-radius)-8px))] border border-line bg-[color-mix(in_oklab,var(--background)_84%,transparent)]! px-2.5 py-2"
                   >
-                    <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
+                    <span className="truncate text-sm leading-5 font-medium text-foreground">{opt.label}</span>
                     {opt.description ? (
-                      <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
+                      <span className="line-clamp-1 text-xs text-muted-foreground">{opt.description}</span>
                     ) : null}
                   </div>
                 </div>
@@ -357,11 +358,11 @@ export function ImageSelect({
             {!isGlass ? (
               <div
                 data-slot="image-select-caption"
-                className="flex flex-1 flex-col gap-0.5 border-t border-line/70 px-3 py-2.5"
+                className="flex flex-1 flex-col border-t border-line/70 px-3 py-2.5"
               >
-                <span className="truncate text-xs font-medium text-foreground">{opt.label}</span>
+                <span className="truncate text-sm leading-5 font-medium text-foreground">{opt.label}</span>
                 {opt.description ? (
-                  <span className="line-clamp-1 text-2xs text-muted-foreground">{opt.description}</span>
+                  <span className="line-clamp-1 text-xs text-muted-foreground">{opt.description}</span>
                 ) : null}
               </div>
             ) : null}
@@ -369,9 +370,9 @@ export function ImageSelect({
         );
 
         const surfaceClass = cn(
-          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised surface-raised text-left transition-[border-color,box-shadow] duration-fast ease-standard hover:border-line-strong",
+          "relative flex w-full flex-col overflow-hidden rounded-(--card-radius) border-line bg-surface-raised surface-raised text-start transition-[border-color,box-shadow] duration-fast ease-standard hover:border-line-strong",
           effectClass(resolvedEffect),
-          isSelected && "border-primary",
+          isSelected && "border-primary hover:border-primary",
           isAfterglow &&
             (isSelected
               ? "border-primary shadow-[0_0_0_2px_color-mix(in_oklab,var(--primary)_28%,transparent),0_0_28px_-4px_color-mix(in_oklab,var(--primary)_56%,transparent)]"
@@ -400,7 +401,7 @@ export function ImageSelect({
             className={cn(
               "group outline-none transition-[border-color,box-shadow,scale] duration-fast ease-standard active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 motion-reduced:active:scale-100",
               notch
-                ? "relative flex w-full flex-col text-left"
+                ? "relative flex w-full flex-col text-start"
                 : cn(surfaceClass, "border focus-visible:ring-2 focus-visible:ring-ring"),
             )}
           >
@@ -439,18 +440,18 @@ export function ImageSelect({
               </>
             ) : (
               <>
-                {/* Animated spring selection ring */}
                 <AnimatePresence>
                   {isSelected ? (
                     <motion.span
                       key="selection-ring"
                       aria-hidden="true"
                       data-slot="image-select-ring"
-                      initial={{ opacity: 0, scale: m.reduced ? 1 : 0.985 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: m.reduced ? 1 : 0.99 }}
-                      transition={m.spring.snappy}
-                      className="pointer-events-none absolute inset-0 z-20 rounded-(--card-radius) ring-1 ring-inset ring-primary"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={m.transition.fast}
+                      // The second pixel of the outline, against the card's own border: concentric, no gap.
+                      className="pointer-events-none absolute inset-0 z-20 rounded-[max(0px,calc(var(--card-radius)-1px))] border border-primary"
                     />
                   ) : null}
                 </AnimatePresence>

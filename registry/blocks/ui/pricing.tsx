@@ -19,6 +19,7 @@ import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/base/ui/table";
 import { Check, ChevronDown, Minus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { NumberRoll } from "@/registry/motion/ui/number-roll";
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -212,8 +213,8 @@ export function Pricing({
   currentPlan,
   onSelectPlan,
   currency = "€",
-  title = "Simple pricing for teams of every size",
-  description = "Start free, and upgrade when your team does.",
+  title = "Pay for the people who write",
+  description = "Reading is free on every plan. Start with three writers and no card.",
   effect = "inherit",
   className,
 }: PricingProps) {
@@ -237,13 +238,18 @@ export function Pricing({
       {...effectProps(effect)}
       className={cn("@container/pricing w-full text-foreground", effectClass(effect), className)}
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-12 @3xl/pricing:px-8 @3xl/pricing:py-16">
-        <header data-slot="pricing-header" className="flex flex-col items-center gap-5 text-center">
-          <h1 className="type-display max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance @3xl/pricing:text-5xl">
-            {title}
-          </h1>
-          <p className="max-w-xl text-base text-pretty text-muted-foreground">{description}</p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 @3xl/pricing:gap-16 @3xl/pricing:px-8 @3xl/pricing:py-20">
+        <header
+          data-slot="pricing-header"
+          className="grid gap-6 @3xl/pricing:grid-cols-[minmax(0,1fr)_auto] @3xl/pricing:items-end @3xl/pricing:gap-12"
+        >
+          <div className="grid gap-4">
+            <h1 className="type-display max-w-[16ch] text-[clamp(2.25rem,6cqi,4.5rem)] leading-[1.02] font-heading text-balance">
+              {title}
+            </h1>
+            <p className="max-w-[46ch] text-pretty text-muted-foreground @3xl/pricing:text-lg">{description}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 @3xl/pricing:flex-col @3xl/pricing:items-end @3xl/pricing:gap-2">
             <SegmentedControl
               label="Billing period"
               size="md"
@@ -263,7 +269,7 @@ export function Pricing({
         <section
           data-slot="pricing-plans"
           aria-label="Plans"
-          className="grid overflow-hidden rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card @2xl/pricing:grid-cols-2 @5xl/pricing:grid-cols-4"
+          className="grid rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card @2xl/pricing:grid-cols-2 @5xl/pricing:my-5 @5xl/pricing:grid-cols-4"
         >
           {plans.map((plan) => {
             const price = billing === "yearly" ? plan.yearly : plan.monthly;
@@ -275,25 +281,29 @@ export function Pricing({
                 data-slot="pricing-plan"
                 data-highlighted={plan.highlighted || undefined}
                 className={cn(
-                  "-ms-px -mt-px row-span-4 grid grid-rows-subgrid gap-y-6 border-s border-t border-line p-6",
-                  plan.highlighted && "bg-primary/5",
+                  "relative row-span-4 grid grid-rows-subgrid gap-y-6 border-line p-6",
+                  plan.highlighted
+                    ? // One plan stands out of the frame: a level up, taller than its neighbours.
+                      "z-1 -m-px rounded-(--card-radius) border bg-surface-overlay shadow-overlay surface-overlay @5xl/pricing:-my-5 @5xl/pricing:py-11"
+                    : // A rule between two plans, none against the one that stands out.
+                      "not-first:border-t @2xl/pricing:even:border-s @2xl/pricing:[&:nth-child(2)]:border-t-0 @5xl/pricing:border-s-0 @5xl/pricing:border-t-0 @5xl/pricing:[:not([data-highlighted])+&]:border-s",
                 )}
               >
                 <div className="space-y-1.5">
-                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                  <h2 className="flex items-center gap-2 type-display text-lg font-heading">
                     {plan.name}
                     {plan.badge ? (
-                      <Badge variant="soft" size="sm">
+                      <Badge variant="soft" size="sm" className="font-sans">
                         {plan.badge}
                       </Badge>
                     ) : null}
                   </h2>
                   <p className="text-sm text-pretty text-muted-foreground">{plan.description}</p>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <p className="flex items-baseline gap-1.5">
-                    <span className="type-display text-4xl font-semibold tracking-tight tabular-nums">
-                      {price === null ? "Custom" : `${currency}${price}`}
+                    <span className="type-display text-5xl leading-none font-heading tabular-nums">
+                      {price === null ? "Custom" : <NumberRoll value={price} prefix={currency} />}
                     </span>
                     {price ? <span className="text-sm text-muted-foreground">a seat, a month</span> : null}
                   </p>
@@ -308,6 +318,7 @@ export function Pricing({
                   </p>
                 </div>
                 <Button
+                  size="lg"
                   className="w-full"
                   variant={plan.highlighted ? "default" : "outline"}
                   disabled={current}
@@ -332,7 +343,11 @@ export function Pricing({
         </section>
 
         {comparison.length ? (
-          <Collapsible data-slot="pricing-comparison" defaultOpen={defaultComparisonOpen} className="-mt-8">
+          <Collapsible
+            data-slot="pricing-comparison"
+            defaultOpen={defaultComparisonOpen}
+            className="-mt-6 @3xl/pricing:-mt-10"
+          >
             <div className="flex justify-center">
               <CollapsibleTrigger asChild>
                 <Button type="button" variant="ghost" className="group/compare">
@@ -349,7 +364,7 @@ export function Pricing({
                 <Table aria-label="Every feature by plan" className="min-w-[40rem]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="sticky start-0 z-10 w-1/3 bg-background">
+                      <TableHead className="sticky start-0 z-10 w-1/3 bg-background @3xl/pricing:bg-transparent">
                         <span className="sr-only">Feature</span>
                       </TableHead>
                       {plans.map((p) => (
@@ -374,7 +389,7 @@ export function Pricing({
                           .filter((r) => r.group === group)
                           .map((row) => (
                             <TableRow key={row.label}>
-                              <TableCell className="sticky start-0 z-10 bg-background font-medium">
+                              <TableCell className="sticky start-0 z-10 bg-background font-medium @3xl/pricing:bg-transparent">
                                 {row.label}
                               </TableCell>
                               {plans.map((p) => {
@@ -412,7 +427,7 @@ export function Pricing({
             className="grid w-full gap-8 @3xl/pricing:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
           >
             <div className="flex flex-col gap-2">
-              <h2 id="pricing-faq" className="type-display text-2xl font-semibold tracking-tight">
+              <h2 id="pricing-faq" className="type-display text-3xl leading-tight font-heading">
                 Questions
               </h2>
               <p className="text-sm text-muted-foreground">

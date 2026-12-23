@@ -17,11 +17,17 @@ import {
   TEXTURES,
 } from "@/registry/core/lib/engine";
 import { FONTS, type FontChoice } from "@/registry/core/lib/fonts";
-import { EFFECT_STYLES, resolveThemeEffect, type Theme } from "@/registry/core/lib/theme";
-import { PALETTES, SKINS } from "@/registry/core/lib/theme-options";
+import {
+  EFFECT_STYLES,
+  resolveThemeEffect,
+  resolveThemeNerves,
+  resolveThemeRender,
+  type Theme,
+} from "@/registry/core/lib/theme";
+import { PALETTES } from "@/registry/core/lib/theme-options";
+import { nervesOf, renderChoice, renderOf, skinName } from "./axis-ops";
 import { schemeOf } from "./schemes";
 
-export const skinName = (id: string) => SKINS.find((s) => s.id === id)?.name ?? id;
 export const paletteName = (id: string) => PALETTES.find((p) => p.id === id)?.name ?? id;
 export const materialName = (id: string) =>
   id === "auto" ? "As styled" : (MATERIALS.find((m) => m.id === id)?.name ?? id);
@@ -32,6 +38,20 @@ export const fontName = (choice: FontChoice | string) =>
   choice === "style" ? "Style's face" : (FONTS.find((f) => f.id === choice)?.name ?? choice);
 export const effectName = (id: string) =>
   EFFECT_STYLES.find((e) => e.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
+
+/** A theme in one line: its style, how it answers, what it is drawn with, its colours. */
+export function themeWords(theme: Theme): string {
+  const drawn = theme.texture > 0 ? resolveThemeRender(theme) : "plain";
+  return [
+    skinName(theme.skin),
+    nervesOf(resolveThemeNerves(theme))?.name,
+    drawn === "plain" ? undefined : renderOf(drawn)?.name,
+    schemeOf(theme.tweaks.colors, theme.tweaks.dark)?.name ??
+      (theme.tweaks.colors || theme.tweaks.dark ? "exact colours" : paletteName(theme.palette)),
+  ]
+    .filter((word) => word !== undefined)
+    .join(" · ");
+}
 
 export function animationName(choice: AnimationChoice): string {
   if (choice === "auto") return "As styled";
@@ -141,9 +161,20 @@ export function diffThemes(a: Theme, b: Theme): Change[] {
     add("palette", "Colour", `Palette ${paletteName(a.palette)} → ${paletteName(b.palette)}`);
   else if (b.palette === "custom" && (a.hue !== b.hue || a.chroma !== b.chroma))
     add("hue", "Colour", `Custom colour ${b.hue}°, chroma ${b.chroma.toFixed(2)}`);
+  if (a.nerves !== b.nerves)
+    add(
+      "nerves",
+      "Behaviour",
+      b.nerves === "auto" ? "Behaviour back to the style's" : `Behaviour ${nervesOf(b.nerves)?.name}`,
+    );
+  // `dot` and `dither` were effects: moving one from an axis to the other changes nothing on screen.
+  if (renderChoice(a) !== renderChoice(b)) {
+    const to = renderChoice(b);
+    add("render", "Render", to === "auto" ? "Render back to the style's" : `Render ${renderOf(to)?.name}`);
+  }
   if (a.effect !== b.effect)
-    add("effect", "Atmosphere", `Effect ${effectName(resolveThemeEffect(a))} → ${effectName(resolveThemeEffect(b))}`);
-  if (a.texture !== b.texture) add("texture", "Atmosphere", `Effect level ${b.texture.toFixed(2)}×`);
+    add("effect", "Render", `Effect ${effectName(resolveThemeEffect(a))} → ${effectName(resolveThemeEffect(b))}`);
+  if (a.texture !== b.texture) add("texture", "Render", `Strength ${b.texture.toFixed(2)}×`);
   if (a.motion !== b.motion) add("reduced", "Motion", b.motion === "reduced" ? "Reduced motion on" : "Full motion");
   if (!same(a.animation, b.animation)) {
     const edited = typeof a.animation === "object" && typeof b.animation === "object";

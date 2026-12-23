@@ -706,7 +706,7 @@ function FilterBar<T>({
         {views && (
           <>
             {views}
-            <span aria-hidden className="h-4 w-px bg-line max-sm:hidden" />
+            <span aria-hidden className="mx-1 h-4 w-px bg-line max-sm:hidden" />
           </>
         )}
         {filters.map((condition) => {

@@ -1,175 +1,208 @@
 /*
  * @id perplexity
  * @name Perplexity
- * @description Scholarly research workspace — crisp cool-white canvas, pure white answer cards, razor-thin slate hairlines and refined serif headings.
- * @swatch oklch(0.985 0.004 205) oklch(1 0 0) oklch(0.19 0.012 210)
+ * @description The question comes first: quiet teal-white planes, no borders, and a white field that is the one lifted thing.
+ * @swatch oklch(0.99 0.004 196) oklch(0.962 0.009 196) oklch(0.5 0.09 205)
  * @kind brand
  * @palette lagoon
- * @icons lucide regular
- * @font-body inter
- * @font-display newsreader
+ * @icons lucide light
+ * @font-body instrument-sans
+ * @font-display instrument-sans
  * @font-code jetbrains-mono
+ * @nerves slide
  * @texture 0
  *
- * Perplexity AI research interface:
+ * A search page. The order of things is reversed on purpose:
  *
- *  - Crisp cool off-white ground (`oklch(0.985 0.004 205)`) with pure white
- *    answer cards and deep obsidian-teal-slate dark mode (`oklch(0.145 0.008 210)`
- *    page / `oklch(0.185 0.01 210)` raised cards).
- *  - Razor-thin cool-slate 1px borders carry structure with zero visual noise.
- *  - Scholarly editorial serif headings (`Newsreader`) paired with crisp sans
- *    body (`Inter`) and JetBrains Mono for citations and code.
- *  - Generous 12px cards and clean soft-rounded 10px inputs/controls for
- *    focused reading and fast search workflows.
+ *  - The FIELD is what stands up: white, 10px corners, a two-layer shadow in deep teal. Every other
+ *    plane lies flat, so the eye lands where you type.
+ *  - A card is a pane of faint teal-grey with no border and no shadow: content, not a box.
+ *  - One accent, used thin: it is a CARET. The line under a chosen tab, the upright bar of a
+ *    slider, a 1.5px curve on a chart.
+ *  - A sans at one size less than you expect, medium weight, set tight. Tags are small capsules,
+ *    like the source numbers beside an answer.
+ *
+ * Dark is a deep teal-black rather than a grey, and the field is the lightest plane on it.
  */
 [data-skin="perplexity"][data-skin] {
-  --perplexity-ink: oklch(0.19 0.012 210);
-  --perplexity-shade: oklch(0.14 0.012 210);
+  --perplexity-ink: oklch(0.225 0.022 205);
 
-  --surface-page: oklch(0.985 0.004 205);
-  --surface-sunken: oklch(0.958 0.005 205);
-  --surface-base: oklch(0.97 0.005 205);
-  --surface-raised: oklch(1 0 0);
+  --shade: oklch(0.27 0.045 215);
+
+  --surface-page: oklch(0.99 0.004 196);
+  --surface-sunken: oklch(0.954 0.01 196);
+  --surface-base: oklch(0.974 0.007 196);
+  --surface-raised: oklch(0.967 0.009 196);
   --surface-overlay: oklch(1 0 0);
   --surface-floating: oklch(1 0 0);
 
-  --surface-sunken-shadow: 0 0 0 0 transparent;
-  --surface-sunken-sheen: none;
-  --surface-sunken-backdrop: none;
-  --surface-base-shadow: 0 0 0 0 transparent;
-  --surface-base-sheen: none;
-  --surface-base-backdrop: none;
-  --surface-raised-shadow: 0 1px 2px 0 color-mix(in oklab, var(--perplexity-shade) 4%, transparent);
-  --surface-raised-sheen: none;
-  --surface-raised-backdrop: none;
   --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--perplexity-shade) 6%, transparent),
-    0 6px 18px -4px color-mix(in oklab, var(--perplexity-shade) 9%, transparent);
-  --surface-overlay-sheen: none;
-  --surface-overlay-backdrop: none;
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 7%, transparent),
+    0 8px 24px -6px color-mix(in oklab, var(--shade) 16%, transparent);
   --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--perplexity-shade) 7%, transparent),
-    0 16px 38px -10px color-mix(in oklab, var(--perplexity-shade) 14%, transparent);
-  --surface-floating-sheen: none;
-  --surface-floating-backdrop: none;
-
-  --page-backdrop: none;
-  --page-backdrop-size: auto;
-  --scrim: oklch(0.14 0.01 210 / 0.42);
-  --scrim-backdrop: none;
-  --rail-sheen: linear-gradient(90deg, transparent calc(100% - 1px), var(--line) calc(100% - 1px));
+    0 2px 6px 0 color-mix(in oklab, var(--shade) 7%, transparent),
+    0 24px 56px -16px color-mix(in oklab, var(--shade) 28%, transparent);
+  --scrim: oklch(0.27 0.045 215 / 0.32);
 
   --text: var(--perplexity-ink);
-  --text-muted: oklch(0.44 0.012 210);
-  --text-subtle: oklch(0.535 0.01 210);
+  --text-muted: oklch(0.45 0.022 205);
+  --text-subtle: oklch(0.525 0.02 205);
 
-  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--perplexity-ink) 24%, transparent);
-  --line-control: color-mix(in oklab, var(--perplexity-ink) 17%, transparent);
+  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 6%, transparent);
+  --line: color-mix(in oklab, var(--perplexity-ink) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--perplexity-ink) 26%, transparent);
+  --line-control: color-mix(in oklab, var(--perplexity-ink) 13%, transparent);
 
-  --fill-secondary: oklch(0.946 0.006 205);
-  --fill-muted: oklch(0.952 0.006 205);
+  --fill-secondary: oklch(0.926 0.014 198);
+  --fill-muted: oklch(0.943 0.012 198);
   --fill-hover: color-mix(in oklab, var(--perplexity-ink) 5.5%, transparent);
   --fill-hover-text: var(--perplexity-ink);
-  --fill-selected: oklch(0.935 0.008 205);
+  --fill-selected: color-mix(in oklab, var(--accent-seed) 12%, var(--surface-page));
   --fill-selected-text: var(--perplexity-ink);
   --fill-thumb: oklch(1 0 0);
   --field-fill: oklch(1 0 0);
   --control-fill-outline: oklch(1 0 0);
-  --control-fill-outline-hover: oklch(0.962 0.005 205);
-  --fill-destructive: var(--destructive);
+  --control-fill-outline-hover: oklch(0.982 0.006 196);
 
-  --surface-inverse: oklch(0.18 0.012 210);
-  --text-inverse: oklch(0.985 0.003 205);
+  --surface-inverse: oklch(0.255 0.032 208);
+  --text-inverse: oklch(0.985 0.004 196);
 
-  --shape-sm: 6px;
+  --shape-sm: 5px;
   --shape-md: 8px;
   --shape-lg: 10px;
-  --shape-xl: 12px;
-  --shape-2xl: 16px;
-  --shape-pill: 9999px;
-
-  --card-radius: 12px;
-  --overlay-radius: 12px;
+  --shape-xl: 14px;
+  --shape-2xl: 18px;
+  --overlay-radius: 14px;
   --button-radius: 10px;
   --field-radius: 10px;
-  --badge-radius: 9999px;
   --nav-radius: 8px;
 
-  --control-shadow: 0 1px 1px 0 color-mix(in oklab, var(--perplexity-shade) 5%, transparent);
-  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--perplexity-shade) 8%, transparent);
-  --control-shadow-quiet: 0 0 0 0 transparent;
-  --selected-shadow: 0 0 0 0 transparent;
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--shade) 9%, transparent);
   --badge-shadow: 0 0 0 0 transparent;
-  --field-shadow: 0 1px 2px 0 color-mix(in oklab, var(--perplexity-shade) 4%, transparent);
+  --field-shadow:
+    0 1px 2px 0 color-mix(in oklab, var(--shade) 7%, transparent),
+    0 6px 16px -6px color-mix(in oklab, var(--shade) 20%, transparent);
   --rail-shadow: 0 0 0 0 transparent;
 
-  --type-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --type-display: "Newsreader Variable", "Newsreader", "Source Serif 4 Variable", Georgia, ui-serif, serif;
+  --type-body: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --type-display: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --type-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --type-tracking: -0.005em;
-  --type-tracking-display: -0.02em;
-  --type-case-display: none;
+  --type-tracking: -0.003em;
+  --type-tracking-display: -0.032em;
   --type-weight-display: 500;
+
+  --button-px: 0.95;
+  --button-tracking: -0.008em;
+  --button-sheen: none;
+
+  --tray-fill: oklch(0.928 0.014 198);
+  --tray-radius: 9px;
+  --mark-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent),
+    0 1px 3px 0 color-mix(in oklab, var(--shade) 14%, transparent);
+  --underline-size: 2px;
+  --underline-radius: 0px;
+  --underline-fill: var(--primary);
+
+  /* A caret standing in the line. */
+  --slider-track: 3px;
+  --slider-gap: 5px;
+  --slider-thumb-w: 3px;
+  --slider-thumb-h: 18px;
+  --slider-thumb-radius: 2px;
+  --slider-thumb-fill: var(--primary);
+  --slider-thumb-shadow: 0 0 0 0 transparent;
+
+  --switch-w: 32px;
+  --switch-h: 18px;
+  --switch-thumb-w: 14px;
+  --switch-thumb-h: 14px;
+  --switch-fill: color-mix(in oklab, var(--perplexity-ink) 24%, var(--surface-page));
+  --switch-thumb-fill-on: oklch(1 0 0);
+  --switch-thumb-shadow: 0 1px 2px 0 color-mix(in oklab, var(--shade) 24%, transparent);
+
+  --check-radius: 5px;
+  --check-line: color-mix(in oklab, var(--perplexity-ink) 40%, transparent);
+  --check-shadow: 0 1px 2px 0 color-mix(in oklab, var(--shade) 8%, transparent);
+  --check-stroke: 1.75;
+
+  --progress-size: 4px;
+
+  --chart-line-width: 1.5px;
+  --chart-wash: 0.07;
+  --chart-grid: 2 4;
+  --chart-bar-radius: 2px;
 }
 
-/* Dark: deep obsidian-teal-slate ground with clean lifted answer cards. */
+/* Dark: teal-black water; each plane is a step nearer the surface, the field nearest. */
 :is(.dark, .dark :not([data-light], [data-light] *))[data-skin="perplexity"][data-skin] {
-  --perplexity-ink: oklch(0.95 0.005 205);
-  --perplexity-shade: oklch(0.05 0.006 210);
+  --perplexity-ink: oklch(0.945 0.012 196);
 
-  --surface-page: oklch(0.145 0.008 210);
-  --surface-sunken: oklch(0.122 0.007 210);
-  --surface-base: oklch(0.135 0.008 210);
-  --surface-raised: oklch(0.195 0.011 210);
-  --surface-overlay: oklch(0.23 0.012 210);
-  --surface-floating: oklch(0.245 0.012 210);
+  --shade: oklch(0.08 0.018 205);
 
-  --text: var(--perplexity-ink);
-  --text-muted: oklch(0.74 0.009 208);
-  --text-subtle: oklch(0.65 0.009 208);
+  --surface-page: oklch(0.188 0.022 204);
+  --surface-sunken: oklch(0.165 0.02 204);
+  --surface-base: oklch(0.172 0.021 204);
+  --surface-raised: oklch(0.222 0.024 203);
+  --surface-overlay: oklch(0.262 0.027 202);
+  --surface-floating: oklch(0.25 0.026 202);
 
-  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 7%, transparent);
-  --line: color-mix(in oklab, var(--perplexity-ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--perplexity-ink) 22%, transparent);
-  --line-control: color-mix(in oklab, var(--perplexity-ink) 17%, transparent);
-
-  --fill-secondary: oklch(0.235 0.01 210);
-  --fill-muted: oklch(0.215 0.01 210);
-  --fill-hover: color-mix(in oklab, var(--perplexity-ink) 7.5%, transparent);
-  --fill-hover-text: var(--perplexity-ink);
-  --fill-selected: oklch(0.25 0.012 210);
-  --fill-selected-text: var(--perplexity-ink);
-  --fill-thumb: oklch(0.28 0.011 210);
-  --field-fill: oklch(0.175 0.009 210);
-  --control-fill-outline: oklch(0.185 0.01 210);
-  --control-fill-outline-hover: oklch(0.225 0.01 210);
-  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, black);
-
-  --surface-inverse: oklch(0.95 0.005 205);
-  --text-inverse: oklch(0.145 0.008 210);
-
-  --surface-raised-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.25);
   --surface-overlay-shadow:
-    0 0 0 1px color-mix(in oklab, var(--perplexity-ink) 10%, transparent),
-    0 12px 28px -8px oklch(0 0 0 / 0.58);
+    0 2px 4px 0 color-mix(in oklab, var(--shade) 35%, transparent),
+    0 14px 32px -8px color-mix(in oklab, var(--shade) 70%, transparent);
   --surface-floating-shadow:
-    0 0 0 1px color-mix(in oklab, var(--perplexity-ink) 12%, transparent),
-    0 24px 52px -14px oklch(0 0 0 / 0.72);
-  --scrim: oklch(0.05 0.006 210 / 0.62);
-  --control-shadow: 0 1px 2px 0 oklch(0 0 0 / 0.28);
-  --control-shadow-pressed: inset 0 0 0 999px oklch(1 0 0 / 0.06);
-  --field-shadow: 0 0 0 0 transparent;
+    0 4px 8px 0 color-mix(in oklab, var(--shade) 35%, transparent),
+    0 32px 64px -16px color-mix(in oklab, var(--shade) 85%, transparent);
+  --scrim: oklch(0.1 0.02 205 / 0.62);
+
+  --text-muted: oklch(0.755 0.02 198);
+  --text-subtle: oklch(0.67 0.02 200);
+
+  --line-subtle: color-mix(in oklab, var(--perplexity-ink) 6%, transparent);
+  --line: color-mix(in oklab, var(--perplexity-ink) 10%, transparent);
+  --line-strong: color-mix(in oklab, var(--perplexity-ink) 26%, transparent);
+  --line-control: color-mix(in oklab, var(--perplexity-ink) 14%, transparent);
+
+  --fill-secondary: oklch(0.31 0.03 202);
+  --fill-muted: oklch(0.28 0.028 202);
+  --fill-hover: color-mix(in oklab, var(--perplexity-ink) 8%, transparent);
+  --fill-selected: color-mix(in oklab, var(--accent-seed) 24%, var(--surface-page));
+  --fill-thumb: oklch(0.335 0.03 201);
+  --field-fill: oklch(0.275 0.027 202);
+  --control-fill-outline: oklch(0.275 0.027 202);
+  --control-fill-outline-hover: oklch(0.305 0.028 202);
+  --fill-destructive: color-mix(in oklab, var(--destructive) 68%, var(--shade));
+
+  --surface-inverse: oklch(0.945 0.012 196);
+  --text-inverse: oklch(0.188 0.022 204);
+
+  --control-shadow-pressed: inset 0 0 0 999px color-mix(in oklab, var(--perplexity-ink) 8%, transparent);
+  --field-shadow: 0 4px 12px -4px color-mix(in oklab, var(--shade) 60%, transparent);
+
+  --button-sheen: none;
+
+  --tray-fill: oklch(0.165 0.02 204);
+  --mark-line: transparent;
+  --mark-shadow: 0 1px 3px 0 color-mix(in oklab, var(--shade) 50%, transparent);
+
+  --slider-track-fill: color-mix(in oklab, var(--perplexity-ink) 20%, var(--surface-page));
+
+  --switch-fill: color-mix(in oklab, var(--perplexity-ink) 26%, var(--surface-page));
+  --switch-thumb-fill: var(--perplexity-ink);
+  --switch-thumb-fill-on: var(--surface-page);
+
+  --check-shadow: 0 0 0 0 transparent;
+
+  --chart-wash: 0.1;
 }
 
-/* Motion — brisk, clean, distraction-free. */
+/* Motion: an answer, promptly. */
 [data-skin="perplexity"][data-skin] {
   --motion-duration-instant: 60ms;
   --motion-duration-fast: 110ms;
-  --motion-duration-base: 160ms;
-  --motion-duration-slow: 240ms;
-  --motion-duration-slower: 320ms;
+  --motion-duration-base: 170ms;
+  --motion-duration-slow: 250ms;
+  --motion-duration-slower: 340ms;
   --motion-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
   --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -178,7 +211,6 @@
   --motion-bounce: 0;
   --motion-distance: 0.25rem;
   --motion-scale-enter: 0.985;
-  --motion-press-scale: 0.98;
   --motion-lift: 0px;
   --motion-stagger: 25ms;
 }
@@ -196,4 +228,32 @@
   --fx-dialog: none;
   --fx-activity: solid;
   --fx-activity-gain: 0.4;
+}
+
+/* Recipes: roles restated on one part. Default tabs are a line under the word, not a tray (the
+   mark carries the line as its sheen, so it still travels), and a card in the flow has no edge. */
+@layer bibz-recipes {
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="perplexity"]) to ([data-skin]:not([data-skin="perplexity"])) {
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-fill: transparent;
+      --tray-pad: 0px;
+      --tray-radius: 0px;
+      --tray-shadow: inset 0 -1px 0 0 var(--line);
+      --mark-radius: 0px;
+      --mark-fill: transparent;
+      --mark-shadow: 0 0 0 0 transparent;
+      --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] {
+      --tray-shadow: inset -1px 0 0 0 var(--line);
+      --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"] {
+      border-width: 0;
+    }
+    :scope [data-slot="card"]:is([data-variant="default"], [data-variant="interactive"]) {
+      border-color: transparent;
+    }
+  }
 }

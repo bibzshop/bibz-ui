@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/registry/base/ui/card";
+import { Card, CardContent, CardMedia } from "@/registry/base/ui/card";
 import {
   Carousel,
   CarouselContent,
@@ -7,6 +7,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/registry/base/ui/carousel";
+import { Picture } from "@/registry/base/ui/picture";
 
 /** Inline pictures, so the demo needs no network. */
 function scene(sky: [string, string], sun: string, hills: [string, string], x = 300) {
@@ -54,11 +55,11 @@ export default function CarouselDemo() {
         <CarouselContent>
           {TRIPS.map((trip) => (
             <CarouselItem key={trip.city} aria-label={trip.city}>
-              <Card padding="none" className="overflow-hidden">
-                <img src={trip.image} alt="" draggable={false} className="aspect-[3/2] w-full object-cover" />
-                <CardContent className="space-y-0.5 p-4!">
+              <Card padding="sm">
+                <CardMedia src={trip.image} ratio={3 / 2} />
+                <CardContent className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="truncate font-medium">{trip.city}</h3>
+                    <h3 className="type-display truncate font-heading">{trip.city}</h3>
                     <span className="shrink-0 text-sm text-muted-foreground tabular-nums">from {trip.price}</span>
                   </div>
                   <p className="text-sm text-muted-foreground text-pretty">{trip.note}</p>
@@ -83,12 +84,7 @@ export const variants = {
           {TRIPS.map((trip) => (
             <CarouselItem key={trip.city} aria-label={trip.city} className="basis-1/2 sm:basis-1/3">
               <figure className="space-y-2">
-                <img
-                  src={trip.image}
-                  alt=""
-                  draggable={false}
-                  className="aspect-square w-full rounded-(--card-radius) object-cover"
-                />
+                <Picture src={trip.image} alt="" ratio={1} radius="card" />
                 <figcaption className="text-sm font-medium">{trip.city}</figcaption>
               </figure>
             </CarouselItem>

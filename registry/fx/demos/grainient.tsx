@@ -1,32 +1,32 @@
 import { useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
-import { Pause, Play } from "@/registry/core/lib/icons";
-import { Grainient } from "@/registry/fx/ui/grainient";
+import { Pause, Play, SkipBack, SkipForward } from "@/registry/core/lib/icons";
+import { Grainient, type GrainientProps } from "@/registry/fx/ui/grainient";
 
-function Caption({ children }: { children: string }) {
-  return (
-    <div className="flex h-full items-end p-2">
-      <span className="rounded-(--card-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-xs">
-        {children}
-      </span>
-    </div>
-  );
-}
+const Plate = (props: GrainientProps) => <Grainient className="h-56 rounded-(--card-radius)" {...props} />;
 
 export default function GrainientDemo() {
-  const [frozen, setFrozen] = useState(false);
+  const [playing, setPlaying] = useState(true);
   return (
-    <Grainient frozen={frozen} className="h-full min-h-[inherit] w-full">
-      <div className="flex h-full min-h-[inherit] items-end p-4 sm:p-8">
-        <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
-          <div className="text-xs text-muted-foreground">Now playing</div>
-          <h3 className="mt-1 text-xl font-semibold type-display">Slow Weather</h3>
-          <p className="text-sm text-muted-foreground">Ines Carrow · 4:12</p>
-          <Button size="sm" variant="outline" className="mt-4" onClick={() => setFrozen((v) => !v)}>
-            {frozen ? <Play /> : <Pause />}
-            {frozen ? "Play" : "Pause"}
-          </Button>
+    <Grainient frozen={!playing} grainAmount={0.2} className="h-full min-h-[inherit] w-full">
+      <div className="flex h-full min-h-[inherit] items-end justify-center p-4 sm:p-6">
+        <div className="flex w-full max-w-lg items-center gap-4 rounded-(--card-radius) border border-line bg-surface-raised p-3 pl-5 shadow-(--card-shadow)">
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-lg type-display">Slow Weather</h3>
+            <p className="truncate text-sm text-muted-foreground">Ines Carrow, 4:12</p>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button size="icon" variant="ghost" aria-label="Previous track">
+              <SkipBack />
+            </Button>
+            <Button size="icon" aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying((on) => !on)}>
+              {playing ? <Pause /> : <Play />}
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Next track">
+              <SkipForward />
+            </Button>
+          </div>
         </div>
       </div>
     </Grainient>
@@ -36,30 +36,10 @@ export default function GrainientDemo() {
 export const layout = "fullscreen";
 
 export const variants = {
-  "Heavy grain": () => (
-    <Grainient grainAmount={0.34} speed={0.8} className="h-48 rounded-(--card-radius)">
-      <Caption>grainAmount=0.34</Caption>
-    </Grainient>
-  ),
-  "Static film": () => (
-    <Grainient grainAmount={0.22} grainAnimated={false} speed={0.6} className="h-48 rounded-(--card-radius)">
-      <Caption>grainAnimated=false</Caption>
-    </Grainient>
-  ),
-  "Token override": () => (
-    <Grainient
-      colors={["var(--chart-1)", "var(--chart-4)", "var(--primary)"]}
-      speed={1.2}
-      className="h-48 rounded-(--card-radius)"
-    >
-      <Caption>colors=[chart-1, chart-4, primary]</Caption>
-    </Grainient>
-  ),
-  Frozen: () => (
-    <Grainient frozen grainAmount={0.18} interactive={false} className="h-48 rounded-(--card-radius)">
-      <Caption>frozen=true</Caption>
-    </Grainient>
-  ),
+  "Your three colours": () => <Plate colors={["var(--chart-4)", "var(--chart-1)", "var(--chart-5)"]} />,
+  "Heavy grain": () => <Plate grainAmount={0.6} speed={0.7} />,
+  "No grain": () => <Plate grainAmount={0} />,
+  "Held still": () => <Plate frozen interactive={false} grainAmount={0.3} />,
 };
 
 export const props = [

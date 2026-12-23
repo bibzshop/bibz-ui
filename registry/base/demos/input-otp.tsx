@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { FieldDescription, FieldLabel } from "@/registry/base/ui/field";
 import {
   InputOTP,
   InputOTPGroup,
@@ -8,12 +9,11 @@ import {
   InputOTPSlot,
   type InputOTPStatus,
 } from "@/registry/base/ui/input-otp";
-import { Label } from "@/registry/base/ui/label";
 
 export default function InputOTPDemo() {
   return (
     <div className="grid w-full max-w-xs gap-2">
-      <Label id="otp-label">Verification code</Label>
+      <FieldLabel id="otp-label">Verification code</FieldLabel>
       <InputOTP maxLength={6} aria-labelledby="otp-label" aria-describedby="otp-hint">
         <InputOTPGroup>
           <InputOTPSlot index={0} />
@@ -27,9 +27,7 @@ export default function InputOTPDemo() {
           <InputOTPSlot index={5} />
         </InputOTPGroup>
       </InputOTP>
-      <p id="otp-hint" className="text-sm text-muted-foreground">
-        Enter the 6-digit code we sent to a***@example.com.
-      </p>
+      <FieldDescription id="otp-hint">Sent to a***@example.com. It lasts ten minutes.</FieldDescription>
     </div>
   );
 }
@@ -48,11 +46,11 @@ function CodeSlotsVariant() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-5">
       <InputOTP maxLength={6} value={value} onChange={handleChange} status={status} aria-label="Verification code">
         <InputOTPGroup className="gap-1.5">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <InputOTPSlot key={i} index={i} className="size-10 rounded-(--field-radius) border text-base font-medium" />
+            <InputOTPSlot key={i} index={i} className="rounded-(--field-radius) border" />
           ))}
         </InputOTPGroup>
       </InputOTP>

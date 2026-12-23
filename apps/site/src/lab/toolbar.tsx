@@ -25,13 +25,15 @@ import {
   Tablet,
   Terminal,
 } from "@/registry/core/lib/icons";
-import { EFFECT_STYLES, type Theme, type ThemeEffect, withStyle } from "@/registry/core/lib/theme";
+import { EFFECT_STYLES, resolveThemeRender, type Theme, type ThemeEffect } from "@/registry/core/lib/theme";
 import { PALETTES, type PaletteId, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import type { EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 import { installManyCommand, PACKAGE_MANAGERS, type PackageManager, PRIMITIVES, type PrimitivesId } from "../catalog";
 import { STYLE_GROUPS } from "../signal/style-switch";
 import { packageManager } from "../stores";
+import { NervesPick, RenderPick, RenderSwatch } from "../studio/axes";
+import { isRenderEffect, pickStyle, withEffect, withNerves, withRender } from "../studio/axis-ops";
 import { AUDIT_SHELVES } from "./audit";
 import { Picker } from "./picker";
 import { BACKDROPS, type LabView, nameOf, type Scene, WIDTH, ZOOMS } from "./scene";
@@ -97,7 +99,7 @@ function StyleSelect({ theme, onTheme, className }: Pick<ToolbarProps, "theme" |
       aria-label="Style"
       className={className}
       value={theme.skin}
-      onChange={(e) => onTheme((t) => withStyle(t, e.target.value as SkinId))}
+      onChange={(e) => onTheme((t) => pickStyle(t, e.target.value as SkinId))}
     >
       <StyleOptions />
     </NativeSelect>
@@ -123,6 +125,32 @@ function PaletteSelect({
         </NativeSelectOption>
       ))}
     </NativeSelect>
+  );
+}
+
+/** How the parts behave and what a tone is drawn with: two choices one has to see. */
+function AxesMenu({ theme, onTheme, dark }: Pick<ToolbarProps, "theme" | "onTheme" | "dark">) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <IconButton label="Behaviour and render" size="sm" data-lab-axes>
+          <RenderSwatch
+            render={theme.texture > 0 ? resolveThemeRender(theme) : "plain"}
+            dark={dark}
+            className="size-[18px] rounded-[min(var(--button-radius),5px)] ring-1 ring-line-strong"
+          />
+        </IconButton>
+      </PopoverTrigger>
+      <PopoverContent
+        align="center"
+        className="max-h-[calc(100dvh-7rem)] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto"
+      >
+        <PopoverTitle className="mb-2.5 text-[13px]">Behaviour</PopoverTitle>
+        <NervesPick theme={theme} dense onPick={(nerves) => onTheme((t) => withNerves(t, nerves))} />
+        <h3 className="mt-3 mb-2.5 border-t border-line pt-3.5 text-[13px] font-medium">Render</h3>
+        <RenderPick theme={theme} dark={dark} dense onPick={(render) => onTheme((t) => withRender(t, render))} />
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -291,17 +319,17 @@ function More(p: ToolbarProps) {
               ))}
             </NativeSelect>
           </Row>
-          <Row name="Effect">
+          <Row name="Light">
             <NativeSelect
               size="sm"
-              aria-label="Effect"
+              aria-label="Effect of light"
               className="w-full"
-              value={theme.effect}
-              onChange={(e) => onTheme((t) => ({ ...t, effect: e.target.value as ThemeEffect }))}
+              value={isRenderEffect(theme.effect) ? "auto" : theme.effect}
+              onChange={(e) => onTheme((t) => withEffect(t, e.target.value as ThemeEffect))}
             >
-              {EFFECT_STYLES.map((x) => (
+              {EFFECT_STYLES.filter((x) => !isRenderEffect(x.id)).map((x) => (
                 <NativeSelectOption key={x.id} value={x.id}>
-                  {x.name}
+                  {x.id === "auto" ? "None" : x.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
@@ -441,6 +469,7 @@ export function Toolbar(p: ToolbarProps) {
         <div className="hidden shrink-0 min-[64rem]:block">
           <PaletteSelect theme={theme} onTheme={onTheme} className="w-28" />
         </div>
+        <AxesMenu theme={theme} onTheme={onTheme} dark={dark} />
         <IconButton
           label={dark ? "Switch to light" : "Switch to dark"}
           size="sm"

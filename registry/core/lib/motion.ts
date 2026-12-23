@@ -324,7 +324,8 @@ export function createMotionPreset(
   };
   const distance = reduced ? 0 : length("--motion-distance");
   const scaleEnter = reduced ? 1 : number("--motion-scale-enter");
-  const pressScale = reduced ? 1 : number("--motion-press-scale");
+  // A style may squash (`1.03 0.94`): `motion` takes the first axis.
+  const pressScale = reduced ? 1 : value("--motion-press-scale", (s) => parseNumber(s?.trim().split(/\s+/)[0]));
   const lift = reduced ? 0 : length("--motion-lift");
   const stagger = reduced ? 0 : time("--motion-stagger");
   const bounce = reduced ? 0 : Math.min(1, Math.max(0, number("--motion-bounce")));
@@ -471,7 +472,7 @@ function subscribe(listener: () => void): () => void {
     const observer = new MutationObserver(refresh);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-skin", "data-motion"],
+      attributeFilter: ["class", "data-skin", "data-motion", "data-nerves", "data-animation"],
     });
     const query = typeof window.matchMedia === "function" ? window.matchMedia(REDUCED_QUERY) : undefined;
     query?.addEventListener("change", refresh);

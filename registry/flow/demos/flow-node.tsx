@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   Bell,
   Bot,
@@ -369,17 +370,20 @@ export default function FlowNodeDemo() {
       >
         <FlowPanel position="top-left" className="flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 p-1.5">
           <span className="px-1.5 text-xs font-medium text-muted-foreground">AI Enricher</span>
-          {STATUSES.map((item) => (
-            <Button
-              key={item.value}
-              size="xs"
-              variant={featuredStatus === item.value ? "default" : "ghost"}
-              aria-pressed={featuredStatus === item.value}
-              onClick={() => setNodeStatus(FEATURED_ID, item.value)}
-            >
-              {item.label}
-            </Button>
-          ))}
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label="Status of AI Enricher"
+            value={featuredStatus}
+            onValueChange={(next) => next && setNodeStatus(FEATURED_ID, next as FlowNodeStatus)}
+            className="max-w-full overflow-x-auto [scrollbar-width:none]"
+          >
+            {STATUSES.map((item) => (
+              <ToggleGroupItem key={item.value} value={item.value} className="px-2 text-xs">
+                {item.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </FlowPanel>
       </Flow>
     </div>

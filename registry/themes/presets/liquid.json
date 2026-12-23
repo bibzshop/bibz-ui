@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "modern",
   "texture": 1,
+  "nerves": "liquid",
   "icons": {
     "set": "lucide",
     "stroke": "light",

@@ -22,11 +22,11 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/fi
 import { Input } from "@/registry/base/ui/input";
 import { Label } from "@/registry/base/ui/label";
 import { PasswordInput } from "@/registry/base/ui/password-input";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
 import { Fingerprint, GitBranch, Mail, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
-  AuthAside,
   AuthBrand,
   AuthDescription,
   AuthDivider,
@@ -65,20 +65,9 @@ const PROVIDERS: AuthProviderOption[] = [
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
 
 const ASIDE = (
-  <AuthAside
-    eyebrow="Fieldnote for teams"
-    headline="Every decision, written down once."
-    tagline="Meeting notes, specs and decisions in one searchable place, linked to the work they shaped."
-    meta={["SOC 2 Type II", "EU data residency", "99.95% uptime"]}
-    footer={
-      <figure className="mt-4 max-w-md rounded-(--card-radius) border border-line bg-background/70 p-4 text-sm">
-        <blockquote className="text-pretty">
-          “We stopped re-arguing last quarter’s decisions. The answer is one search away.”
-        </blockquote>
-        <figcaption className="mt-2 text-xs text-muted-foreground">Inès Moreau, Head of Product at Halden</figcaption>
-      </figure>
-    }
-  />
+  <AuthScene scene="cabin" title="“We stopped re-arguing last quarter. The answer is one search away.”">
+    Inès Moreau, head of product at Halden
+  </AuthScene>
 );
 
 const FOOTER = (
@@ -270,13 +259,13 @@ export function AuthLogin({
         aside={aside}
         footer={footer}
         data-effect={scopedEffect}
-        className={className}
+        className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
       >
         <div
           data-slot="auth-login-sent"
           {...effectProps(effect)}
           className={cn(
-            "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard",
+            "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised",
             effectClass(effect),
           )}
         >
@@ -315,7 +304,7 @@ export function AuthLogin({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       <AuthHeader>
         {l.step ? <AuthStep>{l.step}</AuthStep> : null}

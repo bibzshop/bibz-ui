@@ -56,12 +56,19 @@ export function Panel({ title, meta, description, action, effect, className, chi
     >
       <header
         data-slot="panel-header"
-        className="flex flex-col gap-4 px-4 pt-4 pb-4 @lg/panel:flex-row @lg/panel:items-start @lg/panel:justify-between @lg/panel:px-5"
+        className="flex flex-col gap-4 px-4 pt-5 pb-4 @lg/panel:flex-row @lg/panel:items-start @lg/panel:justify-between @lg/panel:px-5"
       >
         <div className="min-w-0 space-y-1">
-          <h2 id={titleId} className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold tracking-tight">
+          <h2
+            id={titleId}
+            className="flex flex-wrap items-baseline gap-x-2.5 type-display text-xl leading-tight font-heading"
+          >
             {title}
-            {meta ? <span className="text-sm font-normal text-muted-foreground tabular-nums">{meta}</span> : null}
+            {meta ? (
+              <span className="font-sans text-sm font-normal tracking-normal text-muted-foreground tabular-nums">
+                {meta}
+              </span>
+            ) : null}
           </h2>
           {description ? <p className="max-w-prose text-sm text-pretty text-muted-foreground">{description}</p> : null}
         </div>

@@ -1,23 +1,41 @@
 import * as React from "react";
 
+import { Field, FieldDescription, FieldLabel } from "@/registry/base/ui/field";
 import { PathField, PathListField } from "@/registry/base/ui/path-field";
 
-const pick = async () => "/Users/leo/Dev/bibz-ui";
+const pick = async () => "~/Projects/atlas-web";
 
 export default function PathFieldDemo() {
-  const [path, setPath] = React.useState("~/Dev/project");
+  const [path, setPath] = React.useState("~/Projects/atlas");
+  const [paths, setPaths] = React.useState<string[]>([
+    "~/Projects/atlas/docs",
+    "~/Notes/meetings",
+    "/srv/shared/brand",
+  ]);
   return (
-    <div className="grid w-full max-w-md gap-2">
-      <span className="text-sm leading-none font-medium">Project folder</span>
-      <PathField label="Project folder" value={path} onValueChange={setPath} onBrowse={pick} />
-      <p className="text-sm text-muted-foreground">Type a path or browse to pick one.</p>
+    <div className="grid w-full max-w-md gap-6">
+      <Field>
+        <FieldLabel htmlFor="path-project">Project folder</FieldLabel>
+        <PathField id="path-project" label="Project folder" value={path} onValueChange={setPath} onBrowse={pick} />
+        <FieldDescription>New files are created here.</FieldDescription>
+      </Field>
+      <div className="grid gap-2">
+        <span className="text-sm leading-none font-medium">Also search in</span>
+        <PathListField
+          label="Also search in"
+          value={paths}
+          onValueChange={setPaths}
+          placeholder="~/path/to/folder"
+          addLabel="Add"
+        />
+      </div>
     </div>
   );
 }
 
 export const variants = {
-  List: () => {
-    const [paths, setPaths] = React.useState<string[]>(["~/Dev/myne", "~/Dev/maestro"]);
+  "Empty list": () => {
+    const [paths, setPaths] = React.useState<string[]>([]);
     return (
       <div className="w-full max-w-md">
         <PathListField label="Watched folders" value={paths} onValueChange={setPaths} placeholder="~/path/to/folder" />

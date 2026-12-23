@@ -150,10 +150,9 @@ function AccordionItem({ className, effect: effectProp, asChild, children, ...pr
       data-slot="accordion-item"
       {...(ctx.variant === "separated" || effectProp ? { "data-fx-surface": "", ...effectProps(effect) } : {})}
       className={cn(
-        "border-b border-line transition-[border-color,box-shadow,background-color] duration-fast ease-standard last:border-b-0",
-        ctx.variant === "bordered" && "px-4",
+        "border-b border-line last:border-b-0",
         ctx.variant === "separated" &&
-          "rounded-(--card-radius) border border-line bg-card px-4 shadow-(--card-shadow) surface-card last:border-b",
+          "rounded-(--card-radius) border border-line bg-card shadow-(--card-shadow) surface-card last:border-b",
         effectClass(effect),
         className,
       )}
@@ -180,7 +179,10 @@ function AccordionTrigger({
           !asChild || !React.isValidElement(children) || typeof children.type !== "string" || children.type === "button"
         }
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-[color,box-shadow] duration-fast ease-standard underline-offset-4 outline-none hover:underline hover:decoration-line-strong hover:[&>svg]:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-[color,background-color] duration-fast ease-standard outline-none hover:[&>svg]:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180",
+          // Framed, the whole row is the target: its ground reaches the frame, its ring stays inside.
+          "group-data-[variant=bordered]/accordion:rounded-none group-data-[variant=bordered]/accordion:px-4 group-data-[variant=bordered]/accordion:ring-inset group-data-[variant=bordered]/accordion:hover:bg-accent/50",
+          "group-data-[variant=separated]/accordion:rounded-[inherit] group-data-[variant=separated]/accordion:px-4",
           className,
         )}
         render={renderPart("button", { asChild, children }, (state: { open: boolean }) => ({
@@ -192,7 +194,7 @@ function AccordionTrigger({
         {asChild ? undefined : (
           <>
             {children}
-            <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-[transform,color] duration-base ease-standard motion-reduced:transition-none" />
+            <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-[rotate,color] duration-(--nerve-release) ease-(--nerve-ease-release) motion-reduced:transition-none" />
           </>
         )}
       </AccordionPrimitive.Trigger>
@@ -211,7 +213,7 @@ function AccordionContent({
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       keepMounted={forceMount}
-      className="overflow-hidden text-sm text-pretty data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduced:animate-none!"
+      className="overflow-hidden text-sm leading-relaxed text-pretty text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down motion-reduced:animate-none!"
       style={
         {
           "--radix-accordion-content-height": "var(--accordion-panel-height)",
@@ -222,7 +224,14 @@ function AccordionContent({
       render={renderPart("div", {}, openState)}
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div
+        className={cn(
+          "animate-enter pt-0 pb-4 group-data-[variant=bordered]/accordion:px-4 group-data-[variant=separated]/accordion:px-4",
+          className,
+        )}
+      >
+        {children}
+      </div>
     </AccordionPrimitive.Panel>
   );
 }

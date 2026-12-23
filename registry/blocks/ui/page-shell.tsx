@@ -204,7 +204,7 @@ function Row({ item, onSelect }: { item: PageShellItem; onSelect?: ((item: PageS
     </>
   );
   const row =
-    "flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors duration-fast hover:bg-accent/40";
+    "flex w-full items-center gap-4 px-4 py-4 @2xl/page:px-5 text-start transition-colors duration-fast hover:bg-accent/40";
   return (
     <li>
       {onSelect ? (
@@ -291,7 +291,7 @@ export function PageShell({
     if (tabs[0]) setTab(tabs[0].id);
   };
 
-  const list = "overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card";
+  const list = "overflow-hidden rounded-(--card-radius) border border-line bg-card surface-card shadow-(--card-shadow)";
   const main = loading ? (
     <div role="status" className={cn(list, "divide-y divide-line")}>
       <span className="sr-only">Loading</span>
@@ -330,7 +330,7 @@ export function PageShell({
   );
 
   const body = (
-    <div className="flex w-full flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
+    <div className="flex w-full flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
       {banner ? (
         <EffectSurface
           effect={bannerEffect}
@@ -377,11 +377,11 @@ export function PageShell({
       <div
         data-slot="page-shell-grid"
         className={cn(
-          "grid flex-1 content-start gap-x-10 gap-y-8",
+          "grid flex-1 content-start gap-x-8 gap-y-8",
           aside &&
             (asidePosition === "left"
-              ? "@4xl/page:grid-cols-[15rem_minmax(0,1fr)]"
-              : "@4xl/page:grid-cols-[minmax(0,1fr)_15rem]"),
+              ? "@4xl/page:grid-cols-[17rem_minmax(0,1fr)]"
+              : "@4xl/page:grid-cols-[minmax(0,1fr)_17rem]"),
         )}
       >
         <div data-slot="page-shell-main" className="min-w-0">

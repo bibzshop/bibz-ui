@@ -291,11 +291,11 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     // consumer-rendered preview (renderDragPreview): the view mounts it from
     // drag state; positionOverlay adopts it lazily and only writes transforms
     if (customMoveOverlay) return;
-    const color = occurrence.event.color ?? "var(--color-primary)";
+    const restingBar = origin.closest<HTMLElement>("[data-slot=gantt-bar]");
+    if (!restingBar) return;
     overlay = document.createElement("div");
     overlay.setAttribute("data-slot", "gantt-drag-overlay");
-    // container: the bar + its label ride together; the label stays OUTSIDE
-    // the bar (to the right), matching the resting look - no in-bar text
+    overlay.setAttribute("aria-hidden", "true");
     overlay.className =
       // physical left-0 anchor: the clone is positioned by translate3d from
       // raw clientX, which is physical - a logical start-0 anchor would pin
@@ -303,34 +303,27 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
       "pointer-events-none fixed top-0 left-0 z-100 flex items-center gap-2 will-change-transform";
     adoptRootTypography(overlay);
     overlay.style.height = `${barHeight}px`;
-    const barEl = document.createElement("div");
-    if (occurrence.end.getTime() === occurrence.start.getTime()) {
-      // a MILESTONE stays a diamond while it travels: the resting glyph,
-      // lifted with a shadow - a rectangle here reads as a different object
-      barEl.className = "flex shrink-0 items-center justify-center";
-      barEl.style.width = `${barWidth}px`;
-      barEl.style.height = "100%";
-      const diamond = document.createElement("span");
-      diamond.className = "rotate-45 rounded-[2px] shadow-lg";
-      diamond.style.width = "10px";
-      diamond.style.height = "10px";
-      diamond.style.background = `color-mix(in oklab, ${color} 80%, var(--color-background))`;
-      diamond.style.border = `1px solid ${color}`;
-      barEl.appendChild(diamond);
-    } else {
-      // the resting bar, lifted: same tint and 1px ring, plus a soft drop
-      barEl.className = "shrink-0 rounded-[0.3125rem] shadow-lg";
-      barEl.style.width = `${barWidth}px`;
-      barEl.style.height = "100%";
-      barEl.style.background = `color-mix(in oklab, ${color} 18%, var(--gantt-surface, var(--color-background)))`;
-      barEl.style.outline = `1px solid color-mix(in oklab, ${color} 60%, transparent)`;
-      barEl.style.outlineOffset = "-1px";
+    // The clone lives on the body, outside the gantt and any theme scope around it: it brings the
+    // roles the bar is painted with.
+    const resting = getComputedStyle(restingBar);
+    for (const role of ["--gantt-surface", "--gantt-bar-radius", "--chart-bar-line", "--surface-raised-shadow"])
+      overlay.style.setProperty(role, resting.getPropertyValue(role));
+    // The bar itself, lifted: same fill, same name, same diamond for a milestone.
+    const bar = restingBar.cloneNode(true) as HTMLElement;
+    bar.removeAttribute("data-drag-kind");
+    bar.removeAttribute("aria-label");
+    bar.tabIndex = -1;
+    bar.style.width = `${barWidth}px`;
+    bar.style.height = "100%";
+    bar.classList.add("shrink-0");
+    if (!restingBar.hasAttribute("data-milestone")) bar.classList.add("shadow-raised");
+    overlay.appendChild(bar);
+    if (restingBar.hasAttribute("data-label-outside")) {
+      const label = document.createElement("span");
+      label.className = "text-foreground truncate font-medium whitespace-nowrap";
+      label.textContent = occurrence.event.title;
+      overlay.appendChild(label);
     }
-    overlay.appendChild(barEl);
-    const label = document.createElement("span");
-    label.className = "text-foreground truncate font-medium whitespace-nowrap";
-    label.textContent = occurrence.event.title;
-    overlay.appendChild(label);
     document.body.appendChild(overlay);
     positionOverlay(lastPointer);
   };
@@ -398,11 +391,11 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
       // physical left-0: centered with a physical translate on a physical anchor
       // no text size of its own: it inherits the root scale adopted above, so
       // the chip tracks a consumer rescale instead of pinning itself to 12px
-      "bg-foreground text-background absolute bottom-full left-0 mb-1.5 flex -translate-x-1/2 items-center gap-1.5 rounded-md px-2 py-1 font-medium whitespace-nowrap";
+      "bg-inverse text-inverse-foreground absolute bottom-full left-0 mb-1.5 flex -translate-x-1/2 items-center gap-1.5 rounded-[min(var(--overlay-radius),0.5rem)] px-2 py-1 font-medium whitespace-nowrap";
     resizeRange = document.createElement("span");
     chip.appendChild(resizeRange);
     resizeDot = document.createElement("span");
-    resizeDot.className = "bg-background/40 size-1 shrink-0 rounded-full";
+    resizeDot.className = "bg-inverse-foreground/40 size-1 shrink-0 rounded-full";
     resizeDot.setAttribute("aria-hidden", "true");
     chip.appendChild(resizeDot);
     resizeDuration = document.createElement("span");
@@ -413,7 +406,7 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     // physical anchor, and out of flow so the chip's flex gap ignores it.
     const chipArrow = document.createElement("span");
     chipArrow.setAttribute("aria-hidden", "true");
-    chipArrow.className = "bg-foreground absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 rotate-45 rounded-[2px]";
+    chipArrow.className = "bg-inverse absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 rotate-45 rounded-[2px]";
     chip.appendChild(chipArrow);
     resizeOverlay.appendChild(chip);
     document.body.appendChild(resizeOverlay);
