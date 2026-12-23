@@ -26,6 +26,7 @@
   --tx-alone: 1;
   --render-cell: 1px;
   --render-fill: none;
+  --render-foot: none;
   --render-fade: none;
   --render-rise: none;
 }
@@ -65,8 +66,9 @@
     border-radius: inherit;
     pointer-events: none;
     background: currentColor;
-    -webkit-mask: var(--render-fade) right top / auto repeat-y;
-    mask: var(--render-fade) right top / auto repeat-y;
+    /* Under the label, never behind it: a word is not read through a pattern. */
+    -webkit-mask: var(--render-foot) left bottom / auto repeat-x;
+    mask: var(--render-foot) left bottom / auto repeat-x;
     opacity: min(0.5, calc(var(--tx) * var(--tx-role) * var(--tx-size) * var(--tx-alone) * 0.34));
     transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
   }
@@ -76,8 +78,13 @@
   &:is([data-size="xs"], [data-size="sm"]) {
     --tx-size: 0.45;
   }
+  /* Large, it has an end of its own past the label. */
   &[data-size="lg"] {
     --tx-size: 1.2;
+    &::before {
+      -webkit-mask: var(--render-fade) right -26px top 0 / auto repeat-y;
+      mask: var(--render-fade) right -26px top 0 / auto repeat-y;
+    }
   }
   /* Beside others of its kind it steps back. */
   &:has(~ [data-slot="button"]),
@@ -110,6 +117,7 @@
 [data-render="plain"],
 [data-render="plain"] :is([data-slot^="progress"], [data-slot^="meter"], [data-slot$="-bar"], [data-slot="button"]) {
   --render-fill: linear-gradient(#000, #000);
+  --render-foot: none;
   --render-fade: none;
   --render-rise: none;
   --tx-role: 0;

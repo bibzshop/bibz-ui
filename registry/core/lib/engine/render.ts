@@ -162,7 +162,8 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
  * The masks a theme writes (each tiles on its own lattice from the top left):
  *
  *   --render-fill   a data fill: the bar itself becomes marks
- *   --render-fade   a control: marks gather towards its end, clear of the label
+ *   --render-foot   a control: marks gather along its foot, under the label
+ *   --render-fade   a large control with room to show it: marks gather towards its end
  *   --render-rise   a panel: marks gather along the bottom edge
  *   --render-cell   the lattice step
  *
@@ -176,6 +177,7 @@ export function renderOutput(render: RenderId, dark: boolean) {
     vars: {
       "--render-cell": `${renderCell(render)}px`,
       "--render-fill": url({ density: render === "lines" ? 0.55 : 0.62 }),
+      "--render-foot": url({ along: "y", length: 18, density: (t) => 0.8 * k * smooth(t) }),
       "--render-fade": url({ along: "x", length: 96, density: (t) => 0.72 * k * smooth(t) }),
       "--render-rise": url({ along: "y", length: 120, density: (t) => 0.6 * k * smooth(t) }),
     } as Record<string, string>,
