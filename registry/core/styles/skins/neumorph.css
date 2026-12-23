@@ -118,7 +118,7 @@
 
   --button-px: 1.1;
   --button-weight: 600;
-  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.24), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.12));
+  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.12));
 
   /* A groove, and the raised key that travels in it. */
   --tray-fill: var(--neumorph-well);
@@ -215,7 +215,7 @@
 
   --selected-shadow: var(--neumorph-in-sm), inset 0 0 0 100vmax color-mix(in oklab, var(--primary) 14%, transparent);
 
-  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.26), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.16));
+  --button-sheen: linear-gradient(145deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0) 52%, oklch(0 0 0 / 0.16));
   --mark-line: transparent;
   --mark-shadow: var(--neumorph-out-xs);
   --mark-text: color-mix(in oklab, var(--primary) 80%, var(--text));

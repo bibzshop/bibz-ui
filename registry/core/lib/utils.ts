@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import * as React from "react";
 import { twMerge } from "tailwind-merge";
+import { ThemeRootContext } from "./theme-root";
 
 /** clsx + tailwind-merge — the shadcn class combiner (FRONTEND_SPEC §3). */
 export function cn(...inputs: ClassValue[]) {
@@ -41,12 +42,6 @@ export function effectProps(effect?: EffectProp): { "data-fx-effect"?: Component
   if (!effect || effect === "inherit") return { "data-fx-aware": "" };
   return { "data-fx-effect": effect };
 }
-
-/**
- * The element whose theme the components below wear: `null` for the page, the box
- * of a `ThemeScope` inside one. CSS follows by itself; this is for what JavaScript draws.
- */
-export const ThemeRootContext = React.createContext<HTMLElement | null>(null);
 
 /* ── live global effect observer (`<html data-effect="...">`) ────────────── */
 

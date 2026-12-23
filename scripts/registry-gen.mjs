@@ -55,7 +55,7 @@ const core = {
       title: "cn",
       description: "clsx + tailwind-merge class combiner, as in shadcn.",
       dependencies: [v("clsx"), v("tailwind-merge")],
-      files: [lib("lib/utils.ts")],
+      files: [lib("lib/utils.ts"), lib("lib/theme-root.ts")],
       categories: ["core"],
     },
     {

@@ -7,7 +7,8 @@
 import { type ComponentProps, memo, useLayoutEffect, useRef, useState } from "react";
 import type { FontId } from "@/registry/core/lib/fonts";
 import { applyTheme, type Theme } from "@/registry/core/lib/theme";
-import { cn, ThemeRootContext } from "@/registry/core/lib/utils";
+import { ThemeRootContext } from "@/registry/core/lib/theme-root";
+import { cn } from "@/registry/core/lib/utils";
 import { loadFont, styleFaces } from "../fonts";
 
 type FrameMode = "light" | "dark";

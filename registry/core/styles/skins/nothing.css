@@ -287,6 +287,10 @@
       backdrop-filter: none;
       --tw-shadow: var(--button-shadow);
     }
+    /* Glass is over a picture: without its blur it needs a ground of its own. */
+    :scope [data-slot="button"][data-variant="glass"] {
+      background-color: var(--surface-raised);
+    }
     :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
       background-color: var(--fill-hover);
       color: var(--text);

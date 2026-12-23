@@ -60,7 +60,7 @@ import {
   parseNumber,
   readMotionRoles,
 } from "@/registry/core/lib/motion";
-import { ThemeRootContext } from "@/registry/core/lib/utils";
+import { ThemeRootContext } from "@/registry/core/lib/theme-root";
 import { isReducedMotion, watchView } from "@/registry/motion/lib/view";
 
 export { isReducedMotion };

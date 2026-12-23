@@ -266,6 +266,13 @@ export const RELEASES: readonly ChangelogRelease[] = [
         ref: "button",
       },
       {
+        id: "300-theme-scope",
+        category: "feature",
+        title:
+          "ThemeScope: a region wears a style of its own, charts and pictures included, and the page's style stops at its edge",
+        ref: "theme",
+      },
+      {
         id: "300-41",
         category: "added",
         title: "Picture: an image drawn in the page's render, dots, pixels or one bit",

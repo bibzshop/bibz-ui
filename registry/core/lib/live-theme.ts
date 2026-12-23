@@ -13,7 +13,7 @@
 import { use, useCallback, useSyncExternalStore } from "react";
 
 import { isRender, type RenderId } from "./engine/render";
-import { ThemeRootContext } from "./utils";
+import { ThemeRootContext } from "./theme-root";
 
 /** What is known of one themed element (<html>, or a `ThemeScope`) since its last change. */
 interface Root {

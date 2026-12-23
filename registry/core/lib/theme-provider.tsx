@@ -22,8 +22,9 @@ import {
 import { type EngineRuntime, mountEngine, resolveMaterial, resolveReveal } from "./engine";
 import { type IconSet, type IconSetLoader, registerIconSets } from "./icons/store";
 import { applyTheme, parseTheme, type Theme, withStyle } from "./theme";
+import { ThemeRootContext } from "./theme-root";
 import { storedPaint, THEME_STORAGE_KEY } from "./theme-script";
-import { cn, ThemeRootContext } from "./utils";
+import { cn } from "./utils";
 
 interface ThemeContextValue {
   readonly theme: Theme;

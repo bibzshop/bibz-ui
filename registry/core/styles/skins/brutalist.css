@@ -265,6 +265,10 @@
       background-image: none;
       backdrop-filter: none;
     }
+    /* Glass is over a picture: without its blur it needs a ground of its own. */
+    :scope [data-slot="button"][data-variant="glass"] {
+      background-color: var(--surface-raised);
+    }
     :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):active {
       --tw-shadow: var(--button-shadow-active);
     }

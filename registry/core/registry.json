@@ -12,6 +12,11 @@
           "path": "lib/utils.ts",
           "type": "registry:lib",
           "target": "@lib/utils.ts"
+        },
+        {
+          "path": "lib/theme-root.ts",
+          "type": "registry:lib",
+          "target": "@lib/theme-root.ts"
         }
       ],
       "categories": ["core"]

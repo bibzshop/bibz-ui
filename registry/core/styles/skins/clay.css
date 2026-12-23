@@ -136,7 +136,7 @@
   --button-weight: 700;
   --button-tracking: 0em;
   /* A soft bloom on the shoulder, where the light lands. */
-  --button-sheen: radial-gradient(120% 90% at 28% 0%, oklch(1 0 0 / 0.26), oklch(1 0 0 / 0) 62%);
+  --button-sheen: radial-gradient(120% 90% at 28% 0%, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0) 62%);
 
   --tray-fill: color-mix(in oklab, var(--clay-well) 88%, var(--clay-ground));
   --tray-shadow: var(--surface-sunken-shadow);
