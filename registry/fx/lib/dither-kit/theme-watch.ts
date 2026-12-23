@@ -23,9 +23,9 @@ export function useMotionAllowed(ref?: RefObject<Element | null>): boolean {
   return allowed;
 }
 
-/** A counter bumped on every theme change: colours are re-read on the next render. */
-export function useThemeTick(): number {
+/** A counter bumped on every theme change `ref` sees: colours are re-read on the next render. */
+export function useThemeTick(ref?: RefObject<Element | null>): number {
   const [tick, setTick] = useState(0);
-  useEffect(() => watchTheme(() => setTick((n) => n + 1)), []);
+  useEffect(() => watchTheme(() => setTick((n) => n + 1), ref?.current), [ref]);
   return tick;
 }

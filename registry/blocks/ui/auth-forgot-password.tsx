@@ -15,6 +15,7 @@ import { Button } from "@/registry/base/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { PasswordInput, PasswordStrength } from "@/registry/base/ui/password-input";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
 import { ArrowLeft, CircleCheck, MailOpen, NotebookPen } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
@@ -30,6 +31,12 @@ import {
 } from "@/registry/patterns/ui/auth-shell";
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
+
+const ASIDE = (
+  <AuthScene scene="trail" title="Your pages are where you left them.">
+    A new password signs you out everywhere else. Nothing in your workspace changes.
+  </AuthScene>
+);
 
 const FOOTER = (
   <AuthFooter>
@@ -119,7 +126,7 @@ function Badge({ children, effect }: { children: React.ReactNode; effect?: Effec
     <div
       {...effectProps(effect)}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-base ease-standard [&_svg]:size-5",
+        "flex size-11 items-center justify-center rounded-(--button-radius) border border-line bg-surface-raised text-foreground shadow-raised surface-raised [&_svg]:size-5",
         effectClass(effect),
       )}
     >
@@ -138,7 +145,7 @@ export function AuthForgotPassword({
   error,
   defaultEmail = "",
   brand = BRAND,
-  aside,
+  aside = ASIDE,
   footer = FOOTER,
   labels: labelsProp,
   effect,
@@ -182,7 +189,7 @@ export function AuthForgotPassword({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       {children}
     </AuthShell>

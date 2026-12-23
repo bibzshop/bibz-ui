@@ -9,7 +9,9 @@
       "dependencies": ["@date-fns/tz@1.5.0", "date-fns@4.4.0", "motion"],
       "registryDependencies": [
         "@bibz/utils",
+        "@bibz/effect-fill",
         "@bibz/icons",
+        "@bibz/selection-mark",
         "@bibz/button",
         "@bibz/checkbox",
         "@bibz/context-menu",

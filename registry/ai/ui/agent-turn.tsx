@@ -4,7 +4,7 @@
  * Agent turn — everything the agent did between two user messages: its segments
  * in order (activity threads and prose), the sources it read, what you can do with
  * the answer, and on the last turn the follow-ups it proposes. Not boxed: an avatar
- * in the gutter plus a rail marks it, so a long answer reads as prose.
+ * in the gutter marks it, so a long answer reads as prose.
  * Links to pages the turn read become numbered citations.
  * Sources arrive as a row of cards under the activity (the sheet holds them all);
  * the answer's words fade in as they stream; follow-ups arrive one after the other.
@@ -17,16 +17,18 @@
 import * as React from "react";
 import type { Components } from "streamdown";
 
-import { citationIndex, type Source, tidyCitations } from "@/registry/ai/lib/source-utils";
+import { citationIndex, glueCitations, type Source, tidyCitations } from "@/registry/ai/lib/source-utils";
 import { type ActivityStep, ActivityThread } from "@/registry/ai/ui/activity-thread";
 import { CitationLink, CitationProvider } from "@/registry/ai/ui/citations";
 import { Loader } from "@/registry/ai/ui/loader";
 import { MessageResponse } from "@/registry/ai/ui/message";
 import { type FaviconUrl, SourceCards, SourcesSheet } from "@/registry/ai/ui/sources";
+import { Suggestion, Suggestions } from "@/registry/ai/ui/suggestion";
 import { TurnActions, type TurnFeedback, type TurnMeta } from "@/registry/ai/ui/turn-actions";
-import { ArrowRight, Sparkles, TriangleAlert } from "@/registry/core/lib/icons";
+import { Button } from "@/registry/base/ui/button";
+import { RefreshCw, Sparkles, TriangleAlert } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 
 /** One piece of a turn: a thread of steps, or prose. */
 export type TurnSegment =
@@ -58,12 +60,15 @@ export interface AgentTurnLabels {
   readonly answering: string;
   readonly failed: string;
   readonly followUps: string;
+  /** On a failed answer, when it can be asked again. */
+  readonly retry: string;
 }
 
 const defaultLabels: AgentTurnLabels = {
   answering: "answering",
   failed: "The answer did not complete",
   followUps: "Follow-ups",
+  retry: "Try again",
 };
 
 /** Streamdown renders `strong`/`em` as spans by default; the answer wants the real tags. */
@@ -156,16 +161,17 @@ export function AgentTurn({
   return (
     <div className="@container/turn min-w-0" data-agent-turn>
       <div className="group/turn flex min-w-0 flex-col gap-2 @lg/turn:flex-row @lg/turn:gap-3">
-        {/* The avatar in the gutter, with the rail the turn hangs from. In a narrow box the
-          gutter would cost too much width: the avatar moves into the header. */}
-        <div className="relative hidden w-6 shrink-0 justify-center @lg/turn:flex">
-          <AgentAvatar avatar={avatar} className="absolute top-0" />
-          <span aria-hidden className="absolute top-8 bottom-1 w-px rounded-full bg-line" />
-        </div>
+        {/* The avatar in the gutter. In a narrow box the gutter would cost too much width: it moves into the header. */}
+        <AgentAvatar avatar={avatar} className="hidden @lg/turn:flex" />
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 pb-1 text-[0.9375rem] leading-relaxed">
           {agentName ? (
-            <TurnHeader name={agentName} avatar={avatar} running={turn.running} answering={l.answering} />
+            <TurnHeader
+              name={agentName}
+              avatar={avatar}
+              running={turn.running && shown.at(-1)?.kind === "text"}
+              answering={l.answering}
+            />
           ) : null}
           <CitationProvider value={citations}>
             {shown.map((seg, i) =>
@@ -178,13 +184,21 @@ export function AgentTurn({
                     onOpenSources={openSources}
                     faviconUrl={faviconUrl}
                     effect={effect}
+                    // Its icons stand on the text's left edge.
+                    className="-ml-[9px] w-[calc(100%+9px)]"
                   />
                   {i === lastActivity && sources.length > 0 ? (
                     <SourceCards sources={sources} faviconUrl={faviconUrl} onOpen={openSources} />
                   ) : null}
                 </React.Fragment>
               ) : seg.failed ? (
-                <FailureNotice key={seg.key} title={l.failed} text={seg.text} />
+                <FailureNotice
+                  key={seg.key}
+                  title={l.failed}
+                  text={seg.text}
+                  retry={l.retry}
+                  onRetry={turn.running ? undefined : onRegenerate}
+                />
               ) : (
                 <MessageResponse
                   key={seg.key}
@@ -192,7 +206,7 @@ export function AgentTurn({
                   isAnimating={seg.streaming === true}
                   {...(seg.streaming ? { caret: "block" as const, animated } : {})}
                 >
-                  {tidyCitations(seg.text)}
+                  {glueCitations(tidyCitations(seg.text))}
                 </MessageResponse>
               ),
             )}
@@ -206,7 +220,7 @@ export function AgentTurn({
               onRegenerate={onRegenerate}
               onFeedback={onFeedback}
               pinned={isLast}
-              className="-ml-1.5 animate-enter"
+              className="-mt-1 -ml-[7px] animate-enter pointer-coarse:-ml-[13px]"
             >
               {actions}
             </TurnActions>
@@ -226,14 +240,33 @@ export function AgentTurn({
 }
 
 /** A turn that failed: a notice with the reason, not prose the agent wrote. */
-function FailureNotice({ title, text }: { readonly title: string; readonly text: string }) {
+function FailureNotice({
+  title,
+  text,
+  retry,
+  onRetry,
+}: {
+  readonly title: string;
+  readonly text: string;
+  readonly retry: string;
+  readonly onRetry?: (() => void) | undefined;
+}) {
   return (
-    <div role="alert" className="flex items-start gap-2.5 rounded-(--shape-lg) bg-destructive/10 px-3 py-2.5 text-sm">
-      <TriangleAlert aria-hidden className="mt-1 size-4 shrink-0 text-destructive" />
-      <div className="min-w-0 space-y-0.5">
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-(--shape-lg) border border-destructive/20 bg-destructive/8 px-3 py-2.5 text-sm leading-snug"
+    >
+      <TriangleAlert aria-hidden className="mt-px size-4 shrink-0 self-start text-destructive" />
+      <div className="min-w-40 flex-1 space-y-0.5">
         <p className="font-medium text-destructive">{title}</p>
-        <p className="text-muted-foreground">{text}</p>
+        <p className="text-foreground/80">{text}</p>
       </div>
+      {onRetry ? (
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          <RefreshCw />
+          {retry}
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -254,7 +287,7 @@ function TurnHeader({
   readonly answering: string;
 }) {
   return (
-    <header className="flex h-6 items-center gap-2 text-sm leading-none">
+    <header className="flex h-6 shrink-0 items-center gap-2 text-sm leading-none">
       <AgentAvatar avatar={avatar} className="@lg/turn:hidden" />
       <span className="font-medium text-foreground">{name}</span>
       {running ? (
@@ -279,36 +312,14 @@ function FollowUps({
   readonly title: string;
   readonly effect?: EffectProp | undefined;
 }) {
-  const fx = useActiveEffect(effect);
   return (
     <section aria-label={title} className="not-prose mt-1">
-      <h3 className="mb-2 font-medium text-muted-foreground text-xs leading-none">{title}</h3>
-      <ul className="flex flex-col gap-1.5 @lg/turn:flex-row @lg/turn:flex-wrap">
-        {items.slice(0, 3).map((s, i) => (
-          <li
-            key={s}
-            className="min-w-0 animate-enter @lg/turn:max-w-full"
-            style={{ "--stagger": i + 1 } as React.CSSProperties}
-          >
-            <button
-              type="button"
-              disabled={!onPick}
-              onClick={() => onPick?.(s)}
-              {...effectProps(effect)}
-              className={cn(
-                "group/sugg flex min-h-8 w-full items-center gap-2 rounded-(--shape-lg) border border-line bg-surface-raised surface-raised px-3 py-1.5 text-left text-sm leading-snug transition-[background-color,border-color] duration-fast enabled:hover:border-line-strong enabled:hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground @lg/turn:w-auto pointer-coarse:min-h-11",
-                effectClass(fx),
-              )}
-            >
-              <span className="min-w-0 flex-1 break-words">{s}</span>
-              <ArrowRight
-                aria-hidden
-                className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-fast group-hover/sugg:translate-x-0.5 group-hover/sugg:text-foreground"
-              />
-            </button>
-          </li>
+      <h3 className="mb-2 text-muted-foreground text-xs leading-none">{title}</h3>
+      <Suggestions className="@lg/turn:flex-row @lg/turn:flex-wrap">
+        {items.slice(0, 3).map((s) => (
+          <Suggestion key={s} title={s} effect={effect} disabled={!onPick} onClick={() => onPick?.(s)} />
         ))}
-      </ul>
+      </Suggestions>
     </section>
   );
 }

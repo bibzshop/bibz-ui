@@ -18,6 +18,7 @@ import type * as React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useIsMobile } from "@/registry/base/hooks/use-mobile";
+import { Badge } from "@/registry/base/ui/badge";
 import {
   Command,
   CommandEmpty,
@@ -30,6 +31,7 @@ import {
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/registry/base/ui/drawer";
 import { Kbd } from "@/registry/base/ui/kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/base/ui/popover";
+import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { BrainIcon, Check, ChevronDown, EyeIcon, Gauge, Sparkles, ZapIcon } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, useActiveEffect } from "@/registry/core/lib/utils";
 
@@ -214,19 +216,17 @@ function ModelMark({ model, className }: { model: ModelOption | undefined; class
       className={cn("relative flex size-4 shrink-0 items-center justify-center", className)}
       style={{ "--tone": tone } as React.CSSProperties}
     >
-      <span className="size-2.5 rounded-full bg-(--tone) shadow-[0_0_0_3px_color-mix(in_oklab,var(--tone)_18%,transparent)]" />
+      <span className="size-2 rounded-full bg-(--tone)" />
     </span>
   );
 }
 
-function Badge({ tone, icon, children }: { tone: string; icon?: React.ReactNode; children: React.ReactNode }) {
+/** What a model can do, as a quiet icon: three coloured pills on every row would drown the names. */
+function Capability({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <span
-      className="inline-flex h-4.5 shrink-0 items-center gap-0.5 rounded-full bg-[color-mix(in_oklab,var(--tone)_12%,transparent)] px-1.5 font-medium text-2xs text-[color-mix(in_oklab,var(--tone)_70%,var(--foreground))] leading-none [&_svg]:size-2.5 [&_svg]:text-(--tone)!"
-      style={{ "--tone": tone } as React.CSSProperties}
-    >
-      {icon}
+    <span title={label} className="flex size-4 items-center justify-center [&_svg]:size-3.5">
       {children}
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
@@ -319,7 +319,7 @@ export function ModelSelector({
       disabled={disabled}
       data-slot="model-selector-trigger"
       className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none transition-[background-color,color,scale] duration-fast ease-standard hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-95 disabled:opacity-40 data-[state=open]:bg-muted pointer-coarse:size-10",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--prompt-control-radius,var(--button-radius))] text-muted-foreground outline-none press hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-40 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground pointer-coarse:size-10",
         className,
       )}
       title={keys ? `${title} (${keys.label})` : title}
@@ -333,15 +333,20 @@ export function ModelSelector({
       disabled={disabled}
       data-slot="model-selector-trigger"
       className={cn(
-        "group/model inline-flex h-8 min-w-0 max-w-full shrink items-center gap-1.5 rounded-full pr-2 pl-2 font-medium text-[0.8125rem] text-foreground/85 outline-none",
-        "transition-[background-color,color,box-shadow,scale] duration-fast ease-standard hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97] disabled:opacity-40 data-[state=open]:bg-muted data-[state=open]:text-foreground pointer-coarse:h-10",
-        !compact && "bg-surface-raised surface-raised pr-2.5 shadow-[inset_0_0_0_1px_var(--color-line)]",
+        "group/model inline-flex h-8 min-w-0 max-w-full shrink cursor-pointer items-center gap-1.5 rounded-[var(--prompt-control-radius,var(--button-radius))] border border-transparent pr-1.5 pl-1.5 text-[0.8125rem] text-foreground outline-none press [font-weight:var(--button-weight)]",
+        "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-40 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground pointer-coarse:h-10",
+        !compact &&
+          "border-input bg-control-outline pr-2 pl-2 shadow-(--button-shadow) hover:border-line-strong hover:bg-control-outline-hover",
         className,
       )}
       title={keys ? `${l.trigger} (${keys.label})` : l.trigger}
       aria-label={`${l.trigger}: ${title}`}
     >
-      {currentModel ? <ModelMark model={currentModel} /> : <Sparkles className="size-3.5 shrink-0 text-primary" />}
+      {currentModel ? (
+        <ModelMark model={currentModel} />
+      ) : (
+        <Sparkles className="size-3.5 shrink-0 text-muted-foreground" />
+      )}
       {/* In a narrow composer the dot says enough. */}
       <span className="min-w-0 truncate @max-[22rem]/prompt:sr-only">{currentName}</span>
       {currentEffort ? (
@@ -353,7 +358,7 @@ export function ModelSelector({
           {currentEffort.label}
         </span>
       ) : null}
-      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]/model:rotate-180" />
+      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-base ease-enter group-data-[state=open]/model:rotate-180" />
     </button>
   );
 
@@ -361,19 +366,20 @@ export function ModelSelector({
     <Command
       loop
       data-slot="model-selector-content"
-      className="rounded-none bg-transparent"
+      // The pane may be shorter than its content: only the list gives way.
+      className="h-auto min-h-0 flex-1 rounded-none bg-transparent"
       defaultValue={currentModel?.id ?? (defaultOption ? "__default" : undefined)}
     >
       {showSearch ? (
-        <CommandInput placeholder={l.search} className="h-10 text-base sm:text-sm" />
+        <CommandInput placeholder={l.search} className="text-base sm:text-sm" />
       ) : isMobile ? null : (
-        <div className="flex items-center justify-between px-3 pt-2.5 pb-1 text-muted-foreground text-xs">
+        <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-1 text-muted-foreground text-xs">
           <span className="font-medium text-foreground">{l.heading}</span>
           <span>{l.available(models.length)}</span>
         </div>
       )}
-      <CommandList className="max-h-[min(22rem,55dvh)] overscroll-contain p-1.5">
-        <CommandEmpty className="py-6 text-center text-muted-foreground text-sm">{l.empty}</CommandEmpty>
+      <CommandList className="max-h-[min(22rem,55dvh)] min-h-0 p-1">
+        <CommandEmpty>{l.empty}</CommandEmpty>
         {defaultOption ? (
           <>
             <CommandGroup className="p-0">
@@ -382,20 +388,19 @@ export function ModelSelector({
                 keywords={[defaultOption.label]}
                 onSelect={() => pick(undefined)}
                 data-active={currentModel === undefined || undefined}
-                className="relative isolate gap-2.5 rounded-(--nav-radius) px-2 py-2 pointer-coarse:min-h-12"
+                className="items-start gap-2.5 py-2 pointer-coarse:min-h-12"
               >
-                <ModelRowFill active={currentModel === undefined} fx={fx} tone="var(--primary)" />
-                <Sparkles className="size-4 text-primary!" />
+                <Sparkles className="mt-0.5" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{defaultOption.label}</span>
                   {defaultOption.description ? (
                     <span className="truncate text-muted-foreground text-xs">{defaultOption.description}</span>
                   ) : null}
                 </span>
-                {currentModel === undefined ? <Check className="size-4 text-primary!" /> : null}
+                <Check aria-hidden className={cn("mt-0.5 text-primary", currentModel !== undefined && "invisible")} />
               </CommandItem>
             </CommandGroup>
-            <CommandSeparator className="mx-1 my-1 bg-line" />
+            <CommandSeparator className="-mx-1 my-1" />
           </>
         ) : null}
         {groups.map((group, index) => (
@@ -403,12 +408,11 @@ export function ModelSelector({
             key={`${group.title ?? "models"}-${index}`}
             heading={group.title}
             data-slot="model-selector-group"
-            className="p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-2xs"
+            className="p-0 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1"
           >
             {group.models.map((model) => {
               const isSelected = model.id === currentModel?.id;
               const context = formatContext(model.contextTokens);
-              const tone = toneVar(modelTone(model));
               return (
                 <CommandItem
                   key={model.id}
@@ -418,30 +422,14 @@ export function ModelSelector({
                   data-active={isSelected || undefined}
                   disabled={model.disabled}
                   onSelect={() => pick(model.id)}
-                  className="relative isolate items-start gap-2.5 rounded-(--nav-radius) px-2 py-2 pointer-coarse:min-h-12"
+                  className="items-start gap-2.5 py-2 pointer-coarse:min-h-12"
                 >
-                  <ModelRowFill active={isSelected} fx={fx} tone={tone} />
                   <ModelMark model={model} className="mt-0.5" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex min-w-0 flex-wrap items-center gap-1">
-                      <span className="mr-0.5 truncate font-medium">{model.name}</span>
-                      {model.fast ? (
-                        <Badge tone="var(--success)" icon={<ZapIcon />}>
-                          {l.fast}
-                        </Badge>
-                      ) : null}
-                      {model.reasoning ? (
-                        <Badge tone="var(--chart-1)" icon={<BrainIcon />}>
-                          {l.reasoning}
-                        </Badge>
-                      ) : null}
-                      {model.vision ? (
-                        <Badge tone="var(--info)" icon={<EyeIcon />}>
-                          {l.vision}
-                        </Badge>
-                      ) : null}
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate font-medium">{model.name}</span>
                       {model.badges?.map((badge) => (
-                        <Badge key={badge} tone="var(--primary)">
+                        <Badge key={badge} variant="secondary" size="sm">
                           {badge}
                         </Badge>
                       ))}
@@ -454,7 +442,31 @@ export function ModelSelector({
                       </span>
                     ) : null}
                   </span>
-                  {isSelected ? <Check aria-label={l.active} className="mt-0.5 size-4 text-primary!" /> : null}
+                  {model.fast || model.reasoning || model.vision ? (
+                    <span className="mt-0.5 flex shrink-0 items-center gap-0.5 text-muted-foreground">
+                      {model.fast ? (
+                        <Capability label={l.fast}>
+                          <ZapIcon />
+                        </Capability>
+                      ) : null}
+                      {model.reasoning ? (
+                        <Capability label={l.reasoning}>
+                          <BrainIcon />
+                        </Capability>
+                      ) : null}
+                      {model.vision ? (
+                        <Capability label={l.vision}>
+                          <EyeIcon />
+                        </Capability>
+                      ) : null}
+                    </span>
+                  ) : null}
+                  {/* Its place is kept, so the icons of every row stand in one column. */}
+                  <Check
+                    aria-label={isSelected ? l.active : undefined}
+                    aria-hidden={!isSelected}
+                    className={cn("mt-0.5 text-primary", !isSelected && "invisible")}
+                  />
                 </CommandItem>
               );
             })}
@@ -462,42 +474,29 @@ export function ModelSelector({
         ))}
       </CommandList>
       {efforts && efforts.length > 0 ? (
-        <div data-slot="model-selector-efforts" className="border-line border-t px-3 pt-2 pb-2.5">
-          <div className="mb-1.5 flex items-center gap-1.5 font-medium text-muted-foreground text-xs">
-            <Gauge className="size-3" />
+        <div data-slot="model-selector-efforts" className="shrink-0 border-line border-t p-3 pt-2.5">
+          <div className="mb-2 flex items-center gap-1.5 text-muted-foreground text-xs">
+            <Gauge className="size-3.5" />
             {l.effort}
           </div>
-          <div role="radiogroup" aria-label={l.effort} className="flex gap-1 rounded-full bg-muted/60 p-0.5">
-            {efforts.map((effort) => {
-              const checked = effort.id === selectedEffort;
-              const supported = supportsEffort(effort.id);
-              return (
-                <button
-                  key={effort.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  disabled={!supported}
-                  data-slot="model-selector-effort-item"
-                  title={effort.description}
-                  onClick={() => onSelectEffort?.(effort.id)}
-                  className={cn(
-                    "flex h-7 min-w-0 flex-1 items-center justify-center truncate rounded-full px-2 font-medium text-muted-foreground text-xs outline-none transition-[background-color,color,box-shadow] duration-fast ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-35 pointer-coarse:h-9",
-                    checked &&
-                      "bg-surface-raised surface-raised text-foreground shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_14%,transparent),inset_0_0_0_1px_var(--color-line)]",
-                  )}
-                >
-                  {effort.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            stretch
+            label={l.effort}
+            value={selectedEffort ?? ""}
+            onValueChange={(id) => onSelectEffort?.(id)}
+            options={efforts.map((effort) => ({
+              value: effort.id,
+              label: effort.label,
+              ...(effort.description ? { title: effort.description } : {}),
+              disabled: !supportsEffort(effort.id),
+            }))}
+          />
         </div>
       ) : null}
       {keys && !isMobile ? (
-        <div className="flex items-center justify-between border-line border-t bg-muted/30 px-3 py-1.5 text-subtle-foreground text-xs">
+        <div className="flex h-9 shrink-0 items-center justify-between border-line border-t px-3 text-muted-foreground text-xs">
           <span>{l.trigger}</span>
-          <Kbd className="h-4 px-1">{keys.label}</Kbd>
+          <Kbd>{keys.label}</Kbd>
         </div>
       ) : null}
     </Command>
@@ -515,7 +514,9 @@ export function ModelSelector({
               <DrawerTitle>{l.heading}</DrawerTitle>
               <DrawerDescription>{l.available(models.length)}</DrawerDescription>
             </DrawerHeader>
-            <div className="min-h-0 overflow-hidden pb-[max(0.5rem,env(safe-area-inset-bottom))]">{panel}</div>
+            <div className="flex min-h-0 flex-col overflow-hidden pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+              {panel}
+            </div>
           </DrawerContent>
         </Drawer>
       </>
@@ -531,30 +532,12 @@ export function ModelSelector({
         sideOffset={8}
         collisionPadding={8}
         className={cn(
-          "w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-[calc(var(--overlay-radius)+0.25rem)] border-line p-0",
+          "flex w-80 max-w-[calc(100vw-1rem)] flex-col overflow-hidden p-0",
           fx === "glass" && effectClass("glass"),
         )}
       >
         {panel}
       </PopoverContent>
     </Popover>
-  );
-}
-
-/** The selected row's fill, tinted by the provider; a trame under `dot` and `dither`. */
-function ModelRowFill({ active, fx, tone }: { active: boolean; fx: string; tone: string }) {
-  if (!active) return null;
-  const trame = fx === "dot" ? "trame-dot" : fx === "dither" ? "dither-mask-50" : "";
-  return (
-    <span
-      aria-hidden
-      style={{ "--tone": tone } as React.CSSProperties}
-      className={cn(
-        "-z-10 absolute inset-0 rounded-[inherit]",
-        trame
-          ? cn(trame, "bg-[color-mix(in_oklab,var(--tone)_30%,transparent)]")
-          : "bg-[color-mix(in_oklab,var(--tone)_9%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_18%,transparent)]",
-      )}
-    />
   );
 }

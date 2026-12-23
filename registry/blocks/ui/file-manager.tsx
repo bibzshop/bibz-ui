@@ -125,6 +125,16 @@ function pattern(name: string, count: number) {
   return Array.from({ length: count }, (_, i) => ((seed * (i + 3) * 17) % 97) / 97);
 }
 
+/** A sheet of paper comes up a little when its tile is under the hand. */
+const PEEK =
+  "transition-[translate] duration-(--nerve-release) ease-(--nerve-ease-release) group-hover/tile:-translate-y-1 motion-reduced:transition-none motion-reduced:group-hover/tile:translate-y-0";
+
+const playMark = (
+  <span className="flex size-10 items-center justify-center rounded-pill bg-inverse text-inverse-foreground shadow-overlay">
+    <Play className="size-4 translate-x-px fill-current" />
+  </span>
+);
+
 /** What a file looks like from afar: its picture, or lines, cells, code or a wave. */
 export function FileThumbnail({ item, className, ...props }: React.ComponentProps<"div"> & { item: FileItem }) {
   const n = pattern(item.name, 28);
@@ -133,7 +143,12 @@ export function FileThumbnail({ item, className, ...props }: React.ComponentProp
   if (item.thumbnail) drawing = item.thumbnail;
   else if (item.kind === "document")
     drawing = (
-      <div className="mx-auto mt-[9%] flex h-full w-[58%] flex-col gap-[7px] rounded-t-sm border border-line bg-surface-raised px-[9%] pt-[11%]">
+      <div
+        className={cn(
+          "mx-auto mt-[9%] flex h-full w-[58%] flex-col gap-[7px] rounded-t-sm border border-line bg-surface-raised px-[9%] pt-[11%] shadow-(--surface-raised-shadow)",
+          PEEK,
+        )}
+      >
         <span className={cn(line, "mb-1 h-[5px] w-1/2 bg-foreground/60")} />
         {n.slice(0, 9).map((v, i) => (
           <span
@@ -146,9 +161,20 @@ export function FileThumbnail({ item, className, ...props }: React.ComponentProp
     );
   else if (item.kind === "sheet")
     drawing = (
-      <div className="mt-[12%] ml-[12%] grid grid-cols-4 gap-px overflow-hidden rounded-tl-sm border border-line bg-line">
+      <div
+        className={cn(
+          "mt-[12%] ml-[12%] grid grid-cols-4 gap-px overflow-hidden rounded-tl-sm border border-line bg-line shadow-(--surface-raised-shadow)",
+          PEEK,
+        )}
+      >
         {[...n, ...n].slice(0, 40).map((v, i) => (
-          <span key={i} className={cn("flex h-4 items-center px-1.5", i < 4 ? "bg-success/20" : "bg-surface-raised")}>
+          <span
+            key={i}
+            className={cn(
+              "flex h-4 items-center px-1.5",
+              i < 4 ? "bg-[color-mix(in_oklab,var(--success)_22%,var(--surface-page))]" : "bg-surface-raised",
+            )}
+          >
             <span
               className={cn(line, i < 4 ? "bg-foreground/50" : "bg-foreground/20")}
               style={{ width: `${35 + v * 55}%` }}
@@ -183,13 +209,7 @@ export function FileThumbnail({ item, className, ...props }: React.ComponentProp
   else
     drawing = (
       <div className="flex h-full items-center justify-center">
-        {item.kind === "video" ? (
-          <span className="flex size-10 items-center justify-center rounded-full bg-foreground/85 text-background">
-            <Play className="size-4 fill-current" />
-          </span>
-        ) : (
-          <FileKindIcon kind={item.kind} className="size-8" />
-        )}
+        {item.kind === "video" ? playMark : <FileKindIcon kind={item.kind} className="size-8" />}
       </div>
     );
   return (
@@ -197,12 +217,15 @@ export function FileThumbnail({ item, className, ...props }: React.ComponentProp
       aria-hidden
       data-slot="file-thumbnail"
       className={cn(
-        "relative aspect-[4/3] w-full overflow-hidden rounded-(--card-radius) bg-surface-sunken *:[img]:size-full *:[img]:object-cover *:[svg]:size-full",
+        "relative aspect-[4/3] w-full overflow-hidden rounded-(--card-radius) bg-surface-sunken *:data-[slot=picture]:size-full [&_img]:size-full [&_img]:object-cover *:[svg]:size-full",
         className,
       )}
       {...props}
     >
       {drawing}
+      {item.kind === "video" && item.thumbnail ? (
+        <div className="absolute inset-0 flex items-center justify-center">{playMark}</div>
+      ) : null}
     </div>
   );
 }
@@ -454,7 +477,7 @@ export function FileManager({
                   <React.Fragment key={item?.id ?? "root"}>
                     <BreadcrumbItem className={cn("min-w-0", far)}>
                       {last ? (
-                        <BreadcrumbPage className="truncate text-base font-semibold">
+                        <BreadcrumbPage className="type-display truncate text-lg font-heading">
                           {item?.name ?? rootLabel}
                         </BreadcrumbPage>
                       ) : (
@@ -612,8 +635,10 @@ export function FileManager({
                   <li
                     key={item.id}
                     className={cn(
-                      "group/file relative rounded-(--card-radius) border border-line transition-colors duration-fast",
-                      selected.includes(item.id) ? "border-primary bg-primary/5" : "hover:bg-accent/60",
+                      "group/file relative rounded-(--card-radius) border border-line bg-card surface-card shadow-(--card-shadow) transition-[background-color,border-color] duration-fast",
+                      selected.includes(item.id)
+                        ? "border-primary bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))]"
+                        : "hover:border-line-strong",
                     )}
                   >
                     <button
@@ -623,7 +648,7 @@ export function FileManager({
                       onClick={activate(item)}
                       className="flex w-full cursor-pointer items-center gap-2.5 rounded-[inherit] py-2.5 pr-9 pl-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <Folder aria-hidden className="size-5 shrink-0 fill-primary/15 text-primary" />
+                      <Folder aria-hidden className="size-5 shrink-0 text-primary" />
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{item.name}</span>
                         <span className="block text-xs text-muted-foreground tabular-nums">{itemsIn(item.id)}</span>
@@ -669,12 +694,13 @@ export function FileManager({
                       </button>
                       {busy ? (
                         <Progress
+                          size="sm"
                           value={item.progress}
                           aria-label={`Uploading ${item.name}`}
-                          className="absolute inset-x-3 top-3 h-1 w-auto"
+                          className="absolute inset-x-3 top-3 w-auto"
                         />
                       ) : (
-                        box(item, cn("absolute top-2.5 left-2.5 bg-background", reveal))
+                        box(item, cn("absolute top-2.5 left-2.5 not-data-[state=checked]:bg-background", reveal))
                       )}
                     </li>
                   );
@@ -791,9 +817,11 @@ export function FileManager({
       {dropping ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-2 z-30 flex animate-in items-center justify-center rounded-(--card-radius) border-2 border-dashed border-primary bg-background/80 text-base font-medium fade-in-0"
+          className="pointer-events-none absolute inset-2 z-30 flex animate-in items-center justify-center rounded-(--card-radius) border-2 border-dashed border-primary bg-background/85 fade-in-0"
         >
-          Drop to add to {here}
+          <p className="m-0 flex items-center gap-2.5 rounded-(--overlay-radius) border border-line bg-popover surface-overlay px-4 py-3 text-sm font-medium">
+            <Upload className="size-4 text-primary" /> Drop to add to {here}
+          </p>
         </div>
       ) : null}
 
@@ -816,28 +844,30 @@ export function FileManager({
                 {preview.size !== undefined ? `, ${formatBytes(preview.size, locale)}` : null}
               </SheetDescription>
             </SheetHeader>
-            <SheetBody className="flex flex-col gap-5">
-              <FileThumbnail item={preview} className="shrink-0 border border-line" />
-              <DescriptionList size="sm">
-                <DescriptionItem>
-                  <DescriptionTerm>Changed</DescriptionTerm>
-                  <DescriptionDetails>
-                    <RelativeTime date={preview.updatedAt} locale={locale} />
-                  </DescriptionDetails>
-                </DescriptionItem>
-                {preview.owner ? (
+            <SheetBody>
+              <div className="flex flex-col gap-5">
+                <FileThumbnail item={preview} className="shrink-0 border border-line" />
+                <DescriptionList size="sm">
                   <DescriptionItem>
-                    <DescriptionTerm>Owner</DescriptionTerm>
-                    <DescriptionDetails>{preview.owner}</DescriptionDetails>
+                    <DescriptionTerm>Changed</DescriptionTerm>
+                    <DescriptionDetails>
+                      <RelativeTime date={preview.updatedAt} locale={locale} />
+                    </DescriptionDetails>
                   </DescriptionItem>
-                ) : null}
-                <DescriptionItem>
-                  <DescriptionTerm>In</DescriptionTerm>
-                  <DescriptionDetails>
-                    {preview.parentId ? byId.get(preview.parentId)?.name : rootLabel}
-                  </DescriptionDetails>
-                </DescriptionItem>
-              </DescriptionList>
+                  {preview.owner ? (
+                    <DescriptionItem>
+                      <DescriptionTerm>Owner</DescriptionTerm>
+                      <DescriptionDetails>{preview.owner}</DescriptionDetails>
+                    </DescriptionItem>
+                  ) : null}
+                  <DescriptionItem>
+                    <DescriptionTerm>In</DescriptionTerm>
+                    <DescriptionDetails>
+                      {preview.parentId ? byId.get(preview.parentId)?.name : rootLabel}
+                    </DescriptionDetails>
+                  </DescriptionItem>
+                </DescriptionList>
+              </div>
             </SheetBody>
             {onDownload || onDelete ? (
               <SheetFooter>

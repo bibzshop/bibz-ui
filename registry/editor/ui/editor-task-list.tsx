@@ -32,6 +32,7 @@ export const taskListActions: EditorAction[] = [
     description: "Track tasks with checkboxes",
     icon: ListTodo,
     shortcut: "Mod-Shift-9",
+    markdown: "[]",
     keywords: ["todo", "task", "checkbox", "check"],
     group: "Basic blocks",
     isAvailable: (e) => hasExtension(e, "taskList"),

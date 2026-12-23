@@ -110,9 +110,9 @@ const TREE: Record<string, { owner: string; teams: Record<string, { owner: strin
   },
 };
 
-/** Eleven months of spend that add up to `actual`, shaped by a seed. */
+/** Eleven months of spend that add up to `actual`: a slope and a season, shaped by a seed. */
 function months(actual: number, seed: number): number[] {
-  const w = Array.from({ length: 11 }, (_, m) => 1 + ((m * (seed + 3)) % 7) / 10 + (seed % 2 ? m / 30 : 0));
+  const w = Array.from({ length: 11 }, (_, m) => 1 + (seed % 2 ? m / 14 : -m / 40) + Math.sin(m * 0.9 + seed) * 0.16);
   const sum = w.reduce((a, b) => a + b, 0);
   return w.map((x) => Math.round((actual * x) / sum));
 }

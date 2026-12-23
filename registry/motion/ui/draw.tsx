@@ -61,7 +61,7 @@ export function Draw({
           draw: loop ? ["0 0", "0 1", "1 1"] : ["0 0", "0 1"],
           duration: loop ? d * 2 : d,
           delay: ctx.stagger(stagger ?? cascade(d * 0.2, shapes.length), { start: delay }),
-          ease: loop ? "inOut(3)" : roles.ease.emphasized,
+          ease: loop ? "inOut(3)" : roles.nerve.character === "snap" ? roles.nerve.ease : roles.ease.emphasized,
           loop,
           loopDelay: roles.duration.slower,
           autoplay: false,

@@ -188,7 +188,7 @@ export function InboxRow({ message, selected, now, locale, className, ...props }
       {...props}
     >
       {message.unread ? (
-        <span className="absolute top-[1.125rem] left-3 size-2 rounded-full bg-primary">
+        <span className="absolute top-[1.125rem] left-3 size-2 rounded-pill bg-primary">
           <span className="sr-only">Unread</span>
         </span>
       ) : null}
@@ -535,10 +535,14 @@ export function Inbox({
         >
           <header className="grid gap-3 border-b border-line px-4 pt-3 pb-3">
             <div className="flex h-8 items-center gap-2">
-              <h2 className="hidden text-base font-semibold @5xl/inbox:block">{label}</h2>
+              <h2 className="type-display hidden text-lg font-heading @5xl/inbox:block">{label}</h2>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="-ml-2.5 text-base font-semibold @5xl/inbox:hidden">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="type-display -ml-2.5 text-lg font-heading @5xl/inbox:hidden"
+                  >
                     {label} <ChevronDown />
                   </Button>
                 </DropdownMenuTrigger>
@@ -730,7 +734,7 @@ export function Inbox({
               <div key={current.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 <div className="mx-auto max-w-3xl px-4 pt-6 pb-8 @3xl/inbox:px-8">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-2">
-                    <h1 className="text-xl font-heading text-balance">{current.subject}</h1>
+                    <h1 className="type-display text-2xl leading-tight font-heading text-balance">{current.subject}</h1>
                     {current.labels?.map((item) => (
                       <Badge key={item} variant="secondary">
                         {item}

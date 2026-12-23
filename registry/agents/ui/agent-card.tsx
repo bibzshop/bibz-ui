@@ -152,7 +152,7 @@ function AgentCard({
     // Dimmed by its colours, never by fading its text.
     "data-disabled:[&_[data-slot=agent-card-title]]:text-muted-foreground data-disabled:[&_[data-slot=agent-avatar]]:opacity-60 data-disabled:[&_[data-slot=agent-avatar]]:grayscale",
     compact
-      ? "flex items-center gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-sm transition-colors duration-fast ease-standard hover:bg-accent/60 data-selected:bg-accent"
+      ? "flex items-center gap-2.5 rounded-(--field-radius) px-2 py-1.5 text-sm transition-colors duration-fast ease-standard hover:bg-accent/60 data-selected:bg-accent data-selected:text-accent-foreground"
       : cn(
           "gap-3 overflow-hidden p-4 transition-[border-color] duration-fast ease-standard",
           "hover:border-line-strong",
@@ -331,8 +331,8 @@ function AgentCardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="agent-card-title"
       className={cn(
-        "truncate font-semibold tracking-tight",
-        variant === "compact" && "max-w-44 shrink-0 text-sm font-medium",
+        "truncate",
+        variant === "compact" ? "max-w-44 shrink-0 text-sm font-medium" : "type-display",
         variant === "default" && "text-[0.9375rem] leading-tight",
         variant === "feature" && "text-lg leading-tight",
         className,
@@ -520,7 +520,7 @@ function AgentCardStage({
     <div
       data-slot="agent-card-stage"
       className={cn(
-        "pointer-events-none relative grid h-44 place-items-center overflow-hidden rounded-[calc(var(--card-radius)-0.25rem)]",
+        "pointer-events-none relative grid h-44 place-items-center overflow-hidden rounded-[max(var(--shape-sm),calc(var(--card-radius)-0.75rem))]",
         className,
       )}
       style={{
@@ -529,19 +529,6 @@ function AgentCardStage({
       }}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="absolute bottom-6 left-1/2 h-4 w-40 -translate-x-1/2 rounded-[50%] blur-md"
-        style={{ background: "color-mix(in oklab, var(--agent-color) 22%, transparent)" }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-px"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, color-mix(in oklab, var(--agent-color) 35%, transparent), transparent)",
-        }}
-      />
       {persona ? (
         <Persona
           look={persona}
@@ -608,8 +595,19 @@ function AgentCardTools({
   moreLabel?: (hidden: number) => string;
 }) {
   const all = items.map((item) => (typeof item === "string" ? { name: item, kind } : { kind, ...item }));
-  const shown = all.slice(0, max);
-  const hidden = all.slice(max);
+  // Two servers without a mark of their own are one plug with two names, not the same icon twice.
+  const icons = new Map<unknown, { icon: React.ReactNode; kind: string; names: string[] }>();
+  for (const item of all) {
+    const Icon = agentToolIcon(item.name, item.kind);
+    const key = item.icon ? `${item.kind}:${item.name}` : Icon;
+    const name = item.label ?? item.name;
+    const same = icons.get(key);
+    if (same) same.names.push(name);
+    else icons.set(key, { icon: item.icon ?? <Icon aria-hidden="true" />, kind: item.kind, names: [name] });
+  }
+  const marks = [...icons.values()];
+  const shown = marks.slice(0, max);
+  const hidden = marks.slice(max).flatMap((mark) => mark.names);
   const chip = "inline-grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-3.5";
   return (
     <ul
@@ -617,22 +615,16 @@ function AgentCardTools({
       className={cn("pointer-events-none relative m-0 flex min-w-0 list-none items-center gap-2 p-0", className)}
       {...props}
     >
-      {shown.map((item) => {
-        const Icon = agentToolIcon(item.name, item.kind);
-        return (
-          <li key={`${item.kind}:${item.name}`} data-kind={item.kind} title={item.label ?? item.name} className={chip}>
-            {item.icon ?? <Icon aria-hidden="true" />}
-            <span className="sr-only">{item.label ?? item.name}</span>
-          </li>
-        );
-      })}
+      {shown.map((mark) => (
+        <li key={mark.names[0]} data-kind={mark.kind} title={mark.names.join(", ")} className={chip}>
+          {mark.icon}
+          <span className="sr-only">{mark.names.join(", ")}</span>
+        </li>
+      ))}
       {hidden.length > 0 ? (
-        <li
-          title={hidden.map((h) => h.label ?? h.name).join(", ")}
-          className={cn(chip, "w-auto text-2xs tabular-nums")}
-        >
+        <li title={hidden.join(", ")} className={cn(chip, "w-auto text-2xs tabular-nums")}>
           {moreLabel(hidden.length)}
-          <span className="sr-only">: {hidden.map((h) => h.label ?? h.name).join(", ")}</span>
+          <span className="sr-only">: {hidden.join(", ")}</span>
         </li>
       ) : null}
     </ul>
@@ -671,7 +663,7 @@ function AgentCardMeta({
       {name && model && showName && variant !== "compact" ? <span aria-hidden="true">·</span> : null}
       {model ? <span className="truncate font-mono text-2xs">{model}</span> : null}
       {effort && variant !== "compact" ? (
-        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line px-1.5 py-px text-2xs leading-none">
+        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-(--badge-radius) border border-line px-1.5 py-0.5 text-2xs leading-none">
           <Gauge aria-hidden="true" className="size-2.5" />
           {effort}
         </span>
@@ -1009,9 +1001,6 @@ function AgentCardSummary({
           <AgentCardTitle>{agent.name}</AgentCardTitle>
           {agent.role ? <AgentCardRole>{agent.role}</AgentCardRole> : null}
         </AgentCardHeading>
-        {feature && agent.status ? (
-          <AgentCardStatus status={agent.status} {...(statusLabels ? { labels: statusLabels } : {})} />
-        ) : null}
         {!feature && actions ? <AgentCardActions reveal>{actions}</AgentCardActions> : null}
       </AgentCardHeader>
       {strip}

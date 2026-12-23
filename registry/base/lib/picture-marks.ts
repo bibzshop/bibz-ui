@@ -8,7 +8,7 @@
  */
 import { type RenderId, renderCell } from "@/registry/core/lib/engine/render";
 import { parseCssColor, type Rgba, rgbaToCss } from "@/registry/fx/lib/dither-kit/colors";
-import { bayer4, bayer8, clamp01, hash } from "@/registry/fx/lib/dither-kit/core";
+import { autoLevels, bayer4, bayer8, hash, luma as lumaOf } from "@/registry/fx/lib/dither-kit/core";
 import { createFrameLoop } from "@/registry/fx/lib/fx-core/frames";
 
 export type PictureTone = "ink" | "color";
@@ -28,8 +28,6 @@ export function pictureGrid(render: Marks, side: number): { render: Marks; cell:
   return { render, cell: side < 128 && cell > 2 ? cell / 2 : cell };
 }
 
-const lumaOf = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
 export interface Cells {
   readonly cols: number;
   readonly rows: number;
@@ -41,41 +39,18 @@ export interface Cells {
 }
 
 /**
- * The tones of a small copy of the photo. The darkest and lightest 2% go to the
- * ends, the mean lands near the middle, and each cell is pushed away from its
- * neighbours: a few thousand cells keep an edge only if it is exaggerated.
+ * The tones of a small copy of the photo, levelled (`autoLevels`), each cell pushed away
+ * from its neighbours: a few thousand cells keep an edge only if it is exaggerated.
  */
 export function readCells(rgba: Uint8ClampedArray, cols: number, rows: number): Cells {
   const count = cols * rows;
   const lum = new Float32Array(count);
-  const bins = new Uint32Array(256);
-  let seen = 0;
-  let sum = 0;
   let cut = false;
   for (let i = 0, p = 0; i < count; i++, p += 4) {
-    const l = lumaOf(rgba[p] ?? 0, rgba[p + 1] ?? 0, rgba[p + 2] ?? 0) / 255;
-    lum[i] = l;
-    if ((rgba[p + 3] ?? 0) < 128) {
-      cut = true;
-      continue;
-    }
-    const bin = Math.round(l * 255);
-    bins[bin] = (bins[bin] ?? 0) + 1;
-    seen++;
-    sum += l;
+    lum[i] = lumaOf(rgba[p] ?? 0, rgba[p + 1] ?? 0, rgba[p + 2] ?? 0) / 255;
+    if ((rgba[p + 3] ?? 0) < 128) cut = true;
   }
-  const at = (share: number) => {
-    let n = 0;
-    for (let i = 0; i < 255; i++) {
-      n += bins[i] ?? 0;
-      if (n >= share * seen) return i / 255;
-    }
-    return 1;
-  };
-  const lo = at(0.02);
-  const range = Math.max(0.3, at(0.99) - lo);
-  const mean = Math.min(0.92, Math.max(0.08, (sum / Math.max(1, seen) - lo) / range));
-  const gamma = Math.min(1.7, Math.max(0.55, Math.log(0.48) / Math.log(mean)));
+  const level = autoLevels(rgba);
 
   const tone = new Float32Array(count);
   for (let y = 0; y < rows; y++)
@@ -88,7 +63,7 @@ export function readCells(rgba: Uint8ClampedArray, cols: number, rows: number): 
           (lum[y > 0 ? i - cols : i] ?? 0) +
           (lum[y < rows - 1 ? i + cols : i] ?? 0)) /
         4;
-      tone[i] = clamp01((here + (here - around) * 0.9 - lo) / range) ** gamma;
+      tone[i] = level(here + (here - around) * 0.9);
     }
   return { cols, rows, tone, rgba, cut };
 }

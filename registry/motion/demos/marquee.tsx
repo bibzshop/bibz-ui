@@ -1,59 +1,68 @@
+import { DUNES, LAKE, PEOPLE, STAIRS } from "@/registry/base/demos/shared/photos";
+import { Picture } from "@/registry/base/ui/picture";
 import { Marquee, MarqueeItem } from "@/registry/motion/ui/marquee";
 
-const brands = ["Northwind", "Halyard", "Fieldnote", "Orbital", "Quarry", "Lumen", "Tideway", "Copperline"];
-const quotes = [
-  { name: "Mara Olsen", role: "Halyard", text: "We closed the books two days earlier in the first month." },
-  { name: "Idris Kaya", role: "Orbital", text: "Support finally sees the same numbers as finance does." },
-  { name: "June Park", role: "Fieldnote", text: "Setup took one afternoon, including the import." },
-  { name: "Tomas Reyes", role: "Tideway", text: "The one tool nobody on the team asks to replace." },
+const WALL = [
+  [LAKE, PEOPLE.ines, STAIRS],
+  [PEOPLE.idris, DUNES, PEOPLE.yuna],
+  [STAIRS, PEOPLE.camille, LAKE],
+  [DUNES, PEOPLE.marcus, STAIRS],
 ];
 
+/** A wall of pictures seen from the side, its columns sliding past one another. */
 export default function MarqueeDemo() {
   return (
-    <div className="flex h-full min-h-[inherit] flex-col justify-center gap-10 overflow-hidden py-8">
-      <Marquee gap="gap-14" speed={36}>
-        {brands.map((b) => (
-          <MarqueeItem key={b} className="text-xl tracking-tight text-muted-foreground type-display">
-            {b}
-          </MarqueeItem>
-        ))}
-      </Marquee>
-      <Marquee direction="right" speed={28} gap="gap-4">
-        {quotes.map((q) => (
-          <MarqueeItem
-            key={q.name}
-            className="flex w-80 flex-col justify-between gap-6 rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)"
+    <div className="absolute inset-0 overflow-hidden mask-radial-from-40% mask-radial-to-95%">
+      <div className="absolute top-1/2 left-1/2 grid h-[150%] w-[64rem] -translate-1/2 rotate-x-42 rotate-z-24 grid-cols-4 gap-4 transform-3d">
+        {WALL.map((column, i) => (
+          <Marquee
+            key={i}
+            direction={i % 2 ? "down" : "up"}
+            speed={18 + i * 5}
+            gap="gap-4"
+            repeat={3}
+            fade={false}
+            pauseOnHover={false}
           >
-            <p className="text-pretty">{q.text}</p>
-            <p className="text-sm">
-              <span className="font-medium">{q.name}</span>
-              <span className="text-muted-foreground"> · {q.role}</span>
-            </p>
-          </MarqueeItem>
+            {column.map((src, j) => (
+              <MarqueeItem key={j}>
+                <Picture src={src} alt="" ratio={(i + j) % 2 ? 1 : "4 / 5"} />
+              </MarqueeItem>
+            ))}
+          </Marquee>
         ))}
-      </Marquee>
+      </div>
     </div>
   );
 }
 
+const BRANDS = ["Northwind", "Halyard", "Fieldnote", "Orbital", "Quarry", "Lumen", "Tideway", "Copperline"];
+const QUOTES = [
+  { src: PEOPLE.camille, name: "Camille Roux", text: "We closed the books two days earlier in the first month." },
+  { src: PEOPLE.idris, name: "Idris Kaya", text: "Support finally sees the same numbers as finance does." },
+  { src: PEOPLE.yuna, name: "Yuna Seo", text: "Setup took one afternoon, including the import." },
+  { src: PEOPLE.marcus, name: "Marcus Hale", text: "The one tool nobody on the team asks to replace." },
+];
+
 export const variants = {
-  Vertical: () => (
-    <Marquee direction="up" speed={24} gap="gap-3" className="h-64 w-64 max-w-full">
-      {quotes.map((q) => (
-        <MarqueeItem
-          key={q.name}
-          className="rounded-(--card-radius) border border-line bg-surface-raised p-3 text-sm text-foreground"
-        >
-          {q.text}
+  "Names in a line": () => (
+    <Marquee gap="gap-14" speed={36} className="w-full py-6">
+      {BRANDS.map((brand) => (
+        <MarqueeItem key={brand} className="text-2xl text-muted-foreground type-display">
+          {brand}
         </MarqueeItem>
       ))}
     </Marquee>
   ),
-  "No fade, no pause": () => (
-    <Marquee fade={false} pauseOnHover={false} speed={80} className="w-full bg-primary py-2 text-primary-foreground">
-      {["Free shipping over $80", "Returns within 60 days", "New: the winter colors"].map((t) => (
-        <MarqueeItem key={t} className="text-sm font-medium">
-          {t}
+  "What they say": () => (
+    <Marquee direction="right" speed={28} gap="gap-10" className="w-full py-4">
+      {QUOTES.map(({ src, name, text }) => (
+        <MarqueeItem key={name} className="flex w-80 flex-col justify-between gap-5">
+          <p className="text-xl text-pretty">{text}</p>
+          <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
+            <Picture src={src} alt="" ratio={1} radius="full" className="size-7" />
+            {name}
+          </p>
         </MarqueeItem>
       ))}
     </Marquee>

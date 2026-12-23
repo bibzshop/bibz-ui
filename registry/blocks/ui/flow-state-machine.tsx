@@ -100,7 +100,7 @@ function StateCard({ data, sourcePosition = Position.Right, targetPosition = Pos
         <span
           role="img"
           aria-label="Initial state"
-          className="absolute -top-1.5 -left-1.5 size-3 rounded-full bg-foreground"
+          className="absolute -top-1.5 -left-1.5 size-3 rounded-pill bg-foreground"
         />
       ) : null}
       <p className={cn("text-sm font-medium", data.current && "text-primary")}>{data.label}</p>
@@ -217,7 +217,7 @@ export function FlowStateMachine({
           className="flex max-w-sm flex-col gap-2 p-3 max-sm:w-[calc(100%-1.5rem)]"
         >
           <div aria-live="polite" className="flex items-baseline justify-between gap-4">
-            <p className="font-medium">{state?.label}</p>
+            <p className="type-display text-base">{state?.label}</p>
             {state?.entry ? <p className="font-mono text-2xs text-muted-foreground">{state.entry}</p> : null}
           </div>
           <div className="flex flex-wrap gap-1">

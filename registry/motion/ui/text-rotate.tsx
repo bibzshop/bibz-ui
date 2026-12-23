@@ -58,7 +58,8 @@ export function TextRotate({
       let timer: ReturnType<typeof setTimeout> | undefined;
       let visible = false;
       let swapping = false;
-      const d = duration ?? roles.duration.slower;
+      const d = duration ?? roles.nerve.enter;
+      const still = roles.nerve.character === "still";
 
       const next = () => {
         timer = undefined;
@@ -85,7 +86,7 @@ export function TextRotate({
           tl.add(
             outgoing.children,
             {
-              translateY: ["0%", "-110%"],
+              ...(still ? {} : { translateY: ["0%", "-110%"] }),
               opacity: [1, 0],
               duration: d * 0.6,
               ease: roles.ease.exit,
@@ -97,10 +98,10 @@ export function TextRotate({
             .add(
               incoming.children,
               {
-                translateY: ["110%", "0%"],
-                opacity: [0, 1],
+                ...(still ? {} : { translateY: ["110%", "0%"] }),
+                opacity: { from: 0, to: 1, ease: roles.nerve.fade },
                 duration: d,
-                ease: roles.ease.enter,
+                ease: roles.nerve.ease,
                 delay: ctx.stagger(stagger ?? cascade(roles.stagger * 0.4, incoming.children.length)),
               },
               d * 0.2,

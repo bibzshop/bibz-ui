@@ -32,8 +32,8 @@ import {
 } from "@tiptap/react";
 import { StarterKit, type StarterKitOptions } from "@tiptap/starter-kit";
 import * as React from "react";
+import { fieldBlockRadius, fieldSurface } from "@/registry/base/lib/field-styles";
 import { Slot } from "@/registry/core/lib/slot";
-
 import { cn } from "@/registry/core/lib/utils";
 
 export type RichTextFormat = "html" | "json" | "markdown";
@@ -109,7 +109,7 @@ function richTextKit({ extensions = [], starterKit, placeholder, limit }: RichTe
   const kit: Record<string, unknown> = {
     link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
     heading: { levels: [1, 2, 3] },
-    dropcursor: { color: "var(--primary)", width: 2 },
+    dropcursor: { color: "var(--primary)", width: 2, class: "bibz-dropcursor" },
     ...starterKit,
   };
   for (const key of STARTER_KIT_KEYS) if (names.has(key)) kit[key] = false;
@@ -243,7 +243,12 @@ function RichTextEditor({
         className={cn(
           "relative flex min-w-0 flex-col text-foreground",
           variant === "outline" &&
-            "rounded-(--field-radius) border border-input bg-field shadow-(--field-shadow) transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+            // The frame answers the text field, not a button of its toolbar.
+            cn(
+              fieldSurface,
+              fieldBlockRadius,
+              "has-[.ProseMirror-focused]:border-ring has-[.ProseMirror-focused]:ring-[3px] has-[.ProseMirror-focused]:ring-ring/50 not-data-editable:hover:border-input",
+            ),
           className,
         )}
         {...props}
@@ -262,7 +267,7 @@ function RichTextEditorContent({ className, ...props }: Omit<React.ComponentProp
       data-slot="rich-text-editor-content"
       className={cn(
         "min-h-24 flex-1 cursor-text py-3 [&_.bibz-prose]:min-h-[inherit] [&_.bibz-prose]:outline-none",
-        variant === "outline" ? "px-4 text-sm" : "px-0 text-base",
+        variant === "outline" ? "px-4 text-base md:text-sm" : "px-0 text-base",
         className,
       )}
       {...props}
@@ -276,8 +281,8 @@ function RichTextEditorFooter({ className, ...props }: React.ComponentProps<"div
     <div
       data-slot="rich-text-editor-footer"
       className={cn(
-        "flex min-h-9 items-center justify-between gap-2 py-1.5 text-xs text-muted-foreground",
-        variant === "outline" ? "border-t border-line-subtle px-3" : "px-0",
+        "flex min-h-10 items-center justify-between gap-3 py-2 text-xs text-muted-foreground",
+        variant === "outline" ? "border-t border-line-subtle px-4" : "px-0",
         className,
       )}
       {...props}

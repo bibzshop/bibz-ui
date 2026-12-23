@@ -61,13 +61,8 @@ import ShovelIcon from "@hugeicons/core-free-icons/ShovelIcon";
 import ShowerHeadIcon from "@hugeicons/core-free-icons/ShowerHeadIcon";
 import ShredderIcon from "@hugeicons/core-free-icons/ShredderIcon";
 import ShrimpIcon from "@hugeicons/core-free-icons/ShrimpIcon";
-import ShrinkIcon from "@hugeicons/core-free-icons/ShrinkIcon";
 import ShrubIcon from "@hugeicons/core-free-icons/ShrubIcon";
 import SigmaIcon from "@hugeicons/core-free-icons/SigmaIcon";
-import SignalIcon from "@hugeicons/core-free-icons/SignalIcon";
-import SignalHighIcon from "@hugeicons/core-free-icons/SignalHighIcon";
-import SignalLow01Icon from "@hugeicons/core-free-icons/SignalLow01Icon";
-import SignalMedium01Icon from "@hugeicons/core-free-icons/SignalMedium01Icon";
 import SignalZeroIcon from "@hugeicons/core-free-icons/SignalZeroIcon";
 import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon";
 import SignpostIcon from "@hugeicons/core-free-icons/SignpostIcon";
@@ -257,13 +252,8 @@ export const icons: Table = {
   ShowerHead: hi(ShowerHeadIcon),
   Shredder: hi(ShredderIcon),
   Shrimp: hi(ShrimpIcon),
-  Shrink: hi(ShrinkIcon),
   Shrub: hi(ShrubIcon),
   Sigma: hi(SigmaIcon),
-  Signal: hi(SignalIcon),
-  SignalHigh: hi(SignalHighIcon),
-  SignalLow: hi(SignalLow01Icon),
-  SignalMedium: hi(SignalMedium01Icon),
   SignalZero: hi(SignalZeroIcon),
   Signature: hi(SignatureIcon),
   Signpost: hi(SignpostIcon),

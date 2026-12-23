@@ -36,7 +36,7 @@ import {
   Vector3,
 } from "three";
 import { useMotionPreset } from "@/registry/core/lib/motion";
-import { createStudioEnvironment } from "@/registry/three/lib/three-core";
+import { createStudioEnvironment, STUDIO_ROTATION } from "@/registry/three/lib/three-core";
 import { bvhRaycast, prepareRaycast, triangleNormal } from "@/registry/three/ui/model-viewer/model-bvh";
 import {
   bedRect,
@@ -53,6 +53,7 @@ import {
   viewPose,
 } from "@/registry/three/ui/model-viewer/model-geometry";
 import { type ModelPick, useModelViewer, type Vec3 } from "@/registry/three/ui/model-viewer/model-viewer-context";
+import { GroundShadow, PartOutline, SHADOW_LAYER } from "@/registry/three/ui/model-viewer/model-viewer-effects";
 import { printMaterialKey, setPrintHighlight, usePrintMaterial } from "@/registry/three/ui/print-material";
 
 /* ── light ──────────────────────────────────────────────────────────────── */
@@ -61,37 +62,40 @@ function StudioLight() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
   const { theme } = useModelViewer();
-  const controls = useThree((s) => s.controls) as CameraControls | null;
   const key = React.useRef<DirectionalLight>(null);
 
   React.useEffect(() => {
     const env = createStudioEnvironment(gl);
     scene.environment = env;
-    scene.environmentIntensity = 0.75;
+    scene.environmentIntensity = 0.42;
+    scene.environmentRotation.set(...STUDIO_ROTATION);
+    invalidate();
     return () => {
       scene.environment = null;
       env.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, invalidate]);
 
   React.useEffect(() => {
     scene.background = new Color(theme.background);
-  }, [scene, theme.background]);
+    invalidate();
+  }, [scene, theme.background, invalidate]);
 
-  // A head light, a little above the eye: the side facing the camera is always lit.
+  // The key light stands above the viewer's left shoulder, where the page's own light is.
   useFrame(() => {
-    const light = key.current;
-    if (!light) return;
-    light.position.copy(camera.position);
-    if (controls) light.position.sub(controls.getTarget(scratch));
-    light.position.z += light.position.length() * 0.35;
+    const m = camera.matrixWorld.elements as unknown as number[];
+    const [right, up, back] = [-0.75, 1, 0.8];
+    const at = (i: number) =>
+      (m[i] as number) * right + (m[4 + i] as number) * up + (m[8 + i] as number) * back + (i === 2 ? 0.6 : 0);
+    key.current?.position.set(at(0), at(1), at(2));
   });
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#8a8a8a", 0.55]} />
-      <directionalLight ref={key} intensity={1.1} />
+      <hemisphereLight args={["#ffffff", "#77777c", 0.5]} position={[0, 0, 1]} />
+      <directionalLight ref={key} intensity={1.5} />
     </>
   );
 }
@@ -198,10 +202,10 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
   const lit = part.highlighted || selectedId === part.id;
 
   React.useLayoutEffect(() => {
-    setPrintHighlight(material, lit ? theme.accent : null);
+    setPrintHighlight(material, part.highlighted ? theme.accent : null);
     material.clippingPlanes = plane ? [plane] : null;
     invalidate();
-  }, [material, lit, theme.accent, plane, invalidate]);
+  }, [material, part.highlighted, theme.accent, plane, invalidate]);
   const look = printMaterialKey(part.material);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new look needs a new frame.
   React.useEffect(() => invalidate(), [look, invalidate]);
@@ -225,7 +229,7 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
     return () => clearTimeout(id);
   }, [picking, geometry]);
 
-  const offset = offsets.get(part.id);
+  const place = useGlide(offsets.get(part.id) ?? ORIGIN);
   const mesh = React.useRef<Mesh>(null);
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 4) return;
@@ -246,11 +250,14 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
   const visible = part.visible !== false;
   return (
     <>
-      <group position={offset ?? ORIGIN} visible={visible}>
+      <group ref={place} visible={visible}>
         <group ref={holder} matrix={matrix} matrixAutoUpdate={false}>
           {plane ? <SectionStencil geometry={geometry} plane={plane} order={order} /> : null}
           <mesh
-            ref={mesh}
+            ref={(object) => {
+              mesh.current = object;
+              object?.layers.enable(SHADOW_LAYER);
+            }}
             geometry={geometry}
             material={material}
             renderOrder={10000}
@@ -259,6 +266,7 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
             {...hover}
             name={part.name ?? part.id}
           />
+          {lit ? <PartOutline geometry={geometry} plane={plane} color={theme.accent} /> : null}
           {part.highlightedFaces && part.highlightedFaces.length > 0 ? (
             <FaceHighlight geometry={geometry} faces={part.highlightedFaces} plane={plane} color={theme.accent} />
           ) : null}
@@ -269,6 +277,43 @@ function PartMesh({ part, plane, order }: { part: ModelPart; plane: Plane | null
       ) : null}
     </>
   );
+}
+
+/**
+ * A group that glides to `to` when it jumps (the exploded view opened by a
+ * button) and follows it at once when it moves little by little (a slider).
+ */
+function useGlide(to: Vector3): React.RefObject<Group | null> {
+  const group = React.useRef<Group>(null);
+  const moving = React.useRef(false);
+  const placed = React.useRef(false);
+  const { bounds } = useModelViewer();
+  const invalidate = useThree((s) => s.invalidate);
+  const { reduced } = useMotionPreset();
+  const far = bounds.isEmpty() ? 0 : 0.1 * bounds.min.distanceTo(bounds.max);
+  const { x, y, z } = to;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new place moves it.
+  React.useLayoutEffect(() => {
+    const object = group.current;
+    if (!object) return;
+    const jump = placed.current && !reduced && object.position.distanceTo(to) > far;
+    // Already on its way: keep gliding to the new place.
+    moving.current = jump || (moving.current && !reduced);
+    placed.current = true;
+    if (!moving.current) object.position.copy(to);
+    invalidate();
+  }, [x, y, z]);
+  useFrame((_, delta) => {
+    const object = group.current;
+    if (!object || !moving.current) return;
+    object.position.lerp(to, 1 - Math.exp(-14 * Math.min(delta, 1 / 30)));
+    if (object.position.distanceTo(to) < far * 0.01) {
+      object.position.copy(to);
+      moving.current = false;
+    }
+    invalidate();
+  });
+  return group;
 }
 
 /** Writes matrices into the parts' matrix groups; returns how many parts moved. */
@@ -464,6 +509,7 @@ function Parts() {
       {parts.map((part, i) => (
         <PartMesh key={part.id} part={part} plane={plane} order={i} />
       ))}
+      <GroundShadow plane={plane} />
     </>
   );
 }
@@ -492,8 +538,38 @@ function useLineMaterial(color: string, opacity = 1): LineBasicMaterial {
   return material;
 }
 
+/**
+ * Grid lines that fade away from the parts: the bed keeps its scale under
+ * them and stays quiet everywhere else.
+ */
+function useGridMaterial(color: string, x: number, y: number, reach: number): LineBasicMaterial {
+  const [fade] = React.useState(() => ({ value: new Vector3() }));
+  const material = React.useMemo(() => {
+    const lines = new LineBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false });
+    lines.onBeforeCompile = (shader) => {
+      shader.uniforms.uFade = fade;
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec2 vGrid;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGrid = position.xy;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec2 vGrid;\nuniform vec3 uFade;")
+        .replace(
+          "#include <opaque_fragment>",
+          "diffuseColor.a *= 1.0 - smoothstep(0.35, 1.0, distance(vGrid, uFade.xy) / uFade.z);\n#include <opaque_fragment>",
+        );
+    };
+    return lines;
+  }, [fade]);
+  React.useEffect(() => () => material.dispose(), [material]);
+  React.useLayoutEffect(() => {
+    material.color.set(color);
+    fade.value.set(x, y, reach);
+  }, [material, fade, color, x, y, reach]);
+  return material;
+}
+
 function BedGrid() {
-  const { bed, theme } = useModelViewer();
+  const { bed, theme, bounds } = useModelViewer();
   const [x0, y0, x1, y1] = bed ? bedRect(bed) : [0, 0, 0, 0];
   const { minor, major } = React.useMemo(() => {
     const minor: number[] = [];
@@ -510,8 +586,13 @@ function BedGrid() {
   const minorGeometry = useLines(minor);
   const majorGeometry = useLines(major);
   const outlineGeometry = useLines(outline);
-  const minorMaterial = useLineMaterial(theme.gridMinor);
-  const majorMaterial = useLineMaterial(theme.gridMajor);
+  // Around the parts; the whole bed when it is empty.
+  const empty = bounds.isEmpty();
+  const cx = empty ? (x0 + x1) / 2 : (bounds.min.x + bounds.max.x) / 2;
+  const cy = empty ? (y0 + y1) / 2 : (bounds.min.y + bounds.max.y) / 2;
+  const spread = empty ? Math.hypot(x1 - x0, y1 - y0) : bounds.min.distanceTo(bounds.max);
+  const minorMaterial = useGridMaterial(theme.gridMinor, cx, cy, spread * 1.3);
+  const majorMaterial = useGridMaterial(theme.gridMajor, cx, cy, spread * 2.4);
   const outlineMaterial = useLineMaterial(theme.plate);
   const fill = React.useMemo(() => new MeshBasicMaterial({ toneMapped: false, depthWrite: false }), []);
   React.useEffect(() => () => fill.dispose(), [fill]);

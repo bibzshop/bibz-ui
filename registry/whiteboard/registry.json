@@ -32,11 +32,13 @@
       "name": "whiteboard-toolbar",
       "type": "registry:ui",
       "title": "Whiteboard toolbar",
-      "description": "Shape tools in Bibz primitives bound to the canvas's active tool, with tooltips and shortcuts, action buttons and separators; replaces or extends Excalidraw's bar.",
+      "description": "Shape tools, stroke colours and widths bound to the canvas, in place of Excalidraw's bar.",
       "dependencies": ["@excalidraw/excalidraw@0.18.1"],
       "registryDependencies": [
         "@bibz/utils",
         "@bibz/icons",
+        "@bibz/kbd",
+        "@bibz/selection-mark",
         "@bibz/toggle",
         "@bibz/toggle-group",
         "@bibz/tooltip",
@@ -101,8 +103,7 @@
       "name": "whiteboard-collaborators",
       "type": "registry:ui",
       "title": "Whiteboard collaborators",
-      "description": "Who is on the board, from props: an avatar stack ringed with each person's colour, and their cursors drawn on the canvas. No server.",
-      "dependencies": ["@excalidraw/excalidraw@0.18.1"],
+      "description": "Who is on the board, from props: an avatar stack in each person's colour, and their cursors gliding over the canvas. No server.",
       "registryDependencies": ["@bibz/utils", "@bibz/avatar", "@bibz/tooltip", "@bibz/whiteboard"],
       "files": [
         {

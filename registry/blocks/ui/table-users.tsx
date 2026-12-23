@@ -10,6 +10,7 @@
 import * as React from "react";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Button } from "@/registry/base/ui/button";
+import { personInitials, personTone } from "@/registry/blocks/lib/person-tone";
 import { Ban, Send, UserPlus } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import { DataTable, type DataTableVariant } from "@/registry/data/ui/data-table/data-table";
@@ -71,7 +72,7 @@ const MEMBERS: Member[] = Array.from({ length: 48 }, (_, i) => {
   return {
     id: `u${i + 1}`,
     name: `${first} ${last}`,
-    email: `${first}.${last}${i > 13 ? i : ""}@northwind.dev`.toLowerCase(),
+    email: `${first}.${last}@northwind.dev`.toLowerCase(),
     role: i === 0 ? "owner" : ROLES[i % ROLES.length]!,
     status,
     lastSeen: status === "invited" ? "" : new Date(Date.UTC(2026, 11, 8 - ((i * 7) % 40), 8 + (i % 9))).toISOString(),
@@ -114,15 +115,9 @@ const profile = defineGrid<Member>({
     twoFactor: { type: "boolean", label: "2FA", align: "center", width: 70 },
   },
   ops: { update: true, delete: true },
-  defaultSort: { id: "lastSeen", desc: true },
+  defaultSort: { id: "name", desc: false },
   pageSize: 10,
 });
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("");
 
 export interface TableUsersProps {
   users?: Member[];
@@ -187,7 +182,9 @@ export function TableUsers({
           name: (u) => (
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar className="size-7">
-                <AvatarFallback className="text-2xs">{initials(u.name)}</AvatarFallback>
+                <AvatarFallback className={cn("text-2xs", u.status === "active" && personTone(u.name))}>
+                  {personInitials(u.name)}
+                </AvatarFallback>
               </Avatar>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{u.name}</span>

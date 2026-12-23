@@ -38,21 +38,23 @@ export function UserTurn({ text, copyLabel = "Copy", copiedLabel = "Copied", eff
   };
 
   return (
-    <Message from="user" data-user-turn className={cn("group/turn max-w-[88%] sm:max-w-[80%]", className)}>
+    <Message from="user" data-user-turn className={cn("group/turn", className)}>
       {text.length > 0 ? (
-        <MessageContent effect={effect} className="text-[0.9375rem] leading-relaxed">
+        <MessageContent effect={effect}>
           <MessageResponse components={RESPONSE_COMPONENTS}>{text}</MessageResponse>
         </MessageContent>
       ) : null}
       {text.length > 0 ? (
-        <MessageActions className="-mb-7 h-6 justify-end opacity-0 transition-opacity duration-fast focus-within:opacity-100 group-hover/turn:opacity-100 [@media(hover:none)]:opacity-100">
+        <MessageActions className="-mt-1 -mb-7 h-7 group-[.is-user]:-mr-1 opacity-0 transition-opacity duration-fast focus-within:opacity-100 group-hover/turn:opacity-100 [@media(hover:none)]:opacity-100">
           <MessageAction
             label={copyLabel}
             tooltip={copied ? copiedLabel : copyLabel}
             onClick={copy}
-            className="size-6 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:-my-2 pointer-coarse:size-10"
+            className="size-7 pointer-coarse:-my-1.5 pointer-coarse:size-10"
           >
-            {copied ? <Check className="size-3 text-success" /> : <Copy className="size-3" />}
+            <span key={copied ? "check" : "copy"} className={cn("inline-flex", copied && "animate-pop-in")}>
+              {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+            </span>
           </MessageAction>
         </MessageActions>
       ) : null}

@@ -14,7 +14,13 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Button } from "@/registry/base/ui/button";
 import { Check, LayoutDashboard } from "@/registry/core/lib/icons";
 import { cn, type EffectProp } from "@/registry/core/lib/utils";
-import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/registry/data/ui/chart";
+import {
+  ChartBar,
+  type ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/registry/data/ui/chart";
 import { DashboardGrid, type DashboardInteraction } from "@/registry/data/ui/dashboard/dashboard-grid";
 import type { DashboardGridLayout, DashboardWidget, WidgetData } from "@/registry/data/ui/dashboard/types";
 import type { TileState, WidgetTileDensity, WidgetTileVariant } from "@/registry/data/ui/dashboard/widget-tile";
@@ -145,7 +151,7 @@ function ChannelChart({ channels, effect }: { channels: AnalyticsChannel[]; effe
         <YAxis dataKey="channel" type="category" tickLine={false} axisLine={false} width={64} />
         <XAxis type="number" hide />
         <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-        <Bar dataKey="visits" fill="var(--color-visits)" radius={4} />
+        <Bar dataKey="visits" fill="var(--color-visits)" shape={<ChartBar />} />
       </BarChart>
     </ChartContainer>
   );
@@ -198,8 +204,8 @@ export function DashboardAnalytics({
     <div data-slot="dashboard-analytics" className={cn("flex min-w-0 flex-col gap-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="type-display m-0 truncate text-lg">{title}</h2>
-          <p className="m-0 truncate text-xs text-muted-foreground">{description}</p>
+          <h2 className="type-display m-0 truncate text-2xl leading-tight font-heading">{title}</h2>
+          <p className="m-0 truncate text-sm text-muted-foreground">{description}</p>
         </div>
         {interaction === "static" ? null : (
           <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing((e) => !e)}>

@@ -278,7 +278,14 @@ export function JobQueue({
     .sort((a, b) => RANK[a.status] - RANK[b.status]);
 
   const retry = (job: QueueJob) => {
-    patch(job, { status: "running", attempts: job.attempts + 1, progress: 0, durationMs: 0 });
+    patch(job, {
+      status: "running",
+      attempts: job.attempts + 1,
+      // Asked for by hand, one more than the workers allow themselves.
+      maxAttempts: Math.max(job.maxAttempts, job.attempts + 1),
+      progress: 0,
+      durationMs: 0,
+    });
     onRetry?.(job);
   };
   const approve = (job: QueueJob) => {
@@ -398,11 +405,17 @@ export function JobQueue({
                     }
                     actions={
                       job.status === "needs_review" ? (
-                        <Button type="button" size="sm" onClick={() => approve(job)}>
+                        <Button type="button" size="sm" className="@lg/panel:min-w-20" onClick={() => approve(job)}>
                           Approve
                         </Button>
                       ) : job.status === "failed" && job.error?.retryable !== false ? (
-                        <Button type="button" size="sm" variant="outline" onClick={() => retry(job)}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="@lg/panel:min-w-20"
+                          onClick={() => retry(job)}
+                        >
                           Retry
                         </Button>
                       ) : null
@@ -426,7 +439,7 @@ export function JobQueue({
                           </div>
                         ) : null}
                       </PanelFacts>
-                      {job.error?.stack ? (
+                      {job.status === "failed" && job.error?.stack ? (
                         <pre className="max-h-40 overflow-auto rounded-(--field-radius) bg-destructive/8 p-3 font-mono text-xs leading-5 whitespace-pre-wrap">
                           {job.error.stack.join("\n")}
                         </pre>

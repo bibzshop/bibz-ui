@@ -17,7 +17,7 @@ import type * as React from "react";
 import { Slot } from "@/registry/core/lib/slot";
 
 import { cn } from "@/registry/core/lib/utils";
-import { cascade, type Trigger, useAnime } from "@/registry/motion/lib/anime";
+import { cascade, settled, type Trigger, useAnime } from "@/registry/motion/lib/anime";
 import { type RevealEffect, revealKeyframes } from "@/registry/motion/ui/reveal";
 
 export interface TimelineProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -46,17 +46,18 @@ export function Timeline({
       const space = gap ?? roles.stagger * 1.6;
       steps.forEach((step, i) => {
         const effect = (step.dataset.effect ?? "rise") as RevealEffect;
-        const duration = Number(step.dataset.duration) || roles.duration.slower * 1.3;
+        const duration = Number(step.dataset.duration) || roles.nerve.enter;
         const at = step.dataset.at;
         const position = at ? (Number.isNaN(Number(at)) ? at : Number(at)) : i === 0 ? 0 : `<<+=${space}`;
         const children = step.dataset.stagger !== undefined;
-        const targets = children ? [...step.children] : step;
+        const targets = children ? [...step.children] : [step];
         tl.add(
           targets,
           {
-            ...revealKeyframes(effect, roles),
             duration,
-            ease: roles.ease.enter,
+            ease: roles.nerve.ease,
+            ...revealKeyframes(effect, roles, 1, targets),
+            onComplete: () => settled(targets),
             ...(children ? { delay: ctx.stagger(cascade(roles.stagger * 0.9, step.children.length)) } : {}),
           },
           position,

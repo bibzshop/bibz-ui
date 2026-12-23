@@ -127,13 +127,13 @@ export type FlowEdgeData = {
   markerStart?: FlowEdgeMarker;
   /** Paint the stroke from one tone to another (`true`: primary → info). */
   gradient?: boolean | { from: FlowTone; to: FlowTone };
-  /** Send a glowing particle along the path. */
+  /** Send a particle along the path. A settled edge (success, warning, error, muted) shows none: only what runs moves. */
   pulse?: boolean;
   /** How many particles travel the path at once (implies `pulse`). */
   particles?: number;
   /** Particle travel time in seconds. Defaults to `4 × --motion-duration-slower`. */
   pulseDuration?: number;
-  /** Overlay a marching dashed current along the path. */
+  /** Overlay a marching dashed current along the path. Default: on an active edge without particles. */
   current?: boolean;
   /** Direction of particles and current. Default `"forward"`. */
   direction?: "forward" | "reverse";
@@ -299,11 +299,11 @@ function FlowEdgeLabel({ x, y, className, style, children, ...props }: FlowEdgeL
 
 const LABEL_TONE: Record<FlowEdgeStatus, string> = {
   idle: "",
-  active: "border-primary/40 text-primary",
-  success: "border-success/40 text-success",
-  warning: "border-warning/50 text-warning",
-  error: "border-destructive/40 text-destructive",
-  muted: "opacity-55",
+  active: "border-primary/40 text-(--primary-ink)",
+  success: "border-success/40 text-(--success-ink)",
+  warning: "border-warning/50 text-(--warning-ink)",
+  error: "border-destructive/40 text-(--destructive-ink)",
+  muted: "text-muted-foreground",
 };
 
 function EditableLabel({
@@ -401,8 +401,10 @@ function FlowEdgeBody({
   const status = data?.status ?? "idle";
   const dash = data?.dash ?? "solid";
   const direction = data?.direction ?? "forward";
-  const showCurrent = data?.current ?? (status === "active" && !animated);
-  const particles = data?.particles ?? (data?.pulse ? 1 : 0);
+  const flowing = status === "idle" || status === "active";
+  const particles = flowing ? (data?.particles ?? (data?.pulse ? 1 : 0)) : 0;
+  // One sign of movement at a time: with particles on the way, the wire itself stands still.
+  const showCurrent = flowing && (data?.current ?? (status === "active" && !animated && particles === 0));
   const duration = data?.pulseDuration ?? Math.max(0.8, m.duration.slower * 4);
   const enter = Boolean(data?.enter) && dash === "solid";
   const gradient: { from: FlowTone; to: FlowTone } | undefined =
@@ -445,6 +447,7 @@ function FlowEdgeBody({
         className="flow-edge-root"
         data-status={status}
         data-dash={dash}
+        data-current={showCurrent || undefined}
         onMouseEnter={() => hover(true)}
         onMouseLeave={() => hover(false)}
       >
@@ -626,9 +629,8 @@ function FlowConnectionLine({
         d={path}
         fill="none"
         stroke={tone}
-        strokeWidth={2}
         strokeLinecap="round"
-        className="react-flow__connection-path"
+        className="react-flow__connection-path [stroke-width:calc(var(--flow-line)+0.5px)]"
         style={connectionLineStyle}
       />
       <circle cx={toX} cy={toY} r={7} fill={tone} opacity={0.2} />

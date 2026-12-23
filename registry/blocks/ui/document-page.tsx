@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Document page — a Notion-like page: breadcrumb, icon, editable title, authors
+ * Document page — a page to write in: breadcrumb, cover, icon, editable title, authors
  * and tags, a block editor body, a live outline of the headings, and a save
  * status. The outline marks the section on screen; it is not `table-of-contents`
  * because that one writes ids on the headings, which the editor owns and redraws.
@@ -15,7 +15,10 @@ import * as React from "react";
 
 import { Avatar, AvatarFallback, AvatarGroup } from "@/registry/base/ui/avatar";
 import { Badge } from "@/registry/base/ui/badge";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
+import { Picture } from "@/registry/base/ui/picture";
+import { SCENES } from "@/registry/blocks/lib/scenes";
 import { Check, ChevronRight, LoaderCircle, Share2 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { BlockEditor } from "@/registry/editor/ui/block-editor";
@@ -29,6 +32,8 @@ import {
 export interface DocumentPageDoc {
   id: string;
   icon?: string;
+  /** A picture across the top of the page. */
+  cover?: string;
   title: string;
   /** HTML written by the block editor. */
   body: string;
@@ -41,6 +46,7 @@ export interface DocumentPageDoc {
 const DEFAULT_DOC: DocumentPageDoc = {
   id: "doc-1",
   icon: "🧭",
+  cover: SCENES.trail,
   title: "Engineering onboarding",
   path: ["Handbook", "Engineering"],
   authors: [
@@ -123,31 +129,37 @@ function DocumentOutline({ className }: { className?: string }) {
   if (!headings.length) return null;
   const top = Math.min(...headings.map((h) => h.level));
   return (
-    <nav aria-label="Outline" data-slot="document-outline" className={cn("flex flex-col text-sm", className)}>
-      <p className="mb-1 pl-3 text-xs font-medium text-muted-foreground">On this page</p>
-      {headings.map((h, i) => (
-        <button
-          key={h.pos}
-          type="button"
-          aria-current={i === active ? "location" : undefined}
-          onClick={() => {
-            if (!editor) return;
-            editor
-              .chain()
-              .focus()
-              .setTextSelection(h.pos + 1)
-              .run();
-            (editor.view.nodeDOM(h.pos) as HTMLElement | null)?.scrollIntoView?.({
-              behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-              block: "center",
-            });
-          }}
-          className="truncate border-l border-line py-1 pr-2 text-left text-muted-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current]:border-foreground aria-[current]:text-foreground"
-          style={{ paddingLeft: `${(h.level - top) * 0.75 + 0.75}rem` }}
-        >
-          {h.text}
-        </button>
-      ))}
+    <nav aria-label="Outline" data-slot="document-outline" className={cn("text-sm", className)}>
+      <p className="mb-1.5 pl-3 text-xs text-muted-foreground">On this page</p>
+      <div className="relative flex flex-col border-s border-line">
+        <SelectionMark
+          active="[aria-current]"
+          className="before:absolute before:inset-y-1 before:-start-px before:w-0.5 before:rounded-(--underline-radius) before:bg-(--underline-fill)"
+        />
+        {headings.map((h, i) => (
+          <button
+            key={h.pos}
+            type="button"
+            aria-current={i === active ? "location" : undefined}
+            onClick={() => {
+              if (!editor) return;
+              editor
+                .chain()
+                .focus()
+                .setTextSelection(h.pos + 1)
+                .run();
+              (editor.view.nodeDOM(h.pos) as HTMLElement | null)?.scrollIntoView?.({
+                behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                block: "center",
+              });
+            }}
+            className="relative truncate py-1 pr-2 text-left text-muted-foreground outline-none transition-colors duration-fast hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current]:text-foreground"
+            style={{ paddingLeft: `${(h.level - top) * 0.75 + 0.75}rem` }}
+          >
+            {h.text}
+          </button>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -226,6 +238,10 @@ function DocumentPage({
         </div>
       </header>
 
+      {doc.cover && (
+        <Picture src={doc.cover} alt="" className="h-40 w-full sm:h-56 dark:brightness-[.82]" imageClassName="h-full" />
+      )}
+
       <BlockEditor
         defaultValue={doc.body}
         users={users}
@@ -233,9 +249,14 @@ function DocumentPage({
         className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_12rem]"
         contentClassName="lg:col-start-1 max-sm:pl-0"
       >
-        <div className="flex flex-col gap-3 pt-6 pb-4 pl-14 max-sm:pl-0 lg:col-start-1">
+        <div
+          className={cn(
+            "relative flex flex-col gap-3 pb-4 pl-14 max-sm:pl-0 lg:col-start-1",
+            doc.cover && doc.icon ? "-mt-7" : "pt-6",
+          )}
+        >
           {doc.icon && (
-            <span className="text-5xl leading-none" role="img" aria-label="Page icon">
+            <span className="w-fit text-6xl leading-none" role="img" aria-label="Page icon">
               {doc.icon}
             </span>
           )}
@@ -248,7 +269,7 @@ function DocumentPage({
             rows={1}
             placeholder="Untitled"
             aria-label="Title"
-            className="field-sizing-content resize-none bg-transparent type-display text-4xl max-sm:text-3xl leading-tight outline-none placeholder:text-muted-foreground"
+            className="field-sizing-content resize-none bg-transparent type-display text-4xl leading-tight font-heading outline-none max-sm:text-3xl placeholder:text-muted-foreground"
           />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
             {doc.authors && (

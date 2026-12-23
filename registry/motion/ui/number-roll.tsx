@@ -22,7 +22,9 @@ import { useReducedMotion, watchView } from "@/registry/motion/lib/view";
 /** Turns of 0–9 on a wheel: one either side of the one at rest. */
 const COPIES = 3;
 const MIDDLE = 1;
-const ROLL_EASE = "var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1))";
+/** The style's own: a soft wheel goes a little too far and comes back, a stepped one clicks round. */
+const ROLL_EASE = "var(--nerve-ease-pop, cubic-bezier(0.16, 1, 0.3, 1))";
+const FOLD_EASE = "var(--motion-ease-enter, cubic-bezier(0.16, 1, 0.3, 1))";
 
 type Direction = "auto" | "up" | "down";
 
@@ -124,7 +126,11 @@ function DigitColumn({
 
   return (
     <span
-      className="relative inline-block overflow-clip [mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]"
+      // The edges of the wheel fade only while it turns: at rest a tall figure keeps its head and feet.
+      className={cn(
+        "relative inline-block overflow-clip",
+        moving && "[mask-image:linear-gradient(transparent,black_18%,black_82%,transparent)]",
+      )}
       aria-hidden
     >
       <span className="invisible">0</span>
@@ -188,7 +194,7 @@ function GlyphSlot({
         gridTemplateColumns: shown ? "1fr" : "0fr",
         opacity: shown ? 1 : 0,
         transition: animate
-          ? `grid-template-columns ${duration * 0.6}ms ${ROLL_EASE}, opacity ${duration * 0.4}ms ${ROLL_EASE}`
+          ? `grid-template-columns ${duration * 0.6}ms ${FOLD_EASE}, opacity ${duration * 0.4}ms ${FOLD_EASE}`
           : "none",
       }}
     >

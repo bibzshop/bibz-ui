@@ -23,9 +23,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { cn } from "@/registry/core/lib/utils";
 
-/** Past this many decisions the dots give way to the count alone. */
-const MAX_DOTS = 8;
-
 export interface ApprovalStackLabels {
   region: string;
   previous: string;
@@ -160,7 +157,7 @@ function ApprovalStack<T>({
           {items.length > 1 ? (
             <div
               data-slot="approval-stack-pager"
-              className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs"
+              className="-mb-1 flex min-w-0 items-center justify-end gap-1 text-muted-foreground text-xs"
             >
               <Button
                 type="button"
@@ -174,16 +171,6 @@ function ApprovalStack<T>({
               >
                 <ChevronLeftIcon />
               </Button>
-              {items.length <= MAX_DOTS ? (
-                <span aria-hidden className="flex items-center gap-1">
-                  {keys.map((key, i) => (
-                    <span
-                      key={key}
-                      className={cn("size-1.5 rounded-full", i === safeIndex ? "bg-foreground" : "bg-line-strong")}
-                    />
-                  ))}
-                </span>
-              ) : null}
               <span data-slot="approval-stack-position" aria-live="polite" className="tabular-nums">
                 {labels.position(safeIndex + 1, items.length)}
               </span>

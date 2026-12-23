@@ -5,16 +5,16 @@ import { EditorToolbar, EditorToolbarActions } from "@/registry/editor/ui/editor
 import { blockActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-const TODO = `<h3>Launch checklist</h3>
+const TODO = `<h3>Opening night</h3>
 <ul data-type="taskList">
-<li data-type="taskItem" data-checked="true"><p>Freeze the scope</p></li>
-<li data-type="taskItem" data-checked="false"><p>Write the release note</p>
+<li data-type="taskItem" data-checked="true"><p>Book the string quartet</p></li>
+<li data-type="taskItem" data-checked="false"><p>Hang the large prints</p>
   <ul data-type="taskList">
-  <li data-type="taskItem" data-checked="true"><p>Draft</p></li>
-  <li data-type="taskItem" data-checked="false"><p>Review with support</p></li>
+  <li data-type="taskItem" data-checked="true"><p>Borrow the tall ladder</p></li>
+  <li data-type="taskItem" data-checked="false"><p>Level the north wall</p></li>
   </ul>
 </li>
-<li data-type="taskItem" data-checked="false"><p>Flip the feature flag</p></li>
+<li data-type="taskItem" data-checked="false"><p>Write the labels, in two languages</p></li>
 </ul>`;
 
 export default function EditorTaskListDemo() {

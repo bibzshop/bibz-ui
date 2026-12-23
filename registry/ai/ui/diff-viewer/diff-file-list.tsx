@@ -98,6 +98,8 @@ function DiffFileList({
               "group flex min-w-0 cursor-default items-center gap-2.5 rounded-(--nav-radius) py-1 pr-2 pl-2 outline-none pointer-coarse:min-h-11",
               "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
               "data-selected:bg-selected data-selected:text-selected-foreground",
+              // A style may choose with a strong fill: everything on it then takes the fill's own ink.
+              "data-selected:[&_span]:text-inherit data-selected:[&_[data-slot=diff-status-badge]]:bg-[color-mix(in_oklab,currentColor_12%,transparent)]",
             )}
           >
             <DiffStatusBadge status={file.status} />

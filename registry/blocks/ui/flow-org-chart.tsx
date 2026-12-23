@@ -13,6 +13,7 @@ import * as React from "react";
 
 import { useIsMobile } from "@/registry/base/hooks/use-mobile";
 import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { personInitials } from "@/registry/blocks/lib/person-tone";
 import { ChevronDown, ChevronRight } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import { Flow, FlowControls } from "@/registry/flow/ui/flow/flow";
@@ -67,13 +68,6 @@ const TEAM_TONE: Record<string, string> = {
 type PersonData = OrgPerson & { reports: number; folded: boolean; index: number };
 type PersonNode = Node<PersonData, "person">;
 
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2);
-
 function PersonCard({
   id,
   data,
@@ -108,8 +102,8 @@ function PersonCard({
       {data.manager ? <FlowHandle type="target" position={targetPosition} /> : null}
       <div data-slot="org-person" title={data.team} className="flex items-center gap-2.5 p-2.5">
         <Avatar>
-          <AvatarFallback className={cn("text-xs font-medium", TEAM_TONE[data.team])}>
-            {initials(data.name)}
+          <AvatarFallback className={cn("font-medium", TEAM_TONE[data.team])}>
+            {personInitials(data.name)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
@@ -122,7 +116,7 @@ function PersonCard({
           type="button"
           onClick={toggle}
           aria-expanded={!data.folded}
-          className="nodrag flex w-full items-center gap-1 border-t border-line-subtle px-2.5 py-1.5 text-xs text-muted-foreground transition-colors duration-fast hover:bg-accent hover:text-accent-foreground [&_svg]:size-3.5"
+          className="nodrag flex w-full items-center gap-1 border-t border-line-subtle px-2.5 py-1.5 text-xs text-muted-foreground transition-colors duration-fast outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg]:size-3.5"
         >
           {data.reports} {data.reports === 1 ? "report" : "reports"}
           {data.folded ? <ChevronRight className="ml-auto" /> : <ChevronDown className="ml-auto" />}

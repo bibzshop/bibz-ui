@@ -182,7 +182,7 @@ function SessionListGroup({
   const id = React.useId();
   return (
     <section data-slot="session-list-group" aria-labelledby={id} className={cn("flex flex-col", className)} {...props}>
-      <h3 id={id} className="m-0 px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+      <h3 id={id} className="m-0 px-2 pt-3 pb-1 text-xs font-normal text-muted-foreground">
         {label}
       </h3>
       <ul className="m-0 flex list-none flex-col gap-px p-0">{children}</ul>
@@ -229,7 +229,7 @@ function SessionListItem({
       data-compact={compact || undefined}
       {...effectProps(resolvedEffect)}
       className={cn(
-        "group/session relative flex min-w-0 items-center rounded-(--field-radius) transition-colors duration-fast ease-standard",
+        "group/session relative flex min-w-0 items-center rounded-(--nav-radius) transition-colors duration-fast ease-standard",
         compact ? "gap-2 px-2 py-1" : "gap-2.5 px-2 py-1.5",
         "hover:bg-accent/50 data-selected:bg-selected data-selected:text-selected-foreground",
         "has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-2 has-[[data-slot=session-list-item-trigger]:focus-visible]:ring-ring",
@@ -293,7 +293,7 @@ function SessionListItem({
           <span className={cn("pointer-events-none truncate text-sm", session.unread && "font-semibold")}>{title}</span>
         )}
         {session.agent || session.preview ? (
-          <span className="pointer-events-none flex min-w-0 items-center gap-1 overflow-hidden text-xs text-muted-foreground">
+          <span className="pointer-events-none flex min-w-0 items-center gap-1 overflow-hidden text-xs text-muted-foreground group-data-selected/session:text-selected-foreground/80">
             {session.agent ? <span className="max-w-28 shrink-0 truncate">{session.agent.name}</span> : null}
             {session.agent && session.preview ? <span aria-hidden="true">·</span> : null}
             {session.preview ? <span className="min-w-0 truncate">{session.preview}</span> : null}
@@ -303,7 +303,7 @@ function SessionListItem({
       {/* When, then what it wants. The menu takes this place on hover: nothing is held empty for it. */}
       <span
         className={cn(
-          "pointer-events-none relative flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground",
+          "pointer-events-none relative flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground group-data-selected/session:text-selected-foreground/80",
           (session.agent || session.preview) && "self-start pt-0.5",
           (onRename || onDelete) &&
             "transition-opacity duration-fast group-hover/session:opacity-0 group-focus-within/session:opacity-0 group-has-data-[state=open]/session:opacity-0 [@media(hover:none)]:opacity-100!",
@@ -318,7 +318,10 @@ function SessionListItem({
           )}
         </span>
         {session.attention ? (
-          <span data-slot="session-list-item-attention" className="font-medium text-warning">
+          <span
+            data-slot="session-list-item-attention"
+            className="font-medium text-warning group-data-selected/session:text-current"
+          >
             {labels.attention}
           </span>
         ) : session.unread ? (
@@ -326,7 +329,7 @@ function SessionListItem({
             data-slot="session-list-item-unread"
             role="img"
             aria-label={labels.unread}
-            className="my-1 size-2 rounded-full bg-primary"
+            className="my-1 size-2 rounded-full bg-primary group-data-selected/session:bg-current"
           />
         ) : null}
       </span>

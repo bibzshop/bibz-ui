@@ -16,7 +16,7 @@
 import * as React from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Download, Pause, Play, Plus } from "@/registry/core/lib/icons";
-import type { EffectProp } from "@/registry/core/lib/utils";
+import { cn, type EffectProp } from "@/registry/core/lib/utils";
 import {
   AvatarStackCell,
   BadgeCell,
@@ -101,8 +101,15 @@ const CAMPAIGNS: Campaign[] = NAMES.map((name, i) => {
     clicks:
       status === "scheduled"
         ? []
-        : Array.from({ length: 14 }, (_, d) =>
-            Math.round(base * (0.7 + ((d * (i + 3)) % 9) / 20 + (i % 3 === 0 ? d / 20 : -d / 50))),
+        : // A trend, a weekend dip and a little weather: what a fortnight of clicks looks like.
+          Array.from({ length: 14 }, (_, d) =>
+            Math.round(
+              base *
+                (1 +
+                  ((i % 5) - 1.5) * (d / 26) -
+                  ((d + i) % 7 > 4 ? 0.22 : 0) +
+                  Math.sin(d * (1.3 + (i % 4) * 0.4) + i) * 0.09),
+            ),
           ),
     ctrChange: status === "scheduled" ? 0 : Math.round((((i * 29) % 21) - 9) * 10) / 10,
     revenue: status === "scheduled" ? 0 : Math.round(((budget * used) / 100) * (1.2 + (i % 5) * 0.55)),
@@ -227,7 +234,11 @@ export function TableRich({
       label="Campaigns"
       variant={variant}
       effect={effect}
-      className={className}
+      // On a phone the filters and the actions share their lines.
+      className={cn(
+        "max-sm:[&_[data-slot=data-table-toolbar]]:justify-start max-sm:[&_[data-slot=data-table-toolbar]>div]:contents",
+        className,
+      )}
       {...(views ? { views } : { defaultViews: VIEWS })}
       onViewsChange={onViewsChange}
       labels={{ search: "Search campaigns…", empty: "No campaigns yet.", delete: "Archive" }}

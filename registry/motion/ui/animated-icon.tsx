@@ -38,6 +38,7 @@ export function AnimatedIcon({ state = "idle", label, className, ...props }: Ani
       }
       if (state !== "success" && state !== "error") return;
       const d = roles.duration.slow;
+      const bump = { spring: 1.16, glide: 1.06, snap: 1, ink: 1, still: 1 }[roles.nerve.character];
       const tl = ctx.timeline();
       tl.add(q("[data-ring]"), { strokeDashoffset: [1, 0], duration: d * 1.2, ease: roles.ease.standard })
         .add(
@@ -48,7 +49,8 @@ export function AnimatedIcon({ state = "idle", label, className, ...props }: Ani
         .add(
           ctx.root,
           state === "success"
-            ? { scale: [1, 1.12, 1], duration: d * 1.2, ease: roles.ease.standard }
+            ? // The bump belongs to styles that give under the finger.
+              { scale: [1, bump, 1], duration: d * 1.2, ease: roles.ease.standard }
             : { translateX: [0, -3, 3, -2, 2, 0], duration: d * 1.4, ease: "linear" },
           `-=${d * 0.8}`,
         );

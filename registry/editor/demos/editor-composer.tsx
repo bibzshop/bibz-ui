@@ -2,6 +2,8 @@ import "@/registry/editor/ui/rich-text-editor/editor.css";
 
 import * as React from "react";
 
+import { PEOPLE } from "@/registry/base/demos/shared/photos";
+import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import {
   EditorComposer,
   EditorComposerActions,
@@ -10,30 +12,64 @@ import {
   EditorComposerSubmit,
 } from "@/registry/editor/ui/editor-composer";
 import { EditorEmojiPicker } from "@/registry/editor/ui/editor-emoji";
-import type { MentionUser } from "@/registry/editor/ui/editor-mention";
+import { type MentionUser, mentionExtension } from "@/registry/editor/ui/editor-mention";
 import { RichTextViewer } from "@/registry/editor/ui/rich-text-viewer";
 
+/** What the messages may hold, besides text. */
+const VIEWER = [mentionExtension()];
+
 const TEAM: MentionUser[] = [
-  { id: "u1", name: "Ada Lovelace", hint: "@ada" },
-  { id: "u2", name: "Grace Hopper", hint: "@grace" },
-  { id: "u3", name: "Alan Turing", hint: "@alan" },
+  { id: "u1", name: "Camille Ferrari", hint: "Design", avatar: PEOPLE.camille },
+  { id: "u2", name: "Marcus Boyd", hint: "Infrastructure", avatar: PEOPLE.marcus },
+  { id: "u3", name: "Ines Souza", hint: "Support", avatar: PEOPLE.ines },
+];
+
+interface Message {
+  from: MentionUser;
+  at: string;
+  html: string;
+}
+
+const [CAMILLE, MARCUS, INES] = TEAM as [MentionUser, MentionUser, MentionUser];
+
+const THREAD: Message[] = [
+  {
+    from: MARCUS,
+    at: "10:42",
+    html: "<p>The migration ran on staging in <strong>four minutes</strong>. No lock longer than a second.</p>",
+  },
+  {
+    from: INES,
+    at: "10:47",
+    html: '<p><span data-type="mention" data-id="u1" data-label="Camille Ferrari"></span> can we warn customers a day before?</p>',
+  },
 ];
 
 export default function EditorComposerDemo() {
-  const [sent, setSent] = React.useState<string[]>(["<p>Can someone review the <strong>migration</strong> today?</p>"]);
+  const [sent, setSent] = React.useState(THREAD);
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <ul className="flex flex-col gap-2">
-        {sent.map((html, i) => (
-          <li key={i} className="rounded-(--card-radius) border border-line bg-surface-raised px-3 py-2 text-sm">
-            <RichTextViewer value={html} className="text-sm [&_.bibz-prose]:text-sm" />
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
+      <ul className="flex flex-col gap-5">
+        {sent.map(({ from, at, html }, i) => (
+          <li key={i} className="flex gap-3">
+            <Avatar size="sm" className="mt-0.5">
+              <AvatarImage src={from.avatar} alt="" />
+              <AvatarFallback>{from.name[0]}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-baseline gap-2 text-sm">
+                <span className="font-medium">{from.name}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{at}</span>
+              </p>
+              <RichTextViewer value={html} extensions={VIEWER} className="[&_.bibz-prose]:text-sm" />
+            </div>
           </li>
         ))}
       </ul>
       <EditorComposer
         users={TEAM}
-        placeholder="Reply… Enter sends, Shift+Enter breaks the line"
-        onSubmit={(html) => setSent((s) => [...s, String(html)])}
+        placeholder="Reply to Ines"
+        onSubmit={(html) => setSent((s) => [...s, { from: CAMILLE, at: "now", html: String(html) }])}
       />
     </div>
   );

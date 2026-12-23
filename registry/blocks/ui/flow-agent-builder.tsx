@@ -111,7 +111,7 @@ function Header({
   const [published, setPublished] = React.useState(false);
   const dirty = history.canUndo;
   return (
-    <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
+    <header className="flex items-center gap-3 border-b border-line bg-surface-base surface-base px-4 py-2.5">
       <span
         aria-hidden
         className="grid size-8 place-items-center rounded-(--button-radius) bg-primary/12 text-primary [&_svg]:size-4"
@@ -119,7 +119,7 @@ function Header({
         <Bot />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-sm type-display">{name}</h2>
+        <h2 className="type-display truncate text-base">{name}</h2>
         <p className="truncate text-xs text-muted-foreground">Answers refunds and questions</p>
       </div>
       <Badge variant={published && !dirty ? "default" : "outline"} className="max-sm:hidden">

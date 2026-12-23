@@ -6,27 +6,25 @@ import { Replay } from "./shared/replay";
 
 export default function TextTypewriterDemo() {
   return (
-    <div className="w-full max-w-lg rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
-      <p className="min-h-16 text-xl sm:text-2xl">
+    <div className="flex w-full max-w-xl flex-col gap-8 rounded-(--card-radius) bg-surface-raised p-5 shadow-(--card-shadow) ring-1 ring-line sm:p-6">
+      <p className="min-h-[2lh] text-2xl text-balance sm:text-3xl">
         <TextTypewriter
           words={[
-            "Summarize this week’s support tickets",
+            "Summarise this week’s support tickets",
             "Find me a table for six on Friday",
             "Why did the build fail?",
           ]}
         />
       </p>
-      <div className="mt-4 flex justify-end">
-        <Button size="icon" aria-label="Send" className="rounded-full">
-          <ArrowUp />
-        </Button>
-      </div>
+      <Button size="icon" aria-label="Send" className="self-end">
+        <ArrowUp />
+      </Button>
     </div>
   );
 }
 
 export const variants = {
-  "Once, no loop": () => (
+  "Once, in a terminal": () => (
     <Replay>
       <TextTypewriter
         as="p"
@@ -35,14 +33,6 @@ export const variants = {
         speed={35}
       />
     </Replay>
-  ),
-  "Without caret": () => (
-    <TextTypewriter
-      className="text-2xl text-foreground"
-      caret={false}
-      words={["Fast.", "Quiet.", "Yours."]}
-      hold={900}
-    />
   ),
 };
 

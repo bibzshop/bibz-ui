@@ -130,7 +130,7 @@ function Payload({ value }: { value: unknown }) {
 }
 
 const PartLabel = ({ children }: { children: ReactNode }) => (
-  <h4 className="font-medium text-muted-foreground text-xs">{children}</h4>
+  <h4 className="text-muted-foreground text-xs">{children}</h4>
 );
 
 export type ToolInputProps = ComponentProps<"div"> & {

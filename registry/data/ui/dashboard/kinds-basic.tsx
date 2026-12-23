@@ -29,7 +29,7 @@ import {
   useChartMotion,
 } from "@/registry/data/ui/chart";
 import { ChartCursor } from "@/registry/data/ui/chart-parts";
-import { Donut, Sparkline } from "@/registry/data/ui/micro-chart";
+import { Donut, Sparkline, sliceColor } from "@/registry/data/ui/micro-chart";
 import { NumberRoll } from "@/registry/motion/ui/number-roll";
 import { formatValue, LOCALE, numberFormatOf, relativeTime, TONE_FILL, TONE_TEXT } from "./format";
 import { DashboardLink as Link } from "./link";
@@ -464,11 +464,10 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
   const [active, setActive] = React.useState<number | null>(null);
   const [ref, size] = useElementSize<HTMLDivElement>();
   const values = data.series[0]?.values ?? [];
-  // A donut is categorical by nature: one colour per slice.
   const slices = data.x.map((label, i) => ({
     label,
     value: values[i] ?? 0,
-    color: `var(--cat-${(i % 8) + 1})`,
+    color: sliceColor(i, data.x.length),
   }));
   const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
   const focus = active !== null ? slices[active] : undefined;

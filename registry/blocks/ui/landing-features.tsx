@@ -50,7 +50,15 @@ export function LandingFeature({
   const id = React.useId();
   return (
     <div data-slot="landing-feature" data-state={open ? "open" : "closed"} className="contents">
-      <div className={cn("border-t border-line @4xl/landing:col-start-1", className)} {...props}>
+      <div
+        className={cn(
+          // The bar in the margin grows from the middle of the line it marks.
+          "relative border-t border-line before:absolute before:inset-y-5 before:-start-5 before:hidden before:w-(--underline-size) before:origin-center before:rounded-(--underline-radius) before:bg-(--underline-fill) before:transition-[scale] before:duration-base before:ease-enter motion-reduced:before:transition-none @4xl/landing:col-start-1 @4xl/landing:before:block",
+          open ? "before:scale-y-100" : "before:scale-y-0",
+          className,
+        )}
+        {...props}
+      >
         <h3>
           <button
             type="button"
@@ -60,7 +68,7 @@ export function LandingFeature({
             aria-controls={`${id}-stage`}
             onClick={onSelect}
             className={cn(
-              "type-display w-full cursor-pointer rounded-md py-4 text-left text-xl leading-snug font-heading text-balance outline-none transition-colors duration-base focus-visible:ring-2 focus-visible:ring-ring @3xl/landing:text-[1.75rem]",
+              "type-display w-full cursor-pointer rounded-md py-5 text-left text-xl leading-snug font-heading text-balance outline-none transition-colors duration-base focus-visible:ring-2 focus-visible:ring-ring @3xl/landing:text-[2rem] @3xl/landing:leading-[1.15]",
               open ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -74,8 +82,8 @@ export function LandingFeature({
             open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0",
           )}
         >
-          <p className="min-h-0 overflow-hidden text-pretty text-muted-foreground">
-            <span className="block max-w-[46ch] pb-6">{description}</span>
+          <p className="min-h-0 overflow-hidden text-pretty text-muted-foreground @3xl/landing:text-lg">
+            <span className="block max-w-[42ch] pb-7">{description}</span>
           </p>
         </div>
       </div>
@@ -84,9 +92,13 @@ export function LandingFeature({
         aria-labelledby={`${id}-title`}
         hidden={!open}
         data-slot="landing-feature-stage"
-        className="mb-6 min-w-0 items-center justify-center overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken p-4 surface-sunken not-[[hidden]]:flex @3xl/landing:p-8 @4xl/landing:col-start-2 @4xl/landing:row-[1/-1] @4xl/landing:mb-0 @4xl/landing:min-h-[29rem]"
+        className={cn(
+          "relative isolate mb-6 min-w-0 items-center justify-center overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken p-4 surface-sunken not-[[hidden]]:flex @3xl/landing:p-10 @4xl/landing:col-start-2 @4xl/landing:row-[1/-1] @4xl/landing:mb-0 @4xl/landing:min-h-[34rem]",
+          // On a drawn page the marks rise from the floor of the stage, behind the proof.
+          "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:-z-1 before:hidden before:h-[7.5rem] before:bg-foreground before:opacity-45 before:[mask:var(--render-rise)_left_bottom/auto_repeat-x] [[data-render]:not([data-render=plain])_&]:before:block",
+        )}
       >
-        <div className="w-full max-w-md animate-enter">{stage}</div>
+        <div className="w-full max-w-lg animate-enter">{stage}</div>
       </section>
     </div>
   );
@@ -152,11 +164,13 @@ export function LandingFeatures({
       {...props}
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-16 @3xl/landing:px-8 @3xl/landing:py-24">
-        <header className="mb-10 grid gap-4 @3xl/landing:mb-14 @3xl/landing:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl/landing:items-end @3xl/landing:gap-16">
-          <h2 className="type-display text-[clamp(1.875rem,4.4cqi,3.25rem)] leading-[1.08] font-heading text-balance">
+        <header className="mb-10 grid gap-5 @3xl/landing:mb-16">
+          <h2 className="type-display max-w-[18ch] text-[clamp(2.125rem,6cqi,4.5rem)] leading-[1.04] font-heading text-balance">
             {title}
           </h2>
-          {description ? <p className="max-w-[46ch] text-pretty text-muted-foreground">{description}</p> : null}
+          {description ? (
+            <p className="max-w-[46ch] text-pretty text-muted-foreground @3xl/landing:text-lg">{description}</p>
+          ) : null}
         </header>
         <div
           onKeyDown={move}

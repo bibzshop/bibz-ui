@@ -255,7 +255,12 @@ import ShieldAlertIcon from "@hugeicons/core-free-icons/ShieldAlertIcon";
 import ShieldCheckIcon from "@hugeicons/core-free-icons/ShieldCheckIcon";
 import ShoppingBag01Icon from "@hugeicons/core-free-icons/ShoppingBag01Icon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
+import ShrinkIcon from "@hugeicons/core-free-icons/ShrinkIcon";
 import ShuffleIcon from "@hugeicons/core-free-icons/ShuffleIcon";
+import SignalIcon from "@hugeicons/core-free-icons/SignalIcon";
+import SignalHighIcon from "@hugeicons/core-free-icons/SignalHighIcon";
+import SignalLow01Icon from "@hugeicons/core-free-icons/SignalLow01Icon";
+import SignalMedium01Icon from "@hugeicons/core-free-icons/SignalMedium01Icon";
 import SkipBackIcon from "@hugeicons/core-free-icons/SkipBackIcon";
 import SkipForwardIcon from "@hugeicons/core-free-icons/SkipForwardIcon";
 import SlashIcon from "@hugeicons/core-free-icons/SlashIcon";
@@ -593,7 +598,12 @@ export const icons: Table = {
   ShieldCheck: hi(ShieldCheckIcon),
   ShoppingBag: hi(ShoppingBag01Icon),
   ShoppingCart: hi(ShoppingCart01Icon),
+  Shrink: hi(ShrinkIcon),
   Shuffle: hi(ShuffleIcon),
+  Signal: hi(SignalIcon),
+  SignalHigh: hi(SignalHighIcon),
+  SignalLow: hi(SignalLow01Icon),
+  SignalMedium: hi(SignalMedium01Icon),
   SkipBack: hi(SkipBackIcon),
   SkipForward: hi(SkipForwardIcon),
   Slash: hi(SlashIcon),

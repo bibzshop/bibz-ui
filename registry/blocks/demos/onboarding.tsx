@@ -44,4 +44,9 @@ export const props = [
   { name: "onFinish", type: "(values) => void", description: "“Open my workspace” on the last screen." },
   { name: "onSkipAll", type: "() => void", description: "“Skip setup”, hidden when absent." },
   { name: "brand", type: "ReactNode", description: "Top-left mark." },
+  {
+    name: "aside",
+    type: "ReactNode | null",
+    description: "The side of a wide page. By default the workspace taking shape; `null` for none.",
+  },
 ];

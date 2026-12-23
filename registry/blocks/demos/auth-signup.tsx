@@ -15,15 +15,15 @@ const noop = () => {};
 export default function AuthSignupDemo() {
   return (
     <div className="h-svh overflow-y-auto">
-      <AuthSignup onSubmit={register} onSignIn={noop} onEnterCode={noop} onProvider={() => wait(1500)} />
+      <AuthSignup layout="split" onSubmit={register} onSignIn={noop} onEnterCode={noop} onProvider={() => wait(1500)} />
     </div>
   );
 }
 
 export const variants = {
-  "Split screen": () => (
-    <div>
-      <AuthSignup layout="split" onSubmit={register} onSignIn={noop} onEnterCode={noop} />
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthSignup onSubmit={register} onSignIn={noop} onEnterCode={noop} onProvider={() => wait(1500)} />
     </div>
   ),
   "Email already taken": () => (

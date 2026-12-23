@@ -1,4 +1,6 @@
 import * as React from "react";
+import { DUNES, LAKE, STAIRS } from "@/registry/base/demos/shared/photos";
+import { Picture } from "@/registry/base/ui/picture";
 import { type FileItem, type FileKind, FileManager } from "@/registry/blocks/ui/file-manager";
 
 export const layout = "fullscreen";
@@ -6,19 +8,6 @@ export const layout = "fullscreen";
 const HOUR = 3_600_000;
 const ago = (hours: number) => new Date(Date.now() - hours * HOUR);
 const MB = 1_000_000;
-
-/** A small landscape in the theme's own colours, where a photo would be. */
-function Scene({ sky, sun, land, front, x = 210 }: Record<"sky" | "sun" | "land" | "front", number> & { x?: number }) {
-  const c = (n: number) => `var(--chart-${n})`;
-  return (
-    <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <rect width="320" height="240" fill={c(sky)} opacity=".28" />
-      <circle cx={x} cy="86" r="34" fill={c(sun)} opacity=".9" />
-      <path d="M0 158 C60 110 108 126 156 150 S262 112 320 140 V240 H0Z" fill={c(land)} opacity=".55" />
-      <path d="M0 196 C74 160 142 206 208 184 S290 176 320 190 V240 H0Z" fill={c(front)} opacity=".85" />
-    </svg>
-  );
-}
 
 const ITEMS: FileItem[] = [
   { id: "brand", name: "Brand", kind: "folder", parentId: null, updatedAt: ago(30), owner: "Inès" },
@@ -28,13 +17,13 @@ const ITEMS: FileItem[] = [
   { id: "press", name: "Press kit", kind: "folder", parentId: "launch", updatedAt: ago(90), owner: "Inès" },
   {
     id: "hero",
-    name: "hero-evening.png",
+    name: "hero-lake.png",
     kind: "image",
     parentId: "launch",
     size: 3.4 * MB,
     updatedAt: ago(1),
     owner: "Inès",
-    thumbnail: <Scene sky={1} sun={2} land={4} front={1} />,
+    thumbnail: <Picture src={LAKE} alt="" radius="none" />,
   },
   {
     id: "announce",
@@ -56,13 +45,13 @@ const ITEMS: FileItem[] = [
   },
   {
     id: "field",
-    name: "field-morning.png",
+    name: "dunes-morning.png",
     kind: "image",
     parentId: "launch",
     size: 2.8 * MB,
     updatedAt: ago(28),
     owner: "Inès",
-    thumbnail: <Scene sky={3} sun={2} land={3} front={5} x={96} />,
+    thumbnail: <Picture src={DUNES} alt="" radius="none" />,
   },
   {
     id: "teaser",
@@ -72,6 +61,7 @@ const ITEMS: FileItem[] = [
     size: 48 * MB,
     updatedAt: ago(31),
     owner: "Nadia",
+    thumbnail: <Picture src={STAIRS} alt="" radius="none" />,
   },
   { id: "embed", name: "embed.tsx", kind: "code", parentId: "launch", size: 3_900, updatedAt: ago(52), owner: "Hugo" },
   {
@@ -94,13 +84,13 @@ const ITEMS: FileItem[] = [
   },
   {
     id: "coast",
-    name: "coast.png",
+    name: "stairs.png",
     kind: "image",
     parentId: "photos",
     size: 4.1 * MB,
     updatedAt: ago(50),
     owner: "Inès",
-    thumbnail: <Scene sky={5} sun={4} land={1} front={3} x={150} />,
+    thumbnail: <Picture src={STAIRS} alt="" radius="none" />,
   },
   {
     id: "logo",

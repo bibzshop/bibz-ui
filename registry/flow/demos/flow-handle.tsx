@@ -250,8 +250,8 @@ export default function FlowHandleDemo() {
           className="flex max-w-md items-center gap-2 px-3 py-2 text-xs text-muted-foreground"
         >
           <span>
-            json ◆, string ●, boolean ■ — drag an output to a matching input: valid targets glow green, mismatches turn
-            red.
+            json ◆, string ●, boolean ■. Drag an output to a matching input: a valid target turns green, a mismatch
+            turns red.
           </span>
           <Button
             variant="ghost"

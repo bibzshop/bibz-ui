@@ -43,7 +43,7 @@ export function gaugeLevels(value: number, cols: number, rows: number, dither: b
 
 /** Geometry of a gauge `height` CSS px tall: cell pitch, columns, rows. */
 export function gaugeGrid(width: number, height: number): { pitch: number; cols: number; rows: number } {
-  const pitch = height <= T.gauge.height ? height / 2 : Math.min(T.gauge.pitchMax, height / 2);
+  const pitch = Math.min(T.gauge.pitchMax, height / 2);
   return {
     pitch,
     cols: Math.max(1, Math.floor(width / pitch)),
@@ -139,28 +139,35 @@ export function paintLogo(
   }
   for (const [c, row] of g.on) {
     const full = logoDotFull(c, row, g.rows, dither);
-    ctx.fillStyle = rgbaToCss(colors.accent, full ? 1 : T.logo.dimOpacity);
-    dot(ctx, pad + (c + 0.5) * pitch, pad + (row + 0.5) * pitch, r);
+    // A fainter dot is a smaller one: the word stays one ink.
+    ctx.fillStyle = rgbaToCss(colors.accent);
+    dot(ctx, pad + (c + 0.5) * pitch, pad + (row + 0.5) * pitch, full ? r : r * T.logo.dimSize);
   }
 }
 
-/** Value (0…1) of the empty-state motif at (x, y) of an `n × n` grid: a diagonal gradient. */
+/** Value (0…1) of the empty-state motif at cell (x, y): a ball lit from the top left, on nothing. */
 export function emptyPatternValue(x: number, y: number): number {
-  const e = T.emptyState;
-  const d = clamp01((e.offset - x + (e.offset - y)) / e.spread + 0.5);
-  return e.base + e.range * d;
+  const { size, radius } = T.emptyState;
+  const nx = (x + 0.5 - size / 2) / radius;
+  const ny = (y + 0.5 - size / 2) / radius;
+  const flat = nx * nx + ny * ny;
+  if (flat > 1) return 0;
+  const lit = -0.5 * nx - 0.62 * ny + 0.6 * Math.sqrt(1 - flat);
+  return 0.1 + 0.9 * clamp01(lit) ** 1.3;
 }
 
 export function paintEmptyPattern(canvas: HTMLCanvasElement, dither: boolean, colors: PaintColors): void {
-  const e = T.emptyState;
-  const size = e.size * e.scale;
-  const ctx = prepare(canvas, size, size);
+  const { size, scale, radius } = T.emptyState;
+  const ctx = prepare(canvas, size * scale, size * scale);
   if (!ctx) return;
   ctx.fillStyle = rgbaToCss(colors.accent);
-  for (let y = 0; y < e.size; y++) {
-    for (let x = 0; x < e.size; x++) {
-      if (dither && !ditherOn(emptyPatternValue(x, y), x, y, 4)) continue;
-      ctx.fillRect(x * e.scale, y * e.scale, e.scale, e.scale);
-    }
+  if (!dither) {
+    dot(ctx, (size * scale) / 2, (size * scale) / 2, radius * scale);
+    return;
   }
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const v = emptyPatternValue(x, y);
+      if (v > 0) dot(ctx, (x + 0.5) * scale, (y + 0.5) * scale, scale * 0.47 * Math.sqrt(v));
+    }
 }

@@ -57,7 +57,7 @@ const link = (source: string, target: string, sourceHandle?: string): FlowEdgeTy
 
 const STEPS: Node[] = [
   step("order", "trigger", {
-    label: "New order in the shop",
+    label: "New shop order",
     params: { source: "webhook", method: "POST", path: "/shop/orders" },
   }),
   step("format", "code", {
@@ -65,7 +65,7 @@ const STEPS: Node[] = [
     params: { language: "javascript", code: "return { total: order.total_price, email: order.customer.email };" },
   }),
   step("big", "condition", { label: "Total over $200?", params: { expression: "{{ $json.total }} > 200" } }),
-  step("wait", "delay", { label: "Wait 3 days", params: { amount: 3, unit: "days" } }),
+  step("wait", "delay", { label: "Let it arrive", params: { amount: 3, unit: "days" } }),
   step("slack", "http", {
     label: "Post to #sales",
     params: { method: "POST", url: "https://hooks.slack.com/services/T0/B0", auth: "none" },
@@ -151,9 +151,12 @@ function AddStep({ id, positionAbsoluteX, positionAbsoluteY }: NodeProps) {
 
 const NODE_TYPES: NodeTypes = { ...FLOW_KIND_NODE_TYPES, add: AddStep };
 
+/** A column taller than the canvas opens on its first steps, big enough to read, and scrolls down from there. */
+const FIT = { padding: { top: "76px", bottom: "76px", x: "32px" }, minZoom: 0.8, maxZoom: 1 } as const;
+
 /** Re-lays the column out whenever a step comes or goes. */
 function Column() {
-  useFlowLayout({ engine: "dagre", direction: "TB", spacing: 48, rankSpacing: 56 });
+  useFlowLayout({ engine: "dagre", direction: "TB", spacing: 48, rankSpacing: 44, fitView: FIT });
   return null;
 }
 
@@ -193,7 +196,7 @@ export function FlowAutomationBuilder({
         className,
       )}
     >
-      <header className="flex items-center gap-3 border-b bg-surface-base surface-base px-4 py-2.5">
+      <header className="flex items-center gap-3 border-b border-line bg-surface-base surface-base px-4 py-2.5">
         <span
           aria-hidden
           className="grid size-8 place-items-center rounded-(--button-radius) bg-warning/15 text-warning [&_svg]:size-4"
@@ -201,7 +204,7 @@ export function FlowAutomationBuilder({
           <Zap />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm type-display">{name}</h2>
+          <h2 className="type-display truncate text-base">{name}</h2>
           <p className="truncate text-xs text-muted-foreground">
             {live ? "Runs on every new order" : "Paused: nothing runs"}
           </p>
@@ -225,10 +228,11 @@ export function FlowAutomationBuilder({
           nodeTypes={NODE_TYPES}
           background="dots"
           fitView
+          fitViewOptions={FIT}
         >
           <Column />
           <FlowEditorToolbar />
-          <FlowRunPanel position="bottom-center" />
+          <FlowRunPanel position="bottom-right" />
         </FlowEditorCanvas>
         <Inspector />
       </div>

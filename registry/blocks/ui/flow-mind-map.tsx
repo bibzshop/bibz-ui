@@ -77,12 +77,13 @@ const TOPIC: MindMapIdea = {
 
 // ── Nodes ───────────────────────────────────────────────────────────────────
 
+// Opaque: the links run to the middle of each idea and must not show through it.
 const TONES = [
-  "border-primary/40 bg-primary/10 text-primary",
-  "border-success/40 bg-success/10 text-success",
-  "border-warning/40 bg-warning/10 text-warning",
-  "border-info/40 bg-info/10 text-info",
-  "border-destructive/40 bg-destructive/10 text-destructive",
+  "border-primary/40 bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))] text-primary",
+  "border-success/40 bg-[color-mix(in_oklab,var(--success)_12%,var(--card))] text-success",
+  "border-warning/40 bg-[color-mix(in_oklab,var(--warning)_12%,var(--card))] text-warning",
+  "border-info/40 bg-[color-mix(in_oklab,var(--info)_12%,var(--card))] text-info",
+  "border-destructive/40 bg-[color-mix(in_oklab,var(--destructive)_12%,var(--card))] text-destructive",
 ];
 
 type IdeaData = { label: string; depth: number; tone: number; index: number };

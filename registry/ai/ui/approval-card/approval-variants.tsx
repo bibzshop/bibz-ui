@@ -39,6 +39,7 @@ import {
 } from "@/registry/ai/ui/approval-card/approval-card";
 import { isEditableTarget } from "@/registry/ai/ui/approval-card/gesture";
 import { collapse, revealHidden } from "@/registry/ai/ui/approval-card/reveal";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { Kbd } from "@/registry/base/ui/kbd";
 import { Textarea } from "@/registry/base/ui/textarea";
@@ -612,8 +613,9 @@ function QuestionApproval({
           role="tablist"
           aria-label={l.title}
           data-slot="approval-card-steps"
-          className="relative -mx-2 flex min-w-0 gap-0.5 overflow-x-auto px-0.5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="scroll-fade-x relative isolate -mx-2 flex min-w-0 gap-0.5 overflow-x-auto px-0.5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
+          <SelectionMark active='[aria-selected="true"]' className="-z-10 rounded-(--button-radius) bg-accent" />
           {[...questions, null].map((q, i) => {
             const selected = i === current;
             const done = q !== null && isAnswered(i);
@@ -627,9 +629,9 @@ function QuestionApproval({
                 data-state={selected ? "active" : done ? "done" : "todo"}
                 onClick={() => goTo(i)}
                 className={cn(
-                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-pill px-2 font-medium text-xs outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10 pointer-coarse:px-3",
+                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-(--button-radius) px-2 text-xs outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10 pointer-coarse:px-3",
                   selected
-                    ? "bg-accent text-accent-foreground"
+                    ? "text-accent-foreground"
                     : cn("hover:text-foreground", done ? "text-foreground" : "text-muted-foreground"),
                 )}
               >

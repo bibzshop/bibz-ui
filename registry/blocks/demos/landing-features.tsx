@@ -1,4 +1,5 @@
-import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
+import { PEOPLE } from "@/registry/base/demos/shared/photos";
+import { Avatar, AvatarFallback, AvatarImage } from "@/registry/base/ui/avatar";
 import { type LandingFeatureItem, LandingFeatures } from "@/registry/blocks/ui/landing-features";
 import { Check, Search, X } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
@@ -8,37 +9,61 @@ export const layout = "fullscreen";
 const sheet = "rounded-(--card-radius) border border-line bg-surface-raised shadow-(--card-shadow) surface-raised";
 
 const TALK = [
-  { by: "Inès", initials: "IM", text: "Half of the trials never invite anyone." },
+  { by: "Inès", face: PEOPLE.ines, at: "14:02", text: "Half of the trials never invite anyone." },
   {
     by: "Hugo",
-    initials: "HB",
-    text: "I can add the invite step before the first page.",
-    task: "Task for Hugo, Friday",
+    face: PEOPLE.marcus,
+    at: "14:03",
+    text: (
+      <>
+        <mark>I can add the invite step</mark> before the first page.
+      </>
+    ),
+    task: "Add the invite step",
   },
-  { by: "Camille", initials: "CD", text: "Good. Then we keep the trial at 14 days." },
+  { by: "Camille", face: PEOPLE.camille, at: "14:03", text: "Good. Then we keep the trial at 14 days." },
 ];
+/** The voice of the last few seconds, loud and quiet. */
+const VOICE = [22, 40, 64, 48, 80, 100, 72, 44, 60, 88, 56, 30, 46, 70, 52, 26, 38, 58, 34, 20];
 
 function Transcript() {
   return (
-    <ul className="grid gap-5">
-      {TALK.map((line, i) => (
-        <li key={line.by} className="flex animate-enter gap-3" style={{ animationDelay: `${i * 90}ms` }}>
-          <Avatar className="mt-0.5">
-            <AvatarFallback className="bg-surface-raised">{line.initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 text-[15px]">
-            <p className="text-xs text-muted-foreground">{line.by}</p>
-            <p className="text-pretty">{line.text}</p>
-            {line.task ? (
-              <p className={cn(sheet, "mt-2 flex w-fit items-center gap-2 px-3 py-1.5 text-sm font-medium")}>
-                <Check aria-hidden className="size-4 text-primary" />
-                {line.task}
+    <div className={sheet}>
+      <div className="flex items-center gap-3 border-b border-line-subtle px-5 py-3.5">
+        <span aria-hidden className="size-2 rounded-pill bg-destructive" />
+        <p className="text-sm font-medium">Growth review</p>
+        <span aria-hidden className="ms-auto flex h-5 items-center gap-0.5">
+          {VOICE.map((level, i) => (
+            <span key={i} style={{ height: `${level}%` }} className="w-0.5 rounded-pill bg-foreground/45" />
+          ))}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">3:41</span>
+      </div>
+      <ul className="grid gap-5 p-5">
+        {TALK.map((line, i) => (
+          <li key={line.by} className="flex animate-enter gap-3" style={{ animationDelay: `${i * 90}ms` }}>
+            <Avatar className="mt-0.5">
+              <AvatarImage src={line.face} alt="" />
+              <AvatarFallback>{line.by.slice(0, 1)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1 text-[15px] [&_mark]:rounded-xs [&_mark]:bg-primary/12 [&_mark]:px-0.5 [&_mark]:text-foreground">
+              <p className="flex gap-2 text-xs text-muted-foreground">
+                {line.by}
+                <time className="tabular-nums">{line.at}</time>
               </p>
-            ) : null}
-          </div>
-        </li>
-      ))}
-    </ul>
+              <p className="text-pretty">{line.text}</p>
+              {line.task ? (
+                <p className="mt-2.5 flex items-center gap-2.5 rounded-lg border border-line bg-surface-overlay px-3 py-2 text-sm shadow-raised">
+                  <span aria-hidden className="size-4 rounded-(--check-radius) border border-(--check-line)" />
+                  <span className="min-w-0 truncate font-medium">{line.task}</span>
+                  <span className="ms-auto shrink-0 text-muted-foreground">Friday</span>
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -51,7 +76,7 @@ const OPTIONS = [
 function Decision() {
   return (
     <div className={sheet}>
-      <p className="px-5 pt-5 pb-3 font-medium">Do guests count as seats?</p>
+      <p className="type-display px-5 pt-5 pb-4 text-lg font-heading">Do guests count as seats?</p>
       <ul>
         {OPTIONS.map((option) => (
           <li key={option.label} className="flex gap-3 border-t border-line-subtle px-5 py-3 text-sm">
@@ -75,12 +100,12 @@ function Decision() {
 }
 
 const cite =
-  "mx-0.5 inline-flex size-4.5 items-center justify-center rounded-sm bg-primary/10 align-text-bottom text-2xs font-medium tabular-nums";
+  "mx-0.5 inline-flex size-4.5 items-center justify-center rounded-sm bg-primary/12 align-text-bottom text-2xs font-medium tabular-nums";
 
 function Answer() {
   return (
-    <div className="grid gap-5 text-[15px]">
-      <p className={cn(sheet, "flex items-center gap-2.5 px-4 py-3")}>
+    <div className={cn(sheet, "grid gap-5 p-5 text-[15px]")}>
+      <p className="flex items-center gap-2.5 rounded-(--field-radius) border border-input bg-field px-3.5 py-2.5 shadow-(--field-shadow)">
         <Search aria-hidden className="size-4 text-muted-foreground" />
         Why did we stop the weekly digest?
       </p>
@@ -124,7 +149,7 @@ function Freshness() {
                 key={step}
                 style={{ height: `${step}%` }}
                 className={cn(
-                  "w-1 rounded-full",
+                  "w-1 rounded-(--progress-radius)",
                   page.fresh >= step - 12 ? (page.fresh < 40 ? "bg-warning" : "bg-primary") : "bg-line",
                 )}
               />

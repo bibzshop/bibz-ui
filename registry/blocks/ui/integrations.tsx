@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Integrations — what the workspace is connected to, then what it could be. A tile says the name,
- * one line and its state; its settings open in a sheet: address, signing secret, sync, a test.
+ * Integrations — what the workspace is connected to, then what it could be. What works is one
+ * list, a row each with its state; what is left to connect is quieter, two by two. A row opens its
+ * settings in a sheet: address, signing secret, sync, a test.
  *
  * Props: `items` / `defaultItems` / `onItemsChange` (`IntegrationItem[]`), `onTestConnection`,
  * `defaultSelectedId`, `loading`, `title`, `description`.
@@ -10,6 +11,7 @@
 import * as React from "react";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
+import { Card } from "@/registry/base/ui/card";
 import { ConfirmDialog } from "@/registry/base/ui/confirm-dialog";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/registry/base/ui/empty";
 import { Field, FieldLabel } from "@/registry/base/ui/field";
@@ -229,8 +231,8 @@ function IntegrationMark({ item, className }: { item: IntegrationItem; className
     <span
       data-slot="integration-mark"
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-(--field-radius)",
-        item.connected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+        "grid size-10 shrink-0 place-items-center rounded-(--field-radius) border border-line bg-surface-raised surface-raised",
+        item.connected ? "text-foreground" : "text-muted-foreground",
         className,
       )}
     >
@@ -244,7 +246,7 @@ function StatusLine({ item }: { item: IntegrationItem }) {
   const degraded = item.status === "degraded";
   return (
     <span className={cn("flex items-center gap-1.5 text-xs", degraded ? "text-warning" : "text-muted-foreground")}>
-      <span aria-hidden className={cn("size-1.5 rounded-full", degraded ? "bg-warning" : "bg-success")} />
+      <span aria-hidden className={cn("size-1.5 rounded-pill", degraded ? "bg-warning" : "bg-success")} />
       {degraded ? "Slow to answer" : "Working"}
       {item.lastSyncAt ? (
         <span className="text-muted-foreground">
@@ -292,46 +294,50 @@ export function Integrations({
     .sort((a, b) => Number(b.status === "degraded") - Number(a.status === "degraded"));
   const available = shown.filter((item) => !item.connected);
 
-  const tiles = (list: readonly IntegrationItem[]) => (
-    <ul className="grid gap-3 @xl/integrations:grid-cols-2 @4xl/integrations:grid-cols-3">
-      {list.map((item) => (
-        <li
-          key={item.id}
-          data-slot="integrations-tile"
-          className="group/tile relative flex items-start gap-3 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow) transition-colors duration-fast surface-card hover:border-line-strong has-[button:focus-visible]:border-ring"
-        >
-          <IntegrationMark item={item} />
-          <div className="min-w-0 flex-1 space-y-1">
-            <h4 className="text-sm font-medium">
-              <button
-                type="button"
-                className="cursor-pointer text-start outline-none after:absolute after:inset-0 after:rounded-(--card-radius) focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-                onClick={() => setSelectedId(item.id)}
-              >
-                {item.name}
-              </button>
-            </h4>
-            <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{item.description}</p>
+  const row = (item: IntegrationItem) => (
+    <li
+      key={item.id}
+      data-slot="integrations-tile"
+      className="relative flex min-w-0 items-center gap-3.5 p-4 transition-colors duration-fast hover:bg-accent/40"
+    >
+      <IntegrationMark item={item} />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <h4 className="text-sm font-medium">
+          <button
+            type="button"
+            className="cursor-pointer text-start outline-none after:absolute after:inset-0 focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+            onClick={() => setSelectedId(item.id)}
+          >
+            {item.name}
+          </button>
+        </h4>
+        <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{item.description}</p>
+        {item.connected ? (
+          <div className="pt-1 @3xl/integrations:hidden">
             <StatusLine item={item} />
           </div>
-          {item.connected ? null : (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="relative z-10"
-              aria-label={`Connect ${item.name}`}
-              onClick={() => {
-                patch(item.id, { connected: true, status: "connected", lastSyncAt: "just now" });
-                setSelectedId(item.id);
-              }}
-            >
-              Connect
-            </Button>
-          )}
-        </li>
-      ))}
-    </ul>
+        ) : null}
+      </div>
+      {item.connected ? (
+        <div className="shrink-0 @max-3xl/integrations:hidden">
+          <StatusLine item={item} />
+        </div>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="relative z-10"
+          aria-label={`Connect ${item.name}`}
+          onClick={() => {
+            patch(item.id, { connected: true, status: "connected", lastSyncAt: "just now" });
+            setSelectedId(item.id);
+          }}
+        >
+          Connect
+        </Button>
+      )}
+    </li>
   );
 
   return (
@@ -339,12 +345,12 @@ export function Integrations({
       data-slot="integrations"
       aria-label={title}
       {...effectProps(effect)}
-      className={cn("@container/integrations space-y-6", effectClass(effect), className)}
+      className={cn("@container/integrations mx-auto w-full max-w-5xl space-y-6", effectClass(effect), className)}
       {...props}
     >
       <header className="flex flex-col gap-4 @xl/integrations:flex-row @xl/integrations:items-end @xl/integrations:justify-between">
         <div className="space-y-1">
-          <h2 className="type-display text-xl tracking-tight">{title}</h2>
+          <h2 className="type-display text-3xl leading-tight font-heading">{title}</h2>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         <SearchInput
@@ -364,19 +370,18 @@ export function Integrations({
       </div>
 
       {loading ? (
-        <div role="status" className="grid gap-3 @xl/integrations:grid-cols-2 @4xl/integrations:grid-cols-3">
+        <Card role="status" padding="none" className="divide-y divide-line overflow-hidden">
           <span className="sr-only">Loading</span>
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="flex gap-3 rounded-(--card-radius) border border-line p-4">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3.5 p-4">
               <Skeleton className="size-10" />
-              <div className="flex-1 space-y-2 pt-1">
-                <Skeleton className="h-3.5 w-1/3" />
-                <Skeleton className="h-3 w-4/5" />
-                <Skeleton className="h-3 w-1/2" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-2/3" />
               </div>
             </div>
           ))}
-        </div>
+        </Card>
       ) : shown.length === 0 ? (
         <Empty variant="dashed">
           <EmptyHeader>
@@ -403,16 +408,18 @@ export function Integrations({
       ) : (
         <>
           {connected.length > 0 ? (
-            <div className="space-y-3">
-              <h3 className="text-sm font-medium text-muted-foreground">Connected</h3>
-              {tiles(connected)}
-            </div>
+            <section aria-label="Connected" className="space-y-3">
+              <h3 className="type-display text-lg font-heading">Connected</h3>
+              <Card padding="none" className="overflow-hidden">
+                <ul className="divide-y divide-line">{connected.map(row)}</ul>
+              </Card>
+            </section>
           ) : null}
           {available.length > 0 ? (
-            <div className="space-y-3">
-              <h3 className="text-sm font-medium text-muted-foreground">Available</h3>
-              {tiles(available)}
-            </div>
+            <section aria-label="Available" className="space-y-1 pt-4">
+              <h3 className="type-display text-lg font-heading">Available</h3>
+              <ul className="-mx-4 grid @3xl/integrations:grid-cols-2">{available.map(row)}</ul>
+            </section>
           ) : null}
         </>
       )}

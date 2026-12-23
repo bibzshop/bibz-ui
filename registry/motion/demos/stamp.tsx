@@ -28,18 +28,18 @@ export default function StampDemo() {
     <div className="flex w-full max-w-md flex-col items-center gap-6 px-2 py-4">
       <StampFrame
         className="w-full"
-        placement="top-right"
-        stamp={<Stamp tone={tone} date="Dec 8, 2026" stamped={stamped} />}
+        placement="bottom-right"
+        stamp={<Stamp tone={tone} size="lg" date="8 Dec 2026" stamped={stamped} />}
       >
         <Card>
           <CardHeader>
             <CardTitle>Invoice 4091</CardTitle>
             <CardDescription>Halyard Studio</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pb-28">
             <dl className="divide-y divide-line text-sm">
               {LINES.map(([label, amount]) => (
-                <div key={label} className="flex justify-between py-2.5 last:pb-0 last:font-medium">
+                <div key={label} className="flex justify-between py-2.5 last:pb-0 ">
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="tabular-nums">{amount}</dd>
                 </div>
@@ -69,7 +69,7 @@ export const variants = {
             tone={tone}
             date="Dec 8, 2026"
             tilt={i % 2 === 0 ? -7 : 5}
-            label={tone === "custom" ? "INTERNAL" : undefined}
+            label={tone === "custom" ? "Internal" : undefined}
           />
         ))}
       </div>
@@ -103,7 +103,7 @@ export const props = [
   },
   { name: "frame", type: '"double" | "solid" | "dashed"', default: '"double"' },
   { name: "size", type: '"sm" | "md" | "lg"', default: '"md"' },
-  { name: "label", type: "string", description: "Stamp heading; defaults to the uppercase tone name." },
+  { name: "label", type: "string", description: "Stamp heading; defaults to the tone name." },
   { name: "date", type: "string", description: "Optional date shown in the stamp subline." },
   { name: "code", type: "string", description: "Optional audit or reference code shown in the subline." },
   { name: "tilt", type: "number", default: "-8", description: "Settled rotation angle in degrees." },

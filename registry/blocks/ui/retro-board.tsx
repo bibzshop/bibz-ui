@@ -9,8 +9,9 @@
  * Props: `title`, `columns` (id, title, note colours, notes), `team`, `onSceneChange`.
  */
 import * as React from "react";
+import { Button } from "@/registry/base/ui/button";
 
-import { Plus } from "@/registry/core/lib/icons";
+import { Download, Plus } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
 import {
   type ExcalidrawElementSkeleton,
@@ -144,7 +145,7 @@ function AddNoteButtons({ columns, geometry }: { columns: readonly RetroColumn[]
     <WhiteboardToolbarButton
       key={column.id}
       tooltip={`Add to “${column.title}”`}
-      className="w-auto gap-1.5 px-2"
+      className="w-auto gap-1.5 px-2 max-sm:gap-1 max-sm:px-1.5"
       onClick={() => {
         if (!api) return;
         const row = api
@@ -158,13 +159,13 @@ function AddNoteButtons({ columns, geometry }: { columns: readonly RetroColumn[]
         });
       }}
     >
-      <Plus />
+      <Plus className="max-sm:hidden" />
       <span
         aria-hidden
-        className="size-3 shrink-0 rounded-full border border-line-strong"
+        className="size-3 shrink-0 rounded-pill border border-line-strong"
         style={{ backgroundColor: column.fill }}
       />
-      <span className="text-xs">{column.title}</span>
+      <span className="whitespace-nowrap text-xs">{column.title}</span>
     </WhiteboardToolbarButton>
   ));
 }
@@ -215,11 +216,16 @@ function RetroBoard({
       >
         <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
+            <h2 className="type-display truncate text-base">{title}</h2>
             <p className="text-xs text-muted-foreground max-sm:hidden">Retrospective · drag notes to regroup them</p>
           </div>
           <WhiteboardCollaborators collaborators={team} cursors={false} />
-          <WhiteboardExportMenu />
+          <WhiteboardExportMenu>
+            <Button variant="outline" size="sm" className="max-sm:w-8 max-sm:px-0">
+              <Download />
+              <span className="max-sm:sr-only">Export</span>
+            </Button>
+          </WhiteboardExportMenu>
         </header>
         <div className="relative flex-1">
           <WhiteboardCanvas />

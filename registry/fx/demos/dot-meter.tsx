@@ -3,34 +3,32 @@ import { useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { DotMeter, DotMeterGrid, DotMeterHeader, type DotMeterItem, DotMeterReadout } from "@/registry/fx/ui/dot-meter";
 
-const GOALS: readonly DotMeterItem[] = [
+const LIMITS: readonly DotMeterItem[] = [
   { id: "tokens", label: "Tokens", value: 78, max: 100, tone: "chart-1", detail: "7.8M of 10M this month" },
   { id: "storage", label: "Storage", value: 44, max: 100, tone: "chart-2", detail: "44 GB of 100 GB" },
   { id: "bandwidth", label: "Bandwidth", value: 93, max: 100, tone: "auto", detail: "930 GB of 1 TB" },
 ];
 
+/** Run a job: the dots pour in, and the colour says when it gets tight. */
 export default function DotMeterDemo() {
-  const [hours, setHours] = useState(62);
+  const [hours, setHours] = useState(46);
   return (
-    <div className="grid w-full max-w-96 gap-3">
-      <DotMeter
-        value={hours}
-        max={100}
-        tone="auto"
-        label="Compute hours"
-        detail="Resets on January 1"
-        columns={32}
-        rows={5}
-      />
-      <DotMeter items={GOALS} label="Workspace limits" columns={32} rows={2} />
-      <div className="flex justify-center gap-2 pt-1">
-        <Button size="sm" variant="outline" onClick={() => setHours((h) => Math.max(8, h - 18))}>
-          Free up 18 h
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => setHours((h) => Math.min(100, h + 18))}>
-          Run an 18 h job
-        </Button>
-      </div>
+    <div className="w-full max-w-md">
+      <DotMeter value={hours} max={100} tone="auto" columns={32} rows={6} size="lg" className="p-6">
+        <DotMeterHeader title="Compute hours" />
+        <DotMeterGrid />
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground tabular-nums">{100 - hours} hours left</p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setHours((h) => Math.max(10, h - 18))}>
+              Free 18
+            </Button>
+            <Button size="sm" onClick={() => setHours((h) => Math.min(100, h + 18))}>
+              Run a job
+            </Button>
+          </div>
+        </div>
+      </DotMeter>
     </div>
   );
 }
@@ -38,29 +36,21 @@ export default function DotMeterDemo() {
 export const layout = "center";
 
 export const variants = {
-  "Threshold tones": () => (
-    <div className="grid w-full max-w-xl gap-3">
-      <DotMeter value={38} max={100} tone="success" label="Disk" columns={24} rows={2} size="sm" />
-      <DotMeter value={76} max={100} tone="warning" label="Memory" columns={24} rows={2} size="sm" />
-      <DotMeter value={94} max={100} tone="destructive" label="Inodes" columns={24} rows={2} size="sm" />
-    </div>
+  "Several limits": () => (
+    <DotMeter items={LIMITS} label="Workspace limits" columns={32} rows={2} className="w-full max-w-md" />
   ),
-  "Multi-goal stack": () => <DotMeter items={GOALS} label="Team quotas" columns={24} rows={2} />,
-  "Composable parts": () => (
-    <DotMeter value={84} max={120} tone="primary" columns={24} rows={3} size="lg">
-      <DotMeterHeader title="Build minutes" aside={<span className="text-sm font-medium tabular-nums">70%</span>} />
+  "A readout of your own": () => (
+    <DotMeter value={84} max={120} tone="primary" columns={24} rows={3} className="w-full max-w-md">
+      <DotMeterHeader title="Build minutes" />
       <DotMeterGrid />
       <DotMeterReadout>
         {(hovered) =>
           hovered
-            ? `${Math.round(((hovered.col + 1) / hovered.columns) * hovered.item.max)} of ${hovered.item.max} min`
+            ? `${Math.round(((hovered.col + 1) / hovered.columns) * hovered.item.max)} of ${hovered.item.max} minutes`
             : "36 minutes left this cycle"
         }
       </DotMeterReadout>
     </DotMeter>
-  ),
-  "Large & static": () => (
-    <DotMeter value={62} max={100} tone="chart-3" label="Snapshot" columns={18} rows={3} size="lg" animated={false} />
   ),
 };
 

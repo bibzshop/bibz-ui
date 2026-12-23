@@ -14,7 +14,10 @@
           "target": "@lib/three-core.ts"
         }
       ],
-      "meta": { "internal": true }
+      "meta": {
+        "internal": true
+      },
+      "registryDependencies": ["@bibz/fx-core"]
     },
     {
       "name": "print-material",
@@ -95,6 +98,11 @@
           "target": "@ui/model-viewer/model-viewer-scene.tsx"
         },
         {
+          "path": "ui/model-viewer/model-viewer-effects.tsx",
+          "type": "registry:ui",
+          "target": "@ui/model-viewer/model-viewer-effects.tsx"
+        },
+        {
           "path": "ui/model-viewer/model-viewer-panel.tsx",
           "type": "registry:ui",
           "target": "@ui/model-viewer/model-viewer-panel.tsx"
@@ -121,6 +129,7 @@
           "model-viewer-context": "useModelViewer: state, frame() and setView(); section and overlay types",
           "model-geometry": "ModelPart and ModelBed types, bounds, explode offsets, view poses, BufferGeometry",
           "model-viewer-scene": "inside the canvas: light, camera controls, parts, section caps, grid, volume, dimensions",
+          "model-viewer-effects": "inside the canvas: the soft shadow under the parts, the outline of a chosen one",
           "model-viewer-panel": "ModelViewerPanel, a surface pinned to a corner of the viewer",
           "model-viewer-toolbar": "toolbar parts: views, fit, overlay toggles, section and explode controls",
           "model-bvh": "a light BVH over a part's triangles: fast picking and hover at 500k triangles",

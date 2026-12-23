@@ -4,13 +4,14 @@ import { EditorTableControls, EditorTableMenu, tableActions, tableExtensions } f
 import { EditorToolbar, EditorToolbarAction, EditorToolbarSeparator } from "@/registry/editor/ui/editor-toolbar";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-const PLAN = `<p>Click a cell: row and column controls float under the table. Drag a column border to resize.</p>
+const PLAN = `<h3>Autumn tour</h3>
 <table><tbody>
-<tr><th><p>Milestone</p></th><th><p>Owner</p></th><th><p>Due</p></th></tr>
-<tr><td><p>Design review</p></td><td><p>Ada</p></td><td><p>Mar 4</p></td></tr>
-<tr><td><p>Beta</p></td><td><p>Grace</p></td><td><p>Mar 18</p></td></tr>
-<tr><td><p>Launch</p></td><td><p>Alan</p></td><td><p>Apr 2</p></td></tr>
-</tbody></table>`;
+<tr><th><p>City</p></th><th><p>Hall</p></th><th><p>Date</p></th><th><p>Seats left</p></th></tr>
+<tr><td><p>Lisbon</p></td><td><p>Coliseu dos Recreios</p></td><td><p>4 October</p></td><td><p>212</p></td></tr>
+<tr><td><p>Ghent</p></td><td><p>De Bijloke</p></td><td><p>9 October</p></td><td><p>48</p></td></tr>
+<tr><td><p>Oslo</p></td><td><p>Sentrum Scene</p></td><td><p>15 October</p></td><td><p><strong>Sold out</strong></p></td></tr>
+</tbody></table>
+<p>A click in a cell brings its controls; a column is resized by its border.</p>`;
 
 export default function EditorTableDemo() {
   return (

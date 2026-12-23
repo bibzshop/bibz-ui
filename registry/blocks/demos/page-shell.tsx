@@ -5,19 +5,31 @@ import {
   DescriptionList,
   DescriptionTerm,
 } from "@/registry/base/ui/description-list";
+import {
+  StatCard,
+  StatCardHelper,
+  StatCardLabel,
+  StatCardSparkline,
+  StatCardValue,
+} from "@/registry/base/ui/stat-card";
 import { PageShell } from "@/registry/blocks/ui/page-shell";
 
 export const layout = "fullscreen";
 
 function Summary() {
   return (
-    <div className="space-y-4">
-      <h2 className="text-sm font-semibold">This week</h2>
+    <div className="space-y-6">
+      <StatCard>
+        <StatCardLabel>Went live this week</StatCardLabel>
+        <StatCardValue>18</StatCardValue>
+        <StatCardHelper>Three more than last week</StatCardHelper>
+        <StatCardSparkline values={[2, 1, 3, 2, 4, 3, 3]} />
+      </StatCard>
       <DescriptionList>
         {[
-          ["Went live", "18"],
           ["Rolled back", "1"],
           ["Usual wait", "6 min"],
+          ["Longest today", "11 min"],
         ].map(([term, value]) => (
           <DescriptionItem key={term}>
             <DescriptionTerm>{term}</DescriptionTerm>
@@ -32,13 +44,13 @@ function Summary() {
 export default function PageShellDemo() {
   return (
     <div className="min-h-svh">
-      <PageShell onItemSelect={() => {}} />
+      <PageShell aside={<Summary />} onItemSelect={() => {}} />
     </div>
   );
 }
 
 export const variants = {
-  "With a rail": () => <PageShell aside={<Summary />} onItemSelect={() => {}} />,
+  "Without a rail": () => <PageShell onItemSelect={() => {}} />,
   Announcement: () => (
     <PageShell
       bannerEffect="grainient"

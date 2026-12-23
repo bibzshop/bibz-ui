@@ -1,48 +1,39 @@
-import type { ReactNode } from "react";
-
+import { LAKE, PEOPLE } from "@/registry/base/demos/shared/photos";
 import { Button } from "@/registry/base/ui/button";
-import { Dither } from "@/registry/fx/ui/dither";
+import { ArrowRight } from "@/registry/core/lib/icons";
+import { Dither, type DitherProps } from "@/registry/fx/ui/dither";
 
-/** An inline artwork (no network): three soft blobs, dithered into the palette. */
-const ARTWORK = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
-    <defs><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
-    <rect width="320" height="200" fill="#000"/>
-    <circle cx="90" cy="110" r="80" fill="url(#g)"/><circle cx="220" cy="70" r="60" fill="url(#g)"/><circle cx="250" cy="160" r="45" fill="url(#g)"/>
-  </svg>`,
-)}`;
-
-const FRAME = "relative flex h-48 items-end overflow-hidden rounded-(--card-radius) border border-line";
-
-function Caption({ children }: { children: ReactNode }) {
+/** One plate: the screen fills it, nothing else speaks. */
+function Plate(dither: DitherProps) {
   return (
-    <div className="relative m-2 rounded-(--card-radius) border border-line bg-surface-raised px-2 py-1 font-mono text-xs">
-      {children}
+    <div className="relative h-56 overflow-hidden rounded-(--card-radius) border border-line bg-surface-page">
+      <Dither opacity={1} interactive {...dither} />
     </div>
   );
 }
 
 export default function DitherDemo() {
   return (
-    <div className="relative flex h-full min-h-[inherit] p-6 sm:items-center sm:p-12">
+    <div className="relative flex h-full min-h-[inherit] overflow-hidden p-6 sm:items-center sm:p-12">
       <Dither
+        field="sphere"
         mode="dot"
-        cellSize={4}
-        shape="side-right"
-        wave={0.5}
-        opacity={0.95}
+        cellSize={6}
+        strength={0.5}
+        wave={0}
+        opacity={1}
         interactive
-        className="max-sm:top-1/2"
+        className="max-sm:top-[38%] sm:left-[40%]"
       />
       <div className="relative max-w-sm">
-        <h3 className="text-3xl text-balance type-display sm:text-4xl">Every deploy, on the record</h3>
-        <p className="mt-3 text-pretty text-muted-foreground">
-          Release notes, rollbacks and approvals in one timeline your whole team can read.
+        <h3 className="text-4xl text-balance type-display sm:text-5xl">Night side, day side</h3>
+        <p className="mt-4 max-w-xs text-pretty text-muted-foreground">
+          Orbit wakes your team when the sun is up where they are, and never before.
         </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button>Start a project</Button>
-          <Button variant="outline">Read the docs</Button>
-        </div>
+        <Button size="lg" className="mt-7">
+          See who is awake
+          <ArrowRight />
+        </Button>
       </div>
     </div>
   );
@@ -51,61 +42,30 @@ export default function DitherDemo() {
 export const layout = "fullscreen";
 
 export const variants = {
-  "Halftone dots": () => (
-    <div className={FRAME}>
-      <Dither mode="dot" cellSize={5} opacity={0.9} />
-      <Caption>mode="dot" cellSize=5</Caption>
-    </div>
-  ),
-  "Square cells": () => (
-    <div className={FRAME}>
-      <Dither mode="block" cellSize={3} levels={4} opacity={0.9} />
-      <Caption>mode="block" cellSize=3</Caption>
-    </div>
-  ),
-  "LED panel": () => (
-    <div className={FRAME}>
-      <Dither mode="led" cellSize={8} wave={0.8} opacity={1} />
-      <Caption>mode="led" wave=0.8</Caption>
-    </div>
-  ),
-  Artwork: () => (
-    <div className={FRAME}>
-      <Dither src={ARTWORK} mode="block" cellSize={3} opacity={1} />
-      <Caption>src=artwork</Caption>
-    </div>
-  ),
-  "Corner, quiet": () => (
-    <div className="relative flex h-48 items-start overflow-hidden rounded-(--card-radius) border border-line p-4">
-      <Dither shape="corner" opacity={0.5} />
-      <div className="relative">
-        <div className="text-xs text-muted-foreground">Revenue</div>
-        <div className="text-3xl font-semibold tabular-nums">$48,210</div>
-      </div>
-    </div>
-  ),
-  "Two-bit, slow": () => (
-    <div className={FRAME}>
-      <Dither mode="block" levels={2} cellSize={4} fps={4} wave={0} opacity={0.8} />
-      <Caption>levels=2</Caption>
-    </div>
-  ),
-  Interactive: () => (
-    <div className={FRAME}>
-      <Dither mode="dot" cellSize={4} interactive waveRadius={140} opacity={0.95} />
-      <Caption>interactive waveRadius=140</Caption>
-    </div>
-  ),
+  Dots: () => <Plate mode="dot" cellSize={5} />,
+  Halftone: () => <Plate mode="halftone" field="waves" cellSize={6} />,
+  Squares: () => <Plate mode="block" field="swirl" cellSize={3} levels={4} />,
+  "LED panel": () => <Plate mode="led" field="ripple" cellSize={9} />,
+  Lines: () => <Plate mode="lines" field="silk" cellSize={6} />,
+  "A photo, in dots": () => <Plate src={LAKE} mode="dot" cellSize={5} wave={0} strength={0.4} />,
+  "A photo, in halftone": () => <Plate src={PEOPLE.yuna} mode="halftone" cellSize={4} wave={0} />,
+  "A photo, 1 bit": () => <Plate src={LAKE} mode="block" cellSize={2} levels={2} strength={1} wave={0} />,
 };
 
 export const props = [
   {
     name: "mode",
-    type: '"dot" | "block" | "led"',
+    type: '"block" | "dot" | "led" | "halftone" | "lines"',
     default: '"block"',
-    description: "Halftone discs, square cells or a lit LED panel.",
+    description: "How a cell draws its tone: a square, a disc, a lamp, a printer's dot or a heavier line.",
   },
-  { name: "src", type: "string", description: "Artwork to dither; omitted, a procedural field." },
+  {
+    name: "field",
+    type: '"silk" | "waves" | "ripple" | "swirl" | "sphere"',
+    default: '"silk"',
+    description: "What moves when there is no `src`.",
+  },
+  { name: "src", type: "string", description: "A picture to dither, its tones levelled; without one, `field` plays." },
   { name: "cellSize", type: "number", default: "3", description: "CSS pixels per cell." },
   { name: "levels", type: "number", default: "4", description: "Quantisation steps, 2–6." },
   {
@@ -119,13 +79,13 @@ export const props = [
     name: "interactive",
     type: "boolean",
     default: "false",
-    description: "Create a subtle Bayer wave ripple around the pointer.",
+    description: "The field answers the pointer.",
   },
   {
     name: "waveRadius",
     type: "number",
     default: "120",
-    description: "Radius in CSS pixels of the interactive pointer ripple.",
+    description: "How far the pointer reaches, in CSS pixels.",
   },
   { name: "fps", type: "number", default: "20", description: "Frame rate; the texture is deliberately slow." },
   { name: "hue", type: "number", description: "OKLCH hue overriding the accent." },

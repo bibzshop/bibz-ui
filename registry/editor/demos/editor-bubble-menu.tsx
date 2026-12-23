@@ -6,16 +6,16 @@ import { EditorBlockTypeMenu, EditorToolbarActions, EditorToolbarSeparator } fro
 import { markActions } from "@/registry/editor/ui/rich-text-editor/actions";
 import { RichTextEditor, RichTextEditorContent } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
-const CONTENT = `<h3>Select any words</h3>
-<p>The bar has <strong>bold</strong>, <em>italic</em>, underline, strike, code, highlight and a link form.</p>
-<p></p>
-<p>It appears over the selection and stays out of code blocks.</p>`;
+const CONTENT = `<h3>On keeping bees</h3>
+<p>Open the hive on a still morning, when the foragers are out. Move slowly, and the bees will treat you as weather.</p>
+<p>A frame of brood smells of warm bread. Put it back exactly where it was.</p>`;
+const WORDS = "treat you as weather";
 
 /** Opens on a selection, so the bar is there at first sight; it does not take the focus. */
 const selectWords = ({ editor }: { editor: Editor }) => {
   editor.state.doc.descendants((node, pos) => {
-    const at = node.isText ? (node.text ?? "").indexOf("over the selection") : -1;
-    if (at >= 0) editor.commands.setTextSelection({ from: pos + at, to: pos + at + "over the selection".length });
+    const at = node.isText ? (node.text ?? "").indexOf(WORDS) : -1;
+    if (at >= 0) editor.commands.setTextSelection({ from: pos + at, to: pos + at + WORDS.length });
   });
 };
 
@@ -26,7 +26,7 @@ export default function EditorBubbleMenuDemo() {
       className="mx-auto w-full max-w-2xl"
       editorOptions={{ onCreate: selectWords }}
     >
-      <RichTextEditorContent className="min-h-40" />
+      <RichTextEditorContent />
       <EditorBubbleMenu />
     </RichTextEditor>
   );

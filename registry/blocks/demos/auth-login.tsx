@@ -16,6 +16,7 @@ export default function AuthLoginDemo() {
   return (
     <div className="h-svh overflow-y-auto">
       <AuthLogin
+        layout="split"
         lastUsed="passkey"
         onSubmit={signIn}
         onMagicLink={() => wait(600)}
@@ -28,9 +29,16 @@ export default function AuthLoginDemo() {
 }
 
 export const variants = {
-  "Split screen": () => (
-    <div>
-      <AuthLogin layout="split" onSubmit={signIn} onForgotPassword={noop} onSignUp={noop} />
+  Centered: () => (
+    <div className="h-svh overflow-y-auto">
+      <AuthLogin
+        lastUsed="passkey"
+        onSubmit={signIn}
+        onMagicLink={() => wait(600)}
+        onProvider={() => wait(1500)}
+        onForgotPassword={noop}
+        onSignUp={noop}
+      />
     </div>
   ),
   "Magic link": () => (

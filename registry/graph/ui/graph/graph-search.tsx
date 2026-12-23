@@ -1,7 +1,7 @@
 /**
  * Graph search — a field over the surrounding `Graph` that finds nodes by
- * label (or id), lists the best matches with their category colour, and on
- * pick selects the node and flies the camera to it. Keyboard: ↑ ↓ to move,
+ * label (or id), lists the best matches with what matched in full ink and
+ * their category, and on pick selects the node and flies the camera to it. Keyboard: ↑ ↓ to move,
  * Enter to pick, Escape to clear.
  *
  * Main props: `placeholder`, `limit` (matches shown, default 8), `onPick`;
@@ -12,9 +12,23 @@
 
 import * as React from "react";
 
-import { Search, X } from "@/registry/core/lib/icons";
+import { SearchInput } from "@/registry/base/ui/search-input";
 import { cn } from "@/registry/core/lib/utils";
 import { useGraph } from "@/registry/graph/ui/graph/graph";
+
+/** The label with the match in full ink and the rest quieter. */
+function Match({ label, query }: { label: string; query: string }) {
+  const at = label.toLowerCase().indexOf(query.trim().toLowerCase());
+  if (at < 0) return <span className="truncate">{label}</span>;
+  const end = at + query.trim().length;
+  return (
+    <span className="truncate text-muted-foreground">
+      {label.slice(0, at)}
+      <span className="font-medium text-foreground">{label.slice(at, end)}</span>
+      {label.slice(end)}
+    </span>
+  );
+}
 
 export interface GraphSearchProps extends Omit<React.ComponentProps<"div">, "onChange"> {
   placeholder?: string;
@@ -59,16 +73,18 @@ function GraphSearch({ placeholder = "Search nodes…", limit = 8, onPick, class
     onPick?.(node);
   };
 
-  const expanded = open && matches.length > 0;
+  const asked = open && query.trim() !== "";
+  const expanded = asked && matches.length > 0;
+  React.useEffect(() => {
+    if (expanded) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [expanded, active, listId]);
+
   return (
-    <div data-slot="graph-search" className={cn("relative w-64", className)} {...props}>
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 size-4 text-muted-foreground"
-        />
-        <input
-          type="search"
+    <div data-slot="graph-search" className={cn("relative w-64 max-w-full", className)} {...props}>
+      {/* A field may be glass or see-through: over a drawing, it needs the canvas's ground under it. */}
+      <div className="rounded-(--field-radius) bg-surface-sunken backdrop-blur-md">
+        <SearchInput
+          size="sm"
           role="combobox"
           aria-label="Search nodes"
           aria-expanded={expanded}
@@ -78,8 +94,8 @@ function GraphSearch({ placeholder = "Search nodes…", limit = 8, onPick, class
           data-slot="graph-search-input"
           placeholder={placeholder}
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
+          onValueChange={(next) => {
+            setQuery(next);
             setActive(0);
             setOpen(true);
           }}
@@ -88,38 +104,24 @@ function GraphSearch({ placeholder = "Search nodes…", limit = 8, onPick, class
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActive((i) => Math.min(i + 1, matches.length - 1));
+              setActive((i) => Math.max(0, Math.min(i + 1, matches.length - 1)));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((i) => Math.max(i - 1, 0));
             } else if (e.key === "Enter" && matches[active]) {
               e.preventDefault();
               pick(matches[active].node);
-            } else if (e.key === "Escape") {
-              setQuery("");
-              setOpen(false);
             }
           }}
-          className="h-8 w-full min-w-0 rounded-(--field-radius) border border-input bg-field pr-8 pl-8 text-sm shadow-(--field-shadow) outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-search-cancel-button]:hidden"
         />
-        {query ? (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => setQuery("")}
-            className="-translate-y-1/2 absolute top-1/2 right-1.5 grid size-5 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <X className="size-3.5" />
-          </button>
-        ) : null}
       </div>
-      {expanded ? (
+      {asked ? (
         <div
           id={listId}
           role="listbox"
           aria-label="Matching nodes"
           data-slot="graph-search-list"
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay animate-enter"
+          className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 origin-top animate-enter overflow-y-auto overscroll-contain rounded-(--overlay-radius) border bg-popover p-1 text-popover-foreground shadow-(--overlay-shadow) surface-overlay"
         >
           {matches.map((m, i) => (
             <div
@@ -130,21 +132,20 @@ function GraphSearch({ placeholder = "Search nodes…", limit = 8, onPick, class
               aria-selected={i === active}
               data-slot="graph-search-option"
               onMouseDown={(e) => e.preventDefault()}
-              onMouseEnter={() => setActive(i)}
+              onMouseMove={() => setActive(i)}
               onClick={() => pick(m.node)}
-              className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+              className="flex min-h-8 cursor-pointer items-center gap-2 rounded-[max(0px,calc(var(--overlay-radius)-4px))] px-2 py-1 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground pointer-coarse:min-h-10"
             >
-              <span
-                aria-hidden
-                className="size-2.5 shrink-0 rounded-full"
-                style={{ background: colorOf(m.category) }}
-              />
-              <span className="truncate">{m.label}</span>
+              <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: colorOf(m.category) }} />
+              <Match label={m.label} query={query} />
               {m.category !== undefined ? (
                 <span className="ml-auto shrink-0 text-muted-foreground text-xs">{String(m.category)}</span>
               ) : null}
             </div>
           ))}
+          {matches.length === 0 ? (
+            <p className="truncate px-2 py-1.5 text-muted-foreground text-sm">No match for “{query.trim()}”</p>
+          ) : null}
         </div>
       ) : null}
     </div>

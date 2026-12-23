@@ -26,7 +26,7 @@ export default function EditorSlashCommandDemo() {
         Callout,
         SlashCommand.configure({ items: [...insertActions, ...taskListActions, ...calloutActions, ...tableActions] }),
       ]}
-      defaultValue="<p>Type <code>/</code> on a new line, then <code>head</code>, <code>todo</code> or <code>table</code>; arrows and Enter pick.</p><p></p>"
+      defaultValue="<p>The menu follows what you type: <code>/head</code>, <code>/todo</code>, <code>/table</code>.</p><p></p>"
       className="mx-auto max-w-2xl"
       editorOptions={{ onCreate: typeSlash }}
     >

@@ -205,7 +205,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="grid min-w-0 gap-2 border-t border-line-subtle pt-4 first:border-t-0 first:pt-0 @xl/section:grid-cols-[11rem_minmax(0,1fr)] @xl/section:gap-6">
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium">{label}</span>
+        <span className="text-sm">{label}</span>
         {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
       </div>
       <div className="flex min-w-0 items-start">{children}</div>
@@ -231,9 +231,9 @@ function AgentEditorModel({ className, ...props }: SectionProps) {
                     aria-checked={on}
                     onClick={() => patch({ harness: h.value })}
                     className={cn(
-                      "inline-flex h-8 items-center gap-2 rounded-(--field-radius) border border-line px-3 text-sm outline-none",
-                      "transition-colors duration-fast hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                      on && "border-primary bg-primary/8",
+                      "press inline-flex h-8 cursor-pointer items-center gap-2 rounded-(--button-radius) border border-line px-3 text-sm outline-none pointer-coarse:h-10",
+                      "transition-colors duration-fast hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      on && "border-primary ring-1 ring-primary hover:border-primary",
                     )}
                   >
                     {h.value ? <AgentIcon agent={h.value} size="sm" /> : null}
@@ -447,13 +447,13 @@ function AgentEditorTemplates({
               data-template={id}
               onClick={() => choose(template)}
               className={cn(
-                "relative flex items-center gap-3 rounded-(--card-radius) border border-line bg-card surface-card p-3 text-start text-card-foreground outline-none",
-                "transition-colors duration-fast ease-standard hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                "aria-checked:border-primary aria-checked:bg-primary/8",
+                "relative flex cursor-pointer items-center gap-3 rounded-(--card-radius) border border-line bg-card surface-card p-3 text-start text-card-foreground outline-none",
+                "transition-colors duration-fast ease-standard hover:border-line-strong focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                "aria-checked:border-solid aria-checked:border-primary aria-checked:ring-1 aria-checked:ring-primary",
                 !template && "border-dashed",
               )}
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-(--field-radius) bg-muted">
+              <span className="grid size-12 shrink-0 place-items-center rounded-(--shape-lg) bg-muted">
                 {template?.persona ? (
                   <Persona
                     look={template.persona}
@@ -518,7 +518,7 @@ function AgentEditorPreview({ className, ...props }: SectionProps) {
   const summary = summaryOfDraft(draft, modelName ?? (draft.model ? undefined : l.defaultModel), l.namePlaceholder);
   return (
     <div data-slot="agent-editor-preview" className={cn("flex flex-col gap-2", className)} {...props}>
-      <span className="text-xs font-medium text-muted-foreground">{l.preview}</span>
+      <span className="text-xs text-muted-foreground">{l.preview}</span>
       <AgentCardSummary agent={{ ...summary, effort: effortWord }} animate="always" />
     </div>
   );
@@ -664,7 +664,7 @@ function AgentEditorInventory({
       <InventoryItem label={draft.persona ? l.persona : l.renderStyle} onOpen={go("appearance")}>
         <div className="flex items-center gap-2.5">
           <span
-            className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-[calc(var(--field-radius)-0.125rem)] border border-line-subtle"
+            className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-(--shape-md) border border-line-subtle"
             style={{ background: "color-mix(in oklab, var(--agent-color) 12%, var(--muted))" }}
           >
             {draft.persona ? (
@@ -682,14 +682,14 @@ function AgentEditorInventory({
           </span>
           {draft.persona ? (
             <span className="flex min-w-0 flex-col">
-              <span className="font-medium">{DEFAULT_PERSONA_CREATOR_LABELS.designs[draft.persona.design]}</span>
+              <span>{DEFAULT_PERSONA_CREATOR_LABELS.designs[draft.persona.design]}</span>
               <span className="text-xs text-muted-foreground">
                 {DEFAULT_PERSONA_CREATOR_LABELS.kinds[draft.persona.kind]}
                 {draft.persona.design === "bitmap" ? ` · ${l.renders[draft.render ?? "dots"]}` : ""}
               </span>
             </span>
           ) : (
-            <span className="font-medium">{l.renders[draft.render ?? "dots"]}</span>
+            <span>{l.renders[draft.render ?? "dots"]}</span>
           )}
         </div>
       </InventoryItem>
@@ -717,7 +717,7 @@ function AgentEditorInventory({
       <InventoryItem label={`${l.model} · ${l.harness}`} onOpen={go("brain")}>
         <div className="flex min-w-0 items-center gap-2">
           {draft.harness ? <AgentIcon agent={draft.harness} size="sm" /> : null}
-          <span className="truncate font-medium">{model}</span>
+          <span className="truncate">{model}</span>
           <span className="ms-auto shrink-0 text-xs text-muted-foreground">{l.efforts[draft.effort]}</span>
         </div>
         {harness ? <span className="mt-1 block text-xs text-muted-foreground">{harness}</span> : null}
@@ -726,7 +726,7 @@ function AgentEditorInventory({
         <div className={cn("flex items-start gap-2", danger && "text-destructive")}>
           {danger ? <ShieldAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" /> : null}
           <div className="flex min-w-0 flex-col">
-            <span className="font-medium">{l.modes[draft.permissionMode].title}</span>
+            <span>{l.modes[draft.permissionMode].title}</span>
             <span className={cn("text-xs", !danger && "text-muted-foreground")}>
               {l.modes[draft.permissionMode].detail}
             </span>

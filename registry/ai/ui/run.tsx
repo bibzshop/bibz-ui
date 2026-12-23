@@ -71,7 +71,8 @@ export function RunStep({
       className={cn(
         "flex min-w-0 flex-col",
         card &&
-          "rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 shadow-(--card-shadow)",
+          // The row's corner runs along the card's own.
+          "rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 shadow-(--card-shadow) [--run-row-radius:max(var(--shape-sm),calc(var(--card-radius)-0.3125rem))]",
         card && effectClass(fx),
         className,
       )}
@@ -137,9 +138,9 @@ export interface RunRowProps {
 }
 
 const ROW =
-  "flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-[13px] leading-5 pointer-coarse:min-h-10";
+  "flex min-h-7 w-full min-w-0 items-center gap-2 rounded-[var(--run-row-radius,var(--shape-md))] px-1.5 text-left text-[13px] leading-5 pointer-coarse:min-h-10";
 const TRIGGER =
-  "outline-none transition-colors duration-fast ease-standard focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:hover:bg-accent/60";
+  "outline-none transition-colors duration-fast ease-standard focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset enabled:hover:bg-accent/70";
 
 /** One line of a run. Inside a `RunStep` it opens the step's content. */
 export function RunRow({
@@ -235,7 +236,7 @@ export function RunRow({
         data-slot="run-row"
         aria-labelledby={props["aria-label"] ? undefined : id}
         disabled={disabled}
-        className={cn("peer/row absolute inset-0 rounded-md", TRIGGER)}
+        className={cn("peer/row absolute inset-0 rounded-[var(--run-row-radius,var(--shape-md))]", TRIGGER)}
         {...props}
       />
       <div
@@ -286,7 +287,12 @@ export function RunElapsed({ running = true, className }: { running?: boolean; c
 export function RunContent({ className, children, ...props }: ComponentProps<typeof CollapsibleContent>) {
   return (
     <CollapsibleContent data-slot="run-content" {...props}>
-      <div className={cn("min-w-0 pt-1 pr-1.5 pb-2 pl-[34px] text-[13px] text-muted-foreground", className)}>
+      <div
+        className={cn(
+          "min-w-0 pt-1 pr-1.5 pb-1.5 pl-[34px] text-[13px] text-muted-foreground [--run-row-radius:var(--shape-md)]",
+          className,
+        )}
+      >
         {children}
       </div>
     </CollapsibleContent>

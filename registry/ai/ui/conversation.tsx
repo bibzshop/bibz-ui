@@ -117,7 +117,7 @@ export const ConversationEmptyState = ({
       <>
         {icon && <div className="text-muted-foreground">{icon}</div>}
         <div className="space-y-1">
-          <h3 className="font-medium text-sm">{title}</h3>
+          <h3 className="type-display text-base text-balance">{title}</h3>
           {description && <p className="text-muted-foreground text-sm">{description}</p>}
         </div>
       </>
@@ -368,7 +368,7 @@ export const ConversationScrollButton = ({
     <Button
       {...effectProps(effect)}
       className={cn(
-        "absolute bottom-[calc(var(--conversation-composer-h,0px)+0.75rem)] left-[50%] z-30 translate-x-[-50%] rounded-full bg-surface-floating text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:size-11",
+        "absolute bottom-[calc(var(--conversation-composer-h,0px)+0.75rem)] left-[50%] z-30 translate-x-[-50%] rounded-pill bg-surface-floating text-foreground shadow-floating surface-floating hover:bg-accent pointer-coarse:size-11",
         "transition-[opacity,translate,scale] duration-base ease-standard",
         text && "w-auto gap-1.5 px-3 pointer-coarse:w-auto",
         isAtBottom && "pointer-events-none translate-y-1 scale-95 opacity-0 duration-fast",
@@ -449,13 +449,9 @@ export const ConversationDownload = ({
   return (
     <Button
       {...effectProps(effect)}
-      className={cn(
-        "absolute top-4 right-4 rounded-full dark:bg-background dark:hover:bg-muted",
-        effectClass(effect),
-        className,
-      )}
+      className={cn("absolute top-3 right-3 z-10", effectClass(effect), className)}
       onClick={handleDownload}
-      size="icon"
+      size="icon-sm"
       type="button"
       variant="outline"
       aria-label={label}

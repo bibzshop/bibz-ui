@@ -40,6 +40,15 @@ export interface RoadmapItem {
 
 const AREAS: RoadmapArea[] = [
   {
+    id: "launches",
+    title: "Launches",
+    color: "var(--primary)",
+    initiatives: [
+      { id: "beta", title: "Public beta" },
+      { id: "ga", title: "General availability" },
+    ],
+  },
+  {
     id: "platform",
     title: "Platform",
     color: "var(--cat-1)",
@@ -68,25 +77,16 @@ const AREAS: RoadmapArea[] = [
       { id: "templates", title: "Template gallery" },
     ],
   },
-  {
-    id: "launches",
-    title: "Launches",
-    color: "var(--primary)",
-    initiatives: [
-      { id: "beta", title: "Public beta" },
-      { id: "ga", title: "General availability" },
-    ],
-  },
 ];
 
 const ITEMS: RoadmapItem[] = [
-  { initiative: "sso", title: "Enterprise SSO", from: -1, months: 3, progress: 70 },
-  { initiative: "regions", title: "Data regions", from: 1, months: 4, progress: 15 },
+  { initiative: "sso", title: "Enterprise SSO", from: -1, months: 4, progress: 85 },
+  { initiative: "regions", title: "Data regions", from: 1, months: 4, progress: 45 },
   { initiative: "api-v2", title: "Public API v2", from: 4, months: 5, progress: 0 },
-  { initiative: "automations", title: "Automations", from: 0, months: 4, progress: 35 },
+  { initiative: "automations", title: "Automations", from: 0, months: 4, progress: 70 },
   { initiative: "mobile", title: "Mobile app", from: 3, months: 6, progress: 0 },
   { initiative: "ai-assist", title: "AI assistant", from: 6, months: 5, progress: 0 },
-  { initiative: "self-serve", title: "Self-serve billing", from: -2, months: 3, progress: 90 },
+  { initiative: "self-serve", title: "Self-serve billing", from: -2, months: 4, progress: 100 },
   { initiative: "templates", title: "Template gallery", from: 5, months: 3, progress: 0 },
   { initiative: "beta", title: "Public beta", from: 3, months: 0, progress: 0 },
   { initiative: "ga", title: "GA", from: 9, months: 0, progress: 0 },
@@ -148,7 +148,7 @@ export function GanttRoadmap({
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground sm:hidden">
         {areas.map((a) => (
           <li key={a.id} className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2.5 rounded-full" style={{ background: a.color }} />
+            <span aria-hidden className="size-2.5 rounded-pill" style={{ background: a.color }} />
             {a.title}
           </li>
         ))}

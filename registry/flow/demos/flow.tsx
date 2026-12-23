@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/registry/base/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/registry/base/ui/toggle-group";
 import {
   Cpu,
   Database,
@@ -330,21 +331,19 @@ export default function FlowDemo() {
             <RotateCcw />
             Reset
           </Button>
-          <span aria-hidden className="mx-0.5 h-5 w-px bg-border max-sm:hidden" />
-          <div role="group" aria-label="Canvas ground" className="flex flex-wrap items-center gap-0.5">
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label="Canvas ground"
+            value={background}
+            onValueChange={(next) => next && setBackground(next as typeof background)}
+          >
             {BACKGROUNDS.map((pattern) => (
-              <Button
-                key={pattern}
-                size="xs"
-                variant={background === pattern ? "secondary" : "ghost"}
-                aria-pressed={background === pattern}
-                onClick={() => setBackground(pattern)}
-                className="capitalize"
-              >
+              <ToggleGroupItem key={pattern} value={pattern} className="px-2 text-xs capitalize">
                 {pattern}
-              </Button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </FlowPanel>
       </Flow>
     </div>

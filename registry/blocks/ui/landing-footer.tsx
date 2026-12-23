@@ -11,13 +11,14 @@
  * Props: `brand`, `title`, `description`, `primaryAction`, `secondaryAction`, `groups`
  * (`{ title, links: { label, href, badge? }[] }[]`), `onSubscribe(email)` (may return a promise: the
  * field waits, and shows the message of the error it throws; without it there is no field), `status`,
- * `legal`, `wordmark` (`false` hides the big name). Parts: LandingFooter, LandingNewsletter,
+ * `legal`, `wordmark` (`false` hides the big name), `picture` (seen through its letters). Parts: LandingFooter, LandingNewsletter,
  * LandingWordmark. Stacks with `landing-hero`, `landing-features` and `pricing`.
  */
 import * as React from "react";
 import { Badge } from "@/registry/base/ui/badge";
 import { Button } from "@/registry/base/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/registry/base/ui/input-group";
+import { Picture } from "@/registry/base/ui/picture";
 import { Spinner } from "@/registry/base/ui/spinner";
 import { type Status, StatusIndicator } from "@/registry/base/ui/status-indicator";
 import { ArrowRight, Check } from "@/registry/core/lib/icons";
@@ -121,10 +122,19 @@ export function LandingNewsletter({
   );
 }
 
+export interface LandingWordmarkProps extends Omit<React.ComponentProps<"div">, "children"> {
+  children: string;
+  /** A picture seen through the letters, in the page's render. Without one, the letters are a quiet tint. */
+  src?: string;
+  /** The same, for a dark page. */
+  darkSrc?: string;
+}
+
 /** The name across the whole width, its feet cut by the edge of the page. Decoration: hidden from readers. */
-export function LandingWordmark({ children, className, ...props }: React.ComponentProps<"svg">) {
+export function LandingWordmark({ children, src, darkSrc, className, ...props }: LandingWordmarkProps) {
+  const id = React.useId();
   const text = React.useRef<SVGTextElement>(null);
-  const [box, setBox] = React.useState("0 -74 560 74");
+  const [box, setBox] = React.useState({ x: 0, width: 520 });
   // The face depends on the style: the drawing is framed on what it really measures.
   // biome-ignore lint/correctness/useExhaustiveDependencies: another name is another width
   React.useLayoutEffect(() => {
@@ -132,7 +142,7 @@ export function LandingWordmark({ children, className, ...props }: React.Compone
     if (!node?.getBBox) return;
     const measure = () => {
       const { x, width } = node.getBBox();
-      if (width) setBox(`${x + 4} -76 ${width - 6} 70`);
+      if (width) setBox({ x: x + 4, width: width - 6 });
     };
     measure();
     let live = true;
@@ -144,21 +154,53 @@ export function LandingWordmark({ children, className, ...props }: React.Compone
       root.disconnect();
     };
   }, [children]);
+  const letters = { fontSize: 100, className: "type-display font-heading" } as const;
   return (
-    <svg
+    <div
       aria-hidden
       data-slot="landing-wordmark"
-      viewBox={box}
-      className={cn(
-        "block w-full overflow-hidden text-foreground/[0.07] select-none dark:text-foreground/10",
-        className,
-      )}
+      className={cn("relative w-full overflow-hidden select-none", className)}
+      style={{ aspectRatio: `${box.width} / 70` }}
       {...props}
     >
-      <text ref={text} fontSize="100" className="type-display fill-current font-heading">
-        {children}
-      </text>
-    </svg>
+      <svg viewBox={`${box.x} -76 ${box.width} 70`} className="absolute inset-0 size-full">
+        <title>{children}</title>
+        <text
+          ref={text}
+          {...letters}
+          className={cn(letters.className, src ? "fill-none" : "fill-foreground/[0.07] dark:fill-foreground/10")}
+        >
+          {children}
+        </text>
+        {src ? (
+          <clipPath id={id} clipPathUnits="objectBoundingBox">
+            <text {...letters} transform={`scale(${1 / box.width} ${1 / 70}) translate(${-box.x} 76)`}>
+              {children}
+            </text>
+          </clipPath>
+        ) : null}
+      </svg>
+      {src ? (
+        <div className="absolute inset-0 bg-foreground/15" style={{ clipPath: `url(#${id})` }}>
+          {[src, darkSrc].map((picture, night) =>
+            picture ? (
+              <Picture
+                key={picture}
+                src={picture}
+                alt=""
+                radius="none"
+                className={cn(
+                  // Where the picture is light the marks thin out: the tint behind them keeps the letter whole.
+                  "size-full after:hidden [&_[data-slot=picture-marks]]:[--picture-paper:transparent]",
+                  night ? "hidden dark:block" : darkSrc && "dark:hidden",
+                )}
+                imageClassName="h-full"
+              />
+            ) : null,
+          )}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -176,6 +218,8 @@ export interface LandingFooterProps extends Omit<React.ComponentProps<"footer">,
   /** Bottom line, left: the copyright and the legal links. */
   legal?: React.ReactNode;
   wordmark?: boolean;
+  /** A picture seen through the letters of the wordmark; `darkSrc` for a dark page. */
+  picture?: Pick<LandingWordmarkProps, "src" | "darkSrc">;
 }
 
 export function LandingFooter({
@@ -190,24 +234,26 @@ export function LandingFooter({
   status,
   legal = `© ${new Date().getFullYear()} ${brand}`,
   wordmark = true,
+  picture,
   className,
   ...props
 }: LandingFooterProps) {
   const action = (item: LandingFooterAction, variant: "default" | "outline") =>
     item.href ? (
-      <Button asChild size="lg" variant={variant}>
+      <Button asChild size="xl" variant={variant}>
         <a href={item.href} onClick={item.onClick}>
           {item.label}
         </a>
       </Button>
     ) : (
-      <Button size="lg" variant={variant} onClick={item.onClick}>
+      <Button size="xl" variant={variant} onClick={item.onClick}>
         {item.label}
       </Button>
     );
   return (
     <footer
       data-slot="landing-footer"
+      data-render-role="hero"
       className={cn("@container/landing w-full overflow-hidden text-foreground", className)}
       {...props}
     >
@@ -217,11 +263,13 @@ export function LandingFooter({
             data-slot="landing-footer-closing"
             className="grid gap-6 border-t border-line pt-14 pb-16 @3xl/landing:grid-cols-[minmax(0,1fr)_auto] @3xl/landing:items-end @3xl/landing:pt-20 @3xl/landing:pb-24"
           >
-            <div className="grid gap-4">
-              <h2 className="type-display max-w-[16ch] text-[clamp(2.125rem,6cqi,4.5rem)] leading-[1.04] font-heading text-balance">
+            <div className="grid gap-5">
+              <h2 className="type-display max-w-[16ch] text-[clamp(2.5rem,7.4cqi,5.5rem)] leading-[1] font-heading text-balance">
                 {title}
               </h2>
-              {description ? <p className="max-w-[46ch] text-pretty text-muted-foreground">{description}</p> : null}
+              {description ? (
+                <p className="max-w-[46ch] text-pretty text-muted-foreground @3xl/landing:text-lg">{description}</p>
+              ) : null}
             </div>
             {primaryAction || secondaryAction ? (
               <div className="flex flex-wrap gap-2">
@@ -272,7 +320,11 @@ export function LandingFooter({
           ) : null}
         </div>
 
-        {wordmark ? <LandingWordmark className="mt-4">{brand}</LandingWordmark> : null}
+        {wordmark ? (
+          <LandingWordmark className="mt-6" {...picture}>
+            {brand}
+          </LandingWordmark>
+        ) : null}
       </div>
     </footer>
   );

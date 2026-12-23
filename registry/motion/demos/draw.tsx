@@ -6,9 +6,8 @@ import { Replay } from "./shared/replay";
 export default function DrawDemo() {
   return (
     <Replay>
-      <div className="flex w-full max-w-md flex-col rounded-(--card-radius) border border-line bg-surface-raised p-6 shadow-(--card-shadow)">
-        <div className="text-sm text-muted-foreground">Signed by Mara Olsen</div>
-        <Draw className="mt-2 w-full border-b border-line-strong pb-2" stagger={260}>
+      <div className="flex w-full max-w-lg flex-col">
+        <Draw className="w-full border-b border-line-strong pb-3" stagger={260}>
           <svg
             viewBox="0 0 300 96"
             className="w-full"
@@ -24,7 +23,10 @@ export default function DrawDemo() {
             <path d="M196 24 C172 28 166 66 186 70 C210 72 218 26 196 24 C188 24 190 38 206 36 C220 34 228 18 230 14 C224 38 220 62 226 68 C234 72 244 58 248 52 C240 56 238 72 246 70 C254 68 258 54 264 56 C266 60 262 68 268 70 C274 70 280 62 288 58" />
           </svg>
         </Draw>
-        <div className="mt-3 text-sm tabular-nums">December 8, 2026</div>
+        <div className="mt-3 flex justify-between text-sm text-muted-foreground tabular-nums">
+          <span>Mara Olsen</span>
+          <span>8 December 2026</span>
+        </div>
       </div>
     </Replay>
   );

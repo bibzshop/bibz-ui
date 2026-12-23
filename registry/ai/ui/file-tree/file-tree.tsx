@@ -345,7 +345,7 @@ function FileTree({
             data-git={status}
             data-drop-target={dropTarget === node.path || undefined}
             className={cn(
-              "pointer-coarse:h-11 data-drop-target:bg-accent data-drop-target:ring-1 data-drop-target:ring-ring",
+              "h-7 text-[0.8125rem] pointer-coarse:h-11 data-drop-target:bg-accent data-drop-target:ring-1 data-drop-target:ring-ring",
               status === "D" && "text-muted-foreground line-through",
             )}
             {...dragProps(node)}

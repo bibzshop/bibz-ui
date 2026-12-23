@@ -1,4 +1,5 @@
-import { LandingHero, LandingNotebook, LandingNotebookLine } from "@/registry/blocks/ui/landing-hero";
+import { SCENES } from "@/registry/blocks/lib/scenes";
+import { LandingBackdrop, LandingHero, LandingNotebook, LandingNotebookLine } from "@/registry/blocks/ui/landing-hero";
 import { CircleCheck, GitBranch, Link, ListTodo } from "@/registry/core/lib/icons";
 
 export const layout = "fullscreen";
@@ -55,6 +56,7 @@ export default function LandingHeroDemo() {
         primaryAction={{ label: "Start a notebook", href: "#signup" }}
         secondaryAction={{ label: "See an example", href: "#example" }}
         footnote="Free for three people, no card."
+        backdrop={<LandingBackdrop src={SCENES.valley} darkSrc={SCENES.dusk} />}
       >
         <Notebook />
       </LandingHero>
@@ -63,6 +65,16 @@ export default function LandingHeroDemo() {
 }
 
 export const variants = {
+  "Without a backdrop": () => (
+    <LandingHero
+      title="One place for what you decided."
+      description="Every line your team writes down, and what became of it."
+      primaryAction={{ label: "Start a notebook", href: "#signup" }}
+      secondaryAction={{ label: "See an example", href: "#example" }}
+    >
+      <Notebook />
+    </LandingHero>
+  ),
   "Without a stage": () => (
     <LandingHero
       links={[]}
@@ -83,13 +95,19 @@ export const props = [
   {
     name: "announcement",
     type: "{ label, href?, onClick? } | null",
-    description: "One line above the headline, as a link.",
+    description: "One line of news under the description, as a link.",
   },
   { name: "brand", type: "{ name, logo?, href? }", description: "Top left." },
   {
     name: "links / signIn",
     type: "LandingAction[] / LandingAction | null",
     description: "They fold into a menu when narrow.",
+  },
+  {
+    name: "backdrop",
+    type: "ReactNode",
+    description:
+      "`LandingBackdrop` (`src`, `darkSrc`, `alt`, `tone`): a landscape from edge to edge behind the stage, drawn in the page's render.",
   },
   { name: "children", type: "ReactNode", description: "The stage: a screenshot, a video, or `LandingNotebook`." },
   {

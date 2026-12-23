@@ -3,8 +3,9 @@
  * core, data, external), with arrows from caller to callee, edges as thick
  * as their traffic and nodes as large as their number of dependents. Hover
  * shows a service's calls, a click opens its owner, traffic, latency and
- * status; the legend hides a tier. Built from a seed; pass `nodes` and
- * `edges` for your own.
+ * status; the legend hides a tier. The services in trouble (`status` other
+ * than "healthy") are listed over the map, the ones down first: a click flies
+ * to one. Built from a seed; pass `nodes` and `edges` for your own.
  *
  * Main props: `nodes`, `edges` (`{ id, label, category (tier), owner?,
  * status?, p95?, rps? }`, `{ source, target, weight (rps)? }`), `title`,
@@ -22,6 +23,7 @@ import {
   GraphPanel,
   seededRandom,
   toGraph,
+  useGraph,
 } from "@/registry/graph/ui/graph/graph";
 import { GraphControls } from "@/registry/graph/ui/graph/graph-controls";
 import { applyLayout, GraphLayout } from "@/registry/graph/ui/graph/graph-layout";
@@ -86,20 +88,22 @@ const TEAMS = ["Platform", "Commerce", "Growth", "Payments", "Data", "Trust"];
 function serviceData(): { nodes: GraphNodeInput[]; edges: GraphEdgeInput[] } {
   const rand = seededRandom(31);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
-  const status = () => {
-    const r = rand();
-    return r < 0.86 ? "healthy" : r < 0.97 ? "degraded" : "down";
-  };
+  const status = () => (rand() < 0.92 ? "healthy" : "degraded");
   const nodes: GraphNodeInput[] = [];
-  const add = (id: string, tier: (typeof TIERS)[number]) =>
+  const add = (id: string, tier: (typeof TIERS)[number]) => {
+    const owner = tier === "External" ? "Vendor" : pick(TEAMS);
+    // One service is out, so the map has a story to tell.
+    const state = id === "payments-api" ? "down" : status();
+    const slow = state === "healthy" ? 1 : 6;
     nodes.push({
       id,
       label: id,
       category: tier,
-      owner: tier === "External" ? "Vendor" : pick(TEAMS),
-      status: status(),
-      p95: `${Math.round(8 + rand() * (tier === "External" ? 400 : 160))} ms`,
+      owner,
+      status: state,
+      p95: `${Math.round((8 + rand() * (tier === "External" ? 400 : 160)) * slow)} ms`,
     });
+  };
   for (const id of EDGE) add(id, "Edge");
   for (const id of FRONTEND) add(id, "Frontend");
   const core: string[] = [];
@@ -138,6 +142,52 @@ function serviceData(): { nodes: GraphNodeInput[]; edges: GraphEdgeInput[] } {
   return { nodes, edges };
 }
 
+interface Trouble {
+  id: string;
+  label: string;
+  down: boolean;
+  p95?: string;
+}
+
+/** What needs a person, worst first: each row flies to its service and opens it. */
+function TroubleList({ services }: { services: Trouble[] }) {
+  const { select, focus, selected } = useGraph();
+  return (
+    <div className="flex w-56 flex-col p-1.5 text-sm">
+      <p className="m-0 px-1.5 pt-0.5 pb-1 text-xs font-medium text-muted-foreground">Needs attention</p>
+      <ul className="m-0 flex max-h-48 list-none flex-col gap-px overflow-y-auto p-0">
+        {services.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-pressed={selected === s.id}
+              onClick={() => {
+                select(s.id);
+                focus(s.id);
+              }}
+              className="press flex w-full items-center gap-2 rounded-(--control-radius) px-1.5 py-1 text-left outline-none transition-colors duration-fast hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-accent"
+            >
+              <span
+                aria-hidden
+                className={cn("size-2 shrink-0 rounded-pill", s.down ? "bg-destructive" : "bg-warning")}
+              />
+              <span className="truncate">{s.label}</span>
+              <span
+                className={cn(
+                  "ml-auto shrink-0 text-xs",
+                  s.down ? "text-destructive" : "text-muted-foreground tabular-nums",
+                )}
+              >
+                {s.down ? "Down" : (s.p95 ?? "Degraded")}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export interface GraphServiceMapProps extends Omit<React.ComponentProps<"section">, "title"> {
   nodes?: GraphNodeInput[];
   edges?: GraphEdgeInput[];
@@ -158,14 +208,29 @@ export function GraphServiceMap({
     return g;
   }, [nodes, edges]);
   const phone = useIsMobile();
-  const down = React.useMemo(() => graph.filterNodes((_, a) => a.status !== "healthy").length, [graph]);
+  const trouble = React.useMemo(
+    () =>
+      graph
+        .filterNodes((_, a) => a.status !== undefined && a.status !== "healthy")
+        .map((id): Trouble => {
+          const a = graph.getNodeAttributes(id);
+          return {
+            id,
+            label: String(a.label ?? id),
+            down: a.status === "down",
+            ...(a.p95 === undefined ? {} : { p95: String(a.p95) }),
+          };
+        })
+        .sort((a, b) => Number(b.down) - Number(a.down)),
+    [graph],
+  );
 
   return (
     <section data-slot="graph-service-map" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
+        <h2 className="type-display text-lg">{title}</h2>
         <p className="text-muted-foreground text-sm tabular-nums">
-          {graph.order} services · {graph.size} calls · {down} not healthy
+          {graph.order} services · {graph.size} calls · {trouble.length} need attention
         </p>
       </header>
       <Graph
@@ -184,6 +249,11 @@ export function GraphServiceMap({
         <GraphPanel position="top-left" variant="plain">
           <GraphSearch placeholder="Find a service…" />
         </GraphPanel>
+        {trouble.length > 0 && (
+          <GraphPanel position="top-right" className="max-sm:hidden">
+            <TroubleList services={trouble} />
+          </GraphPanel>
+        )}
         <GraphPanel position="bottom-right" className="max-sm:hidden">
           <GraphLegend title="Tiers" />
         </GraphPanel>
@@ -191,7 +261,8 @@ export function GraphServiceMap({
         <GraphTooltip />
         <GraphNodeDetails
           fields={{ owner: "Owner", status: "Status", p95: "p95 latency", dependents: "Dependents" }}
-          className="bottom-auto max-h-[calc(100%-13rem)]"
+          side="left"
+          className="top-14 bottom-14"
         />
       </Graph>
     </section>

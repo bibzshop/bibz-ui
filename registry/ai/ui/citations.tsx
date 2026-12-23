@@ -98,13 +98,14 @@ const isBareRef = (text: string, href: string): boolean => {
 };
 
 const pill =
-  "not-prose ms-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-full bg-muted px-1.5 align-middle font-medium text-2xs text-muted-foreground tabular-nums no-underline transition-[background-color,color] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "not-prose ms-0.5 inline-flex h-4 min-w-4 translate-y-[-1px] items-center justify-center gap-1 rounded-(--badge-radius) bg-muted px-1.5 align-middle font-medium text-2xs text-muted-foreground tabular-nums no-underline transition-[background-color,color] duration-fast hover:bg-muted-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** A numbered source pill: it inverts while its card is open. */
 const sourcePill = cn(
   pill,
   sourceNumberClass,
-  "relative hover:bg-foreground hover:text-background data-[state=open]:bg-foreground data-[state=open]:text-background after:absolute after:-inset-1 pointer-coarse:after:-inset-3",
+  // Inline, not a box: a box may be sent alone to the next line, text stays with the word before it.
+  "relative ms-1 inline h-auto px-[0.45em] py-[0.15em] align-[0.1em] translate-y-0 hover:bg-foreground hover:text-background data-[state=open]:bg-foreground data-[state=open]:text-background after:absolute after:-inset-1 pointer-coarse:after:-inset-3",
 );
 
 /** Streamdown also passes the hast `node`; nothing here needs it. */
@@ -150,14 +151,14 @@ export function CitationLink({ href, children }: AnchorProps) {
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={-1}
-            className="group/cite block space-y-1.5 p-3 no-underline"
+            className="group/cite block space-y-1.5 rounded-[inherit] p-3 no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
               <SourceIcon url={source.url} faviconUrl={faviconUrl} className="ring-0" />
               <span className="truncate">{domainOf(source.url)}</span>
               <span className={cn(sourceNumberClass, "ml-auto")}>{n}</span>
             </span>
-            <span className="line-clamp-2 block font-medium text-foreground text-sm group-hover/cite:underline">
+            <span className="line-clamp-2 block font-medium text-foreground text-sm decoration-foreground/40 underline-offset-2 group-hover/cite:underline">
               {label}
             </span>
             {source.snippet ? (

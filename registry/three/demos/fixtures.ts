@@ -3,14 +3,20 @@
  * hand them over: flat arrays, Z up, millimetres, standing on z = 0.
  */
 import {
-  type BufferGeometry,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
   CylinderGeometry,
   ExtrudeGeometry,
   LatheGeometry,
   Matrix4,
+  Path,
   Shape,
   TorusKnotGeometry,
+  TubeGeometry,
   Vector2,
+  Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -81,18 +87,224 @@ export function enclosureParts(
   ];
 }
 
-/** A turned vase: curves where layers and finishes show. */
-export function vasePart(material: PrintMaterialProps): ModelPart {
-  const profile: Vector2[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40;
-    profile.push(new Vector2(14 + 9 * Math.sin(t * Math.PI * 1.1) - 5 * t, t * 60));
+export interface VaseShape {
+  height: number;
+  /** Radius of the foot, mm. */
+  radius: number;
+  /** How far the belly swells, as a share of the radius. */
+  belly: number;
+  flutes: number;
+  /** Depth of a flute, mm. */
+  depth: number;
+  /** Turns of the flutes from foot to lip, in degrees. */
+  twist: number;
+}
+
+export const VASE: VaseShape = { height: 90, radius: 21, belly: 0.55, flutes: 14, depth: 2.4, twist: 150 };
+
+/** A fluted, twisted vase: curves where layers and finishes show. Open at the top, 1.6 mm walls. */
+export function vasePart(material: PrintMaterialProps = {}, shape: Partial<VaseShape> = {}): ModelPart {
+  const { height, radius, belly, flutes, depth, twist } = { ...VASE, ...shape };
+  const [COLS, ROWS] = [VASE_COLS, VASE_ROWS];
+  const wall = 1.6;
+  const turn = (twist * Math.PI) / 180;
+  const at = (t: number) => radius * (1 + belly * Math.sin(Math.PI * Math.min(1, t * 1.12)) ** 1.4 - 0.28 * t ** 2);
+  // Rings from the foot up the outside, over the lip, and down the inside.
+  const rings: { t: number; inset: number }[] = [];
+  for (let i = 0; i <= ROWS; i++) rings.push({ t: i / ROWS, inset: 0 });
+  for (let i = 1; i < 6; i++) rings.push({ t: 1, inset: (wall * i) / 6 });
+  for (let i = ROWS; i >= 0; i -= 3) rings.push({ t: Math.max(i / ROWS, wall / height), inset: wall });
+  const positions = new Float32Array((rings.length * COLS + 2 * (COLS + 1)) * 3);
+  let v = 0;
+  const ring = (t: number, inset: number) => {
+    // Flutes fade in from the foot and out at the lip.
+    const swell = depth * Math.sin(Math.PI * t) ** 0.6;
+    const base = at(t) - inset;
+    for (let c = 0; c < COLS; c++) {
+      const a = (c / COLS) * Math.PI * 2;
+      const r = base + swell * Math.cos(flutes * (a + turn * t));
+      positions[v++] = COS[c]! * r;
+      positions[v++] = SIN[c]! * r;
+      positions[v++] = t * height;
+    }
+  };
+  for (const { t, inset } of rings) ring(t, inset);
+  // The foot, under and inside: their own vertices, so their edge stays sharp.
+  for (const [t, inset] of [
+    [0, 0],
+    [wall / height, wall],
+  ] as const) {
+    positions.set([0, 0, t * height], v);
+    v += 3;
+    ring(t, inset);
   }
-  profile.push(new Vector2(0.01, 60));
-  profile.unshift(new Vector2(0.01, 0));
-  const geometry = new LatheGeometry(profile, 96);
+  vaseIndices ??= indexVase(rings.length);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setIndex(new BufferAttribute(vaseIndices, 1));
+  geometry.computeVertexNormals();
+  const normals = geometry.getAttribute("normal").array as Float32Array;
+  return { id: "vase", name: "Vase", positions, normals, indices: vaseIndices, material };
+}
+
+const VASE_COLS = 224;
+const VASE_ROWS = 48;
+const COS = Array.from({ length: VASE_COLS }, (_, c) => Math.cos((c / VASE_COLS) * Math.PI * 2));
+const SIN = Array.from({ length: VASE_COLS }, (_, c) => Math.sin((c / VASE_COLS) * Math.PI * 2));
+let vaseIndices: Uint32Array | undefined;
+
+/** Every vase has the same triangles: made once, so a slider moves vertices only. */
+function indexVase(rings: number): Uint32Array {
+  const indices: number[] = [];
+  const next = (c: number) => (c + 1) % VASE_COLS;
+  for (let row = 1; row < rings; row++)
+    for (let c = 0; c < VASE_COLS; c++) {
+      const [p, q] = [row * VASE_COLS + c, row * VASE_COLS + next(c)];
+      indices.push(p - VASE_COLS, q - VASE_COLS, q, p - VASE_COLS, q, p);
+    }
+  for (const inside of [0, 1]) {
+    const centre = rings * VASE_COLS + inside * (VASE_COLS + 1);
+    for (let c = 0; c < VASE_COLS; c++) {
+      const [p, q] = [centre + 1 + c, centre + 1 + next(c)];
+      indices.push(centre, inside ? p : q, inside ? q : p);
+    }
+  }
+  return Uint32Array.from(indices);
+}
+
+/** A geometry as a CAD kernel hands it over: one welded mesh, the viewer finds its sharp edges. */
+function welded(geometry: BufferGeometry) {
+  geometry.deleteAttribute("normal");
+  geometry.deleteAttribute("uv");
+  const merged = mergeVertices(geometry, 1e-4);
+  return {
+    positions: merged.getAttribute("position").array as Float32Array,
+    indices: Uint32Array.from(merged.index?.array ?? []),
+  };
+}
+
+/** A closed profile (r, z) turned around the vertical axis. */
+function turned(profile: [number, number][]) {
+  const points = [...profile, profile[0] as [number, number]].map(([r, z]) => new Vector2(Math.max(r, 0.001), z));
+  const geometry = new LatheGeometry(points, 128);
   geometry.rotateX(Math.PI / 2);
-  return { id: "vase", name: "Vase", ...arrays(geometry), material };
+  return welded(geometry);
+}
+
+/** A camping lantern to print: six parts stacked on one axis, made to be pulled apart. */
+export function lanternParts(): ModelPart[] {
+  const outline = new Shape();
+  for (let i = 0; i <= 360; i++) {
+    const a = (i / 360) * Math.PI * 2;
+    const r = 29.2 + 0.9 * Math.cos(a * 36);
+    outline[i === 0 ? "moveTo" : "lineTo"](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  outline.holes.push(new Path().absarc(0, 0, 25, 0, Math.PI * 2, true));
+  const body = new ExtrudeGeometry(outline, {
+    depth: 36,
+    bevelSize: 0.8,
+    bevelThickness: 1,
+    bevelSegments: 3,
+    curveSegments: 72,
+  });
+  body.translate(0, 0, 11);
+
+  const leds = Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2;
+    const r = i === 8 ? 0 : 14;
+    const box = new BoxGeometry(5, 5, 1.6);
+    box.rotateZ(a);
+    box.translate(Math.cos(a) * r, Math.sin(a) * r, 51.8);
+    return arrays(box);
+  });
+
+  const dome: [number, number][] = [];
+  const arc = (r: number, h: number, z: number, from: number, to: number) => {
+    for (let i = 0; i <= 32; i++) {
+      const a = from + ((to - from) * i) / 32;
+      dome.push([r * Math.cos(a) ** 0.72, z + h * Math.sin(a) ** 0.9]);
+    }
+  };
+  arc(27, 34, 52, 0, Math.PI / 2 - 0.0001);
+  arc(25, 32, 52, Math.PI / 2 - 0.0001, 0);
+
+  const handle = new TubeGeometry(
+    new CatmullRomCurve3(
+      Array.from({ length: 25 }, (_, i) => {
+        const a = (i / 24) * Math.PI;
+        return new Vector3(Math.cos(a) * 33, 0, 44 + 52 * Math.sin(a) ** 0.8);
+      }),
+    ),
+    120,
+    1.5,
+    20,
+  );
+  const pin = (x: number) => {
+    const g = new CylinderGeometry(3, 3, 5, 32);
+    g.rotateZ(Math.PI / 2);
+    g.translate(x, 0, 44);
+    return arrays(g);
+  };
+
+  return [
+    {
+      id: "foot",
+      name: "Foot",
+      ...turned([
+        [0, 0],
+        [27, 0],
+        [30, 2.5],
+        [30, 9],
+        [29, 10],
+        [15, 10],
+        [15, 13],
+        [13, 13],
+        [13, 10],
+        [0, 10],
+      ]),
+      material: { color: "#35353b", finish: "carbon" },
+    },
+    {
+      id: "cell",
+      name: "Battery",
+      ...turned([
+        [0, 10.5],
+        [11.4, 10.5],
+        [12, 11.2],
+        [12, 38],
+        [11.2, 38.8],
+        [4, 38.8],
+        [4, 41],
+        [0, 41],
+      ]),
+      material: { color: "#f0b429", finish: "glossy", layerHeight: 0 },
+    },
+    { id: "body", name: "Body", ...welded(body), material: { color: "#e8582c", finish: "matte" } },
+    {
+      id: "board",
+      name: "Light board",
+      ...turned([
+        [0, 49],
+        [24.4, 49],
+        [24.4, 51],
+        [0, 51],
+      ]),
+      material: { color: "#17695c", finish: "glossy", layerHeight: 0 },
+    },
+    {
+      id: "leds",
+      name: "LEDs",
+      ...leds.reduce((all, led) => merge(all, led)),
+      material: { color: "#ffe9b8", finish: "glossy", layerHeight: 0 },
+    },
+    { id: "dome", name: "Dome", ...turned(dome), material: { color: "#fbf6ea", finish: "translucent" } },
+    {
+      id: "handle",
+      name: "Handle",
+      ...merge(arrays(handle), pin(-32), pin(32)),
+      material: { color: "#c3c7cf", finish: "metallic", layerHeight: 0 },
+    },
+  ];
 }
 
 /** A part with a value per vertex, coloured blue → red (a stress map, say). */
@@ -158,15 +370,6 @@ export function weldedParts(): ModelPart[] {
   const boss = new CylinderGeometry(9, 9, 14, 48);
   boss.rotateX(Math.PI / 2);
   boss.translate(12, 0, 15);
-  const welded = (g: BufferGeometry) => {
-    g.deleteAttribute("normal");
-    g.deleteAttribute("uv");
-    const merged = mergeVertices(g, 1e-4);
-    return {
-      positions: merged.getAttribute("position").array as Float32Array,
-      indices: Uint32Array.from(merged.index?.array ?? []),
-    };
-  };
   return [
     { id: "plate", name: "Plate", ...welded(plate), material: { color: "#d9d9de", finish: "matte" } },
     { id: "boss", name: "Boss", ...welded(boss), material: { color: "#e8762c", finish: "matte" } },

@@ -7,6 +7,7 @@
  */
 import type { ComponentProps } from "react";
 
+import { buttonVariants } from "@/registry/base/ui/button";
 import { ArrowRight } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps, useActiveEffect } from "@/registry/core/lib/utils";
 
@@ -19,7 +20,7 @@ export function Suggestions({ className, ...props }: ComponentProps<"ul">) {
   return (
     <ul
       data-slot="suggestions"
-      className={cn("m-0 flex list-none flex-col gap-1.5 p-0", STAGGER, className)}
+      className={cn("m-0 flex list-none flex-col gap-2 p-0", STAGGER, className)}
       {...props}
     />
   );
@@ -45,17 +46,17 @@ export function Suggestion({
         data-slot="suggestion"
         {...effectProps(effect)}
         className={cn(
-          "group/suggestion flex min-h-9 w-full items-center gap-3 rounded-(--card-radius) border border-transparent bg-surface-raised surface-raised px-3 py-2 text-left leading-snug shadow-[0_0_0_1px_var(--color-line)] outline-none pointer-coarse:min-h-11",
-          "transition-[background-color,box-shadow,scale] duration-fast ease-standard enabled:hover:bg-accent enabled:hover:shadow-[0_0_0_1px_var(--color-line-strong)] enabled:active:scale-[0.99]",
-          "focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+          // The outline button's line, relief and press, on a row of text that may wrap.
+          buttonVariants({ variant: "outline" }),
+          "group/suggestion h-auto min-h-9 w-full justify-start gap-3 whitespace-normal normal-case tracking-normal rounded-[min(var(--button-radius),var(--card-radius),1.25rem)] px-3 py-2 text-left font-normal leading-snug pointer-coarse:min-h-11",
           effectClass(fx),
           className,
         )}
         {...props}
       >
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 flex-1 flex-col font-normal">
           <span className="break-words text-foreground text-sm">{title}</span>
-          {description !== undefined && <span className="text-muted-foreground text-xs">{description}</span>}
+          {description !== undefined && <span className="mt-0.5 text-muted-foreground text-xs">{description}</span>}
         </span>
         <ArrowRight
           aria-hidden

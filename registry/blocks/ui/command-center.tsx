@@ -143,7 +143,7 @@ function Steps({ done, total }: { done: number; total: number }) {
         <span
           key={`${i}/${total}`}
           className={cn(
-            "h-1 flex-1 rounded-full transition-colors duration-slow",
+            "h-1 flex-1 rounded-pill transition-colors duration-slow",
             i < done ? "bg-primary" : i === done ? "bg-primary/50 motion-safe:animate-pulse" : "bg-muted-foreground/25",
           )}
         />

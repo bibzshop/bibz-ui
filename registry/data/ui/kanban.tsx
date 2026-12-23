@@ -833,7 +833,8 @@ export function KanbanOverlay<T extends KanbanItem>({ children, className }: Kan
           <div
             {...effectProps(effect)}
             className={cn(
-              "rotate-1 scale-[1.02] cursor-grabbing rounded-(--card-radius) shadow-overlay transition-[scale,rotate,box-shadow] duration-base ease-enter starting:rotate-0 starting:scale-100 starting:shadow-none in-data-dnd-dropping:rotate-0 in-data-dnd-dropping:scale-100 in-data-dnd-dropping:shadow-none motion-reduced:rotate-0 motion-reduced:scale-100 motion-reduced:transition-none",
+              // Its own ground: through a glass card one would read the column under it.
+              "rotate-1 scale-[1.02] cursor-grabbing rounded-(--card-radius) bg-surface-page shadow-overlay transition-[scale,rotate,box-shadow] duration-base ease-enter starting:rotate-0 starting:scale-100 starting:shadow-none in-data-dnd-dropping:rotate-0 in-data-dnd-dropping:scale-100 in-data-dnd-dropping:shadow-none motion-reduced:rotate-0 motion-reduced:scale-100 motion-reduced:transition-none",
               effectClass(effect),
               className,
             )}

@@ -150,7 +150,7 @@ function EditorComposerContent({ className, ...props }: React.ComponentProps<typ
   return (
     <RichTextEditorContent
       data-slot="editor-composer-content"
-      className={cn("max-h-60 min-h-11 overflow-y-auto px-3 py-2.5", className)}
+      className={cn("max-h-60 min-h-11 overflow-y-auto overscroll-contain px-3.5 pt-3 pb-1.5", className)}
       {...props}
     />
   );
@@ -160,7 +160,7 @@ function EditorComposerFooter({ className, ...props }: React.ComponentProps<"div
   return (
     <div
       data-slot="editor-composer-footer"
-      className={cn("flex items-center justify-between gap-2 px-1.5 pb-1.5", className)}
+      className={cn("flex items-center justify-between gap-2 px-2 pb-2", className)}
       {...props}
     />
   );

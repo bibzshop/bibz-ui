@@ -123,11 +123,9 @@ export function DotMeterHeader({ title, aside, className, children, ...props }: 
     if (!isMulti && primary) {
       const pct = Math.round(clamp01(primary.max > 0 ? primary.value / primary.max : 0) * 100);
       return (
-        <span className="font-mono text-xs font-medium text-foreground tabular-nums">
-          {pct}%
-          <span className="ml-1.5 text-muted-foreground">
-            ({primary.value}/{primary.max})
-          </span>
+        <span className="text-2xl leading-none text-foreground tabular-nums type-display">
+          {pct}
+          <span className="text-base text-muted-foreground">%</span>
         </span>
       );
     }
@@ -135,7 +133,7 @@ export function DotMeterHeader({ title, aside, className, children, ...props }: 
       const avg = Math.round(
         (items.reduce((acc, it) => acc + clamp01(it.max > 0 ? it.value / it.max : 0), 0) / items.length) * 100,
       );
-      return <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">{avg}% avg</span>;
+      return <span className="text-sm text-muted-foreground tabular-nums">{avg}% on average</span>;
     }
     return null;
   }, [aside, isMulti, primary, items]);
@@ -160,12 +158,10 @@ interface DotBandProps {
   readonly animated: boolean;
   readonly bandIndex: number;
   readonly showLabel: boolean;
-  readonly isActiveBand: boolean;
-  readonly hoveredCol: number | null;
   readonly onHover: (state: DotMeterHoverState | null) => void;
 }
 
-function DotBand({
+const DotBand = React.memo(function DotBand({
   item,
   columns,
   rows,
@@ -173,8 +169,6 @@ function DotBand({
   animated,
   bandIndex,
   showLabel,
-  isActiveBand,
-  hoveredCol,
   onHover,
 }: DotBandProps) {
   const ratio = clamp01(item.max > 0 ? item.value / item.max : 0);
@@ -188,7 +182,6 @@ function DotBand({
     <div
       data-slot="dot-meter-band"
       data-tone={resolvedTone}
-      data-active={isActiveBand ? "true" : "false"}
       className="flex flex-col gap-1.5"
       onPointerLeave={() => onHover(null)}
     >
@@ -202,8 +195,8 @@ function DotBand({
             />
             <span className="truncate">{item.label}</span>
           </span>
-          <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
-            {item.value}/{item.max} · {percent}%
+          <span className="shrink-0 text-muted-foreground tabular-nums">
+            {item.max === 100 ? `${percent}%` : `${item.value} of ${item.max}`}
           </span>
         </div>
       ) : null}
@@ -225,10 +218,8 @@ function DotBand({
           <span
             key={col}
             onPointerEnter={() => onHover({ item, col, columns, percent })}
-            className={cn(
-              "flex flex-col-reverse transition-transform duration-instant ease-enter",
-              hoveredCol === col && "scale-x-125",
-            )}
+            // The answer to the pointer is CSS: three hundred dots do not render again for it.
+            className="flex flex-col-reverse transition-transform duration-fast ease-enter hover:-translate-y-0.5"
             style={{ gap }}
           >
             {Array.from({ length: rows }, (__, row) => {
@@ -260,12 +251,12 @@ function DotBand({
       </div>
     </div>
   );
-}
+});
 
 export interface DotMeterGridProps extends React.ComponentProps<"div"> {}
 
 export function DotMeterGrid({ className, ...props }: DotMeterGridProps) {
-  const { items, isMulti, columns, rows, size, animated, hovered, setHovered } = useDotMeter();
+  const { items, isMulti, columns, rows, size, animated, setHovered } = useDotMeter();
 
   return (
     <div
@@ -283,8 +274,6 @@ export function DotMeterGrid({ className, ...props }: DotMeterGridProps) {
           animated={animated}
           bandIndex={idx}
           showLabel={isMulti}
-          isActiveBand={hovered?.item.id === item.id}
-          hoveredCol={hovered?.item.id === item.id ? hovered.col : null}
           onHover={setHovered}
         />
       ))}
@@ -309,10 +298,9 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
         <>
           <span className="font-medium text-foreground">{hovered.item.label}</span>
           <span>
-            {" "}
-            · {hovered.item.value}/{hovered.item.max} ({hovered.percent}%)
+            {", "}
+            {hovered.item.detail ?? `${hovered.item.value} of ${hovered.item.max}`}
           </span>
-          {hovered.item.detail ? <span> · {hovered.item.detail}</span> : null}
         </>
       );
     }
@@ -323,7 +311,7 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
       undefined,
     );
     if (!top?.detail) return null;
-    return isMulti ? `${top.label} · ${top.detail}` : top.detail;
+    return isMulti ? `${top.label}, ${top.detail}` : top.detail;
   };
 
   const content = renderContent();
@@ -334,7 +322,7 @@ export function DotMeterReadout({ children, idleText, className, ...props }: Dot
     <p
       data-slot="dot-meter-readout"
       aria-live="polite"
-      className={cn("min-h-4 truncate font-mono text-xs text-muted-foreground tabular-nums", className)}
+      className={cn("min-h-4 truncate text-sm text-muted-foreground tabular-nums", className)}
       {...props}
     >
       {content}
@@ -441,7 +429,7 @@ export function DotMeter({
         data-size={size}
         data-mode={isMulti ? "multi" : "single"}
         className={cn(
-          "flex flex-col gap-3 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-4 shadow-(--card-shadow)",
+          "flex flex-col gap-4 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-5 shadow-(--card-shadow)",
           className,
         )}
         {...props}

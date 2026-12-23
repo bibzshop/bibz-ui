@@ -70,7 +70,7 @@ export const MICRO_TONE: Record<MicroTone, string> = {
   "chart-5": "text-chart-5",
 };
 
-/** Identity colours for categories (donut slices): the theme's categorical slots. */
+/** Eight fixed identity colours, the same in every style, for a set too large for the theme's own series. */
 export const CATEGORICAL = [
   "var(--cat-1)",
   "var(--cat-2)",
@@ -81,6 +81,14 @@ export const CATEGORICAL = [
   "var(--cat-7)",
   "var(--cat-8)",
 ] as const;
+
+/**
+ * The colour of slice `index` out of `count`. Up to five, the style's own
+ * series (`--chart-1…5`), so a monochrome style stays monochrome; past five,
+ * its inks would repeat, and the categorical slots take over.
+ */
+export const sliceColor = (index: number, count: number): string =>
+  count <= 5 ? `var(--chart-${index + 1})` : (CATEGORICAL[index % CATEGORICAL.length] as string);
 
 const fmt = (n: number) => n.toLocaleString("en", { maximumFractionDigits: 2 });
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
@@ -928,7 +936,7 @@ function Donut({
                 key={s.label}
                 id={`${id}-${i}`}
                 render={mode}
-                color={s.color ?? CATEGORICAL[i % CATEGORICAL.length]}
+                color={s.color ?? sliceColor(i, data.length)}
                 density={seriesDensity(i, data.length) * dim}
               />
             ))}
@@ -940,7 +948,7 @@ function Donut({
           acc += frac;
           if (frac === 0) return null;
           const on = active === i;
-          const color = s.color ?? CATEGORICAL[i % CATEGORICAL.length];
+          const color = s.color ?? sliceColor(i, data.length);
           return (
             <path
               key={s.label}

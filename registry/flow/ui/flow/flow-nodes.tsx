@@ -136,7 +136,7 @@ function FlowAnnotationNode({
   ...props
 }: FlowAnnotationNodeProps) {
   const head = kicker ? (
-    <div className="mb-1 flex items-center gap-1.5 font-mono text-2xs font-medium tracking-wide text-primary uppercase">
+    <div className="mb-1 flex items-center gap-1.5 font-mono text-2xs font-medium tracking-wide text-(--primary-ink) uppercase">
       <span aria-hidden className="size-1.5 rounded-full bg-primary" />
       {kicker}
     </div>
@@ -254,7 +254,9 @@ function FlowGroupNode({
           {label}
         </span>
         {badge !== undefined ? (
-          <span className="rounded-pill bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">{badge}</span>
+          <span className="rounded-(--badge-radius) bg-muted px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
+            {badge}
+          </span>
         ) : null}
         {actions ? <div className="nodrag flex items-center gap-0.5">{actions}</div> : null}
       </div>

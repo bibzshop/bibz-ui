@@ -151,7 +151,7 @@ export const CodeBlockHeader = ({ children, className, ...props }: HTMLAttribute
   <div
     data-slot="code-block-header"
     className={cn(
-      "flex min-w-0 items-center justify-between h-9 gap-2 border-line border-b px-3 text-muted-foreground text-xs",
+      "flex min-w-0 items-center justify-between h-9 gap-2 border-line border-b px-3.5 text-muted-foreground text-xs",
       className,
     )}
     {...props}
@@ -185,7 +185,7 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
       data-slot="code-block-language"
       data-language={key}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 font-mono text-muted-foreground text-xs lowercase",
+        "inline-flex shrink-0 items-center gap-2 font-mono text-muted-foreground text-xs lowercase",
         className,
       )}
       {...props}
@@ -197,7 +197,7 @@ export const CodeBlockLanguage = ({ children, className, ...props }: HTMLAttribu
 };
 
 export const CodeBlockActions = ({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) => (
-  <div data-slot="code-block-actions" className={cn("-mr-1.5 flex items-center gap-0.5", className)} {...props}>
+  <div data-slot="code-block-actions" className={cn("-mr-2 flex items-center gap-0.5", className)} {...props}>
     {children}
   </div>
 );
@@ -235,6 +235,8 @@ export const CodeBlockContent = ({
         data-slot="code-block-content"
         className={cn(
           "relative overflow-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          // A long line melts at the edge it goes on past.
+          !wrap && !(folds && !unfolded) && "scroll-fade-x",
           folds && !unfolded && "[mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]",
         )}
         style={
@@ -245,7 +247,7 @@ export const CodeBlockContent = ({
       >
         <pre
           className={cn(
-            "m-0 min-w-full px-4 py-3 text-[13px] leading-[21px]",
+            "m-0 min-w-full px-3.5 py-3 text-[13px] leading-[21px]",
             wrap ? "whitespace-pre-wrap break-words" : "w-max",
           )}
           style={{ "--code-gutter": `${Math.max(2, String(lines.length).length)}ch` } as CSSProperties}

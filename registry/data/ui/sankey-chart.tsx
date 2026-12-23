@@ -652,19 +652,26 @@ function SankeyChart({
         </p>
         <div className="mt-1 flex items-center gap-2.5">
           <span className="text-[22px] leading-none font-medium tracking-[-0.03em] text-foreground @md:text-[26px]">
-            <NumberRoll
-              value={readout?.value ?? 0}
-              locale={locale}
-              format={valueFormat ?? { maximumFractionDigits: 1 }}
-              prefix={valuePrefix}
-              suffix={
-                valueSuffix ? (
-                  <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{valueSuffix}</span>
-                ) : undefined
-              }
-              from={0}
-              duration={420}
-            />
+            {/* A number written by the caller is shown as written: its digits cannot roll. */}
+            {formatValue !== defaultFormat && !valueFormat && !valuePrefix && !valueSuffix ? (
+              formatValue(readout?.value ?? 0)
+            ) : (
+              <NumberRoll
+                value={readout?.value ?? 0}
+                locale={locale}
+                format={valueFormat ?? { maximumFractionDigits: 1 }}
+                prefix={valuePrefix}
+                suffix={
+                  valueSuffix ? (
+                    <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
+                      {valueSuffix}
+                    </span>
+                  ) : undefined
+                }
+                from={0}
+                duration={420}
+              />
+            )}
           </span>
           {readout?.share && (
             <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">

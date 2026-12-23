@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * DitherField — a full-frame procedural dither on the GPU: WebGL2 (a fragment
- * shader), with a canvas 2D fallback when WebGL is unavailable or the context
- * is lost. Copied from Maestro (`packages/ui/src/effects/dither-canvas.tsx`).
+ * DitherField — a full-frame procedural dither on the GPU: WebGL2 (a
+ * shader on the page's shared context), canvas 2D without it. Copied from Maestro (`packages/ui/src/effects/dither-canvas.tsx`).
  *
  *   <DitherField mode="embers" pattern="dots" />
  *   <DitherField mode="scan" pattern="squares" cell=6 gain=0.8 />
@@ -99,7 +98,6 @@ function effectiveGain(latest: Latest): number {
 
 export function DitherField(props: DitherFieldProps): ReactNode {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [fallback, setFallback] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const motionOk = useMotionAllowed(ref);
   const latest = useRef<Latest>({
@@ -114,7 +112,7 @@ export function DitherField(props: DitherFieldProps): ReactNode {
   const motionOkRef = useRef(motionOk);
   motionOkRef.current = motionOk;
   // ASCII has no WebGL atlas: it draws in canvas 2D (automatic fallback).
-  const useCanvas2d = fallback || props.forceCanvas2d === true || props.pattern === "ascii";
+  const useCanvas2d = props.forceCanvas2d === true || props.pattern === "ascii";
 
   latest.current.props = props;
 
@@ -123,14 +121,7 @@ export function DitherField(props: DitherFieldProps): ReactNode {
     const canvas = ref.current;
     if (!canvas) return;
     let backend: DitherBackend | null = null;
-    if (!useCanvas2d) {
-      const gl = createWebglBackend(canvas);
-      if (gl === "tainted") {
-        setFallback(true); // the canvas is held by WebGL: mount another one for 2D
-        return;
-      }
-      if (gl !== "unavailable") backend = gl;
-    }
+    if (!useCanvas2d) backend = createWebglBackend(canvas);
     backend ??= createCanvas2dBackend(canvas);
     if (!backend) {
       setUnavailable(true);
@@ -205,7 +196,7 @@ export function DitherField(props: DitherFieldProps): ReactNode {
     const unwatchTheme = watchTheme(() => {
       latest.current.colors = readEffectColors(canvas);
       apply();
-    });
+    }, canvas);
     // Window focus changes the cadence and the calm delay.
     const onFocus = (focused: boolean) => () => {
       latest.current.focused = focused;
@@ -219,11 +210,6 @@ export function DitherField(props: DitherFieldProps): ReactNode {
     const onGesture = () => loop.wake();
     const gestures = ["pointerdown", "keydown", "wheel"] as const;
     for (const name of gestures) window.addEventListener(name, onGesture, { passive: true });
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      setFallback(true);
-    };
-    canvas.addEventListener("webglcontextlost", onLost);
     latest.current.colors = readEffectColors(canvas);
     apply();
 
@@ -232,7 +218,6 @@ export function DitherField(props: DitherFieldProps): ReactNode {
       window.removeEventListener("focus", gainFocus);
       window.removeEventListener("blur", loseFocus);
       for (const name of gestures) window.removeEventListener(name, onGesture);
-      canvas.removeEventListener("webglcontextlost", onLost);
       loop.dispose();
       loopRef.current = null;
       applyRef.current = () => {};

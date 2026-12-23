@@ -6,7 +6,8 @@
  *
  * Props: `max` (degrees at the edges), `scale` (grow while hovered),
  * `glare` (the light sheen), `perspective` (px), `asChild`.
- * The glare is white light (`--tilt-glare` to change it). Give it the surface's shape (`rounded-(--card-radius)`) so the glare clips.
+ * The glare is white light (`--tilt-glare` to change it). A child with a
+ * `translate-z-*` stands off the surface. Give it the surface's shape (`rounded-(--card-radius)`) so the glare clips.
  */
 import { type EasingParam, utils } from "animejs";
 import type * as React from "react";
@@ -38,6 +39,10 @@ export function Tilt({
     (ctx) => {
       const { roles } = ctx;
       const light = ctx.root.querySelector<HTMLElement>("[data-tilt-glare]");
+      // The light is painted once, twice as large as the surface, and slides under its edge.
+      const spot = light?.firstElementChild
+        ? ctx.animatable<"x" | "y">(light.firstElementChild as HTMLElement, { x: 0, y: 0, ease: "out(3)" })
+        : null;
       const tilt = ctx.animatable<"rotateX" | "rotateY" | "scale">(ctx.root, { rotateX: 0, rotateY: 0, scale: 0 });
       const sheen = light ? ctx.animatable<"opacity">(light, { opacity: 0 }) : null;
       if (!tilt) return;
@@ -59,10 +64,10 @@ export function Tilt({
         const px = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
         const py = Math.max(0, Math.min(1, (e.clientY - box.top) / box.height));
         lean((0.5 - py) * 2 * max, (px - 0.5) * 2 * max, scale, roles.duration.base, "out(3)");
-        if (light) {
-          light.style.setProperty("--x", `${px * 100}%`);
-          light.style.setProperty("--y", `${py * 100}%`);
-          sheen?.opacity(1, roles.duration.base, "out(2)");
+        if (sheen && spot) {
+          spot.x((px - 0.5) * box.width, roles.duration.base);
+          spot.y((py - 0.5) * box.height, roles.duration.base);
+          sheen.opacity(1, roles.duration.base, "out(2)");
         }
       };
       const onLeave = () => {
@@ -102,12 +107,14 @@ export function TiltGlare({ className, ...props }: React.ComponentProps<"span">)
       data-tilt-glare
       aria-hidden
       className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-0", className)}
-      style={{
-        background:
-          "radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--tilt-glare, oklch(1 0 0 / 0.28)), transparent 60%)",
-        mixBlendMode: "soft-light",
-      }}
       {...props}
-    />
+    >
+      <span
+        className="absolute -inset-1/2"
+        style={{
+          background: "radial-gradient(closest-side, var(--tilt-glare, oklch(1 0 0 / 0.22)), transparent)",
+        }}
+      />
+    </span>
   );
 }

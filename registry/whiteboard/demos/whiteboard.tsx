@@ -13,18 +13,18 @@ const FLOW: WhiteboardScene = {
   skeleton: [
     {
       type: "rectangle",
-      id: "idea",
+      id: "asked",
       x: 0,
       y: 0,
       width: 180,
       height: 80,
       roundness: { type: 3 },
-      label: { text: "Idea" },
+      label: { text: "Refund asked" },
     },
-    { type: "diamond", id: "check", x: 270, y: -25, width: 190, height: 130, label: { text: "Worth it?" } },
+    { type: "diamond", id: "check", x: 270, y: -25, width: 190, height: 130, label: { text: "Under 50 €?" } },
     {
       type: "rectangle",
-      id: "ship",
+      id: "paid",
       x: 560,
       y: 0,
       width: 180,
@@ -32,9 +32,9 @@ const FLOW: WhiteboardScene = {
       roundness: { type: 3 },
       backgroundColor: "#b2f2bb",
       fillStyle: "solid",
-      label: { text: "Ship it" },
+      label: { text: "Pay at once" },
     },
-    { type: "arrow", x: 180, y: 40, width: 100, height: 0, start: { id: "idea" }, end: { id: "check" } },
+    { type: "arrow", x: 180, y: 40, width: 100, height: 0, start: { id: "asked" }, end: { id: "check" } },
     {
       type: "arrow",
       x: 450,
@@ -42,16 +42,16 @@ const FLOW: WhiteboardScene = {
       width: 110,
       height: 0,
       start: { id: "check" },
-      end: { id: "ship" },
+      end: { id: "paid" },
       label: { text: "yes" },
     },
-    { type: "text", x: 300, y: 150, text: "Sketch first, decide later.", fontSize: 18 },
+    { type: "text", x: 300, y: 150, text: "Above it, a person looks first.", fontSize: 18 },
   ],
 };
 
 export default function WhiteboardDemo() {
   return (
-    <Whiteboard assetPath={ASSETS} defaultScene={FLOW} name="idea-flow" className="h-[520px]">
+    <Whiteboard assetPath={ASSETS} defaultScene={FLOW} name="refund-flow" className="h-[520px]">
       <WhiteboardCanvas />
     </Whiteboard>
   );

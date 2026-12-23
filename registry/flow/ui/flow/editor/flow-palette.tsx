@@ -24,12 +24,12 @@ import {
 } from "@/registry/flow/ui/flow/kinds/flow-kinds";
 
 const TONE: Record<FlowKindSpec["tone"], string> = {
-  primary: "bg-primary/12 text-primary",
+  primary: "bg-primary/12 text-(--primary-ink)",
   muted: "bg-muted text-muted-foreground",
-  success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning",
-  info: "bg-info/15 text-info",
-  destructive: "bg-destructive/12 text-destructive",
+  success: "bg-success/15 text-(--success-ink)",
+  warning: "bg-warning/15 text-(--warning-ink)",
+  info: "bg-info/15 text-(--info-ink)",
+  destructive: "bg-destructive/12 text-(--destructive-ink)",
 };
 
 export interface FlowPaletteItemProps extends Omit<React.ComponentProps<"button">, "children"> {
@@ -47,7 +47,7 @@ function FlowPaletteItem({ spec, compact = false, className, onClick, onDragStar
       draggable
       data-slot="flow-palette-item"
       data-kind={spec.kind}
-      title={compact ? spec.description : undefined}
+      title={spec.description}
       onDragStart={(event) => {
         event.dataTransfer.setData(FLOW_DRAG_TYPE, spec.kind);
         event.dataTransfer.setData("text/plain", spec.label);
@@ -59,7 +59,7 @@ function FlowPaletteItem({ spec, compact = false, className, onClick, onDragStar
         if (!event.defaultPrevented) addNode(spec.kind);
       }}
       className={cn(
-        "group/item flex w-full cursor-grab items-center gap-2.5 rounded-(--card-radius) border border-transparent px-2 py-1.5 text-left press active:cursor-grabbing",
+        "group/item flex w-full cursor-grab items-center gap-2.5 rounded-[min(var(--card-radius),0.75rem)] border border-transparent px-2 py-1.5 text-left press active:cursor-grabbing",
         "transition-[background-color,border-color,box-shadow] duration-fast ease-standard",
         "hover:border-line hover:bg-surface-raised hover:surface-raised hover:shadow-(--card-shadow)",
         "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
@@ -79,7 +79,7 @@ function FlowPaletteItem({ spec, compact = false, className, onClick, onDragStar
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{spec.label}</span>
         {compact ? null : (
-          <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{spec.description}</span>
+          <span className="block truncate text-xs leading-snug text-muted-foreground">{spec.description}</span>
         )}
       </span>
       <GripVertical
@@ -152,7 +152,8 @@ function FlowPalette({
           <SearchInput value={query} onValueChange={setQuery} placeholder="Search nodes" aria-label="Search nodes" />
         ) : null}
       </div>
-      <ScrollArea className="min-h-0 flex-1">
+      {/* Radix lays the scrolled content out as a table, as wide as its longest line: as a block, a line can end in an ellipsis. */}
+      <ScrollArea className="min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:block!">
         <div className="flex flex-col gap-1 p-2">
           {groups.map((g) => (
             <FlowPaletteGroup key={g.category} label={FLOW_KIND_CATEGORIES[g.category]}>

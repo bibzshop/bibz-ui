@@ -1,6 +1,6 @@
 /**
- * Graph minimap — the whole graph in miniature with the camera's view as a
- * frame; click or drag in it to move there. Drawn on a 2D canvas in the
+ * Graph minimap — the whole graph in miniature, what the camera sees in full
+ * ink and framed, the rest veiled; click or drag in it to move there. Drawn on a 2D canvas in the
  * style's colours (re-read on theme change), redrawn after each frame of the
  * surrounding `Graph`; it only follows the camera once WebGL is up.
  *
@@ -13,7 +13,7 @@ import * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
 import { GraphPanel, type GraphPanelProps, useGraph } from "@/registry/graph/ui/graph/graph";
-import { type GraphTheme, readGraphTheme, watchGraphTheme } from "@/registry/graph/ui/graph/graph-theme";
+import { categoryInk, type GraphTheme, readGraphTheme, watchGraphTheme } from "@/registry/graph/ui/graph/graph-theme";
 
 export interface GraphMinimapProps extends Omit<GraphPanelProps, "children" | "asChild"> {
   width?: number;
@@ -64,7 +64,7 @@ function GraphMinimap({
       maxY = Math.max(maxY, y);
     });
     if (!Number.isFinite(minX)) return;
-    const pad = 6;
+    const pad = 10;
     const k = Math.min(
       (width - pad * 2) / Math.max(maxX - minX, 1e-6),
       (height - pad * 2) / Math.max(maxY - minY, 1e-6),
@@ -72,23 +72,41 @@ function GraphMinimap({
     const ox = (width - (maxX - minX) * k) / 2;
     const oy = (height - (maxY - minY) * k) / 2;
     frame.current = { minX, minY, k, ox, oy };
+    // A few large dots or many small ones: the miniature keeps the same grey.
+    const dot = Math.min(2.25, Math.max(0.9, 26 / Math.sqrt(Math.max(1, graph.order))));
     const slot = new Map(categories.map((c, i) => [c, i]));
     graph.forEachNode((_, a) => {
       const value = a[colorBy];
       if (value !== undefined && hidden.has(String(value))) return;
       const i = value === undefined ? -1 : (slot.get(String(value)) ?? 8);
-      ctx.fillStyle = i < 0 ? theme.node : i < 8 ? (theme.categories[i] ?? theme.other) : theme.other;
-      ctx.fillRect(ox + ((Number(a.x) || 0) - minX) * k - 1, oy + (-(Number(a.y) || 0) - minY) * k - 1, 2, 2);
+      ctx.fillStyle = categoryInk(theme, i, categories.length);
+      ctx.beginPath();
+      ctx.arc(ox + ((Number(a.x) || 0) - minX) * k, oy + (-(Number(a.y) || 0) - minY) * k, dot, 0, Math.PI * 2);
+      ctx.fill();
     });
     if (!renderer) return;
     const { width: w, height: h } = renderer.getDimensions();
     const p = renderer.viewportToGraph({ x: 0, y: 0 });
     const q = renderer.viewportToGraph({ x: w, y: h });
-    const x0 = ox + (Math.min(p.x, q.x) - minX) * k;
-    const y0 = oy + (Math.min(-p.y, -q.y) - minY) * k;
+    // Kept inside the pane: zoomed out, the frame is the pane's own edge.
+    const x0 = Math.max(1, ox + (Math.min(p.x, q.x) - minX) * k);
+    const y0 = Math.max(1, oy + (Math.min(-p.y, -q.y) - minY) * k);
+    const x1 = Math.min(width - 1, ox + (Math.max(p.x, q.x) - minX) * k);
+    const y1 = Math.min(height - 1, oy + (Math.max(-p.y, -q.y) - minY) * k);
+    if (x1 <= x0 || y1 <= y0 || (x0 <= 1 && y0 <= 1 && x1 >= width - 1 && y1 >= height - 1)) return;
+    const round = Math.min(theme.radius, 6, (x1 - x0) / 2, (y1 - y0) / 2);
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.roundRect(x0, y0, x1 - x0, y1 - y0, round);
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = theme.halo;
+    ctx.fill("evenodd");
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, x1 - x0, y1 - y0, round);
     ctx.strokeStyle = theme.accent;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x0, y0, Math.abs(q.x - p.x) * k, Math.abs(q.y - p.y) * k);
+    ctx.lineWidth = 1.5 * theme.weight;
+    ctx.stroke();
   }, [graph, renderer, theme, width, height, colorBy, categories, hidden]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` stands for the graph's content.
@@ -122,7 +140,11 @@ function GraphMinimap({
   };
 
   return (
-    <GraphPanel position={position} className={cn("overflow-hidden p-0", className)} {...props}>
+    <GraphPanel
+      position={position}
+      className={cn("overflow-hidden max-sm:hidden rounded-[min(var(--overlay-radius),1rem)] p-0", className)}
+      {...props}
+    >
       <canvas
         ref={canvas}
         data-slot="graph-minimap"

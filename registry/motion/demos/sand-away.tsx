@@ -1,122 +1,110 @@
 import { useState } from "react";
 
+import { DUNES, LAKE } from "@/registry/base/demos/shared/photos";
+import { Avatar, AvatarFallback } from "@/registry/base/ui/avatar";
 import { Button } from "@/registry/base/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardMedia, CardTitle } from "@/registry/base/ui/card";
+import { Picture } from "@/registry/base/ui/picture";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { Check, RotateCcw } from "@/registry/core/lib/icons";
 import { SandAway, type SandDirection } from "@/registry/motion/ui/sand-away";
 
-const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
-
-const DUNE_ART = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0%" stop-color="hsl(224 44% 11%)"/>
-      <stop offset="48%" stop-color="hsl(260 36% 22%)"/>
-      <stop offset="82%" stop-color="hsl(26 78% 52%)"/>
-      <stop offset="100%" stop-color="hsl(42 94% 78%)"/>
-    </linearGradient>
-    <radialGradient id="sun" cx="68%" cy="34%" r="32%">
-      <stop offset="0%" stop-color="hsl(48 100% 94%)"/>
-      <stop offset="50%" stop-color="hsl(32 94% 66%)" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="hsl(24 72% 52%)" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="duneA" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="hsl(34 78% 66%)"/>
-      <stop offset="100%" stop-color="hsl(22 52% 28%)"/>
-    </linearGradient>
-    <linearGradient id="duneB" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="hsl(28 66% 44%)"/>
-      <stop offset="100%" stop-color="hsl(228 38% 12%)"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="500" fill="url(#sky)"/>
-  <rect width="800" height="420" fill="url(#sun)"/>
-  <circle cx="544" cy="170" r="46" fill="hsl(48 100% 92%)"/>
-  <path d="M0 320 Q220 220 430 300 T800 260 L800 500 L0 500 Z" fill="url(#duneA)"/>
-  <path d="M0 385 Q260 305 510 375 T800 340 L800 500 L0 500 Z" fill="url(#duneB)"/>
-</svg>`);
-
-const DIRECTIONS = (["right", "left", "up", "scatter"] as const satisfies SandDirection[]).map((value) => ({
-  value,
-  label: value.charAt(0).toUpperCase() + value.slice(1),
-}));
-
 export default function SandAwayDemo() {
-  const [dissolved, setDissolved] = useState(false);
-  const [direction, setDirection] = useState<SandDirection>("right");
-
+  const [gone, setGone] = useState(false);
   return (
-    <div className="flex w-full max-w-xl flex-col items-center gap-6">
-      <SandAway
-        className="w-full"
-        dissolved={dissolved}
-        direction={direction}
-        src={DUNE_ART}
-        alt="Desert dunes at dusk"
-        aspectRatio="16 / 9"
-      />
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <SegmentedControl label="Wind" value={direction} onValueChange={setDirection} options={DIRECTIONS} />
-        <Button size="sm" className="min-w-24" onClick={() => setDissolved((d) => !d)}>
-          {dissolved ? "Bring back" : "Blow away"}
-        </Button>
-      </div>
+    <div className="flex w-full max-w-sm flex-col items-center gap-6">
+      <SandAway className="w-full" dissolved={gone} duration={1.6}>
+        <Card>
+          <CardMedia>
+            <Picture src={DUNES} alt="Dunes in the evening" ratio="16 / 10" radius="none" />
+          </CardMedia>
+          <CardHeader>
+            <CardTitle>Erg Chebbi, 14 October</CardTitle>
+            <CardDescription>
+              The wind took the path back before we did. 38 pictures, one of them sharp.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </SandAway>
+      <Button variant={gone ? "outline" : "default"} onClick={() => setGone((v) => !v)}>
+        {gone ? "Bring it back" : "Let it go"}
+      </Button>
     </div>
   );
 }
 
 const NOTES = [
-  { id: "sound", title: "Fix the sound on the trailer", meta: "Due today" },
-  { id: "venue", title: "Call the venue back", meta: "Due Thursday" },
-  { id: "badges", title: "Print the badges", meta: "Due Friday" },
+  { id: "sound", who: "IM", title: "Fix the sound on the trailer", meta: "Due today" },
+  { id: "venue", who: "CR", title: "Call the venue back", meta: "Due Thursday" },
+  { id: "badges", who: "YS", title: "Print the badges", meta: "Due Friday" },
 ];
 
-function Notes() {
+function Done() {
   const [done, setDone] = useState<string[]>([]);
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center gap-4">
-      <div className="grid w-full gap-3 sm:grid-cols-3">
-        {NOTES.map((note) => (
-          <SandAway key={note.id} dissolved={done.includes(note.id)} direction="up">
-            <div className="flex h-full flex-col justify-between gap-6 rounded-(--card-radius) border border-line bg-surface-raised p-4 shadow-(--card-shadow)">
-              <div>
-                <h4 className="font-medium text-balance">{note.title}</h4>
-                <p className="mt-1 text-sm text-muted-foreground">{note.meta}</p>
+    <div className="flex w-full max-w-md flex-col gap-3">
+      {NOTES.map((note) => (
+        <SandAway key={note.id} dissolved={done.includes(note.id)} direction="right" wind={1.3}>
+          <Card className="py-3">
+            <CardContent className="flex items-center gap-3">
+              <Avatar size="sm">
+                <AvatarFallback>{note.who}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm">{note.title}</p>
+                <p className="text-xs text-muted-foreground">{note.meta}</p>
               </div>
               <Button
-                size="sm"
+                size="icon-sm"
                 variant="outline"
-                className="self-start"
+                aria-label={`Done: ${note.title}`}
                 onClick={() => setDone((d) => [...d, note.id])}
               >
-                <Check /> Done
+                <Check />
               </Button>
-            </div>
-          </SandAway>
-        ))}
-      </div>
-      <Button size="sm" variant="ghost" disabled={done.length === 0} onClick={() => setDone([])}>
-        <RotateCcw /> Restore all
+            </CardContent>
+          </Card>
+        </SandAway>
+      ))}
+      <Button
+        size="sm"
+        variant="ghost"
+        className="self-center"
+        disabled={done.length === 0}
+        onClick={() => setDone([])}
+      >
+        <RotateCcw /> Bring them back
       </Button>
+    </div>
+  );
+}
+
+const WINDS = (["right", "up", "scatter"] as const satisfies SandDirection[]).map((value) => ({
+  value,
+  label: { right: "Side wind", up: "Updraft", scatter: "Burst" }[value],
+}));
+
+function Winds() {
+  const [direction, setDirection] = useState<SandDirection>("scatter");
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-5">
+      <SandAway
+        className="w-full"
+        trigger="click"
+        aria-label="Blow the picture away"
+        direction={direction}
+        duration={1.3}
+        src={LAKE}
+        alt="A lake at first light"
+      />
+      <SegmentedControl label="Wind" size="sm" value={direction} onValueChange={setDirection} options={WINDS} />
     </div>
   );
 }
 
 export const layout = "center";
 
-export const variants = {
-  Notes,
-  "On click": () => (
-    <SandAway
-      className="w-full max-w-md"
-      trigger="click"
-      direction="scatter"
-      src={DUNE_ART}
-      alt="Desert dunes at dusk"
-      aspectRatio="16 / 10"
-    />
-  ),
-};
+export const variants = { "Off the list": Done, "On click": Winds };
 
 export const props = [
   {
@@ -137,7 +125,7 @@ export const props = [
     default: '"right"',
     description: "Wind sweep direction.",
   },
-  { name: "grainSize", type: "number", default: "3", description: "Grain size in CSS pixels." },
+  { name: "grainSize", type: "number", default: "2", description: "Grain size in CSS pixels." },
   { name: "duration", type: "number", default: "0.9", description: "Animation duration in seconds." },
   { name: "turbulence", type: "number", default: "1", description: "Organic curl drift intensity." },
   { name: "wind", type: "number", default: "1", description: "Wind velocity multiplier." },

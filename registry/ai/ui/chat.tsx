@@ -294,7 +294,7 @@ export function Chat({
                     <Sparkles className="size-5" />
                   </span>
                   <div className="animate-enter space-y-1 [--stagger:1]">
-                    <h3 className="font-medium text-lg tracking-tight">{emptyTitle}</h3>
+                    <h3 className="type-display text-xl text-balance">{emptyTitle}</h3>
                     <p className="text-muted-foreground text-sm">{emptyDescription}</p>
                   </div>
                   {starters && starters.length > 0 ? (

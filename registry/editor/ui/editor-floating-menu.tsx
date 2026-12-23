@@ -11,7 +11,7 @@ import { FloatingMenu, type FloatingMenuProps } from "@tiptap/react/menus";
 import type * as React from "react";
 
 import { cn } from "@/registry/core/lib/utils";
-import { EditorToolbarActions } from "@/registry/editor/ui/editor-toolbar";
+import { EditorToolbarActions, editorFloatingBar } from "@/registry/editor/ui/editor-toolbar";
 import { blockActions, type EditorAction } from "@/registry/editor/ui/rich-text-editor/actions";
 import { useRichTextEditor } from "@/registry/editor/ui/rich-text-editor/rich-text-editor";
 
@@ -44,7 +44,10 @@ function EditorFloatingMenu({
       <div
         data-slot="editor-floating-menu"
         className={cn(
-          "flex items-center gap-0.5 rounded-(--overlay-radius) border bg-popover p-0.5 text-popover-foreground shadow-(--overlay-shadow) surface-overlay animate-in fade-in-0 duration-fast ease-enter",
+          editorFloatingBar,
+          placement.startsWith("top")
+            ? "origin-bottom-left [--pop-y:var(--nerve-pop-y)]"
+            : "origin-top-left [--pop-y:calc(var(--nerve-pop-y)*-1)]",
           className,
         )}
         {...props}

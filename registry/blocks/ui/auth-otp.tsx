@@ -18,8 +18,9 @@ import { Field, FieldLabel } from "@/registry/base/ui/field";
 import { Input } from "@/registry/base/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/base/ui/input-otp";
 import { Label } from "@/registry/base/ui/label";
+import { AUTH_SCENE_SHELL, AuthScene } from "@/registry/blocks/ui/auth-scene";
 import { ArrowLeft, NotebookPen } from "@/registry/core/lib/icons";
-import { type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
+import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 import {
   AuthAlert,
   AuthBrand,
@@ -34,6 +35,12 @@ import {
 } from "@/registry/patterns/ui/auth-shell";
 
 const BRAND = <AuthBrand logo={<NotebookPen />} name="Fieldnote" />;
+
+const ASIDE = (
+  <AuthScene scene="lighthouse" title="We never ask you for this code.">
+    Not by phone, not in a chat. If somebody does, it isn’t us: close the page and write to security@fieldnote.app.
+  </AuthScene>
+);
 
 const FOOTER = (
   <AuthFooter>
@@ -119,7 +126,7 @@ export function AuthOtp({
   onBack,
   error,
   brand = BRAND,
-  aside,
+  aside = ASIDE,
   footer = FOOTER,
   labels: labelsProp,
   effect,
@@ -178,7 +185,7 @@ export function AuthOtp({
       aside={aside}
       footer={footer}
       data-effect={scopedEffect}
-      className={className}
+      className={cn(layout === "split" && AUTH_SCENE_SHELL, className)}
     >
       <AuthHeader>
         {l.step ? <AuthStep>{l.step}</AuthStep> : null}
@@ -226,26 +233,26 @@ export function AuthOtp({
               aria-invalid={shownError ? true : undefined}
               onChange={setCode}
               onComplete={(value: string) => void verify(value)}
-              containerClassName="justify-between sm:justify-start"
+              containerClassName="w-full justify-between"
             >
-              <InputOTPGroup>
+              <InputOTPGroup className="flex-1">
                 {Array.from({ length: Math.ceil(length / 2) }, (_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i}
                     aria-invalid={shownError ? true : undefined}
-                    className="size-11 text-base"
+                    className="h-12 w-auto flex-1 text-lg"
                   />
                 ))}
               </InputOTPGroup>
               <InputOTPSeparator className="text-muted-foreground" />
-              <InputOTPGroup>
+              <InputOTPGroup className="flex-1">
                 {Array.from({ length: Math.floor(length / 2) }, (_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i + Math.ceil(length / 2)}
                     aria-invalid={shownError ? true : undefined}
-                    className="size-11 text-base"
+                    className="h-12 w-auto flex-1 text-lg"
                   />
                 ))}
               </InputOTPGroup>

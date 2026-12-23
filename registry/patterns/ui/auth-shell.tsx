@@ -73,7 +73,7 @@ function AuthShell({
             data-slot="auth-shell-main"
             {...effectProps(effect)}
             className={cn(
-              "flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @3xl/auth:border-e @3xl/auth:border-line @6xl/auth:px-16",
+              "flex min-h-full flex-col px-6 py-8 @sm/auth:px-10 @6xl/auth:px-16",
               effectClass(effect),
             )}
           >

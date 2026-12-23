@@ -217,7 +217,7 @@ export function GraphKnowledge({ nodes, edges, title = "Knowledge map", classNam
   return (
     <section data-slot="graph-knowledge" className={cn("flex flex-col gap-3", className)} {...props}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display font-semibold text-lg">{title}</h2>
+        <h2 className="type-display text-lg">{title}</h2>
         <p className="text-muted-foreground text-sm">
           {graph.order} concepts · {graph.size} links
         </p>

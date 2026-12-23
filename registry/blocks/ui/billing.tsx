@@ -455,7 +455,7 @@ export function Billing({
         <div className="grid gap-x-14 gap-y-10 @4xl/billing:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="grid min-w-0 content-start gap-10">
             <section data-slot="billing-plan" aria-label="Plan" className="grid gap-4">
-              <p className="text-2xl leading-snug font-heading text-balance @2xl/billing:text-3xl">
+              <p className="type-display text-3xl leading-tight font-heading text-balance @2xl/billing:text-4xl">
                 {plan.name},{" "}
                 <span className="tabular-nums">
                   {f.money(plan.price)} a {plan.interval}
@@ -521,7 +521,7 @@ export function Billing({
         aria-busy={loading || undefined}
         className="mx-auto w-full max-w-5xl px-4 py-6 @3xl/billing:px-8 @3xl/billing:py-10"
       >
-        <h1 className="mb-8 text-sm font-medium text-muted-foreground">{title}</h1>
+        <h1 className="type-display mb-8 border-b border-line pb-4 text-lg font-heading">{title}</h1>
         {body}
       </div>
     </div>

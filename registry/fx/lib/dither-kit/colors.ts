@@ -115,3 +115,83 @@ export function levelColor(ink: Rgba, hot: Rgba, f: number): Rgba {
   const { alphaBase, alphaRange } = ditherTokens;
   return [out[0] ?? 0, out[1] ?? 0, out[2] ?? 0, alphaBase + alphaRange * f];
 }
+
+/** The three inks an effect is drawn with, as `el` wears them. */
+export interface FxInks {
+  /** The page behind. */
+  readonly paper: Rgba;
+  readonly ink: Rgba;
+  /** The far end: what the ink warms or darkens towards. */
+  readonly text: Rgba;
+  /** The page is darker than the ink: more ink is more light. */
+  readonly dark: boolean;
+}
+
+const luminance = (c: Rgba) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+/**
+ * An explicit `hue`, else the style's own ink (`--fx-ink`), else the app's hue
+ * (`--app-h`), else the accent — always at a lightness that reads on the page.
+ */
+export function readFxInks(el: Element, hue?: number): FxInks {
+  const style = getComputedStyle(el);
+  const paper = readColor(style, "--background", [0.05, 0.05, 0.06, 1]);
+  const text = readColor(style, "--foreground", [0.95, 0.95, 0.96, 1]);
+  const dark = luminance(paper) < luminance(text);
+  const own = style.getPropertyValue("--fx-ink").trim();
+  const appHue = hue ?? Number.parseFloat(style.getPropertyValue("--app-h"));
+  let ink = hue === undefined && own && own !== "auto" ? parseCssColor(own) : null;
+  // The lightness and chroma of the app accents: the effect and the flat accents around it are one colour.
+  if (!ink && Number.isFinite(appHue)) ink = parseCssColor(`oklch(${dark ? "0.78 0.15" : "0.56 0.16"} ${appHue})`);
+  return { paper, ink: ink ?? readColor(style, "--primary", FALLBACK.accent), text, dark };
+}
+
+export const mixInk = (a: Rgba, b: Rgba, k: number): Rgba => mixRgba(a, b, k);
+
+/** sRGB to OKLab, for a shader that mixes colours there (`fromLab`). */
+export function toOklab(c: Rgba): readonly [number, number, number] {
+  const f = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [f(c[0]), f(c[1]), f(c[2])];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/** The colours of a painted field: a neutral accent leaves the lead to the first chart colour. */
+export interface FxPalette extends FxInks {
+  readonly lead: Rgba;
+  /** The lead in full light. */
+  readonly light: Rgba;
+  readonly second: Rgba;
+  readonly third: Rgba;
+}
+
+const WHITE: Rgba = [1, 1, 1, 1];
+
+/** How far a colour is from grey, 0…0.3. */
+const chroma = (c: Rgba) => {
+  const [, a, b] = toOklab(c);
+  return Math.hypot(a, b);
+};
+
+export function readFxPalette(el: Element, hue?: number): FxPalette {
+  const inks = readFxInks(el, hue);
+  const style = getComputedStyle(el);
+  const charts = [1, 2, 3, 4, 5].map((n) => readColor(style, `--chart-${n}`, inks.ink));
+  const lead = chroma(inks.ink) > 0.05 ? inks.ink : (charts[0] ?? inks.ink);
+  // Two greys next to a colour look like dirt: the others are taken among those that have one.
+  const others = charts.slice(1).filter((c) => chroma(c) > 0.05);
+  const light = mixRgba(lead, WHITE, inks.dark ? 0.3 : 0.6);
+  return { ...inks, lead, light, second: others[0] ?? light, third: others[1] ?? mixRgba(lead, inks.paper, 0.5) };
+}
+
+/** What `el` makes of a CSS colour, a bare `var(--token)` included. */
+export function resolveColor(el: Element, value: string): Rgba | null {
+  const name = /^var\(\s*(--[\w-]+)/.exec(value.trim())?.[1];
+  return parseCssColor(name ? getComputedStyle(el).getPropertyValue(name) : value);
+}

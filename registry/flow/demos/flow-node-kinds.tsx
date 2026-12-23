@@ -99,6 +99,8 @@ export default function FlowNodeKindsDemo() {
         nodeTypes={FLOW_KIND_NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         fitView
+        // The whole graph is a map; its nodes are what this page shows.
+        fitViewOptions={{ minZoom: 0.7 }}
         controls
       />
     </div>

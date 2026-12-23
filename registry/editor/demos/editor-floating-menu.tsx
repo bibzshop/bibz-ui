@@ -26,7 +26,7 @@ export default function EditorFloatingMenuDemo() {
   return (
     <RichTextEditor
       placeholder="Click an empty line: quick blocks appear below it"
-      defaultValue="<p>Press Enter at the end of this line.</p><p></p>"
+      defaultValue="<h3>Packing for the coast</h3><p>Everything that fears salt stays home.</p><p></p>"
       extensions={taskListExtensions()}
       className="mx-auto w-full max-w-2xl"
     >
