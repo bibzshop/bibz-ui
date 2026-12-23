@@ -1,32 +1,40 @@
+import { Card } from "@/registry/base/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/base/ui/collapsible";
 import { ChevronDownIcon } from "@/registry/core/lib/icons";
 
-const REPOSITORIES = ["radix-ui/primitives", "shadcn-ui/ui", "bibzshop/bibz-ui"];
+const LINES = [
+  { label: "3 nights, double room", price: "€372.00" },
+  { label: "Breakfast for two", price: "€54.00" },
+  { label: "City tax", price: "€9.60" },
+];
 
 export default function CollapsibleDemo() {
   return (
-    <Collapsible
-      defaultOpen
-      className="w-80 max-w-full rounded-(--card-radius) border bg-card shadow-(--card-shadow) surface-card"
-    >
-      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 rounded-[inherit] px-4 py-3 text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-        <span className="flex-1">Starred repositories</span>
-        <span className="text-xs font-normal text-muted-foreground tabular-nums">{REPOSITORIES.length}</span>
-        <ChevronDownIcon
-          aria-hidden
-          className="size-4 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]:rotate-180 motion-reduced:transition-none"
-        />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <ul className="border-t border-line p-2">
-          {REPOSITORIES.map((name) => (
-            <li key={name} className="px-2 py-1.5 text-sm text-muted-foreground">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </CollapsibleContent>
-    </Collapsible>
+    <Card padding="none" className="w-full max-w-sm overflow-hidden">
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-left outline-none transition-colors duration-fast hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
+          <span className="flex-1">
+            <span className="block text-sm font-medium">Total for your stay</span>
+            <span className="block text-xs text-muted-foreground">Taxes included, nothing to pay today</span>
+          </span>
+          <span className="type-display text-lg tabular-nums">€435.60</span>
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 text-muted-foreground transition-[rotate] duration-(--nerve-release) ease-(--nerve-ease-release) group-data-[state=open]:rotate-180 motion-reduced:transition-none"
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <dl className="mx-5 flex flex-col gap-2.5 border-t border-line py-4 text-sm">
+            {LINES.map(({ label, price }) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="tabular-nums">{price}</dd>
+              </div>
+            ))}
+          </dl>
+        </CollapsibleContent>
+      </Collapsible>
+    </Card>
   );
 }
 

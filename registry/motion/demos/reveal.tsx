@@ -16,7 +16,7 @@ export default function RevealDemo() {
           <Scenery />
         </div>
         <div className="p-5">
-          <h3 className="text-lg font-semibold type-display">Six days in Lofoten</h3>
+          <h3 className="text-lg type-display">Six days in Lofoten</h3>
           <p className="mt-1 text-sm text-muted-foreground">Photo essay · 24 pictures</p>
         </div>
       </Reveal>

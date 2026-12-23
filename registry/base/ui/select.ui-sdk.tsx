@@ -167,6 +167,7 @@ function SelectTrigger({
       {...effectProps(effect)}
       className={cn(
         fieldTrigger,
+        "group/select-trigger",
         fieldHeight[size],
         fieldValue,
         "w-fit data-[placeholder]:text-muted-foreground",
@@ -182,7 +183,10 @@ function SelectTrigger({
       {asChild ? undefined : (
         <>
           {children}
-          <ChevronDownIcon aria-hidden className="-mr-0.5 size-4" />
+          <ChevronDownIcon
+            aria-hidden
+            className="-mr-0.5 size-4 transition-[rotate] duration-(--nerve-trail) ease-(--nerve-ease-trail) motion-reduced:transition-none group-data-[state=open]/select-trigger:rotate-180"
+          />
         </>
       )}
     </SelectTriggerPrimitive>
@@ -294,7 +298,7 @@ function SelectItem({
       label={textValue}
       className={cn(
         menuRow,
-        "w-full pr-8 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "w-full pr-8 data-[state=checked]:font-medium *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       render={renderPart("div", {}, (s: { selected: boolean }) => ({
@@ -332,7 +336,7 @@ const SCROLL_BUTTON_STYLE: React.CSSProperties = {
 function SelectScrollUpButton({ className, style, ...props }: React.ComponentProps<"div">) {
   return (
     <SelectScrollUpArrowPrimitive
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, top: 0, ...style }}
       render={renderPart("div", {}, () => ({ "data-slot": "select-scroll-up-button" }))}
       {...props}
@@ -345,7 +349,7 @@ function SelectScrollUpButton({ className, style, ...props }: React.ComponentPro
 function SelectScrollDownButton({ className, style, ...props }: React.ComponentProps<"div">) {
   return (
     <SelectScrollDownArrowPrimitive
-      className={cn("flex cursor-default items-center justify-center py-1 text-muted-foreground", className)}
+      className={cn("flex h-6 cursor-default items-center justify-center text-muted-foreground", className)}
       style={{ ...SCROLL_BUTTON_STYLE, bottom: 0, ...style }}
       render={renderPart("div", {}, () => ({ "data-slot": "select-scroll-down-button" }))}
       {...props}

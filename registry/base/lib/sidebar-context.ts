@@ -150,8 +150,6 @@ export interface SidebarInstanceContextValue {
   readonly measureCurrentWidth: () => number;
   readonly resetWidth: () => void;
   readonly registerActiveItem: (id: string, el: HTMLElement | null, active: boolean) => void;
-  /** Where each gliding highlight of this sidebar was last seen, by name (see `SidebarActiveIndicator`). */
-  readonly indicatorRects: React.RefObject<Map<string, DOMRect>>;
 }
 
 export const SidebarInstanceContext = /* @__PURE__ */ React.createContext<SidebarInstanceContextValue | null>(null);

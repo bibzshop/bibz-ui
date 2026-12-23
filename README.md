@@ -2,9 +2,9 @@
 
 Leo's component library: one set of components for every project. React 19, Tailwind 4, TypeScript strict, on Radix, Base UI or UI SDK. Site: https://ui.bibz-lab.fr
 
-- **A shadcn registry**, `@bibz`: about 330 components and blocks, 19 styles, 54 fonts, 22 presets. `npx shadcn add @bibz/<name>` writes a one-line re-export of `@bibzshop/ui` that follows the library; `@bibz/<name>-src` copies the code instead.
+- **A shadcn registry**, `@bibz`: about 330 components and blocks, 20 styles, 54 fonts, 22 presets. `npx shadcn add @bibz/<name>` writes a one-line re-export of `@bibzshop/ui` that follows the library; `@bibz/<name>-src` copies the code instead.
 - **A package**, `@bibzshop/ui`, on npm (MIT): the same components by import, one path each (`@bibzshop/ui/button`) or by family (`@bibzshop/ui/base`). Heavy libraries (charts, editor, flow, graph, 3D) are optional peers: `packages/ui/README.md` lists what to add.
-- **A theme in layers**: style, tweaks, material, animation, atmosphere, then palette, icon set and fonts. One JSON changes every component (`docs/engine.md`).
+- **A theme in layers**: style, nerves (how it moves in the hand), render (dots, pixels, lines…), tweaks, material, animation, atmosphere, then palette, icon set and fonts. One JSON changes every component (`docs/engine.md`).
 - **A showcase site** (`apps/site`): live previews, code, props, a theme builder, the icons and fonts.
 - **For agents**: a skill, an MCP server, `llms.txt`.
 

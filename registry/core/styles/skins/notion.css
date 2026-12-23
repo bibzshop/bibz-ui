@@ -212,11 +212,14 @@
 
 /* Recipes: two parts carry a gradient or an outline of their own that no role reaches. */
 @layer bibz-recipes {
-  [data-skin="notion"] [data-slot="badge"]:is([data-variant="soft"], [data-variant="success"], [data-variant="warning"], [data-variant="info"]) {
-    border-color: transparent;
-  }
-  [data-skin="notion"] [data-slot="button"][data-variant="gradient"] {
-    --tw-shadow: 0 0 0 0 transparent;
-    background-image: none;
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="notion"]) to ([data-skin]:not([data-skin="notion"])) {
+    :scope [data-slot="badge"]:is([data-variant="soft"], [data-variant="success"], [data-variant="warning"], [data-variant="info"]) {
+      border-color: transparent;
+    }
+    :scope [data-slot="button"][data-variant="gradient"] {
+      --tw-shadow: 0 0 0 0 transparent;
+      background-image: none;
+    }
   }
 }

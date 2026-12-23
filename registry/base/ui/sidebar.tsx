@@ -345,7 +345,7 @@ function OrganicEdgeBulge({ activeY, side }: { activeY: number | null; side: Sid
       data-slot="sidebar-organic-bulge"
       style={{ transform: `translateY(${activeY - midY}px)` }}
       className={cn(
-        "pointer-events-none absolute top-0 z-0 transition-transform duration-base ease-spring motion-reduced:transition-none",
+        "pointer-events-none absolute top-0 z-0 transition-transform duration-(--nerve-lead) ease-(--nerve-ease-lead) motion-reduced:transition-none",
         isRight ? "-left-[18px]" : "-right-[18px]",
       )}
     >
@@ -430,7 +430,6 @@ function Sidebar({
   }
 
   const instanceId = React.useId().replace(/[^a-zA-Z0-9-]/g, "");
-  const indicatorRects = React.useRef<Map<string, DOMRect>>(new Map());
 
   // Explicit props win; the primary slot then follows the provider's appearance (and the customizer).
   const inherited = slot === "primary" ? provider.appearance : null;
@@ -588,7 +587,6 @@ function Sidebar({
       measureCurrentWidth,
       resetWidth,
       registerActiveItem,
-      indicatorRects,
     }),
     [
       slot,

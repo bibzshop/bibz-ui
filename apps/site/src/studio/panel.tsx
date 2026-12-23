@@ -1,5 +1,6 @@
 /**
- * The studio's panel: six short tabs, the alert when a text cannot be read,
+ * The studio's panel: six short tabs in the order one decides (a look, the style, how it behaves, what it
+ * is drawn with, colour, type), the alert when a text cannot be read,
  * and under them all, whatever tab is open, the locks and the shuffle. Beside
  * the stage on a wide screen; on a phone, a sheet under it that you drag
  * between three heights, the preview always in sight.
@@ -150,9 +151,9 @@ export function StudioPanel({
         <span className="h-1 w-9 rounded-full bg-line-strong" />
       </button>
       <Tabs value={tab} onValueChange={(v) => onTab(v as TabId)} className="min-h-0 flex-1 gap-0">
-        <TabsList variant="underline" className="h-11! w-full shrink-0 justify-between gap-0 px-2">
+        <TabsList variant="underline" className="h-11! w-full shrink-0 justify-between gap-0 px-1.5">
           {TABS.map((t) => (
-            <TabsTrigger key={t.id} value={t.id} className="relative min-w-0 px-2 text-[13px]">
+            <TabsTrigger key={t.id} value={t.id} className="relative min-w-0 flex-auto px-1! text-[13px]">
               {t.name}
               {t.id === "colour" && issues.length > 0 ? (
                 <span className="absolute top-1 right-0 size-1.5 rounded-full bg-warning">
@@ -173,11 +174,11 @@ export function StudioPanel({
           <h2 className="sr-only">{TABS.find((t) => t.id === tab)?.name}</h2>
           <div key={tab} className="space-y-6 p-4">
             {tab === "look" && <LookPanel />}
-            {tab === "colour" && <ColourPanel readings={readings} issues={issues} />}
             {tab === "shape" && <ShapePanel />}
-            {tab === "type" && <TypePanel />}
             {tab === "motion" && <MotionPanel />}
             {tab === "surface" && <SurfacePanel />}
+            {tab === "colour" && <ColourPanel readings={readings} issues={issues} />}
+            {tab === "type" && <TypePanel />}
           </div>
         </TabsContent>
       </Tabs>

@@ -239,7 +239,7 @@ export function Pricing({
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-12 @3xl/pricing:px-8 @3xl/pricing:py-16">
         <header data-slot="pricing-header" className="flex flex-col items-center gap-5 text-center">
-          <h1 className="type-display max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance @3xl/pricing:text-5xl">
+          <h1 className="type-display max-w-2xl text-3xl leading-tight tracking-tight text-balance @3xl/pricing:text-5xl">
             {title}
           </h1>
           <p className="max-w-xl text-base text-pretty text-muted-foreground">{description}</p>
@@ -292,7 +292,7 @@ export function Pricing({
                 </div>
                 <div className="space-y-1">
                   <p className="flex items-baseline gap-1.5">
-                    <span className="type-display text-4xl font-semibold tracking-tight tabular-nums">
+                    <span className="type-display text-4xl tracking-tight tabular-nums">
                       {price === null ? "Custom" : `${currency}${price}`}
                     </span>
                     {price ? <span className="text-sm text-muted-foreground">a seat, a month</span> : null}
@@ -412,7 +412,7 @@ export function Pricing({
             className="grid w-full gap-8 @3xl/pricing:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
           >
             <div className="flex flex-col gap-2">
-              <h2 id="pricing-faq" className="type-display text-2xl font-semibold tracking-tight">
+              <h2 id="pricing-faq" className="type-display text-2xl tracking-tight">
                 Questions
               </h2>
               <p className="text-sm text-muted-foreground">

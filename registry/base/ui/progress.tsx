@@ -35,6 +35,16 @@ const PROGRESS_FILL_TONE: Record<ProgressTone, string> = {
   info: "bg-info",
 };
 
+/**
+ * The fill lies under the whole track and is uncovered up to the value: its sheen, its blocks and
+ * the render's marks keep their place on the lattice while it grows.
+ */
+const gaugeStyle = (pct: number) =>
+  ({
+    "--progress-at": `${pct}%`,
+    clipPath: `inset(0 ${100 - pct}% 0 0 round var(--progress-radius))`,
+  }) as React.CSSProperties;
+
 export interface ProgressProps extends React.ComponentProps<typeof ProgressPrimitive.Root> {
   indicatorClassName?: string;
   /** Bar thickness (`sm` | `md` | `lg`). Defaults to `md`. */
@@ -85,12 +95,12 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          "h-full w-full flex-1 rounded-(--progress-radius) bg-[image:var(--progress-sheen)] [mask-image:var(--progress-mask)] transition-transform duration-slow ease-enter motion-reduced:transition-none",
+          "h-full w-full flex-1 rounded-(--progress-radius) bg-[image:var(--progress-sheen)] [mask-image:var(--progress-mask)] transition-[clip-path,background-color] duration-slow ease-enter motion-reduced:transition-none",
           PROGRESS_FILL_TONE[tone],
           indeterminate && "w-1/2 animate-shimmer motion-reduced:w-full motion-reduced:animate-none",
           indicatorClassName,
         )}
-        style={indeterminate ? undefined : { transform: `translateX(-${100 - pct}%)` }}
+        style={indeterminate ? undefined : gaugeStyle(pct)}
       />
     </ProgressPrimitive.Root>
   );

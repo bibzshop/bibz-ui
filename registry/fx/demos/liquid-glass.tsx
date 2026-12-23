@@ -14,7 +14,7 @@ function Backdrop({ children }: { children: string }) {
           backgroundSize: "16px 16px",
         }}
       />
-      <div className="absolute inset-0 flex items-center justify-center text-[clamp(4.5rem,20vw,13rem)] leading-none font-semibold tracking-tighter text-foreground tabular-nums select-none type-display">
+      <div className="absolute inset-0 flex items-center justify-center text-[clamp(4.5rem,20vw,13rem)] leading-none tracking-tighter text-foreground tabular-nums select-none type-display">
         {children}
       </div>
     </div>

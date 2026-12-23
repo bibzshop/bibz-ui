@@ -2,18 +2,19 @@
  * What opens from the top bar: the theme (ready-made looks, light or dark, primitive library),
  * the quieter pages, and the whole menu on a phone. One chunk, loaded on the first hover.
  */
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/base/ui/popover";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
 import { ArrowRight, Monitor, Moon, Search, Sun } from "@/registry/core/lib/icons";
-import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
+import { type Theme, useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { PRIMITIVES, type PrimitivesId } from "./catalog";
 import type { BarMenuProps } from "./frame";
 import { SiteLink, SiteNavLink } from "./link";
 import { MORE, NAV } from "./nav";
 import { PRESETS } from "./presets";
+import { StyleGlyph } from "./signal/style-glyph";
 import { palette, primitives } from "./stores";
 
 /** A popover hung from a button that was on the page before its code was. */
@@ -103,32 +104,22 @@ export function PhoneMenu(props: BarMenuProps) {
   );
 }
 
-/** A look, drawn with its own tokens: the ground, a surface, a line of text, the accent. */
+/** A look, told by its shapes: a button, a mark, a slider, in its own ground and colours. */
 function LookTile({ theme, on, label, onPick }: { theme: Theme; on: boolean; label: string; onPick: () => void }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    if (ref.current) applyTheme(ref.current, theme);
-  }, [theme]);
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onPick}
-      className="group/look min-w-0 rounded-(--nav-radius) text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group/look min-w-0 cursor-pointer text-left outline-none"
     >
       <span
-        ref={ref}
-        aria-hidden
         className={cn(
-          "flex h-12 items-end gap-1 overflow-hidden rounded-md border border-line-strong bg-surface-page p-1.5 text-foreground ring-offset-1 ring-offset-popover",
-          on && "ring-2 ring-ring",
+          "block overflow-hidden rounded-lg border border-line transition-colors duration-fast group-hover/look:border-line-strong group-focus-visible/look:outline-2 group-focus-visible/look:outline-offset-2 group-focus-visible/look:outline-ring",
+          on && "border-primary! ring-1 ring-primary",
         )}
       >
-        <span className="flex h-full flex-1 flex-col justify-end gap-1 rounded-[3px] border border-line bg-surface-raised p-1">
-          <span className="h-0.5 w-3/4 rounded-full bg-foreground" />
-          <span className="h-0.5 w-1/2 rounded-full bg-muted-foreground" />
-        </span>
-        <span className="size-3 shrink-0 rounded-full bg-primary" />
+        <StyleGlyph theme={theme} className="h-12" />
       </span>
       <span
         className={cn(
@@ -167,7 +158,7 @@ export function ThemeMenu(props: BarMenuProps) {
           options={MODES}
         />
       </div>
-      <div className="grid max-h-72 grid-cols-4 gap-x-2 gap-y-3 overflow-y-auto overscroll-contain px-4 pt-1 pb-3">
+      <div className="grid max-h-80 grid-cols-3 gap-x-2.5 gap-y-3 overflow-y-auto overscroll-contain px-4 pt-1 pb-3">
         {yours && <LookTile theme={yours} label="Yours" on={!look} onPick={() => setTheme(yours)} />}
         {PRESETS.map((p) => (
           <LookTile

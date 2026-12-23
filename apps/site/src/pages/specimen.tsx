@@ -1,6 +1,6 @@
 /**
- * Specimen (`/specimen`): the parts a style is recognised by, on one screen, in the theme of the
- * visitor. It is the page `scripts/specimen.mjs` photographs, one image per style and mode.
+ * Specimen (`/specimen`, and a scene of the Studio): the parts a style is recognised by, on one
+ * screen. The page is what `scripts/specimen.mjs` photographs, one image per style and mode.
  * What to look at: the top bar must stay quiet, the lone button may show off, the two charts, the
  * gauges and the picture must read as printed with the same marks.
  */
@@ -47,13 +47,15 @@ const RANGES = [
   { value: "month", label: "Month" },
 ] as const;
 
-export function SpecimenPage() {
+/** The specimen itself, laid out by the room it has: the page, or the Studio's stage. */
+export function Specimen() {
+  const id = React.useId();
   const [range, setRange] = React.useState<"day" | "week" | "month">("week");
   return (
-    <div className="min-h-dvh surface-page text-foreground">
-      <header className="flex h-14 items-center gap-2 border-b border-line px-6">
+    <div className="min-h-full text-foreground">
+      <header className="flex h-14 items-center gap-2 border-b border-line px-4 @3xl:px-6">
         <span className="font-display text-base font-semibold">Northwind</span>
-        <Tabs defaultValue="overview" className="ml-6">
+        <Tabs defaultValue="overview" className="ml-6 @max-3xl:hidden">
           <TabsList variant="underline">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
@@ -76,8 +78,11 @@ export function SpecimenPage() {
         </div>
       </header>
 
-      <main className="grid grid-cols-[1.25fr_1fr_1fr] items-start gap-5 p-6">
-        <section className="col-span-3 flex items-end justify-between gap-6" data-render-role="hero">
+      <main className="grid items-start gap-5 p-4 @3xl:grid-cols-2 @3xl:p-6 @6xl:grid-cols-[1.25fr_1fr_1fr]">
+        <section
+          className="col-span-full flex flex-wrap items-end justify-between gap-x-6 gap-y-4"
+          data-render-role="hero"
+        >
           <div>
             <h1 className="type-display text-4xl">Orders are up a third</h1>
             <p className="mt-2 max-w-lg text-muted-foreground">
@@ -89,10 +94,10 @@ export function SpecimenPage() {
           </Button>
         </section>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 @3xl:@max-6xl:col-span-full">
           <ChartDemo />
           <Card>
-            <CardContent className="flex items-center justify-between gap-6">
+            <CardContent className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
               <Donut
                 size={92}
                 data={[
@@ -108,7 +113,7 @@ export function SpecimenPage() {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>Buttons</CardTitle>
@@ -164,7 +169,7 @@ export function SpecimenPage() {
                   Name, email and photo.
                 </TabsContent>
               </Tabs>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <SegmentedControl label="Range" options={RANGES} value={range} onValueChange={setRange} />
                 <ToggleGroup type="multiple" variant="outline" size="sm" defaultValue={["bold"]}>
                   <ToggleGroupItem value="bold" aria-label="Bold">
@@ -182,7 +187,7 @@ export function SpecimenPage() {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <Card>
             <CardHeader>
               <CardTitle>Preferences</CardTitle>
@@ -191,8 +196,8 @@ export function SpecimenPage() {
             <CardContent className="flex flex-col gap-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="s-name">Store</Label>
-                  <Input id="s-name" defaultValue="Rue des Martyrs" />
+                  <Label htmlFor={id}>Store</Label>
+                  <Input id={id} defaultValue="Rue des Martyrs" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label>Plan</Label>
@@ -209,7 +214,7 @@ export function SpecimenPage() {
               </div>
               <Slider defaultValue={[62]} aria-label="Volume" />
               <Slider defaultValue={[24, 70]} aria-label="Price" />
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <Label className="gap-2.5">
                   <Switch defaultChecked /> Alerts
                 </Label>
@@ -248,6 +253,14 @@ export function SpecimenPage() {
           <Bars />
         </div>
       </main>
+    </div>
+  );
+}
+
+export function SpecimenPage() {
+  return (
+    <div className="@container min-h-dvh surface-page">
+      <Specimen />
     </div>
   );
 }

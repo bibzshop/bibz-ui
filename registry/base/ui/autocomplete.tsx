@@ -25,6 +25,7 @@ import {
   type FieldSize,
   fieldHeight,
   fieldList,
+  fieldListEdges,
   fieldListNote,
   fieldOption,
   fieldPane,
@@ -218,6 +219,13 @@ function AutocompleteContent({
   ...props
 }: React.ComponentProps<typeof PopoverContent>) {
   const { matches, anchor, list, effect } = useAutocomplete();
+  const listRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      list.current = node;
+      return fieldListEdges(node);
+    },
+    [list],
+  );
   return (
     <PopoverContent
       align="start"
@@ -234,7 +242,7 @@ function AutocompleteContent({
       }}
       {...props}
     >
-      <CommandList ref={list} data-slot="autocomplete-content" className={fieldList}>
+      <CommandList ref={listRef} data-slot="autocomplete-content" className={fieldList}>
         {children ?? (
           <>
             <AutocompleteEmpty />

@@ -192,7 +192,7 @@ export function FlowEtlPipeline({
           <Database />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-medium type-display">{name}</h2>
+          <h2 className="truncate text-sm type-display">{name}</h2>
           <p className="truncate text-xs text-muted-foreground">47,655 rows loaded last night</p>
         </div>
         <Badge variant="outline" className="gap-1">

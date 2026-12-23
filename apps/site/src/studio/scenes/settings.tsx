@@ -28,7 +28,7 @@ export function SettingsScene() {
   return (
     <div data-enter className="mx-auto w-full max-w-3xl space-y-6 p-4 @3xl:py-10">
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold type-display">Settings</h2>
+        <h2 className="text-2xl type-display">Settings</h2>
         <Tabs defaultValue="account">
           <TabsList>
             <TabsTrigger aria-controls={undefined} value="account">

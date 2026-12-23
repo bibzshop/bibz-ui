@@ -129,8 +129,9 @@ function Rating({
             key={star}
             data-slot="rating-star"
             className={cn(
-              "relative inline-flex shrink-0 transition-[scale] duration-fast ease-standard",
-              interactive && "hover:scale-110 active:scale-95 motion-reduced:hover:scale-100",
+              "relative inline-flex shrink-0 transition-[scale] duration-(--nerve-release) ease-(--nerve-ease-release) motion-reduced:transition-none",
+              interactive &&
+                "hover:scale-110 active:scale-90 active:duration-(--nerve-press) motion-reduced:hover:scale-100 motion-reduced:active:scale-100",
               !readOnly && HIT[size],
             )}
           >

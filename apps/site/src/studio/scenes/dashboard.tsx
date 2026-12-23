@@ -105,7 +105,7 @@ export function DashboardScene() {
 
       <div data-enter className="min-w-0 flex-1 space-y-4 p-4 @3xl:p-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="mr-auto text-2xl font-semibold type-display">Overview</h2>
+          <h2 className="mr-auto text-2xl type-display">Overview</h2>
           <SegmentedControl<keyof typeof SALES>
             label="Period"
             size="sm"

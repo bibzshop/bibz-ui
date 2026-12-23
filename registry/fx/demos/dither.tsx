@@ -35,7 +35,7 @@ export default function DitherDemo() {
         className="max-sm:top-1/2"
       />
       <div className="relative max-w-sm">
-        <h3 className="text-3xl font-semibold text-balance type-display sm:text-4xl">Every deploy, on the record</h3>
+        <h3 className="text-3xl text-balance type-display sm:text-4xl">Every deploy, on the record</h3>
         <p className="mt-3 text-pretty text-muted-foreground">
           Release notes, rollbacks and approvals in one timeline your whole team can read.
         </p>

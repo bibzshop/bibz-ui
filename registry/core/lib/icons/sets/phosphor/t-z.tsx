@@ -23,7 +23,6 @@ import { TreePalm as PTreePalm } from "@phosphor-icons/react/dist/csr/TreePalm";
 import { Triangle as PTriangle } from "@phosphor-icons/react/dist/csr/Triangle";
 import { TriangleDashed as PTriangleDashed } from "@phosphor-icons/react/dist/csr/TriangleDashed";
 import { Warning as PWarning } from "@phosphor-icons/react/dist/csr/Warning";
-import { Truck as PTruck } from "@phosphor-icons/react/dist/csr/Truck";
 import { Television as PTelevision } from "@phosphor-icons/react/dist/csr/Television";
 import { Umbrella as PUmbrella } from "@phosphor-icons/react/dist/csr/Umbrella";
 import { Plugs as PPlugs } from "@phosphor-icons/react/dist/csr/Plugs";
@@ -80,7 +79,6 @@ export const icons: Table = {
   Triangle: PTriangle,
   TriangleDashed: PTriangleDashed,
   TriangleExclamationPoint: PWarning,
-  Truck: PTruck,
   Tv: PTelevision,
   TvMinimal: PTelevision,
   Umbrella: PUmbrella,
@@ -88,7 +86,6 @@ export const icons: Table = {
   UploadCloud: PCloudArrowUp,
   Usb: PUsb,
   User2: PUser,
-  UserRound: PUser,
   UserRoundCheck: PUserCheck,
   UserRoundMinus: PUserMinus,
   UserRoundPlus: PUserPlus,

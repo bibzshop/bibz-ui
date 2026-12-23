@@ -29,7 +29,7 @@ GSAP, Lottie and Rive are not in the core. Reduced motion has one rule: OS setti
 | Axis    | Values                                                                 | Where                                          |
 | ------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
 | Colours | `default` + 10 palettes + `custom` (hue, chroma)                       | `data-palette`, `--custom-h`, `--custom-c`     |
-| Design  | the 19 of `styles/skins/`; texture 0–2.2                               | `data-skin`, `--texture-gain`                  |
+| Design  | the 20 of `styles/skins/`; nerves, render; texture 0–2.2               | `data-skin`, `data-nerves`, `data-render`      |
 | Icons   | lucide, tabler, phosphor, hugeicons, remix; stroke; duotone            | `lib/icons` store                              |
 | Fonts   | body / display / code from a short Fontsource list, or the style's own | `--type-body`, `--type-display`, `--type-code` |
 
@@ -59,7 +59,7 @@ Copy only from MIT / Apache-2.0 / ISC sources and record them in `THIRD_PARTY_NO
 
 ## v2 — decided with Leo on 2026-12-08 (supersedes the above where they differ)
 
-**A flat base, styles as full design languages.** The components' default look is flat and neutral; it carries no identity. A _style_ brings the identity: its values (surfaces, shapes, depth, type, motion), its recipes for the few components whose structure changes (underlined vs pill tabs, filled vs outlined fields), and its defaults for the other axes (palette, icon set, fonts, effects). "Myne" (mono, ASCII, dither) is one style among the others (19 in 3.0). A new style is one file plus its metadata, written against `docs/style-contract.md` and checked by `pnpm style:check` — it must be producible by an agent from a one-line brief ("a Notion-like style").
+**A flat base, styles as full design languages.** The components' default look is flat and neutral; it carries no identity. A _style_ brings the identity: its values (surfaces, shapes, depth, type, motion), its recipes for the few components whose structure changes (underlined vs pill tabs, filled vs outlined fields), and its defaults for the other axes (palette, icon set, fonts, effects). "Myne" (mono, ASCII, dither) is one style among the others (20 in 3.0). A new style is one file plus its metadata, written against `docs/style-contract.md` and checked by `pnpm style:check` — it must be producible by an agent from a one-line brief ("a Notion-like style").
 
 **Composition first, like shadcn.** Every component is made of small named parts (`Card`, `CardHeader`, `CardTitle`…) that accept `className`, spread their props, expose `data-slot`, and take `asChild` where a part may be another element. A bigger component never hard-codes its children: a kanban column renders whatever card it is given, a card renders any header, action or media. A _pattern_ is a specialised component composed from primitives (a poster card for a film, an agent card): it lives in `registry/patterns/`, depends on the primitives through `registryDependencies`, and adds only what is specific.
 

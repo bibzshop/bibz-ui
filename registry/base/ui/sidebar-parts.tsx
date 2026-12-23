@@ -1,13 +1,20 @@
 "use client";
 
 /**
- * The plain parts of `Sidebar`: trigger, rail, inset, header, groups and menu rows. The gliding
- * highlight of the active row is a CSS transition, so none of them loads a motion library.
+ * The plain parts of `Sidebar`: trigger, rail, inset, header, groups and menu rows. The plate of the
+ * active row is a `SelectionMark`: it travels like the mark of the tabs, and nothing renders for it.
  * Import from `ui/sidebar`, which re-exports them.
  */
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
-import { assignRef, SidebarInstanceContext, useSidebar, useSidebarLayout } from "@/registry/base/lib/sidebar-context";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
+import {
+  assignRef,
+  type SidebarDesign,
+  SidebarInstanceContext,
+  useSidebar,
+  useSidebarLayout,
+} from "@/registry/base/lib/sidebar-context";
 import { Button } from "@/registry/base/ui/button";
 import { Input } from "@/registry/base/ui/input";
 import { Separator } from "@/registry/base/ui/separator";
@@ -291,11 +298,14 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
   );
 }
 
-function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarContent({ className, children, ...props }: React.ComponentProps<"div">) {
+  // The cards of the bento design are opaque: there, each group has its own mark.
+  const marked = React.useContext(SidebarInstanceContext)?.design !== "bento";
   return (
     <div
       data-slot="sidebar-content"
       data-sidebar="content"
+      data-sidebar-mark={marked ? "" : undefined}
       className={cn(
         "relative z-10 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden",
         "group-data-[design=organic]:group-data-[collapsible=icon]:items-center group-data-[design=organic]:group-data-[collapsible=icon]:overflow-visible",
@@ -303,24 +313,32 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {marked ? <SidebarActiveMark /> : null}
+      <SidebarMarkContext.Provider value={marked}>{children}</SidebarMarkContext.Provider>
+    </div>
   );
 }
 
-function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
+function SidebarGroup({ className, children, ...props }: React.ComponentProps<"div">) {
+  const marked = !React.useContext(SidebarMarkContext);
   return (
     <div
       data-slot="sidebar-group"
       data-sidebar="group"
+      data-sidebar-mark={marked ? "" : undefined}
       className={cn(
         "relative flex w-full min-w-0 flex-col p-2",
-        "group-data-[design=bento]:mx-2 group-data-[design=bento]:my-1 group-data-[design=bento]:w-auto group-data-[design=bento]:rounded-(--card-radius) group-data-[design=bento]:border group-data-[design=bento]:border-line/70 group-data-[design=bento]:bg-surface-raised/85 group-data-[design=bento]:p-1.5 group-data-[design=bento]:shadow-2xs group-data-[design=bento]:group-data-[collapsible=icon]:mx-1 group-data-[design=bento]:group-data-[collapsible=icon]:items-center group-data-[design=bento]:group-data-[collapsible=icon]:p-1",
+        "group-data-[design=bento]:mx-2 group-data-[design=bento]:my-1 group-data-[design=bento]:w-auto group-data-[design=bento]:rounded-(--card-radius) group-data-[design=bento]:border group-data-[design=bento]:border-line/70 group-data-[design=bento]:bg-surface-raised/85 group-data-[design=bento]:p-1.5 group-data-[design=bento]:shadow-(--card-shadow) group-data-[design=bento]:group-data-[collapsible=icon]:mx-1 group-data-[design=bento]:group-data-[collapsible=icon]:items-center group-data-[design=bento]:group-data-[collapsible=icon]:p-1",
         "group-data-[design=organic]:group-data-[collapsible=icon]:items-center group-data-[design=organic]:group-data-[collapsible=icon]:px-1",
         "group-data-[design=flyout]:items-center group-data-[design=flyout]:px-1",
         className,
       )}
       {...props}
-    />
+    >
+      {marked ? <SidebarActiveMark /> : null}
+      <SidebarMarkContext.Provider value={true}>{children}</SidebarMarkContext.Provider>
+    </div>
   );
 }
 
@@ -407,7 +425,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = /* @__PURE__ */ cva(
-  "peer/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-(--nav-radius) p-2 text-left text-sm shadow-(--nav-shadow) ring-sidebar-ring outline-hidden transition-[width,height,padding,color,background-color,transform] duration-fast ease-standard data-[active=true]:shadow-(--nav-shadow-active) group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-(--nav-radius) p-2 text-left text-sm shadow-(--nav-shadow) ring-sidebar-ring outline-hidden transition-[width,height,padding,color,background-color,transform] duration-fast ease-standard group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -428,53 +446,32 @@ const sidebarMenuButtonVariants = /* @__PURE__ */ cva(
   },
 );
 
-/**
- * The highlight behind the active row. When another row becomes active, the new highlight starts where
- * the old one was seen and slides home: one CSS transition, no layout library, and it can be
- * interrupted half-way.
- */
-function SidebarActiveIndicator({ name, className }: { name: string; className?: string }) {
-  const rects = React.useContext(SidebarInstanceContext)?.indicatorRects;
-  const ref = React.useRef<HTMLSpanElement>(null);
+/** What the active row stands on, by design. The travelling mark and a row that cannot have one share it. */
+function activePlate(design: SidebarDesign): string {
+  if (design === "organic") return "rounded-full bg-background shadow-(--nav-shadow-active) ring-1 ring-line/80";
+  if (design === "bento")
+    return "rounded-(--nav-radius) bg-background shadow-(--nav-shadow-active) ring-1 ring-line/80";
+  if (design === "flyout") return "rounded-full bg-selected shadow-(--nav-shadow-active) ring-1 ring-line";
+  return "rounded-(--nav-radius) bg-selected shadow-(--nav-shadow-active)";
+}
 
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    const seen = rects?.current;
-    if (!el || !seen) return;
-    const from = seen.get(name);
-    seen.delete(name);
-    if (from) {
-      el.style.transition = "none";
-      el.style.transform = "none";
-      const to = el.getBoundingClientRect();
-      const dx = from.left - to.left;
-      const dy = from.top - to.top;
-      if (to.height > 0 && from.height > 0 && (dx !== 0 || dy !== 0)) {
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-        // Commit the starting point before the transition is allowed again.
-        el.getBoundingClientRect();
-      }
-      el.style.transition = "";
-      el.style.transform = "";
-    }
-    return () => {
-      // Runs while the row is still in the page. Only the next highlight of this same update may use it.
-      const rect = el.getBoundingClientRect();
-      seen.set(name, rect);
-      queueMicrotask(() => {
-        if (seen.get(name) === rect) seen.delete(name);
-      });
-    };
-  }, [rects, name]);
+/** True below a part that already carries the mark, so nested parts do not add a second one. */
+const SidebarMarkContext = /* @__PURE__ */ React.createContext(false);
 
+/** The plate behind the active row: one per scrolling menu, it travels from row to row, whatever the group. */
+function SidebarActiveMark() {
+  const instance = React.useContext(SidebarInstanceContext);
+  const design = instance?.design ?? "classic";
+  const isRail = design === "organic" && instance?.effectiveState === "collapsed" && instance.collapsible === "icon";
   return (
-    <span
-      ref={ref}
-      aria-hidden
+    <SelectionMark
       data-slot="sidebar-active-indicator"
+      active='[data-sidebar="menu-button"][data-active="true"]'
+      follow={false}
       className={cn(
-        "pointer-events-none absolute z-0 transition-transform duration-base ease-spring motion-reduced:transition-none",
-        className,
+        activePlate(design),
+        // The rail pushes its active row out through the edge; the plate goes with it.
+        isRail && (instance?.side === "right" ? "-translate-x-2.5" : "translate-x-2.5"),
       )}
     />
   );
@@ -526,79 +523,29 @@ function SidebarMenuButton({
 
   const designClasses = cn(
     !isOrganic && !isBento && !isFlyout && "px-2.5",
-    isActive &&
-      !isOrganic &&
-      !isFlyout &&
-      !isBento &&
-      cn(
-        "hover:text-selected-foreground data-[active=true]:text-selected-foreground",
-        // `asChild` has no room for the sliding highlight: the row paints itself.
-        asChild && "bg-selected hover:bg-selected",
-      ),
-    // Organic sculpted capsule styling (calm tonal capsule + crisp elevated disc)
+    // Organic: a calm capsule, and the active one a raised disc
     isOrganic &&
       cn(
         "rounded-full px-3 text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
-        "[&>svg]:transition-transform [&>svg]:duration-base [&>svg]:ease-spring",
-        isActive &&
-          cn(
-            "hover:text-foreground data-[active=true]:text-foreground [&>svg]:scale-110 [&>svg]:text-primary",
-            asChild
-              ? "bg-background shadow-sm ring-1 ring-line/80 hover:bg-background"
-              : "bg-transparent hover:bg-transparent",
-          ),
+        isActive && "[&>svg]:text-primary",
         isOrganicRail &&
-          "size-9! overflow-visible px-0 transition-[transform,color,background-color] duration-base ease-spring",
+          "size-9! overflow-visible px-0 transition-[translate,color,background-color] duration-(--nerve-lead) ease-(--nerve-ease-lead)",
         isOrganicRail && isActive && (side === "left" ? "translate-x-2.5" : "-translate-x-2.5"),
       ),
-    // Flyout rail styling
-    isFlyout &&
-      cn(
-        "rounded-full hover:bg-accent [&>svg]:transition-transform [&>svg]:duration-fast [&>svg]:ease-spring hover:[&>svg]:scale-105",
-        isActive &&
-          cn(
-            "hover:text-selected-foreground data-[active=true]:text-selected-foreground",
-            asChild ? "bg-selected ring-1 ring-line hover:bg-selected" : "bg-transparent",
-          ),
-      ),
-    // Bento modular card styling (crisp tactile rows inside bento cards)
+    isFlyout && "rounded-full hover:bg-accent",
     isBento &&
+      cn("px-2 text-muted-foreground hover:bg-accent/65 hover:text-foreground", isActive && "[&>svg]:text-primary"),
+    // The row paints itself until the travelling mark is in place, or for good where there is none.
+    isActive &&
       cn(
-        "rounded-(--nav-radius) px-2 text-muted-foreground hover:bg-accent/65 hover:text-foreground",
-        "[&>svg]:transition-transform [&>svg]:duration-fast [&>svg]:ease-spring hover:[&>svg]:scale-108 active:[&>svg]:scale-95",
-        isActive &&
-          cn(
-            "data-[active=true]:text-foreground [&>svg]:text-primary",
-            asChild ? "bg-background shadow-sm ring-1 ring-line/80" : "bg-transparent",
-          ),
+        activePlate(design),
+        "in-[[data-sidebar-mark][data-indicator]]:bg-transparent in-[[data-sidebar-mark][data-indicator]]:shadow-none in-[[data-sidebar-mark][data-indicator]]:ring-0",
+        isOrganic || isBento
+          ? "hover:bg-background data-[active=true]:text-foreground hover:text-foreground"
+          : "hover:bg-selected data-[active=true]:text-selected-foreground hover:text-selected-foreground",
+        "in-[[data-sidebar-mark][data-indicator]]:hover:bg-transparent in-[[data-sidebar-mark][data-indicator]]:active:bg-transparent",
       ),
   );
-
-  // Not for `asChild`: the caller's element keeps its single child (it gets a static background instead).
-  const activeIndicator =
-    !asChild && isActive && instance ? (
-      <>
-        <SidebarActiveIndicator
-          name="pill"
-          className={cn(
-            "inset-0",
-            isOrganic
-              ? cn("rounded-full bg-background ring-1 ring-line/80", isOrganicRail ? "shadow-sm" : "shadow-xs")
-              : isBento
-                ? "rounded-(--nav-radius) bg-background shadow-sm ring-1 ring-line/80"
-                : isFlyout
-                  ? "rounded-full bg-selected shadow-xs ring-1 ring-line"
-                  : "rounded-(--nav-radius) bg-selected shadow-[inset_0_1px_0_0_color-mix(in_oklab,var(--foreground)_5%,transparent)]",
-          )}
-        />
-        {isOrganic || isBento || isFlyout ? null : (
-          <SidebarActiveIndicator
-            name="bar"
-            className="top-1/2 left-0 h-4.5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary group-data-[collapsible=icon]:hidden"
-          />
-        )}
-      </>
-    ) : null;
 
   const button = (
     <Comp
@@ -611,22 +558,12 @@ function SidebarMenuButton({
       className={cn(
         sidebarMenuButtonVariants({ variant, size }),
         designClasses,
-        // The highlight travels outside the row, so only an `asChild` row may clip.
-        !asChild &&
-          "overflow-visible [&>*:not([data-slot=sidebar-active-indicator])]:relative [&>*:not([data-slot=sidebar-active-indicator])]:z-10",
-        isCollapsedIcon && "[&>*:not(:first-child):not([data-slot=sidebar-active-indicator])]:hidden",
+        isCollapsedIcon && !asChild && "[&>*:not(:first-child)]:hidden",
         className,
       )}
       {...props}
     >
-      {asChild ? (
-        children
-      ) : (
-        <>
-          {children}
-          {activeIndicator}
-        </>
-      )}
+      {children}
     </Comp>
   );
 

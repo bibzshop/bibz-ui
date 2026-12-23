@@ -227,9 +227,7 @@ export function ErrorPage({
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         {visual === "dither" ? (
           <div data-slot="error-page-dither" className="flex w-full max-w-md flex-col gap-6">
-            <p className="type-display text-6xl font-semibold tracking-tighter tabular-nums @md/error:text-7xl">
-              {text.code}
-            </p>
+            <p className="type-display text-6xl tracking-tighter tabular-nums @md/error:text-7xl">{text.code}</p>
             <DitherEmptyState title={text.title} description={text.description} className="items-start text-base" />
             <div className="flex flex-col items-start gap-4 [&_[data-slot=error-page-actions]]:justify-start">
               {extras}
@@ -250,7 +248,7 @@ export function ErrorPage({
               ) : (
                 <p
                   aria-hidden
-                  className="type-display text-7xl leading-none font-semibold tracking-tighter tabular-nums @md/error:text-9xl"
+                  className="type-display text-7xl leading-none tracking-tighter tabular-nums @md/error:text-9xl"
                 >
                   {text.code}
                 </p>

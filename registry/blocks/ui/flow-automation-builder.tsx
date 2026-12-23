@@ -201,7 +201,7 @@ export function FlowAutomationBuilder({
           <Zap />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-medium type-display">{name}</h2>
+          <h2 className="truncate text-sm type-display">{name}</h2>
           <p className="truncate text-xs text-muted-foreground">
             {live ? "Runs on every new order" : "Paused: nothing runs"}
           </p>

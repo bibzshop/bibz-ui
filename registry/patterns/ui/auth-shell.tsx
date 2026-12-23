@@ -131,7 +131,7 @@ function AuthBrand({
   return (
     <Comp
       data-slot="auth-brand"
-      className={cn("flex items-center gap-2.5 text-sm font-semibold tracking-tight", className)}
+      className={cn("flex items-center gap-2.5 type-display text-sm font-heading", className)}
       {...props}
     >
       {children ?? (
@@ -154,7 +154,7 @@ function AuthBrand({
 /* ── heading ───────────────────────────────────────────────────────────── */
 
 function AuthHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="auth-header" className={cn("flex flex-col gap-2", className)} {...props} />;
+  return <div data-slot="auth-header" className={cn("flex flex-col gap-1.5", className)} {...props} />;
 }
 
 /** A small kicker above the title: "Step 2 of 3", "Welcome back". */
@@ -172,7 +172,7 @@ function AuthTitle({ className, ...props }: React.ComponentProps<"h1">) {
   return (
     <h1
       data-slot="auth-title"
-      className={cn("type-display text-2xl leading-tight font-semibold tracking-tight", className)}
+      className={cn("type-display text-2xl leading-tight font-heading text-balance", className)}
       {...props}
     />
   );
@@ -265,10 +265,7 @@ function AuthProviderButton({
       {pending ? <Spinner /> : icon}
       {pending ? pendingLabel : children}
       {!pending && lastUsed ? (
-        <Badge
-          variant="secondary"
-          className="pointer-events-none absolute -top-2 end-2 border border-line px-1.5 py-0 text-2xs"
-        >
+        <Badge variant="secondary" size="sm" className="pointer-events-none absolute -top-2 end-2 border-line">
           {typeof lastUsed === "string" ? lastUsed : "Last used"}
         </Badge>
       ) : null}
@@ -322,7 +319,7 @@ function AuthSubmit({
       {pending || !arrow ? null : (
         <ArrowRight
           aria-hidden
-          className="transition-transform duration-base group-hover/submit:translate-x-0.5 motion-reduced:transition-none"
+          className="transition-[translate] duration-(--nerve-release) ease-(--nerve-ease-release) group-hover/submit:translate-x-0.5 motion-reduced:transition-none"
         />
       )}
     </Button>
@@ -351,7 +348,7 @@ function AuthLink({ className, asChild = false, ...props }: React.ComponentProps
       data-slot="auth-link"
       {...(asChild ? {} : { type: "button" as const })}
       className={cn(
-        "rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+        "cursor-pointer rounded-[min(var(--button-radius),--spacing(1.5))] text-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
       {...props}
@@ -414,7 +411,7 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
       <div className="mt-auto flex flex-col gap-5 p-10 @6xl/auth:p-14">
         {eyebrow ? <p className="text-sm font-medium text-primary">{eyebrow}</p> : null}
         {headline ? (
-          <h2 className="type-display max-w-lg text-3xl leading-tight font-semibold text-balance @6xl/auth:text-4xl">
+          <h2 className="type-display max-w-lg text-3xl leading-tight font-heading text-balance @6xl/auth:text-4xl">
             {headline}
           </h2>
         ) : null}
@@ -425,7 +422,7 @@ function AuthAside({ eyebrow, headline, tagline, meta, footer, className, childr
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5 text-xs text-muted-foreground">
             {meta.map((entry) => (
               <li key={entry} className="flex items-center gap-2">
-                <span aria-hidden className="size-1 rounded-full bg-primary" />
+                <span aria-hidden className="size-1 rounded-pill bg-primary" />
                 {entry}
               </li>
             ))}

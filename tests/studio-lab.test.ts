@@ -2,7 +2,18 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME, parseTheme, withStyle } from "@/registry/core/lib/theme";
 import { looksOf, readScene, readTheme, writeScene } from "../apps/site/src/lab/scene";
-import { decodeTheme, encodeTheme, keepLocked, themeFromWord } from "../apps/site/src/studio/theme-ops";
+import { diffThemes, themeWords } from "../apps/site/src/studio/describe";
+import {
+  decodeTheme,
+  encodeTheme,
+  keepLocked,
+  pickStyle,
+  renderChoice,
+  themeFromWord,
+  withEffect,
+  withNerves,
+  withRender,
+} from "../apps/site/src/studio/theme-ops";
 
 const custom = parseTheme({
   ...themeFromWord("glacier"),
@@ -32,6 +43,28 @@ describe("studio", () => {
     expect(kept.skin).toBe(next.skin);
     expect(kept.tweaks.radius).toBe(next.tweaks.radius);
   });
+
+  const voiced = withRender(withNerves(withStyle(DEFAULT_THEME, "clay"), "snap"), "halftone");
+  it("carries the behaviour and the render in a link, and says them", () => {
+    expect(decodeTheme(encodeTheme(voiced))).toMatchObject({ nerves: "snap", render: "halftone" });
+    expect(themeWords(voiced)).toBe("Claymorphism · Snap · Halftone · Violet");
+    const said = diffThemes(withStyle(DEFAULT_THEME, "clay"), voiced).map((c) => c.text);
+    expect(said).toEqual(["Behaviour Snap", "Render Halftone", "Strength 1.00×"]);
+  });
+  it("gives a new style its own behaviour and render, unless they are locked", () => {
+    expect(pickStyle(voiced, "nothing")).toMatchObject({ nerves: "auto", render: "auto", texture: 0.5 });
+    expect(pickStyle(voiced, "nothing", ["motion", "surface"])).toMatchObject({ nerves: "snap", render: "halftone" });
+  });
+  it("shows a render on a style that keeps its textures at zero", () => {
+    expect(withStyle(DEFAULT_THEME, "clay").texture).toBe(0);
+    expect(voiced.texture).toBe(1);
+  });
+  it("reads dots and dither as renders, and keeps the render under an effect of light", () => {
+    const old = parseTheme({ skin: "flat", effect: "dither" });
+    expect(renderChoice(old)).toBe("dither");
+    expect(withRender(old, "auto")).toMatchObject({ effect: "auto", render: "auto" });
+    expect(withEffect(withStyle(DEFAULT_THEME, "nothing"), "afterglow")).toMatchObject({ render: "dot" });
+  });
 });
 
 describe("lab", () => {
@@ -46,6 +79,15 @@ describe("lab", () => {
   it("writes a tuned theme whole", () => {
     const p = writeScene(scene, custom, "radix");
     expect(readTheme(p, DEFAULT_THEME)).toEqual(custom);
+  });
+  it("says a behaviour and a render in a short link", () => {
+    const worn = withRender(
+      withNerves({ ...withStyle(DEFAULT_THEME, "clay"), mode: "light" as const }, "elastic"),
+      "dot",
+    );
+    const p = writeScene(scene, worn, "radix");
+    expect([p.get("nerves"), p.get("render"), p.get("t")]).toEqual(["elastic", "dot", null]);
+    expect(readTheme(p, DEFAULT_THEME)).toEqual(worn);
   });
   it("falls back on what does not exist", () => {
     const s = readScene(new URLSearchParams("item=nope&w=9999999&split=nope&view=nope"));

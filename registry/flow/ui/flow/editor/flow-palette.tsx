@@ -147,7 +147,7 @@ function FlowPalette({
       {...props}
     >
       <div className="flex flex-col gap-2 border-b p-3">
-        {title ? <h3 className="text-sm font-medium type-display">{title}</h3> : null}
+        {title ? <h3 className="text-sm type-display">{title}</h3> : null}
         {search ? (
           <SearchInput value={query} onValueChange={setQuery} placeholder="Search nodes" aria-label="Search nodes" />
         ) : null}

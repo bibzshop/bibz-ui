@@ -250,49 +250,52 @@
 }
 
 @layer bibz-recipes {
-  /* Every filled part is framed, whatever its variant says: a block without its ink is a hole. */
-  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]),
-  [data-skin="brutalist"] :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
-    border-color: var(--line-strong);
-  }
-  /* The variants that bring a soft shadow of their own take the block's, and its press. */
-  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
-    --tw-shadow: var(--button-shadow);
-    --button-press-x: 3px;
-    --button-press-y: 3px;
-    background-image: none;
-    backdrop-filter: none;
-  }
-  [data-skin="brutalist"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):active {
-    --tw-shadow: var(--button-shadow-active);
-  }
-  /* An ink block on an ink shadow is one blot: it stands on the accent. */
-  [data-skin="brutalist"] [data-slot="button"][data-variant="inverse"] {
-    --button-shadow: var(--tweak-control-shadow, var(--brutalist-frame), 4px 4px 0 0 var(--primary));
-  }
-  /* The hatching is for data: a button's fill stays flat. */
-  [data-skin="brutalist"] [data-slot="button"] {
-    --tx-role: 0;
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="brutalist"]) to ([data-skin]:not([data-skin="brutalist"])) {
+    /* Every filled part is framed, whatever its variant says: a block without its ink is a hole. */
+    :scope [data-slot="button"]:is([data-variant="secondary"], [data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]),
+    :scope :is([data-slot="checkbox"], [data-slot="radio-group-item"]) {
+      border-color: var(--line-strong);
+    }
+    /* The variants that bring a soft shadow of their own take the block's, and its press. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+      --tw-shadow: var(--button-shadow);
+      --button-press-x: 3px;
+      --button-press-y: 3px;
+      background-image: none;
+      backdrop-filter: none;
+    }
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):active {
+      --tw-shadow: var(--button-shadow-active);
+    }
+    /* An ink block on an ink shadow is one blot: it stands on the accent. */
+    :scope [data-slot="button"][data-variant="inverse"] {
+      --button-shadow: var(--tweak-control-shadow, var(--brutalist-frame), 4px 4px 0 0 var(--primary));
+    }
+    /* The hatching is for data: a button's fill stays flat. */
+    :scope [data-slot="button"] {
+      --tx-role: 0;
+    }
 
-  /* Soft variants stay on the poster ground: a raised tint with the ink, not accent-on-accent. */
-  [data-skin="brutalist"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
-    background: color-mix(in oklab, var(--surface-raised) 80%, var(--primary) 20%);
-    color: var(--text);
-    border-color: var(--line-strong);
-  }
-  [data-skin="brutalist"] [data-slot="badge"] {
-    border-color: var(--badge-line);
-  }
+    /* Soft variants stay on the poster ground: a raised tint with the ink, not accent-on-accent. */
+    :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+      background: color-mix(in oklab, var(--surface-raised) 80%, var(--primary) 20%);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+    :scope [data-slot="badge"] {
+      border-color: var(--badge-line);
+    }
 
-  /* Selected rows are a solid accent: muted cells take the row's ink. */
-  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"],
-  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] :is([class~="text-muted-foreground"], [class~="text-subtle-foreground"]):not([data-slot^="badge"], [data-slot^="avatar"], [data-slot^="avatar"] *, [data-slot^="data-cell-badge"], [data-slot^="data-cell-tag"], [data-slot="data-cell-delta"]) {
-    color: inherit;
-  }
+    /* Selected rows are a solid accent: muted cells take the row's ink. */
+    :scope [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"],
+    :scope [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] :is([class~="text-muted-foreground"], [class~="text-subtle-foreground"]):not([data-slot^="badge"], [data-slot^="avatar"], [data-slot^="avatar"] *, [data-slot^="data-cell-badge"], [data-slot^="data-cell-tag"], [data-slot="data-cell-delta"]) {
+      color: inherit;
+    }
 
-  /* A see-through badge there would put its colour on the accent: it brings its own paper. */
-  [data-skin="brutalist"] [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
-    background: color-mix(in oklab, currentColor 10%, var(--surface-raised));
+    /* A see-through badge there would put its colour on the accent: it brings its own paper. */
+    :scope [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="danger"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
+      background: color-mix(in oklab, currentColor 10%, var(--surface-raised));
+    }
   }
 }

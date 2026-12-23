@@ -233,24 +233,27 @@
 /* Recipes: roles restated on one part. Default tabs are a line under the word, not a tray (the
    mark carries the line as its sheen, so it still travels), and a card in the flow has no edge. */
 @layer bibz-recipes {
-  [data-skin="perplexity"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-fill: transparent;
-    --tray-pad: 0px;
-    --tray-radius: 0px;
-    --tray-shadow: inset 0 -1px 0 0 var(--line);
-    --mark-radius: 0px;
-    --mark-fill: transparent;
-    --mark-shadow: 0 0 0 0 transparent;
-    --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  [data-skin="perplexity"] [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] {
-    --tray-shadow: inset -1px 0 0 0 var(--line);
-    --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  [data-skin="perplexity"] [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"] {
-    border-width: 0;
-  }
-  [data-skin="perplexity"] [data-slot="card"]:is([data-variant="default"], [data-variant="interactive"]) {
-    border-color: transparent;
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="perplexity"]) to ([data-skin]:not([data-skin="perplexity"])) {
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-fill: transparent;
+      --tray-pad: 0px;
+      --tray-radius: 0px;
+      --tray-shadow: inset 0 -1px 0 0 var(--line);
+      --mark-radius: 0px;
+      --mark-fill: transparent;
+      --mark-shadow: 0 0 0 0 transparent;
+      --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"][data-orientation="vertical"] {
+      --tray-shadow: inset -1px 0 0 0 var(--line);
+      --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"] {
+      border-width: 0;
+    }
+    :scope [data-slot="card"]:is([data-variant="default"], [data-variant="interactive"]) {
+      border-color: transparent;
+    }
   }
 }

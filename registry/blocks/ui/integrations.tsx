@@ -344,7 +344,7 @@ export function Integrations({
     >
       <header className="flex flex-col gap-4 @xl/integrations:flex-row @xl/integrations:items-end @xl/integrations:justify-between">
         <div className="space-y-1">
-          <h2 className="type-display text-xl font-semibold tracking-tight">{title}</h2>
+          <h2 className="type-display text-xl tracking-tight">{title}</h2>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         <SearchInput

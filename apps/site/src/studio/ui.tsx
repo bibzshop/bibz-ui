@@ -11,11 +11,13 @@ import { Card } from "@/registry/base/ui/card";
 import { ColorPicker, ColorPickerContent, ColorPickerTrigger } from "@/registry/base/ui/color-picker";
 import { Slider } from "@/registry/base/ui/slider";
 import { Switch } from "@/registry/base/ui/switch";
-import { Check, ChevronDown, RotateCcw } from "@/registry/core/lib/icons";
+import { ChevronDown, RotateCcw } from "@/registry/core/lib/icons";
 import type { Theme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
 import { ThemeFrame } from "./live";
 import { useStudioContext } from "./state";
+
+export { Pick } from "./pick";
 
 export function Section({
   title,
@@ -147,68 +149,6 @@ export function SliderRow({
   );
 }
 
-/** A choice shown by its preview: the preview is a picture, the button lies over it. */
-export function Pick({
-  label,
-  title,
-  selected,
-  onSelect,
-  children,
-  caption = true,
-  className,
-}: {
-  label: string;
-  /** Said on hover: what it does. */
-  title?: string;
-  selected: boolean;
-  onSelect: () => void;
-  children?: ReactNode;
-  /** Writes the label under the preview. */
-  caption?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={cn("group/pick relative min-w-0", className)}>
-      {children && (
-        <div
-          className={cn(
-            "relative overflow-hidden rounded-(--field-radius) border border-line transition-[border-color,box-shadow] duration-fast group-hover/pick:border-line-strong",
-            selected && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-          )}
-        >
-          {children}
-        </div>
-      )}
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={selected}
-        title={title}
-        onClick={onSelect}
-        className={cn(
-          "w-full rounded-(--field-radius) text-left outline-none after:absolute after:inset-0 after:z-10 after:rounded-(--field-radius) focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
-          caption
-            ? cn(
-                "block truncate pt-1.5 text-xs text-muted-foreground transition-colors duration-fast group-hover/pick:text-foreground",
-                selected && "font-medium text-foreground",
-              )
-            : "absolute inset-0",
-        )}
-      >
-        {caption && label}
-      </button>
-      {selected && !caption && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-(--card-shadow)"
-        >
-          <Check className="size-3" />
-        </span>
-      )}
-    </div>
-  );
-}
-
 /** A colour: its swatch opens the picker, the stage follows while it moves. */
 export function ColorDot({
   label,
@@ -268,7 +208,7 @@ export function Mini({ theme, name, className }: { theme: Theme; name?: string; 
       <div className="absolute top-0 left-0 flex size-[200%] origin-top-left scale-50 flex-col p-3.5">
         <Card padding="none" className="min-h-0 flex-1 justify-between gap-2 p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="truncate text-[26px] leading-tight font-semibold type-display">{name ?? "Aa"}</span>
+            <span className="truncate text-[26px] leading-tight type-display">{name ?? "Aa"}</span>
             {name ? <Switch defaultChecked tabIndex={-1} /> : <Badge>New</Badge>}
           </div>
           <div className="flex min-h-0 flex-1 items-end gap-1.5">
@@ -301,7 +241,7 @@ export function Stamp({ theme, className }: { theme: Theme; className?: string }
     <ThemeFrame theme={theme} className={cn("h-16", className)}>
       <div className="absolute top-0 left-0 flex size-[200%] origin-top-left scale-50 p-3">
         <Card padding="none" className="flex-1 justify-center gap-3 p-4">
-          <span className="text-xl leading-none font-semibold type-display">Aa</span>
+          <span className="text-xl leading-none type-display">Aa</span>
           <div className="flex gap-2">
             <Button size="xs" tabIndex={-1} className="min-w-0 flex-1" />
             <Button size="xs" variant="outline" tabIndex={-1} className="min-w-0 flex-1" />

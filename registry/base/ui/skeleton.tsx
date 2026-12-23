@@ -9,8 +9,9 @@ import type * as React from "react";
 
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
+/** On a drawn page the blank is drawn too, in the page's marks. */
 const block =
-  "relative isolate overflow-hidden rounded-md bg-foreground/8 after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-foreground/8 after:to-transparent motion-reduced:after:animate-none";
+  "relative isolate overflow-hidden rounded-[min(var(--button-radius),--spacing(2))] bg-foreground/8 [[data-render]:not([data-render=plain])_&]:bg-foreground/22 [[data-render]:not([data-render=plain])_&]:[mask:var(--render-fill)] after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-foreground/8 after:to-transparent motion-reduced:after:animate-none";
 
 function Skeleton({
   className,

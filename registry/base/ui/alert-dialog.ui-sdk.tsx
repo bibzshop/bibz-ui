@@ -214,7 +214,7 @@ function AlertDialogContent({
         className={cn(
           modalPanel,
           contained && containedPanel,
-          "group/alert-dialog-content grid gap-4 p-6 data-[size=default]:sm:max-w-lg data-[size=sm]:max-w-xs",
+          "group/alert-dialog-content grid gap-5 p-6 max-sm:p-5 data-[size=default]:max-sm:top-auto data-[size=default]:max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] data-[size=default]:max-sm:max-w-[calc(100%-1rem)] data-[size=default]:max-sm:translate-y-0 data-[size=default]:sm:max-w-lg data-[size=sm]:max-w-xs",
           effectClass(effect),
           className,
         )}
@@ -283,7 +283,7 @@ function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) 
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "inline-flex size-10 items-center justify-center rounded-md bg-muted group-data-[size=default]/alert-dialog-content:row-span-2 group-data-[size=sm]/alert-dialog-content:mb-1.5 *:[svg:not([class*='size-'])]:size-5",
+        "inline-flex size-10 items-center justify-center rounded-(--nav-radius) bg-muted group-data-[size=default]/alert-dialog-content:row-span-2 group-data-[size=sm]/alert-dialog-content:mb-1.5 *:[svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}

@@ -1,4 +1,5 @@
 ---
+
 name: bibz-ui
 description: Build React UI with Bibz UI, the `@bibz` shadcn registry (also the `@bibzshop/ui` package) - find, install, compose and theme its components. Use whenever you create or change UI (a page, form, table, kanban, calendar, chart, dashboard, chat, landing page, animation, background effect, theme) in a project that has `@bibz` in components.json, a `src/styles/bibz/` folder or `@bibzshop/ui` in package.json, or when asked to use Bibz UI. Read it before writing any component by hand.
 ---
@@ -22,54 +23,54 @@ Next to this file: `components.md` (every item, one line each: grep it) and `rec
 
 ## Find a component
 
-| I need | Use |
-| --- | --- |
-| A button, a choice among a few | `button` `icon-button` `button-group`; one of two to five views: `segmented-control`; on or off: `switch` `toggle` `toggle-chip` (a filter); one of a list: `radio-group`, or `toggle-group` in a toolbar; a value in a range: `slider` |
-| A form | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation |
-| A typed field | `number-field` `money-field` `duration-field` `time-field` `stepper` `number-scrubber` `weekday-picker` `input-otp` `rating` `color-picker` `password-input` `path-field`; a key chord: `shortcut-recorder` (shown with `kbd`); an icon and its colour: `icon-picker` |
-| Pick from a list, dates, files | `combobox` `autocomplete` (free text + suggestions) `multi-select` `tags-input` `choice-cards` `image-select` `date-picker` `date-time-picker` `calendar` `mini-calendar` `recurrence-picker` `file-upload`; a round menu you turn: `dial` |
-| Search, edit in place | `search-input` (debounced, shortcut) `editable` |
-| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows) | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table` |
-| Filters as chips over any list or board | `filter-bar` (field, operator, value, saved views; `filterItems` runs them). `data-table` has its own |
-| Something to do on selected rows | `action-bar` (floats up with the count and the actions) |
-| A long list, thousands of rows, infinite loading | `virtual-list` (sticky groups, keyboard); a table: `data-table`; a short list row: `item` |
-| One data set in several views | `data-view` (tabs, search, facets, detail sheet) with `views-roadmap` `views-catalog` ready-made; visual grids: `media-grid` (bento, masonry) `accordion-gallery` `flex-carousel` `constellation-grid` |
-| Rich cells: progress, sparkline, delta, avatars, money, dates, tags | `data-cells`; inline charts: `micro-chart` |
-| A kanban, a sortable list | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable` |
-| A calendar of events, a planning, a timeline of tasks | `big-calendar` (`calendar-planning`), `gantt` (`gantt-roadmap`) |
-| A chart | `chart` (Recharts; `ChartCard` + `ChartReadout` + `ChartScrub` for a header that reads the hovered point); `sankey-chart`; uptime: `status-bars`; activity by day: `activity-heatmap`; allocation: `ratio-balancer`; inline: `micro-chart` |
-| A dashboard | `stat-card` + `chart` + `number-ticker`; whole: `dashboard-shell`; tiles to drag and resize: `dashboard` (`dashboard-analytics`) |
-| A node graph or workflow editor | canvas and parts: `flow` `flow-node` `flow-handle` `flow-edge` `flow-nodes`; a builder (n8n-like): `flow-editor` + `flow-node-kinds`; ready: `flow-agent-builder` `flow-automation-builder` `flow-etl-pipeline` |
-| A laid-out diagram | `flow-layout`; ready: `flow-org-chart` `flow-mind-map` `flow-state-machine` `flow-data-lineage` `flow-decision-tree` `flow-dependency-graph` `flow-ci-pipeline` `flow-swimlanes` |
-| A network graph (knowledge, social, dependencies) | `graph` + `graph-layout` `graph-controls` `graph-search` `graph-legend` `graph-tooltip` `graph-node-details` `graph-minimap`; ready: `graph-knowledge` `graph-social-network` `graph-service-map` `graph-citations` |
-| A 3D part to show or tune | `model-viewer` `print-material` `material-swatch` `parameter-panel` |
-| A chat | `chat` (screen) or `chatbot` (whole workspace); parts: `message-scroller` `conversation` `message` `chat-bubble` `prompt-input` `suggestion` `actions` `sources` `citations` `model-selector` `speech-input` `voice-pill` |
-| What an agent does | its steps on one rail: `run` (`tool`, `reasoning`, `plan` and `task` are its rows; `activity-thread` draws it all from data); right now: `action-loader`; approve a call, a plan, a question: `approval-card`; tokens: `context-gauge` |
-| Code, changes, output, files | `code-block` `diff-viewer` `log-view` (terminal) `log-stream` (structured) `file-tree` `json-inspector` |
-| The home of an agent app | `command-center` (what needs you, runs in progress, a prompt) |
-| An agent's face, card, team, settings | `persona` (its character, plain JSON) `persona-creator` `agent-mascot` `agent-avatar` `agent-card` `agent-roster` `agent-icon` (provider marks) `agent-editor` `agent-launcher` `session-list`; MCP servers and skills: `connector-card` |
-| An app frame | `sidebar` + `page-header` or `view-header`, `mobile-dock` `breadcrumb` `branched-menu` `toolbar`; ready: `app-shell` `page-shell`; parts: `workspace-switcher` `user-menu` |
-| Move around | `tabs` `navigation-menu` `menubar` `pagination` `table-of-contents` (follows the reading) `command` (palette) `resizable` |
-| Something over the page | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `context-menu` `hover-card` `tooltip` `sonner` (toasts); "are you sure": `confirm-dialog` (`await confirm()`) or `alert-dialog`; images: `lightbox`; a guided tour: `tour` |
-| Status, empty, loading | `badge` `status-indicator` `status-capsule` `status-mark` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; a reading in a range: `meter`; against a target: `pace-bar`; a crash in one part: `error-boundary` |
-| A block of content | `card` `accordion` `collapsible` `carousel` `separator` `scroll-area` `aspect-ratio` |
-| Text, dates, facts | `relative-time` ("5 minutes ago", live) `show-more` (cut long text or lists) `description-list` `activity-feed` (events by day) `timeline` `tree` `avatar` `avatar-group` `copy-button` |
-| Notifications, comments | `notification-center` `comment-thread` |
-| Mail, files | `inbox` (three panes) `file-manager` (grid or list, upload, preview) |
-| Row gestures, A-or-B choice | `swipe-actions` `duel` |
-| Media, images, codes | `media-player` `image-viewer` `image-compare` `image-reveal` `dither-image` `sand-away` `qr-code` |
-| A markdown editor | `markdown-editor` |
-| A rich text editor (Notion-like, comments, e-mail) | `block-editor` (all of it) or `rich-text-editor` + `editor-toolbar` `editor-bubble-menu` `editor-slash-command` `editor-mention` `editor-table`…; chat field: `editor-composer`; read-only: `rich-text-viewer`; ready: `document-page` `rich-comment-thread` `email-composer` |
-| A whiteboard | `whiteboard` + `whiteboard-toolbar` `whiteboard-library` `whiteboard-export-menu` `whiteboard-collaborators`; static: `whiteboard-viewer`; ready: `brainstorm-board` `wireframe-sketch` `retro-board` |
-| A landing page | `landing-hero` `landing-features` `pricing` `landing-footer` |
-| Login, sign-up, 2FA, password reset | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own: `auth-shell` |
-| Settings, billing, admin | `settings-page` (your own: `settings`) `billing` (plan, usage, invoices) `team-members` `api-keys` `env-editor` `ip-allowlist` `job-queue` `integrations` `csv-import` |
-| Onboarding, changelog, error pages | `onboarding` `changelog-timeline` `error-pages` |
-| Animated text, icons, numbers | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` `number-roll` `animated-icons` `stamp` |
-| Entrances, scroll, pointer | `reveal` `stagger` `marquee` `parallax` `scroll-progress`; `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph` |
-| A glass, liquid, pixel or paper look everywhere; other motion; a gradient or grid behind the page | not a component: the theme's material, animation and atmosphere (below) |
-| A background or effect in one place | `effect-surface` (any effect, one wrapper) `grainient` `mesh-gradient` `ambient-background` `dither` `ascii` `liquid-glass` `afterglow` `dot-matrix`; hide a secret: `dither-veil` |
-| A media card (film, book, album) | `poster-card` |
+| I need                                                                                            | Use                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A button, a choice among a few                                                                    | `button` `icon-button` `button-group`; one of two to five views: `segmented-control`; on or off: `switch` `toggle` `toggle-chip` (a filter); one of a list: `radio-group`, or `toggle-group` in a toolbar; a value in a range: `slider`                                       |
+| A form                                                                                            | `field` (layout) + `input` `select` `checkbox` `switch` `textarea`…; `form` for react-hook-form validation                                                                                                                                                                    |
+| A typed field                                                                                     | `number-field` `money-field` `duration-field` `time-field` `stepper` `number-scrubber` `weekday-picker` `input-otp` `rating` `color-picker` `password-input` `path-field`; a key chord: `shortcut-recorder` (shown with `kbd`); an icon and its colour: `icon-picker`         |
+| Pick from a list, dates, files                                                                    | `combobox` `autocomplete` (free text + suggestions) `multi-select` `tags-input` `choice-cards` `image-select` `date-picker` `date-time-picker` `calendar` `mini-calendar` `recurrence-picker` `file-upload`; a round menu you turn: `dial`                                    |
+| Search, edit in place                                                                             | `search-input` (debounced, shortcut) `editable`                                                                                                                                                                                                                               |
+| A data table (sort, filter, edit, 10k rows, server mode, saved views, tree rows)                  | `data-table`; ready-made: `table-users` `table-invoices` `table-virtual` `table-rich` `table-tree`. Static rows: `table`                                                                                                                                                      |
+| Filters as chips over any list or board                                                           | `filter-bar` (field, operator, value, saved views; `filterItems` runs them). `data-table` has its own                                                                                                                                                                         |
+| Something to do on selected rows                                                                  | `action-bar` (floats up with the count and the actions)                                                                                                                                                                                                                       |
+| A long list, thousands of rows, infinite loading                                                  | `virtual-list` (sticky groups, keyboard); a table: `data-table`; a short list row: `item`                                                                                                                                                                                     |
+| One data set in several views                                                                     | `data-view` (tabs, search, facets, detail sheet) with `views-roadmap` `views-catalog` ready-made; visual grids: `media-grid` (bento, masonry) `accordion-gallery` `flex-carousel` `constellation-grid`                                                                        |
+| Rich cells: progress, sparkline, delta, avatars, money, dates, tags                               | `data-cells`; inline charts: `micro-chart`                                                                                                                                                                                                                                    |
+| A kanban, a sortable list                                                                         | `kanban` (`kanban-issues` `kanban-crm` `kanban-swimlanes`), `sortable`                                                                                                                                                                                                        |
+| A calendar of events, a planning, a timeline of tasks                                             | `big-calendar` (`calendar-planning`), `gantt` (`gantt-roadmap`)                                                                                                                                                                                                               |
+| A chart                                                                                           | `chart` (Recharts; `ChartCard` + `ChartReadout` + `ChartScrub` for a header that reads the hovered point); `sankey-chart`; uptime: `status-bars`; activity by day: `activity-heatmap`; allocation: `ratio-balancer`; inline: `micro-chart`                                    |
+| A dashboard                                                                                       | `stat-card` + `chart` + `number-ticker`; whole: `dashboard-shell`; tiles to drag and resize: `dashboard` (`dashboard-analytics`)                                                                                                                                              |
+| A node graph or workflow editor                                                                   | canvas and parts: `flow` `flow-node` `flow-handle` `flow-edge` `flow-nodes`; a builder (n8n-like): `flow-editor` + `flow-node-kinds`; ready: `flow-agent-builder` `flow-automation-builder` `flow-etl-pipeline`                                                               |
+| A laid-out diagram                                                                                | `flow-layout`; ready: `flow-org-chart` `flow-mind-map` `flow-state-machine` `flow-data-lineage` `flow-decision-tree` `flow-dependency-graph` `flow-ci-pipeline` `flow-swimlanes`                                                                                              |
+| A network graph (knowledge, social, dependencies)                                                 | `graph` + `graph-layout` `graph-controls` `graph-search` `graph-legend` `graph-tooltip` `graph-node-details` `graph-minimap`; ready: `graph-knowledge` `graph-social-network` `graph-service-map` `graph-citations`                                                           |
+| A 3D part to show or tune                                                                         | `model-viewer` `print-material` `material-swatch` `parameter-panel`                                                                                                                                                                                                           |
+| A chat                                                                                            | `chat` (screen) or `chatbot` (whole workspace); parts: `message-scroller` `conversation` `message` `chat-bubble` `prompt-input` `suggestion` `actions` `sources` `citations` `model-selector` `speech-input` `voice-pill`                                                     |
+| What an agent does                                                                                | its steps on one rail: `run` (`tool`, `reasoning`, `plan` and `task` are its rows; `activity-thread` draws it all from data); right now: `action-loader`; approve a call, a plan, a question: `approval-card`; tokens: `context-gauge`                                        |
+| Code, changes, output, files                                                                      | `code-block` `diff-viewer` `log-view` (terminal) `log-stream` (structured) `file-tree` `json-inspector`                                                                                                                                                                       |
+| The home of an agent app                                                                          | `command-center` (what needs you, runs in progress, a prompt)                                                                                                                                                                                                                 |
+| An agent's face, card, team, settings                                                             | `persona` (its character, plain JSON) `persona-creator` `agent-mascot` `agent-avatar` `agent-card` `agent-roster` `agent-icon` (provider marks) `agent-editor` `agent-launcher` `session-list`; MCP servers and skills: `connector-card`                                      |
+| An app frame                                                                                      | `sidebar` + `page-header` or `view-header`, `mobile-dock` `breadcrumb` `branched-menu` `toolbar`; ready: `app-shell` `page-shell`; parts: `workspace-switcher` `user-menu`                                                                                                    |
+| Move around                                                                                       | `tabs` `navigation-menu` `menubar` `pagination` `table-of-contents` (follows the reading) `command` (palette) `resizable`                                                                                                                                                     |
+| Something over the page                                                                           | `dialog` `sheet` `drawer` `popover` `dropdown-menu` `context-menu` `hover-card` `tooltip` `sonner` (toasts); "are you sure": `confirm-dialog` (`await confirm()`) or `alert-dialog`; images: `lightbox`; a guided tour: `tour`                                                |
+| Status, empty, loading                                                                            | `badge` `status-indicator` `status-capsule` `status-mark` `alert` (inline) `banner` (page-wide) `empty` `skeleton` `spinner` `progress`; a reading in a range: `meter`; against a target: `pace-bar`; a crash in one part: `error-boundary`                                   |
+| A block of content                                                                                | `card` `accordion` `collapsible` `carousel` `separator` `scroll-area` `aspect-ratio`                                                                                                                                                                                          |
+| Text, dates, facts                                                                                | `relative-time` ("5 minutes ago", live) `show-more` (cut long text or lists) `description-list` `activity-feed` (events by day) `timeline` `tree` `avatar` `avatar-group` `copy-button`                                                                                       |
+| Notifications, comments                                                                           | `notification-center` `comment-thread`                                                                                                                                                                                                                                        |
+| Mail, files                                                                                       | `inbox` (three panes) `file-manager` (grid or list, upload, preview)                                                                                                                                                                                                          |
+| Row gestures, A-or-B choice                                                                       | `swipe-actions` `duel`                                                                                                                                                                                                                                                        |
+| Media, images, codes                                                                              | `picture` (an `<img>` that follows the page's render) `media-player` `image-viewer` `image-compare` `image-reveal` `dither-image` `sand-away` `qr-code`                                                                                                                       |
+| A markdown editor                                                                                 | `markdown-editor`                                                                                                                                                                                                                                                             |
+| A rich text editor (Notion-like, comments, e-mail)                                                | `block-editor` (all of it) or `rich-text-editor` + `editor-toolbar` `editor-bubble-menu` `editor-slash-command` `editor-mention` `editor-table`…; chat field: `editor-composer`; read-only: `rich-text-viewer`; ready: `document-page` `rich-comment-thread` `email-composer` |
+| A whiteboard                                                                                      | `whiteboard` + `whiteboard-toolbar` `whiteboard-library` `whiteboard-export-menu` `whiteboard-collaborators`; static: `whiteboard-viewer`; ready: `brainstorm-board` `wireframe-sketch` `retro-board`                                                                         |
+| A landing page                                                                                    | `landing-hero` `landing-features` `pricing` `landing-footer`                                                                                                                                                                                                                  |
+| Login, sign-up, 2FA, password reset                                                               | `auth-login` `auth-signup` `auth-otp` `auth-forgot-password`; your own: `auth-shell`                                                                                                                                                                                          |
+| Settings, billing, admin                                                                          | `settings-page` (your own: `settings`) `billing` (plan, usage, invoices) `team-members` `api-keys` `env-editor` `ip-allowlist` `job-queue` `integrations` `csv-import`                                                                                                        |
+| Onboarding, changelog, error pages                                                                | `onboarding` `changelog-timeline` `error-pages`                                                                                                                                                                                                                               |
+| Animated text, icons, numbers                                                                     | `text-reveal` `text-scramble` `text-typewriter` `text-shimmer` `text-rotate` `number-ticker` `number-roll` `animated-icons` `stamp`                                                                                                                                           |
+| Entrances, scroll, pointer                                                                        | `reveal` `stagger` `marquee` `parallax` `scroll-progress`; `magnetic` `tilt` `spotlight` `ripple`; SVG: `draw` `morph`                                                                                                                                                        |
+| A glass, liquid, pixel or paper look everywhere; other motion; a gradient or grid behind the page | not a component: the theme's material, animation and atmosphere (below)                                                                                                                                                                                                       |
+| A background or effect in one place                                                               | `effect-surface` (any effect, one wrapper) `grainient` `mesh-gradient` `ambient-background` `dither` `ascii` `liquid-glass` `afterglow` `dot-matrix`; hide a secret: `dither-veil`                                                                                            |
+| A media card (film, book, album)                                                                  | `poster-card`                                                                                                                                                                                                                                                                 |
 
 Not in the table: with a `bibz` MCP server, `search_components("<two or three words>")` then `get_component(name)` for props and a snippet. Without it, `grep -i "<word>" components.md`. With only the shadcn MCP server, `search_items_in_registries` with `registries: ["@bibz"]` and **one word**, and `get_item_examples_from_registries` with an exact item name only (a broad word returns 200 kB). If nothing fits, compose primitives; only then write a component, with the same rules.
 
@@ -93,7 +94,7 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
 
 1. `npx shadcn@latest init` (needs the `@/` alias on `src/`).
 2. In `components.json`: `"registries": { "@bibz": "https://ui.bibz-lab.fr/r/{name}.json" }`: Radix, the default. Base UI: `…/r/base-ui/{name}.json`; UI SDK (beta): `…/r/ui-sdk/{name}.json`, then `@import "@ui-sdk/core/layer.css";` first in the main CSS. Same items, props and look: keep the URL a project already has, never mix two.
-3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null`. Styles: flat, modern, tonal, glass, neumorph, clay, brutalist, bitmap, notion, nothing, myne, and after a brand: apple, claude, perplexity, linear, vercel, stripe, raycast, supabase (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
+3. `npx shadcn@latest add @bibz/theme @bibz/style-<id> -y -o < /dev/null`. Styles: flat, modern, tonal, glass, liquid, neumorph, clay, brutalist, bitmap, notion, nothing, myne, and after a brand: apple, claude, perplexity, linear, vercel, stripe, raycast, supabase (`@bibz/styles-all` for all). `-o` is required: `-y` alone stops at "file already exists".
 4. Main CSS: keep exactly these lines and delete what `shadcn init` wrote (`@import "shadcn/tailwind.css"`, the `@theme inline`, `:root`, `.dark` and `@layer base` blocks): shadcn's tokens would override the theme.
 
    ```css
@@ -118,6 +119,7 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
 
 - Components are made of named parts, as in shadcn: `Card` `CardHeader` `CardTitle` `CardContent`; `Kanban` `KanbanBoard` `KanbanColumn` `KanbanCard`. Assemble the parts you need; leave out the others.
 - Every part takes `className` and its element's props, and sets `data-slot="<component>-<part>"`.
+- **Buttons, one filled one per view.** `default` is the main action, `outline` or `secondary` the others, `ghost` in a toolbar or a row, `destructive` for what cannot be undone, `link` in text. The rest are for a moment: `gradient` for the one action a landing page or an AI feature is about; `inverse` on a coloured or busy ground; `elevated` for a control that floats over content; `glass` over a picture or a gradient, never on a plain page; `keycap` for a key; `soft` for a quiet yes. Do not mix more than three on a screen. `size="xl"` is for a landing page; `shape="pill"` or `"square"` only when the layout needs it, the corner is the style's. An arrow that moves on hover: `<ArrowRight data-nudge="right" />`.
 - `asChild` turns a part into your element: `<Button asChild><a href="/x">Open</a></Button>`.
 - Containers render what you give them: a kanban column takes any card. A specialised version (a product card) is a small component of your own composed from the primitives, not an edit of the primitive.
 
@@ -125,39 +127,60 @@ Already done if `components.json` declares `@bibz` and `src/lib/theme.tsx` exist
 
 `Theme` (`@/lib/theme`) is plain JSON: `useTheme()` returns `{ theme, setTheme }`, saved in localStorage. It is a stack of independent layers, each changing every component at once:
 
-| Layer | Field | Decides |
-| --- | --- | --- |
-| Primitives | registry URL | Radix, Base UI or UI SDK (install time) |
-| Style | `skin` | the design language: the styles above, each needs `@bibz/style-<id>` and its CSS import |
-| Tweaks | `tweaks` | `radius`, `shadow`, `colors` / `dark` (page, surface, text, accent) over the style |
-| Material | `material` | what surfaces are made of, and how overlays appear |
-| Animation | `animation` | how things move |
-| Atmosphere | `atmosphere` | backdrop, and a finish (texture + amount) for each part of the UI |
+| Layer                 | Field                                                                                               | Decides                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primitives            | registry URL                                                                                        | Radix, Base UI or UI SDK (install time)                                                                                                     |
+| Style                 | `skin`                                                                                              | the design language: the styles above, each needs `@bibz/style-<id>` and its CSS import                                                     |
+| Nerves                | `nerves`                                                                                            | how the parts answer a hand: how a mark travels, a press gives, a menu opens                                                                |
+| Render                | `render`                                                                                            | what a tone is drawn with, in charts, gauges, pictures and the filled buttons                                                               |
+| Tweaks                | `tweaks`                                                                                            | `radius`, `shadow`, `colors` / `dark` (page, surface, text, accent) over the style                                                          |
+| Material              | `material`                                                                                          | what surfaces are made of, and how overlays appear                                                                                          |
+| Animation             | `animation`                                                                                         | how things move                                                                                                                             |
+| Atmosphere            | `atmosphere`                                                                                        | backdrop, and a finish (texture + amount) for each part of the UI                                                                           |
 | Palette, icons, fonts | `palette` (+ `hue`, `chroma`), `mode`, `icons.set` / `.stroke`, `fonts.body` / `.display` / `.code` | accent, icon set (non-Lucide: `add @bibz/icons-all` + `<ThemeProvider iconSets={allIconSets}>`), faces (`"style"` or `add @bibz/font-<id>`) |
 
-`texture` (0-2.2) scales the effects. Every field is optional and parsed tolerantly: an unknown value falls back on its default.
+`texture` (0-2.2) scales the effects; at 0 the render is plain. Every field is optional and parsed tolerantly: an unknown value falls back on its default.
 
 ```json
 {
-  "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
+  "skin": "modern",
+  "palette": "ocean",
+  "mode": "dark",
+  "texture": 1,
+  "nerves": "liquid",
+  "render": "dot",
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
-  "atmosphere": { "backdrop": "aurora", "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } } },
+  "atmosphere": {
+    "backdrop": "aurora",
+    "targets": { "blocks": "paper", "data": { "texture": "halftone", "amount": 0.8 } }
+  },
   "tweaks": { "radius": 26, "shadow": "float", "dark": { "page": "#0b1d2c", "accent": "#7fdcff" } }
 }
 ```
 
 Ids (params, ranges and the full spec: MCP `get_theme_engine`, `docs/engine.md`):
+
+- **nerves**: auto (the animation's, else the style's), slide, liquid, elastic, snap, ink, soft, still.
+- **render**: auto (the style's), plain, dot, pixel, dither, halftone, lines, noise. Do not use `effect` for dots or dither any more.
 - **material**: solid, glass, liquid, pixel, riso, paper, clay; `reveal` auto or none, drop, pixel, ink, inflate, print.
 - **animation**: auto (the style's), calm, spring, cinema, glitch, typewriter, origami, punk, or a spec `{ duration, stagger, easing, enter, overlay… }`.
 - **atmosphere.backdrop**: style, plain, gradient, mesh, aurora, grid, orbs, shapes (orbs or shapes behind glass and liquid); **targets** (ground, blocks, primary, secondary, data, film): `{ texture: noise | paper | halftone | scan | pixel, amount 0-1 }` each; **vignette**, **glow** (0-1).
 - **tweaks.shadow**: style, none, soft, float, hard, glow.
 
+Render doses itself: strong on a landing page, quiet in a form, none in a table or a menu. Two attributes when the page knows better:
+
+- `data-render-role="hero"` on the block that opens a landing page (`<LandingHero data-render-role="hero">`): its button carries the marks in full. One per page, never on a card or a form.
+- `data-render="plain"` on a region where marks would get in the way: a dense admin screen, a print view, a brand logo. A chart takes `mode="default"` for that.
+  Never draw dots, grain or a halftone by hand over a button or a card.
+
 Component contract (what gets a component every layer for free):
+
 - A surface carries its level next to its colour: `bg-card surface-card`, `bg-surface-raised surface-raised`, `bg-popover surface-overlay`.
 - An overlay animates on `data-state` (`data-[state=open]:animate-in data-[state=closed]:animate-out`, `fade-in-0 zoom-in-95`).
 - Content that arrives uses `animate-enter`, with `style={{ "--stagger": index }}` on siblings.
 - Tokens only: roles and shadcn names, motion through `duration-base`, `ease-enter`, `press`, `lift`, `useMotionPreset`.
+- A set where one item is chosen: use `tabs`, `segmented-control` or `toggle-group`, whose mark travels with the nerves. Do not animate a pill of your own.
 - A page or panel that should cascade in when it mounts: `data-enter` on its container (change the value to replay).
 - A whole theme from a word: `seedTheme("harbour")` from the engine.
 

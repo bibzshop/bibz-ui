@@ -4,11 +4,11 @@
  * straight onto those boxes, once per frame, and React hears of it only when
  * the value is committed: the stage is never re-rendered by a drag.
  */
-import { type ComponentProps, memo, useLayoutEffect, useRef } from "react";
+import { type ComponentProps, memo, useLayoutEffect, useRef, useState } from "react";
 import type { FontId } from "@/registry/core/lib/fonts";
 import { applyTheme, type Theme } from "@/registry/core/lib/theme";
-import { cn } from "@/registry/core/lib/utils";
-import { loadFont } from "../fonts";
+import { cn, ThemeRootContext } from "@/registry/core/lib/utils";
+import { loadFont, styleFaces } from "../fonts";
 
 type FrameMode = "light" | "dark";
 
@@ -50,6 +50,8 @@ export interface ThemeFrameProps extends ComponentProps<"div"> {
   readonly mode?: FrameMode;
   /** Follows `paint`: the stage. A picture of a theme (a miniature) does not. */
   readonly live?: boolean;
+  /** Fetches the theme's faces. `false` for a picture without a word in it. */
+  readonly faces?: boolean;
 }
 
 /** Renders its children in `theme`, scoped to the box. Without `live` it is a picture: inert and unnamed. */
@@ -57,18 +59,25 @@ export const ThemeFrame = memo(function ThemeFrame({
   theme,
   mode,
   live = false,
+  faces = true,
   className,
   children,
   ...props
 }: ThemeFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // What JavaScript draws below (charts, pictures) follows the frame, not the page.
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    setRoot(el);
     wear(el, theme, mode);
+    if (!faces) return;
     const { body, display, code } = theme.fonts;
-    for (const face of [display, body, ...(live ? [code] : [])]) if (face !== "style") void loadFont(face as FontId);
-  }, [theme, mode, live]);
+    const asked = [display, body, ...(live ? [code] : [])];
+    for (const face of asked) if (face !== "style") void loadFont(face as FontId);
+    if (asked.includes("style")) for (const face of styleFaces(el)) void loadFont(face);
+  }, [theme, mode, live, faces]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !live) return;
@@ -81,10 +90,13 @@ export const ThemeFrame = memo(function ThemeFrame({
     <div
       ref={ref}
       {...(live ? {} : { "aria-hidden": true, inert: true })}
-      className={cn("relative overflow-hidden bg-surface-page text-foreground surface-page", className)}
+      className={cn(
+        "relative overflow-hidden bg-surface-page font-sans tracking-normal text-foreground surface-page",
+        className,
+      )}
       {...props}
     >
-      {children}
+      <ThemeRootContext value={root}>{children}</ThemeRootContext>
     </div>
   );
 });

@@ -13,9 +13,7 @@ export default function TimelineDemo() {
           <Badge variant="secondary">New in December</Badge>
         </TimelineStep>
         <TimelineStep effect="blur">
-          <h2 className="mt-4 text-4xl font-semibold text-balance type-display sm:text-5xl">
-            Plan the trip, not the spreadsheet
-          </h2>
+          <h2 className="mt-4 text-4xl text-balance type-display sm:text-5xl">Plan the trip, not the spreadsheet</h2>
         </TimelineStep>
         <TimelineStep>
           <p className="mt-3 text-pretty text-muted-foreground">

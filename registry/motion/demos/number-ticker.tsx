@@ -15,7 +15,7 @@ export default function NumberTickerDemo() {
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col-reverse gap-1 bg-surface-raised p-6">
             <dt className="text-sm text-muted-foreground">{s.label}</dt>
-            <dd className="text-4xl font-semibold type-display">
+            <dd className="text-4xl type-display">
               <NumberTicker value={s.value} locale="en-US" format={s.format} />
             </dd>
           </div>

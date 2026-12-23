@@ -7,6 +7,7 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
  * Arrow keys move it (up and down when vertical); under reduced motion it jumps.
  */
 import * as React from "react";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import { ArrowLeft, ArrowRight } from "@/registry/core/lib/icons";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
@@ -149,7 +150,11 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel();
 
   return (
-    <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
+    <div
+      ref={carouselRef} // Clipped a little outside the frame, inside the gap: a card keeps its shadow and no neighbour shows.
+      className="overflow-hidden supports-[overflow-clip-margin:1px]:[overflow-clip-margin:12px] supports-[overflow-clip-margin:1px]:overflow-clip"
+      data-slot="carousel-content"
+    >
       <div className={cn("flex", orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col", className)} {...props} />
     </div>
   );
@@ -172,7 +177,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 function CarouselPrevious({
   className,
   variant = "outline",
-  size = "icon",
+  size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
@@ -183,7 +188,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        "absolute size-8 rounded-full",
+        "absolute",
         orientation === "horizontal"
           ? "top-1/2 -left-12 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -202,7 +207,7 @@ function CarouselPrevious({
 function CarouselNext({
   className,
   variant = "outline",
-  size = "icon",
+  size = "icon-sm",
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel();
@@ -213,7 +218,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        "absolute size-8 rounded-full",
+        "absolute",
         orientation === "horizontal"
           ? "top-1/2 -right-12 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -229,7 +234,7 @@ function CarouselNext({
   );
 }
 
-/** One dot per stop; the current one stretches. Click to go there. */
+/** One dot per stop; a pill marks the current one and travels to the next. Click to go there. */
 function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
   const { api } = useCarousel();
   const [state, setState] = React.useState({ count: 0, selected: 0 });
@@ -248,7 +253,15 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
 
   if (state.count < 2) return null;
   return (
-    <div data-slot="carousel-dots" className={cn("flex items-center justify-center pt-2", className)} {...props}>
+    <div
+      data-slot="carousel-dots"
+      className={cn("relative mx-auto mt-2 flex w-fit items-center justify-center", className)}
+      {...props}
+    >
+      <SelectionMark
+        active="[aria-current]"
+        className="before:absolute before:inset-x-1 before:top-1/2 before:h-1.5 before:-translate-y-1/2 before:rounded-pill before:bg-foreground"
+      />
       {Array.from({ length: state.count }, (_, index) => (
         <button
           key={index}
@@ -256,9 +269,9 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
           aria-label={`Go to slide ${index + 1} of ${state.count}`}
           aria-current={index === state.selected || undefined}
           onClick={() => api?.scrollTo(index, reducedMotion())}
-          className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-pill outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-9"
         >
-          <span className="h-1.5 w-4 origin-center scale-x-[0.375] rounded-full bg-foreground/20 transition-[scale,background-color] duration-base ease-standard group-hover/dot:bg-foreground/40 group-aria-current/dot:scale-x-100 group-aria-current/dot:bg-foreground motion-reduced:transition-none" />
+          <span className="size-1.5 rounded-pill bg-foreground/25 transition-[background-color,opacity] duration-fast ease-standard group-hover/dot:bg-foreground/50 group-aria-current/dot:opacity-0" />
         </button>
       ))}
     </div>

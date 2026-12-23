@@ -50,7 +50,7 @@ export default function DrawerDemo() {
               <DrawerTitle>Move goal</DrawerTitle>
               <DrawerDescription>Drag the panel down to keep it as it is.</DrawerDescription>
             </DrawerHeader>
-            <div className="flex items-center justify-between px-4 py-6">
+            <div className="flex items-center justify-between px-5 py-6">
               <Button variant="outline" size="icon" aria-label="Less" disabled={goal <= 100} onClick={() => step(-50)}>
                 <Minus />
               </Button>

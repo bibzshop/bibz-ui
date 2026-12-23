@@ -3,7 +3,7 @@ import { TextShimmer } from "@/registry/motion/ui/text-shimmer";
 export default function TextShimmerDemo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <TextShimmer className="self-start text-3xl font-semibold type-display">Reading the contract…</TextShimmer>
+      <TextShimmer className="self-start text-3xl type-display">Reading the contract…</TextShimmer>
       <p className="text-muted-foreground tabular-nums">Page 12 of 48 · about a minute left</p>
     </div>
   );

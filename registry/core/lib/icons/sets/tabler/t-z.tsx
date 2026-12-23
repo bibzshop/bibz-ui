@@ -27,7 +27,6 @@ import IconTriangle from "@tabler/icons-react/icons/IconTriangle";
 import IconTriangleDashed from "@tabler/icons-react/icons/IconTriangleDashed";
 import IconAlertTriangle from "@tabler/icons-react/icons/IconAlertTriangle";
 import IconTrowel from "@tabler/icons-react/icons/IconTrowel";
-import IconTruck from "@tabler/icons-react/icons/IconTruck";
 import IconDeviceTv from "@tabler/icons-react/icons/IconDeviceTv";
 import IconUmbrella from "@tabler/icons-react/icons/IconUmbrella";
 import IconUmbrellaOff from "@tabler/icons-react/icons/IconUmbrellaOff";
@@ -107,7 +106,6 @@ export const icons: Table = {
   TriangleDashed: IconTriangleDashed,
   TriangleExclamationPoint: IconAlertTriangle,
   Trowel: IconTrowel,
-  Truck: IconTruck,
   Tv: IconDeviceTv,
   TvMinimal: IconDeviceTv,
   Umbrella: IconUmbrella,
@@ -119,7 +117,6 @@ export const icons: Table = {
   User2: IconUser,
   UserCog: IconUserCog,
   UserKey: IconUserKey,
-  UserRound: IconUser,
   UserRoundCheck: IconUserCheck,
   UserRoundCog: IconUserCog,
   UserRoundMinus: IconUserMinus,

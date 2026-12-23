@@ -293,37 +293,40 @@
 }
 
 @layer bibz-recipes {
-  /* A key goes down its own depth: it does not shrink as well. */
-  [data-skin="raycast"] [data-slot="button"] {
-    --motion-press-scale: 1;
-  }
-  /* The main key: white in dark, black in light, its side in its own tone and a halo round it. */
-  [data-skin="raycast"] [data-slot="button"]:is([data-variant="default"], [data-variant="inverse"]) {
-    --button-shadow: var(
-      --tweak-control-shadow,
-      inset 0 1px 0 0 oklch(1 0 0 / 0.4),
-      0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
-      0 2px 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
-      0 0 18px 1px var(--raycast-halo)
-    );
-    --button-shadow-active: var(
-      --tweak-control-shadow,
-      0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
-      0 0 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
-      0 0 26px 4px var(--raycast-halo)
-    );
-  }
-  /* The one red line. */
-  [data-skin="raycast"] [data-slot="tabs-list"][data-variant="underline"] > [data-slot="tabs-indicator"]::after {
-    background-color: var(--underline-fill);
-  }
-  /* Quiet buttons have no depth to go down. */
-  [data-skin="raycast"] [data-slot="button"]:is([data-variant="ghost"], [data-variant="link"], [data-variant="soft"]) {
-    --button-press-y: 0px;
-  }
-  /* The launcher's row under the cursor is a plate, not a tint. */
-  [data-skin="raycast"] :is([data-slot="dropdown-menu-item"], [data-slot="select-item"], [data-slot="context-menu-item"], [data-slot="menubar-item"], [data-slot="command-item"]):is([data-highlighted], :focus, [data-selected="true"]) {
-    box-shadow: var(--selected-shadow);
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="raycast"]) to ([data-skin]:not([data-skin="raycast"])) {
+    /* A key goes down its own depth: it does not shrink as well. */
+    :scope [data-slot="button"] {
+      --motion-press-scale: 1;
+    }
+    /* The main key: white in dark, black in light, its side in its own tone and a halo round it. */
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="inverse"]) {
+      --button-shadow: var(
+        --tweak-control-shadow,
+        inset 0 1px 0 0 oklch(1 0 0 / 0.4),
+        0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
+        0 2px 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
+        0 0 18px 1px var(--raycast-halo)
+      );
+      --button-shadow-active: var(
+        --tweak-control-shadow,
+        0 0 0 1px color-mix(in oklab, var(--raycast-shade) 55%, transparent),
+        0 0 0 0 color-mix(in oklab, var(--primary) 56%, var(--raycast-shade)),
+        0 0 26px 4px var(--raycast-halo)
+      );
+    }
+    /* The one red line. */
+    :scope [data-slot="tabs-list"][data-variant="underline"] > [data-slot="tabs-indicator"]::after {
+      background-color: var(--underline-fill);
+    }
+    /* Quiet buttons have no depth to go down. */
+    :scope [data-slot="button"]:is([data-variant="ghost"], [data-variant="link"], [data-variant="soft"]) {
+      --button-press-y: 0px;
+    }
+    /* The launcher's row under the cursor is a plate, not a tint. */
+    :scope :is([data-slot="dropdown-menu-item"], [data-slot="select-item"], [data-slot="context-menu-item"], [data-slot="menubar-item"], [data-slot="command-item"]):is([data-highlighted], :focus, [data-selected="true"]) {
+      box-shadow: var(--selected-shadow);
+    }
   }
 }
 

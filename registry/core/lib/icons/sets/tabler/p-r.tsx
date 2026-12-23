@@ -44,7 +44,6 @@ import IconRadar from "@tabler/icons-react/icons/IconRadar";
 import IconRadioOff from "@tabler/icons-react/icons/IconRadioOff";
 import IconAntenna from "@tabler/icons-react/icons/IconAntenna";
 import IconRainbow from "@tabler/icons-react/icons/IconRainbow";
-import IconReceipt from "@tabler/icons-react/icons/IconReceipt";
 import IconReceiptEuro from "@tabler/icons-react/icons/IconReceiptEuro";
 import IconRectangle from "@tabler/icons-react/icons/IconRectangle";
 import IconRecycle from "@tabler/icons-react/icons/IconRecycle";
@@ -109,7 +108,6 @@ export const icons: Table = {
   RadioOff: IconRadioOff,
   RadioTower: IconAntenna,
   Rainbow: IconRainbow,
-  Receipt: IconReceipt,
   ReceiptEuro: IconReceiptEuro,
   RectangleHorizontal: IconRectangle,
   Recycle: IconRecycle,

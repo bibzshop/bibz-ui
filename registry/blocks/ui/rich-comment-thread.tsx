@@ -206,7 +206,7 @@ function RichCommentThread({
       {...props}
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="type-display text-base font-semibold">
+        <h2 className="type-display text-base">
           {title} <span className="text-sm font-normal text-muted-foreground">· {count}</span>
         </h2>
         {resolved ? (

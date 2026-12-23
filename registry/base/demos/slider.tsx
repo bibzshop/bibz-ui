@@ -1,37 +1,53 @@
-import { Label } from "@/registry/base/ui/label";
+import * as React from "react";
+
+import { FieldLabel } from "@/registry/base/ui/field";
 import { Slider } from "@/registry/base/ui/slider";
+import { Volume1, Volume2 } from "@/registry/core/lib/icons";
+
+/** The name on one side, what it is worth on the other. */
+function Row({ id, label, value, children }: React.PropsWithChildren<{ id: string; label: string; value: string }>) {
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <FieldLabel id={id}>{label}</FieldLabel>
+        <span className="text-[0.8125rem] leading-5 text-muted-foreground tabular-nums">{value}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export default function SliderDemo() {
+  const [quality, setQuality] = React.useState([72]);
+  const [price, setPrice] = React.useState([80, 240]);
   return (
-    <div className="grid w-full max-w-sm gap-8 pt-6">
-      <div className="grid gap-3">
-        <Label id="slider-volume">Volume</Label>
+    <div className="grid w-full max-w-sm gap-8">
+      <Row id="slider-quality" label="Export quality" value={`${quality[0]}%`}>
+        <Slider value={quality} onValueChange={setQuality} max={100} step={1} aria-labelledby="slider-quality" />
+      </Row>
+      <Row id="slider-price" label="Price per night" value={`$${price[0]} to $${price[1]}`}>
         <Slider
-          defaultValue={[50]}
-          max={100}
-          step={1}
-          showValue="hover"
-          formatValue={(v) => `${v}%`}
-          aria-labelledby="slider-volume"
-        />
-      </div>
-      <div className="grid gap-3">
-        <Label id="slider-price">Price range</Label>
-        <Slider
-          className="mt-7"
-          defaultValue={[40, 180]}
+          value={price}
+          onValueChange={setPrice}
           min={0}
           max={400}
           step={10}
-          showValue="always"
           formatValue={(v) => `$${v}`}
           aria-labelledby="slider-price"
           thumbLabels={["Lowest price", "Highest price"]}
         />
-      </div>
+      </Row>
     </div>
   );
 }
+
+const BANDS = [
+  { hz: "60", gain: [4] },
+  { hz: "250", gain: [1] },
+  { hz: "1k", gain: [-3] },
+  { hz: "4k", gain: [2] },
+  { hz: "12k", gain: [6] },
+];
 
 const EFFECT_SLIDERS = [
   { effect: "dot", label: "Dot matrix track", value: [68] },
@@ -40,37 +56,31 @@ const EFFECT_SLIDERS = [
 ] as const;
 
 export const variants = {
-  "Value Pill": () => (
-    <div className="grid w-72 gap-8 pt-6">
-      <div className="grid gap-2">
-        <Label>Always visible</Label>
-        <Slider
-          defaultValue={[64]}
-          max={100}
-          step={1}
-          showValue="always"
-          formatValue={(v) => `${v}%`}
-          aria-label="Opacity"
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label>Hover or drag</Label>
-        <Slider
-          defaultValue={[35]}
-          max={100}
-          step={1}
-          showValue="hover"
-          formatValue={(v) => `${v} dB`}
-          aria-label="Gain"
-        />
-      </div>
+  Vertical: () => (
+    <div role="group" aria-label="Equalizer" className="flex gap-7">
+      {BANDS.map((band) => (
+        <div key={band.hz} className="flex w-6 flex-col items-center gap-3">
+          <Slider
+            orientation="vertical"
+            className="h-44"
+            defaultValue={band.gain}
+            min={-12}
+            max={12}
+            step={1}
+            showValue="hover"
+            formatValue={(v) => `${v > 0 ? "+" : ""}${v} dB`}
+            aria-label={`${band.hz} Hz`}
+          />
+          <span className="text-xs text-muted-foreground tabular-nums">{band.hz}</span>
+        </div>
+      ))}
     </div>
   ),
-  Range: () => (
-    <div className="w-72 pt-6">
+  "Value bubble": () => (
+    <div className="grid w-72 gap-12 pt-6">
+      <Slider defaultValue={[64]} showValue="always" formatValue={(v) => `${v}%`} aria-label="Opacity" />
       <Slider
         defaultValue={[25, 75]}
-        max={100}
         step={5}
         showValue="always"
         formatValue={(v) => `$${v}`}
@@ -79,12 +89,19 @@ export const variants = {
       />
     </div>
   ),
+  "Between icons": () => (
+    <div className="flex w-72 items-center gap-3 text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0">
+      <Volume1 aria-hidden />
+      <Slider defaultValue={[35]} showValue="hover" formatValue={(v) => `${v}%`} aria-label="Volume" />
+      <Volume2 aria-hidden />
+    </div>
+  ),
   Effects: () => (
     <div className="w-full max-w-md rounded-(--card-radius) border border-line bg-surface-sunken/70 p-6">
       <div className="grid gap-5">
         {EFFECT_SLIDERS.map((item) => (
           <div key={item.effect} className="grid gap-2">
-            <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
+            <span className="text-xs text-muted-foreground">{item.label}</span>
             <Slider
               effect={item.effect}
               defaultValue={[...item.value]}

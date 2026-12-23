@@ -1,66 +1,149 @@
+import type * as React from "react";
+import { Badge } from "@/registry/base/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/base/ui/tabs";
+import { Bell, Eye, FileCode, KeyRound, MessageSquare, SquareCheck, UserRound } from "@/registry/core/lib/icons";
+
+const domains = [
+  { name: "atlas.studio", state: "Live", note: "Primary, renews in March" },
+  { name: "www.atlas.studio", state: "Live", note: "Redirects to atlas.studio" },
+  { name: "beta.atlas.studio", state: "Pending", note: "Waiting for a CNAME record" },
+];
+const variables = [
+  { name: "DATABASE_URL", state: "Production", note: "Edited by Inès, 2 days ago" },
+  { name: "STRIPE_KEY", state: "Production", note: "Edited by Marc, in October" },
+  { name: "LOG_LEVEL", state: "Preview", note: "Set to debug" },
+];
+
+function Rows({ rows }: { rows: typeof domains }) {
+  return (
+    <ul className="divide-y divide-line-subtle border-t border-line-subtle text-sm">
+      {rows.map((row) => (
+        <li key={row.name} className="flex items-baseline gap-3 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{row.name}</span>
+            <span className="block truncate text-xs text-muted-foreground">{row.note}</span>
+          </span>
+          <span className="text-xs text-muted-foreground">{row.state}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function TabsDemo() {
   return (
-    <Tabs defaultValue="account" className="w-full max-w-sm">
+    <Tabs defaultValue="domains" className="min-h-56 w-full max-w-md gap-4">
       <TabsList>
-        <TabsTrigger value="account">Account</TabsTrigger>
-        <TabsTrigger value="password">Password</TabsTrigger>
-        <TabsTrigger value="billing">Billing</TabsTrigger>
+        <TabsTrigger value="domains">Domains</TabsTrigger>
+        <TabsTrigger value="variables">Variables</TabsTrigger>
+        <TabsTrigger value="access">Access</TabsTrigger>
       </TabsList>
-      <TabsContent value="account" className="text-sm text-pretty text-muted-foreground">
-        Update your name, email and profile photo. Changes apply to every workspace you belong to.
+      <TabsContent value="domains">
+        <Rows rows={domains} />
       </TabsContent>
-      <TabsContent value="password" className="text-sm text-pretty text-muted-foreground">
-        Choose a password of at least 12 characters. You will be signed out of other devices.
+      <TabsContent value="variables">
+        <Rows rows={variables} />
       </TabsContent>
-      <TabsContent value="billing" className="text-sm text-pretty text-muted-foreground">
-        Your Team plan renews on March 3. Invoices are emailed to billing@acme.co.
+      <TabsContent value="access" className="text-sm text-pretty text-muted-foreground">
+        Anyone in Atlas can open a preview. Only the four owners can promote one to production.
       </TabsContent>
     </Tabs>
   );
 }
 
-const sections = ["Overview", "Analytics", "Reports", "Settings"];
+const sections = [
+  { value: "conversation", label: "Conversation", icon: MessageSquare, count: 12, text: "Marc asked for one change." },
+  { value: "checks", label: "Checks", icon: SquareCheck, count: 4, text: "Four checks passed in 2 min 10 s." },
+  { value: "files", label: "Files", icon: FileCode, count: 7, text: "7 files changed, 212 lines added." },
+  { value: "preview", label: "Preview", icon: Eye, text: "Deployed 6 minutes ago." },
+];
 
-function Row({ variant }: { variant: "line" | "underline" | "pills" | "ghost" }) {
+function Row({
+  variant,
+  size,
+  detail,
+}: Pick<React.ComponentProps<typeof TabsList>, "variant" | "size"> & { detail?: "icon" | "count" }) {
   return (
-    <Tabs defaultValue="overview" className="w-full max-w-md">
-      <TabsList variant={variant}>
-        {sections.map((section) => (
-          <TabsTrigger key={section} value={section.toLowerCase()}>
-            {section}
+    <Tabs defaultValue="checks" className="w-full max-w-md gap-3">
+      <TabsList variant={variant} size={size}>
+        {sections.map(({ value, label, icon: Icon, count }) => (
+          <TabsTrigger key={value} value={value}>
+            {detail === "icon" && <Icon />}
+            {label}
+            {detail === "count" && count && (
+              <Badge variant="secondary" size="sm" className="tabular-nums">
+                {count}
+              </Badge>
+            )}
           </TabsTrigger>
         ))}
       </TabsList>
-      {sections.map((section) => (
-        <TabsContent key={section} value={section.toLowerCase()} className="text-sm text-muted-foreground">
-          {section} of the last 30 days.
+      {sections.map(({ value, text }) => (
+        <TabsContent key={value} value={value} className="text-sm text-muted-foreground">
+          {text}
         </TabsContent>
       ))}
     </Tabs>
   );
 }
 
-export const variants = {
-  Line: () => <Row variant="line" />,
-  Underline: () => <Row variant="underline" />,
-  Pills: () => <Row variant="pills" />,
-  Ghost: () => <Row variant="ghost" />,
-  Vertical: () => (
-    <Tabs defaultValue="profile" orientation="vertical" className="w-96 max-w-full gap-4">
-      <TabsList variant="line">
-        <TabsTrigger value="profile">Profile</TabsTrigger>
-        <TabsTrigger value="security">Security</TabsTrigger>
-        <TabsTrigger value="notifications">Notifications</TabsTrigger>
+const settings = [
+  { value: "profile", label: "Profile", icon: UserRound, text: "Your name, your photo and the language of the app." },
+  { value: "security", label: "Security", icon: KeyRound, text: "Two passkeys. The last sign-in was from Lyon." },
+  { value: "notifications", label: "Notifications", icon: Bell, text: "A digest at 9:00, and mentions right away." },
+];
+
+function Vertical({ variant }: Pick<React.ComponentProps<typeof TabsList>, "variant">) {
+  return (
+    <Tabs defaultValue="security" orientation="vertical" className="w-full max-w-md gap-5">
+      <TabsList variant={variant} className="shrink-0">
+        {settings.map(({ value, label, icon: Icon }) => (
+          <TabsTrigger key={value} value={value}>
+            <Icon />
+            {label}
+          </TabsTrigger>
+        ))}
       </TabsList>
-      {["profile", "security", "notifications"].map((value) => (
-        <TabsContent key={value} value={value} className="pt-1.5 text-sm text-muted-foreground">
-          Your {value} settings.
+      {settings.map(({ value, text }) => (
+        <TabsContent key={value} value={value} className="pt-1.5 text-sm text-pretty text-muted-foreground">
+          {text}
         </TabsContent>
       ))}
     </Tabs>
+  );
+}
+
+const weeks = Array.from({ length: 14 }, (_, i) => `Week ${i + 36}`);
+
+export const variants = {
+  Underline: () => <Row variant="underline" detail="count" />,
+  Line: () => <Row variant="line" detail="icon" />,
+  Pills: () => <Row variant="pills" />,
+  Ghost: () => <Row variant="ghost" detail="icon" />,
+  Sizes: () => (
+    <div className="grid w-full max-w-md gap-6">
+      <Row size="sm" detail="icon" />
+      <Row size="md" detail="icon" />
+      <Row size="lg" detail="icon" />
+    </div>
   ),
+  "Too many for the width": () => (
+    <div className="grid w-full max-w-sm gap-6">
+      {(["default", "underline", "pills"] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="Week 42">
+          <TabsList variant={variant}>
+            {weeks.map((week) => (
+              <TabsTrigger key={week} value={week}>
+                {week}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      ))}
+    </div>
+  ),
+  Vertical: () => <Vertical />,
+  "Vertical, on a rule": () => <Vertical variant="underline" />,
 };
 
 export const props = [

@@ -15,7 +15,7 @@ export default function SpotlightDemo() {
           className="rounded-(--card-radius) border border-line bg-surface-raised p-6 shadow-(--card-shadow)"
         >
           <div className="font-medium">{plan.name}</div>
-          <div className="mt-6 text-3xl font-semibold tabular-nums type-display">{plan.price}</div>
+          <div className="mt-6 text-3xl tabular-nums type-display">{plan.price}</div>
           <p className="text-sm text-muted-foreground">per seat, per month</p>
           <p className="mt-6 border-t border-line pt-4 text-sm text-pretty text-muted-foreground">{plan.note}</p>
         </Spotlight>
@@ -32,7 +32,7 @@ export const variants = {
       border={false}
       className="grid h-56 w-full max-w-xl place-items-center rounded-(--card-radius) bg-muted"
     >
-      <span className="text-2xl font-semibold type-display">Winter collection</span>
+      <span className="text-2xl type-display">Winter collection</span>
     </Spotlight>
   ),
 };

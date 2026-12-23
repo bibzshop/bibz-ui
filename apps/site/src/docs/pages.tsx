@@ -159,6 +159,7 @@ npx shadcn@latest add @bibz/button-src -o       # this one is now yours`}</Code>
 
 const THEME_JSON = `{
   "skin": "modern", "palette": "ocean", "mode": "dark", "texture": 1,
+  "nerves": "liquid", "render": "dot",
   "animation": "spring",
   "material": { "id": "liquid", "params": { "variant": "organic", "liquidity": 60 } },
   "atmosphere": {
@@ -177,7 +178,22 @@ const Themes = () => (
       </p>
       <Terms
         items={[
-          ["Style", "A whole design language: surfaces, lines, shapes, type, depth."],
+          [
+            "Style",
+            "A whole design language: surfaces, lines, type, depth, and the shape of every handle, tray and mark.",
+          ],
+          [
+            "Behaviour",
+            <span key="n">
+              <C>nerves</C>: how the parts answer a hand. Slide, liquid, elastic, snap, ink, soft or still.
+            </span>,
+          ],
+          [
+            "Render",
+            <span key="r">
+              <C>render</C>: what a tone is drawn with. Plain, dots, pixels, dither, halftone, lines or grain.
+            </span>,
+          ],
           ["Colours", `A neutral default, ${palettes.length} palettes, or your own hue. Light, dark or system.`],
           ["Tweaks", "Radius, shadow and colours, over the style."],
           ["Material", "What surfaces are made of: glass, liquid, pixel, riso, paper, clay."],
@@ -194,11 +210,23 @@ const Themes = () => (
 setTheme((t) => withStyle(t, "glass"));
 // …or keeping what the user chose.
 setTheme((t) => withStyle(t, "glass", ["palette", "fonts"]));
-setTheme((t) => ({ ...t, palette: "ocean", mode: "dark" }));`}</Code>
+setTheme((t) => ({ ...t, palette: "ocean", mode: "dark" }));
+// "auto" is what the style proposes.
+setTheme((t) => ({ ...t, nerves: "ink", render: "halftone" }));`}</Code>
       <p>
         The choice is kept in localStorage. Ready-made themes are items too:{" "}
         <C>npx shadcn@latest add @bibz/preset-paper</C>.
       </p>
+    </S>
+    <S id="render">
+      <p>
+        A render doses itself: in full on the opening block of a landing page, half in a form, almost nothing in a
+        toolbar, none in a table or a menu. In a chart or a gauge the marks are the fill. Two attributes when the page
+        knows better.
+      </p>
+      <Code file="page.tsx">{`<section data-render-role="hero">…</section>   // the one place that may be loud
+<section data-render="plain">…</section>       // no marks here
+<ChartContainer mode="default" config={config}>…</ChartContainer>`}</Code>
     </S>
     <S id="json">
       <p>

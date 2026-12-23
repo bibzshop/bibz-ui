@@ -24,9 +24,7 @@ export default function ScrollProgressDemo() {
         className="h-96 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <article className="space-y-4 p-6 leading-relaxed text-muted-foreground sm:p-8">
-          <h3 className="text-2xl font-semibold text-balance text-foreground type-display">
-            The night train to Narvik
-          </h3>
+          <h3 className="text-2xl text-balance text-foreground type-display">The night train to Narvik</h3>
           <p className="text-sm">Ines Carrow · 6 min read</p>
           {paragraphs.map((text) => (
             <p key={text} className="text-pretty">

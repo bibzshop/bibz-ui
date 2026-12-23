@@ -37,6 +37,7 @@ import {
   type FieldSize,
   fieldHeight,
   fieldList,
+  fieldListEdges,
   fieldListNote,
   fieldOption,
   fieldPane,
@@ -209,6 +210,7 @@ function AutocompleteContent({ className, style, children, ...props }: React.Com
       {...props}
     >
       <AutocompleteList
+        ref={fieldListEdges}
         className={fieldList}
         render={renderPart("div", {}, () => ({ "data-slot": "autocomplete-content" }))}
       >

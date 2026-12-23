@@ -39,6 +39,7 @@ import {
   Tablet,
 } from "@/registry/core/lib/icons";
 import { applyTheme, type Theme, useTheme } from "@/registry/core/lib/theme";
+import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import { cn } from "@/registry/core/lib/utils";
 import { useBrowseKeys } from "../browse-keys";
 import {
@@ -70,8 +71,12 @@ import { useInView } from "../hooks";
 import { SiteLink } from "../link";
 import { Meta } from "../meta";
 import { Neighbours } from "../page";
+import { lookOf } from "../signal/style-glyph";
 import { browseMode, packageManager, primitives, remember } from "../stores";
+import { pickStyle } from "../studio/axis-ops";
+import { ThemeFrame } from "../studio/live";
 import { useSwipe } from "../swipe";
+import { Miniature } from "../tile";
 import { exampleOf, usageOf } from "../usage";
 import { ViewportFrame, type ViewportWidth } from "../viewport-frame";
 import { NotFound } from "./not-found";
@@ -96,7 +101,7 @@ function Section({
   return (
     <section aria-labelledby={id} className="mt-12 min-w-0">
       <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id={id} data-outline className="scroll-mt-20 text-xl font-semibold tracking-tight type-display">
+        <h2 id={id} data-outline className="scroll-mt-20 text-xl type-display">
           {title}
         </h2>
         {aside}
@@ -328,6 +333,68 @@ function Example({
   );
 }
 
+/** One style of the wall: the component as that style draws it, and the button that puts it on the site. */
+function InStyle({ item, skin }: { item: Entry; skin: SkinId }) {
+  const { theme, setTheme } = useTheme();
+  const on = theme.skin === skin;
+  const name = SKINS.find((s) => s.id === skin)?.name ?? skin;
+  const large = item.type === "registry:block";
+  return (
+    <div className="site-tile group/style relative min-w-0" data-in-style={skin}>
+      <div
+        className={cn(
+          "overflow-hidden rounded-(--card-radius) border border-line transition-colors duration-fast group-hover/style:border-line-strong",
+          on && "border-primary!",
+        )}
+      >
+        <ThemeFrame theme={lookOf(skin, theme.mode)}>
+          <Miniature item={item} className={large ? "h-72" : "h-56"} />
+        </ThemeFrame>
+      </div>
+      <button
+        type="button"
+        aria-pressed={on}
+        title={`Put ${name} on the whole site`}
+        onClick={() => setTheme((t) => pickStyle(t, skin))}
+        className={cn(
+          "mt-2 flex w-full cursor-pointer items-center justify-between gap-3 text-left text-sm text-muted-foreground outline-none after:absolute after:inset-0 after:rounded-(--card-radius) hover:text-foreground focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
+          on && "font-medium text-foreground",
+        )}
+      >
+        {name}
+        <span className="text-xs font-normal opacity-0 group-focus-within/style:opacity-100 group-hover/style:opacity-100 pointer-coarse:opacity-100">
+          {on ? "On the site" : "Wear it"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+/** Six that are far apart; the other fourteen when asked. Each demo mounts as it comes near the screen. */
+const FAR_APART: readonly SkinId[] = ["clay", "brutalist", "liquid", "nothing", "claude", "vercel"];
+const ALL_STYLES: readonly SkinId[] = [...FAR_APART, ...SKINS.map((s) => s.id).filter((id) => !FAR_APART.includes(id))];
+
+function InEveryStyle({ item }: { item: Entry }) {
+  const [all, setAll] = useState(false);
+  return (
+    <Section
+      id="styles"
+      title="In every style"
+      aside={
+        <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+          {all ? "Show six" : `Show all ${ALL_STYLES.length}`}
+        </Button>
+      }
+    >
+      <div data-demo-stage className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+        {(all ? ALL_STYLES : FAR_APART).map((skin) => (
+          <InStyle key={skin} item={item} skin={skin} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function PropsTable({ props }: { props: readonly PropDoc[] }) {
   return (
     <div className="border-y border-line">
@@ -468,7 +535,7 @@ function Details({ item, demo }: { item: Entry; demo: DemoModule | undefined }) 
       <section aria-labelledby="details" className="mt-12 border-t border-line pt-4">
         <CollapsibleTrigger className="group/details flex w-full items-center gap-2 rounded-sm py-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
           <ChevronRight className="size-4 text-muted-foreground transition-transform duration-base ease-standard group-data-[state=open]/details:rotate-90 motion-reduced:transition-none" />
-          <span id="details" data-outline className="text-xl font-semibold tracking-tight type-display">
+          <span id="details" data-outline className="text-xl type-display">
             Details
           </span>
           <span className="ml-auto text-sm text-muted-foreground max-sm:hidden">
@@ -675,7 +742,7 @@ function ComponentView({ item }: { item: Entry }) {
         </div>
         <header className="mt-1 mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 basis-80">
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance type-display">{title}</h1>
+            <h1 className="text-3xl leading-tight text-balance type-display">{title}</h1>
             <p className="mt-1 line-clamp-3 max-w-[68ch] text-pretty text-muted-foreground">{item.description}</p>
           </div>
           <StageTools
@@ -706,6 +773,8 @@ function ComponentView({ item }: { item: Entry }) {
             </div>
           </Section>
         )}
+
+        {item.hasDemo && <InEveryStyle item={item} />}
 
         {props.length > 0 && (
           <Section id="props" title="Props">

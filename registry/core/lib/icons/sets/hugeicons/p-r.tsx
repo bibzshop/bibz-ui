@@ -94,7 +94,6 @@ import RadiusIcon from "@hugeicons/core-free-icons/RadiusIcon";
 import RainbowIcon from "@hugeicons/core-free-icons/RainbowIcon";
 import RatIcon from "@hugeicons/core-free-icons/RatIcon";
 import RatioIcon from "@hugeicons/core-free-icons/RatioIcon";
-import ReceiptIcon from "@hugeicons/core-free-icons/ReceiptIcon";
 import ReceiptCentIcon from "@hugeicons/core-free-icons/ReceiptCentIcon";
 import ReceiptEuroIcon from "@hugeicons/core-free-icons/ReceiptEuroIcon";
 import ReceiptIndianRupeeIcon from "@hugeicons/core-free-icons/ReceiptIndianRupeeIcon";
@@ -233,7 +232,6 @@ export const icons: Table = {
   Rainbow: hi(RainbowIcon),
   Rat: hi(RatIcon),
   Ratio: hi(RatioIcon),
-  Receipt: hi(ReceiptIcon),
   ReceiptCent: hi(ReceiptCentIcon),
   ReceiptEuro: hi(ReceiptEuroIcon),
   ReceiptIndianRupee: hi(ReceiptIndianRupeeIcon),

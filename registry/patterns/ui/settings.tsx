@@ -32,6 +32,7 @@
  */
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { Button } from "@/registry/base/ui/button";
 import {
   Select,
@@ -127,7 +128,7 @@ function SettingsShell({
         >
           {/* Narrow: one select, grouped like the rail. */}
           <div data-slot="settings-switcher" className="flex flex-col gap-3 @3xl/settings:hidden">
-            {title ? <h1 className="type-display text-xl font-semibold tracking-tight">{title}</h1> : null}
+            {title ? <h1 className="type-display text-xl font-heading">{title}</h1> : null}
             <Select value={active} onValueChange={setActive}>
               <SelectTrigger aria-label={navLabel} effect={effect} className="w-full">
                 <SelectValue />
@@ -154,11 +155,13 @@ function SettingsShell({
             aria-label={navLabel}
             className="sticky top-6 hidden w-52 shrink-0 flex-col gap-5 @3xl/settings:flex"
           >
-            {title ? (
-              <h1 className="type-display px-3 text-xl leading-8 font-semibold tracking-tight">{title}</h1>
-            ) : null}
+            {title ? <h1 className="type-display px-3 text-xl leading-8 font-heading">{title}</h1> : null}
             {groups.map(({ group, items }) => (
-              <div key={group || "_"} className="flex flex-col gap-0.5">
+              <div key={group || "_"} className="relative flex flex-col gap-0.5">
+                <SelectionMark
+                  active="[aria-current]"
+                  className="rounded-(--nav-radius) bg-selected shadow-(--nav-shadow-active)"
+                />
                 {group ? <p className="mb-1 px-3 text-xs font-medium text-muted-foreground">{group}</p> : null}
                 {items.map((s) => {
                   const on = s.id === active;
@@ -171,9 +174,9 @@ function SettingsShell({
                       aria-current={on ? "page" : undefined}
                       onClick={() => setActive(s.id)}
                       className={cn(
-                        "flex w-full cursor-pointer items-center gap-2.5 rounded-(--nav-radius) px-3 py-1.5 text-start text-sm transition-colors duration-fast ease-standard outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        "relative flex w-full cursor-pointer items-center gap-2.5 rounded-(--nav-radius) px-3 py-1.5 text-start text-sm transition-colors duration-fast ease-standard outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                         on
-                          ? "bg-selected font-medium text-selected-foreground shadow-(--nav-shadow-active)"
+                          ? "font-medium text-selected-foreground"
                           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                       )}
                     >
@@ -221,7 +224,7 @@ function SettingsHeader({
       {...props}
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="type-display text-2xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="type-display text-2xl leading-tight font-heading">{title}</h2>
         {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -260,7 +263,7 @@ function SettingsSection({
       {title || actions ? (
         <div className="flex items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            {title ? <h3 className="text-base font-semibold">{title}</h3> : null}
+            {title ? <h3 className="type-display text-base font-heading">{title}</h3> : null}
             {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -271,7 +274,7 @@ function SettingsSection({
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(
-          "surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow) transition-[border-color,box-shadow] duration-base ease-standard",
+          "surface-card flex flex-col rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-(--card-shadow)",
           effectClass(effect),
         )}
       >
@@ -312,7 +315,7 @@ function SettingsRow({
       data-slot="settings-row"
       data-orientation={orientation}
       className={cn(
-        "flex gap-x-6 gap-y-3 border-t border-line first:border-t-0",
+        "flex gap-x-6 gap-y-3 border-t border-line-subtle first:border-t-0",
         density === "compact" ? "px-3.5 py-2.5 @xl/settings:px-4" : "px-4 py-4 @xl/settings:px-5",
         orientation === "horizontal" ? "flex-wrap items-center" : "flex-col",
         className,
@@ -364,7 +367,7 @@ function SettingsDangerZone({
   return (
     <section data-slot="settings-danger-zone" className={cn("flex flex-col gap-3", className)} {...props}>
       <div className="flex flex-col gap-0.5">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-destructive">
+        <h3 className="type-display flex items-center gap-2 text-base font-heading text-destructive">
           <TriangleAlert aria-hidden className="size-4" />
           {title}
         </h3>
@@ -374,7 +377,7 @@ function SettingsDangerZone({
         data-fx-surface=""
         {...effectProps(effect)}
         className={cn(
-          "flex flex-col rounded-(--card-radius) border border-destructive/40 bg-destructive/5",
+          "flex flex-col surface-card rounded-(--card-radius) border border-destructive/40 bg-[color-mix(in_oklab,var(--card)_96%,var(--destructive))] shadow-(--card-shadow)",
           effectClass(effect),
         )}
       >
@@ -418,7 +421,7 @@ function SettingsSaveBar({
       role="status"
       {...effectProps(effect)}
       className={cn(
-        "surface-floating sticky bottom-4 z-10 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-popover px-4 py-3 text-popover-foreground shadow-(--overlay-shadow)",
+        "surface-floating sticky bottom-4 z-10 flex animate-enter flex-wrap items-center justify-between gap-3 rounded-(--card-radius) border border-line bg-popover py-3 pr-3 pl-4 text-popover-foreground shadow-(--overlay-shadow)",
         effectClass(effect),
         className,
       )}

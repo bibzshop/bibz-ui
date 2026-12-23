@@ -40,6 +40,7 @@ import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Calendar01Icon from "@hugeicons/core-free-icons/Calendar01Icon";
 import CalendarClockIcon from "@hugeicons/core-free-icons/CalendarClockIcon";
 import CalendarDaysIcon from "@hugeicons/core-free-icons/CalendarDaysIcon";
+import CalendarPlusIcon from "@hugeicons/core-free-icons/CalendarPlusIcon";
 import Camera01Icon from "@hugeicons/core-free-icons/Camera01Icon";
 import TextCheckIcon from "@hugeicons/core-free-icons/TextCheckIcon";
 import CaptionsOffIcon from "@hugeicons/core-free-icons/CaptionsOffIcon";
@@ -226,6 +227,7 @@ import PowerIcon from "@hugeicons/core-free-icons/PowerIcon";
 import PuzzleIcon from "@hugeicons/core-free-icons/PuzzleIcon";
 import QuoteIcon from "@hugeicons/core-free-icons/QuoteIcon";
 import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
+import ReceiptIcon from "@hugeicons/core-free-icons/ReceiptIcon";
 import RectangleVerticalIcon from "@hugeicons/core-free-icons/RectangleVerticalIcon";
 import RedoIcon from "@hugeicons/core-free-icons/RedoIcon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
@@ -239,6 +241,7 @@ import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import Rows2Icon from "@hugeicons/core-free-icons/Rows2Icon";
 import Rows3Icon from "@hugeicons/core-free-icons/Rows3Icon";
 import RulerIcon from "@hugeicons/core-free-icons/RulerIcon";
+import SailboatIcon from "@hugeicons/core-free-icons/SailboatIcon";
 import ScanIcon from "@hugeicons/core-free-icons/ScanIcon";
 import ScanSearchIcon from "@hugeicons/core-free-icons/ScanSearchIcon";
 import ScissorIcon from "@hugeicons/core-free-icons/ScissorIcon";
@@ -261,6 +264,7 @@ import SmartphoneIcon from "@hugeicons/core-free-icons/SmartphoneIcon";
 import SmileIcon from "@hugeicons/core-free-icons/SmileIcon";
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import SplitIcon from "@hugeicons/core-free-icons/SplitIcon";
+import SquareCheckIcon from "@hugeicons/core-free-icons/SquareCheckIcon";
 import SquareDashedMousePointerIcon from "@hugeicons/core-free-icons/SquareDashedMousePointerIcon";
 import SquarePenIcon from "@hugeicons/core-free-icons/SquarePenIcon";
 import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
@@ -288,6 +292,7 @@ import ChartDownIcon from "@hugeicons/core-free-icons/ChartDownIcon";
 import ChartUpIcon from "@hugeicons/core-free-icons/ChartUpIcon";
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon";
 import TrophyIcon from "@hugeicons/core-free-icons/TrophyIcon";
+import TruckIcon from "@hugeicons/core-free-icons/TruckIcon";
 import TypeIcon from "@hugeicons/core-free-icons/TypeIcon";
 import TextUnderlineIcon from "@hugeicons/core-free-icons/TextUnderlineIcon";
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon";
@@ -297,6 +302,7 @@ import UserIcon from "@hugeicons/core-free-icons/UserIcon";
 import UserCheck01Icon from "@hugeicons/core-free-icons/UserCheck01Icon";
 import UserMinus01Icon from "@hugeicons/core-free-icons/UserMinus01Icon";
 import UserPlusIcon from "@hugeicons/core-free-icons/UserPlusIcon";
+import UserRoundIcon from "@hugeicons/core-free-icons/UserRoundIcon";
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
 import UtensilsIcon from "@hugeicons/core-free-icons/UtensilsIcon";
 import VariableIcon from "@hugeicons/core-free-icons/VariableIcon";
@@ -356,6 +362,7 @@ export const icons: Table = {
   Calendar: hi(Calendar01Icon),
   CalendarClock: hi(CalendarClockIcon),
   CalendarDays: hi(CalendarDaysIcon),
+  CalendarPlus: hi(CalendarPlusIcon),
   Camera: hi(Camera01Icon),
   Captions: hi(TextCheckIcon),
   CaptionsOff: hi(CaptionsOffIcon),
@@ -556,6 +563,7 @@ export const icons: Table = {
   Puzzle: hi(PuzzleIcon),
   Quote: hi(QuoteIcon),
   Radio: hi(RecordIcon),
+  Receipt: hi(ReceiptIcon),
   RectangleVertical: hi(RectangleVerticalIcon),
   Redo2: hi(RedoIcon),
   RefreshCw: hi(RefreshIcon),
@@ -569,6 +577,7 @@ export const icons: Table = {
   Rows2: hi(Rows2Icon),
   Rows3: hi(Rows3Icon),
   Ruler: hi(RulerIcon),
+  Sailboat: hi(SailboatIcon),
   Scan: hi(ScanIcon),
   ScanSearch: hi(ScanSearchIcon),
   Scissors: hi(ScissorIcon),
@@ -594,6 +603,7 @@ export const icons: Table = {
   Sparkles: hi(SparklesIcon),
   Split: hi(SplitIcon),
   Square: hi(StopCircleIcon),
+  SquareCheck: hi(SquareCheckIcon),
   SquareDashedMousePointer: hi(SquareDashedMousePointerIcon),
   SquarePen: hi(SquarePenIcon),
   SquarePlay: hi(PlayCircleIcon),
@@ -622,6 +632,7 @@ export const icons: Table = {
   TrendingUp: hi(ChartUpIcon),
   TriangleAlert: hi(Alert02Icon),
   Trophy: hi(TrophyIcon),
+  Truck: hi(TruckIcon),
   Type: hi(TypeIcon),
   Underline: hi(TextUnderlineIcon),
   Undo2: hi(UndoIcon),
@@ -631,6 +642,7 @@ export const icons: Table = {
   UserCheck: hi(UserCheck01Icon),
   UserMinus: hi(UserMinus01Icon),
   UserPlus: hi(UserPlusIcon),
+  UserRound: hi(UserRoundIcon),
   Users: hi(UserGroupIcon),
   Utensils: hi(UtensilsIcon),
   Variable: hi(VariableIcon),

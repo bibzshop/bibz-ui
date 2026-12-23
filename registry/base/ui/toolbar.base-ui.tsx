@@ -16,7 +16,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import type { VariantProps } from "class-variance-authority";
 import type * as React from "react";
-
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { buttonVariants } from "@/registry/base/ui/button";
 import { toggleVariants } from "@/registry/base/ui/toggle";
 import { renderPart } from "@/registry/core/lib/render-part";
@@ -65,7 +65,7 @@ function Toolbar({
       dir={dir}
       {...effectProps(effect)}
       className={cn(
-        "group/toolbar flex w-fit max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] *:shrink-0 rounded-(--card-radius) border border-line bg-surface-raised surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
+        "group/toolbar flex w-fit max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] *:shrink-0 rounded-(--tray-radius) border border-line bg-surface-raised surface-raised p-1 text-foreground shadow-(--card-shadow) data-[orientation=vertical]:flex-col",
         effectClass(effect),
         className,
       )}
@@ -96,7 +96,8 @@ function ToolbarButton({
       data-size={size}
       focusableWhenDisabled={false}
       nativeButton={!asChild}
-      className={cn(buttonVariants({ variant, size }), className)}
+      // The frame is the raised thing here: a filled button lies flat on it.
+      className={cn(buttonVariants({ variant, size }), "shadow-none", className)}
       render={renderPart("button", { asChild, children })}
       {...props}
     >
@@ -110,7 +111,7 @@ function ToolbarLink({ className, asChild, children, ...props }: React.Component
     <ToolbarPrimitive.Link
       data-slot="toolbar-link"
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-(--button-radius) px-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors duration-fast outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-8 items-center gap-1.5 rounded-(--button-radius) px-2 text-[0.8125rem] whitespace-nowrap text-muted-foreground underline-offset-4 transition-colors duration-fast outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       render={renderPart("a", { asChild, children })}
@@ -153,11 +154,15 @@ type ToggleGroupValue =
   | { type: "single"; value?: string; defaultValue?: string; onValueChange?(value: string): void }
   | { type: "multiple"; value?: string[]; defaultValue?: string[]; onValueChange?(value: string[]): void };
 
+/** The mark of a group where one choice is on: it travels, as in tabs. */
+const toggleMark = <SelectionMark active="[data-state=on]" className="rounded-(--button-radius) bg-selected" />;
+
 const asArray = (value: string | string[] | undefined) =>
   value === undefined ? undefined : Array.isArray(value) ? value : value === "" ? [] : [value];
 
 function ToolbarToggleGroup({
   className,
+  children,
   type,
   value,
   defaultValue,
@@ -186,9 +191,15 @@ function ToolbarToggleGroup({
         else (onValueChange as ((value: string) => void) | undefined)?.(next[0] ?? "");
       }}
       disabled={disabled}
-      className={cn("flex items-center gap-1 group-data-[orientation=vertical]/toolbar:flex-col", className)}
+      className={cn(
+        "group/toggles relative flex items-center gap-1 group-data-[orientation=vertical]/toolbar:flex-col",
+        className,
+      )}
       {...props}
-    />
+    >
+      {type === "single" ? toggleMark : null}
+      {children}
+    </ToggleGroup>
   );
 }
 
@@ -208,7 +219,11 @@ function ToolbarToggleItem({
       data-slot="toolbar-toggle-item"
       focusableWhenDisabled={false}
       disabled={disabled}
-      className={cn(toggleVariants({ variant, size }), className)}
+      className={cn(
+        toggleVariants({ variant, size }),
+        "group-data-indicator/toggles:relative group-data-indicator/toggles:data-[state=on]:bg-transparent",
+        className,
+      )}
       render={
         <Toggle
           value={value}

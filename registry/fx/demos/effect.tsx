@@ -38,7 +38,7 @@ export default function EffectDemo() {
       <div className="relative overflow-hidden rounded-(--card-radius) border border-line bg-surface-raised px-6 py-12 shadow-(--card-shadow)">
         <Effect slot="hero" engine="dither" pattern="dot" shape="corner" gain={1.4} />
         <div className="relative max-w-48 sm:max-w-sm">
-          <h3 className="text-2xl font-semibold type-display">Good morning, Noor</h3>
+          <h3 className="text-2xl type-display">Good morning, Noor</h3>
           <p className="mt-1 text-muted-foreground">Two reviews and one release are waiting for you.</p>
         </div>
       </div>

@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "bitmap",
   "texture": 1,
+  "render": "pixel",
   "icons": {
     "set": "tabler",
     "stroke": "bold",

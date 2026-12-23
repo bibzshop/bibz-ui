@@ -11,6 +11,7 @@ import { parseTheme, slug, type Theme, themeToCss, themeToRegistryItem } from "@
 import { cn } from "@/registry/core/lib/utils";
 import { installManyCommand, PACKAGE_MANAGERS, type PackageManager } from "../catalog";
 import { packageManager } from "../stores";
+import { themeWords } from "./describe";
 import { useStudioContext } from "./state";
 import { encodeTheme } from "./theme-ops";
 import { Fold } from "./ui";
@@ -183,7 +184,10 @@ export function ExportMenu({ open, onOpenChange }: { open: boolean; onOpenChange
             Save here
           </Button>
         </form>
-        <ul className="my-2 -mr-1 space-y-0.5">
+        <p className="mt-2 truncate px-2 text-xs text-muted-foreground" title={themeWords(theme)}>
+          {themeWords(theme)}
+        </p>
+        <ul className="mt-1.5 mb-2 -mr-1 space-y-0.5">
           {FORMS.map((form) => (
             <FormRow
               key={form.id}

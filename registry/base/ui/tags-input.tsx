@@ -26,6 +26,7 @@ import { useControllableState } from "@/registry/base/hooks/use-controllable-sta
 import {
   type FieldSize,
   fieldList,
+  fieldListEdges,
   fieldMinHeight,
   fieldOption,
   fieldPane,
@@ -41,10 +42,12 @@ import { type ComponentEffect, cn, effectClass, effectProps } from "@/registry/c
 export type TagsInputChipVariant = "default" | "soft" | "outline" | "pill";
 
 const CHIP_VARIANT_CLASS: Record<TagsInputChipVariant, string> = {
-  default: "rounded-(--badge-radius) border border-transparent bg-selected text-selected-foreground",
-  soft: "rounded-(--badge-radius) border border-primary/20 bg-primary/10 text-primary",
-  outline: "rounded-(--badge-radius) border border-border bg-transparent text-foreground",
-  pill: "rounded-full border border-border/60 bg-selected text-selected-foreground",
+  default:
+    "rounded-[min(var(--badge-radius),max(3px,calc(var(--field-radius)-5px)))] border border-transparent bg-selected text-selected-foreground",
+  soft: "rounded-[min(var(--badge-radius),max(3px,calc(var(--field-radius)-5px)))] border border-transparent bg-primary/12 text-[var(--primary-ink)]",
+  outline:
+    "rounded-[min(var(--badge-radius),max(3px,calc(var(--field-radius)-5px)))] border border-line-strong bg-transparent text-foreground",
+  pill: "rounded-pill border border-transparent bg-selected text-selected-foreground",
 };
 
 export interface TagsInputProps extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
@@ -246,6 +249,13 @@ function TagsInput(props: TagsInputProps) {
 function TagsInputField({ className, children, ...props }: React.ComponentProps<"div">) {
   const { tags, anchor, list, props: root, inputId, matches, add, setDraft, setOpen, full } = useTagsInput();
   const m = useMotionPreset();
+  const listRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      list.current = node;
+      return fieldListEdges(node);
+    },
+    [list],
+  );
   const showCount = root.showCount ?? root.max !== undefined;
 
   return (
@@ -285,10 +295,9 @@ function TagsInputField({ className, children, ...props }: React.ComponentProps<
                   data-full={full ? "true" : undefined}
                   aria-live="polite"
                   className={cn(
-                    "ms-auto inline-flex shrink-0 items-center rounded-(--badge-radius) border px-1.5 py-0.5 text-2xs leading-none tabular-nums transition-colors",
-                    full
-                      ? "border-destructive/30 bg-destructive/10 text-destructive"
-                      : "border-line bg-muted text-muted-foreground",
+                    "ms-auto shrink-0 px-1.5 text-xs tabular-nums transition-colors duration-fast",
+                    // Full is not a mistake: the count only comes forward.
+                    full ? "font-medium text-foreground" : "text-muted-foreground",
                   )}
                 >
                   {tags.length} / {root.max}
@@ -307,11 +316,13 @@ function TagsInputField({ className, children, ...props }: React.ComponentProps<
           if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
         }}
       >
-        <CommandList ref={list} data-slot="tags-input-suggestions" className={cn(fieldList, "max-h-52")}>
+        <CommandList ref={listRef} data-slot="tags-input-suggestions" className={cn(fieldList, "max-h-52")}>
           {matches.map((suggestion) => (
             <CommandItem
               key={suggestion}
               value={suggestion}
+              // Its own name: the list has one too, so the row lights up by itself.
+              data-slot="tags-input-suggestion"
               className={cn(fieldOption, "group/suggestion")}
               onSelect={() => {
                 add([suggestion]);
@@ -355,9 +366,10 @@ function TagsInputItem({ value, variant, className, children, ...props }: TagsIn
       data-variant={resolvedVariant}
       data-armed={isArmed ? "true" : undefined}
       className={cn(
-        "inline-flex h-6 max-w-full items-center gap-1 ps-2 pe-0.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow]",
+        "inline-flex h-6 max-w-full items-center gap-0.5 ps-2 pe-0.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow]",
         CHIP_VARIANT_CLASS[resolvedVariant],
-        isArmed && "border-destructive/70 bg-destructive/15 text-destructive ring-2 ring-destructive/40",
+        isArmed &&
+          "border-destructive bg-[color-mix(in_oklab,var(--field-fill),var(--destructive)_12%)] text-destructive",
         className,
       )}
       {...props}
@@ -460,7 +472,7 @@ function TagsInputInput({
           setArmedTag(null);
         }
       }}
-      className={cn(fieldSearchInput, "min-w-20", className)}
+      className={cn(fieldSearchInput, "min-w-28", className)}
       {...props}
     />
   );
@@ -485,7 +497,7 @@ function TagsInputError({
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0, y: -4 }}
             transition={m.transition.fast}
-            className={cn("overflow-hidden text-sm text-destructive", className)}
+            className={cn("overflow-hidden text-[0.8125rem] leading-5 text-destructive", className)}
             {...props}
           >
             {error}

@@ -246,9 +246,12 @@
 }
 
 @layer bibz-recipes {
-  /* A crisp focus ring: a solid 1px edge and a faint halo. The components write
-     `ring-[3px] ring-ring/50`; no role sets a ring's width or weight. */
-  [data-skin="modern"] [data-slot][class*="focus-visible:ring-[3px]"]:focus-visible {
-    --tw-ring-shadow: 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in oklab, var(--ring) 24%, transparent);
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="modern"]) to ([data-skin]:not([data-skin="modern"])) {
+    /* A crisp focus ring: a solid 1px edge and a faint halo. The components write
+       `ring-[3px] ring-ring/50`; no role sets a ring's width or weight. */
+    :scope [data-slot][class*="focus-visible:ring-[3px]"]:focus-visible {
+      --tw-ring-shadow: 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in oklab, var(--ring) 24%, transparent);
+    }
   }
 }

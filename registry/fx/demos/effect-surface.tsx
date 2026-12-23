@@ -60,7 +60,7 @@ export default function EffectSurfaceDemo() {
           <div className="flex flex-col gap-4 p-4">
             <DitherImage src={STUDIO_ARTWORK} alt="Dunes under a low sun" aspectRatio="16/9" className="w-full" />
             <div>
-              <h3 className="font-semibold type-display">Dunes, 6 am</h3>
+              <h3 className="type-display">Dunes, 6 am</h3>
               <p className="text-sm text-muted-foreground tabular-nums">Print, 30 × 20 cm · $240</p>
             </div>
           </div>

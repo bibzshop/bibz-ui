@@ -758,7 +758,7 @@ export function Chatbot({
                 className="my-auto rounded-(--card-radius) px-2 py-12"
               >
                 <div className="flex flex-col items-center gap-8 text-center">
-                  <h2 className="type-display text-2xl font-semibold tracking-tight text-balance @2xl/chatbot:text-3xl">
+                  <h2 className="type-display text-2xl tracking-tight text-balance @2xl/chatbot:text-3xl">
                     What are we working on?
                   </h2>
                   <Suggestions className="flex max-w-xl flex-wrap justify-center gap-2">

@@ -3,7 +3,8 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 /**
  * Toaster — the host of toast notifications (Sonner); call `toast()` from "sonner".
- * Toasts stack, spread on hover or focus, and leave with a swipe.
+ * Toasts stack, spread on hover or focus, and leave with a swipe. They come from the edge at the style's
+ * own pop (`--nerve-pop`, `--nerve-ease-pop`): crisp in one style, a small bounce in another.
  * Props: Sonner's Toaster props (`theme`, `position`, `richColors`, `closeButton`, `visibleToasts`…).
  */
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "@/registry/core/lib/icons";
@@ -28,19 +29,24 @@ const Toaster = ({ theme = "system", toastOptions, style, className, ...props }:
     <Sonner
       theme={theme}
       className={cn("toaster group font-sans!", TYPE_ICON_TONES, className)}
-      gap={10}
+      gap={12}
       toastOptions={{
         ...toastOptions,
         classNames: {
           toast:
-            "surface-floating gap-2.5! px-3.5! py-3! text-sm! shadow-floating! duration-slow! ease-enter! focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
+            // The way in is longer than a menu's, so the style's pop gets half as much again. Out is quick.
+            "surface-floating items-start! gap-2.5! px-3.5! py-3! text-sm! shadow-floating! duration-[min(450ms,calc(var(--nerve-pop)*1.6))]! ease-(--nerve-ease-pop)! data-[removed=true]:duration-[calc(var(--nerve-pop-out)*1.5)]! data-[removed=true]:ease-exit! data-[mounted=false]:[transform:translateY(calc(var(--lift)*-110%))_scale(var(--nerve-pop-scale))]! data-[swiping=true]:transition-none! focus-visible:ring-[3px]! focus-visible:ring-ring/50! motion-reduced:transition-none!",
+          // On the first line of the text, whether or not a description follows.
+          icon: "mt-0.5!",
+          title: "leading-5! font-medium!",
           actionButton:
-            "h-7! rounded-(--button-radius)! bg-primary! px-2.5! text-xs! text-primary-foreground! hover:opacity-90 focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
+            "press h-7! self-center! rounded-(--button-radius)! border! border-(--button-line)! bg-primary! px-2.5! text-xs! [font-weight:var(--button-weight)]! tracking-(--button-tracking)! [text-transform:var(--button-case)]! text-primary-foreground! shadow-(--button-shadow)! hover:bg-primary/90! focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
           cancelButton:
-            "h-7! rounded-(--button-radius)! bg-secondary! px-2.5! text-xs! text-secondary-foreground! focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
-          closeButton: "border-line! bg-popover! text-muted-foreground! hover:text-foreground!",
+            "press h-7! self-center! rounded-(--button-radius)! border! border-(--button-line)! bg-secondary! px-2.5! text-xs! [font-weight:var(--button-weight)]! tracking-(--button-tracking)! [text-transform:var(--button-case)]! text-secondary-foreground! hover:bg-secondary/80! focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
+          closeButton:
+            "border-line! bg-popover! text-muted-foreground! after:absolute after:-inset-2 hover:text-foreground! focus-visible:ring-[3px]! focus-visible:ring-ring/50!",
           // Sonner tints the description from the OS theme; the surface follows ours.
-          description: "text-muted-foreground!",
+          description: "leading-5! text-pretty text-muted-foreground!",
           ...toastOptions?.classNames,
         },
       }}

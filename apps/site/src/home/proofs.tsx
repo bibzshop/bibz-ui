@@ -1,71 +1,46 @@
 /** The four proofs of the home page: each is one thing the library does, doing it. */
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Run, RunRow, type RunStatus } from "@/registry/ai/ui/run";
 import { Button } from "@/registry/base/ui/button";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { Switch } from "@/registry/base/ui/switch";
-import { Code, Moon, RotateCcw, Search, Terminal } from "@/registry/core/lib/icons";
-import { applyTheme, type Theme, useTheme, withStyle } from "@/registry/core/lib/theme";
-import { SKINS, type SkinId } from "@/registry/core/lib/theme-options";
+import { Code, RotateCcw, Search, Terminal } from "@/registry/core/lib/icons";
+import { useTheme } from "@/registry/core/lib/theme";
 import { cn } from "@/registry/core/lib/utils";
+import { Sparkline } from "@/registry/data/ui/micro-chart";
 import { VirtualList } from "@/registry/data/ui/virtual-list/virtual-list";
 import { CodeBlock } from "../code-block";
-import { useInView, useReducedMotion } from "../hooks";
+import { useInView, useMedia, useReducedMotion } from "../hooks";
+import { NervesPick, RenderPick } from "../studio/axes";
+import { withNerves, withRender } from "../studio/axis-ops";
 
-/* ------------------------------------------------------------------ themes */
+/* -------------------------------------------------------------------- axes */
 
-const WORN: readonly SkinId[] = ["clay", "brutalist", "glass", "bitmap"];
+const SEASON = [38, 41, 40, 46, 52, 49, 55, 61, 58, 66, 72, 70, 78, 84, 81, 90, 96, 94, 103, 112] as const;
 
-/** The same markup under another style; the whole tile is the button that puts it on the site. */
-function Worn({ skin, theme, onPick }: { skin: SkinId; theme: Theme; onPick: () => void }) {
-  const tile = useRef<HTMLDivElement>(null);
-  const name = SKINS.find((s) => s.id === skin)?.name ?? skin;
-  const own = useMemo(() => withStyle(theme, skin), [theme, skin]);
-  useEffect(() => {
-    if (tile.current) applyTheme(tile.current, own);
-  }, [own]);
+/** The two axes that have to be seen, wired to the site: a click changes every page of it. */
+function Axes() {
+  const { theme, setTheme } = useTheme();
+  const systemDark = useMedia("(prefers-color-scheme: dark)");
+  const dark = theme.mode === "dark" || (theme.mode === "system" && systemDark);
   return (
-    <div className="group relative min-w-0">
-      <div
-        ref={tile}
-        inert
-        className="flex h-52 flex-col justify-center overflow-hidden bg-background p-5 text-foreground"
-      >
-        <div className="rounded-(--card-radius) border border-line bg-card p-4 text-card-foreground shadow-md">
-          <p className="flex items-center gap-2 text-sm font-semibold type-display">
-            <Moon className="size-4 text-muted-foreground" />
-            Quiet hours
-            <Switch defaultChecked className="ml-auto" tabIndex={-1} />
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">22:00 to 07:00, every day</p>
-          <div className="mt-4 flex gap-2">
-            <Button size="sm">Save</Button>
-            <Button size="sm" variant="outline">
-              Cancel
-            </Button>
-          </div>
+    <div className="grid border border-line bg-background max-lg:divide-y max-lg:divide-line lg:grid-cols-2 lg:divide-x lg:divide-line">
+      <div className="min-w-0 p-4 sm:p-6">
+        <h3 className="mb-3 text-sm font-medium">Behaviour</h3>
+        <NervesPick theme={theme} onPick={(nerves) => setTheme((t) => withNerves(t, nerves))} />
+      </div>
+      <div className="flex min-w-0 flex-col p-4 sm:p-6">
+        <h3 className="mb-3 text-sm font-medium">Render</h3>
+        <RenderPick theme={theme} dark={dark} onPick={(render) => setTheme((t) => withRender(t, render))} />
+        <div className="mt-auto pt-5" data-render-role="hero">
+          <Sparkline
+            values={SEASON}
+            variant="area"
+            label="Bags roasted, by week"
+            format={(v) => `${v} bags`}
+            className="h-24 w-full"
+          />
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onPick}
-        className="absolute inset-0 flex cursor-pointer items-end p-0 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-      >
-        <span className="border-t border-r border-line bg-background px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors duration-fast group-hover:text-foreground">
-          Wear {name}
-        </span>
-      </button>
-    </div>
-  );
-}
-
-function Themes() {
-  const { theme, setTheme } = useTheme();
-  return (
-    <div className="grid gap-px border border-line bg-line sm:grid-cols-2">
-      {WORN.map((skin) => (
-        <Worn key={skin} skin={skin} theme={theme} onPick={() => setTheme((t) => withStyle(t, skin))} />
-      ))}
     </div>
   );
 }
@@ -238,9 +213,7 @@ function Proof({ title, line, children }: { title: string; line: string; childre
   return (
     <section className="grid gap-x-12 gap-y-6 border-t border-line py-12 sm:py-16 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:py-20">
       <div className="lg:sticky lg:top-32 lg:h-fit">
-        <h2 className="text-2xl leading-tight font-semibold tracking-tight text-balance type-display sm:text-3xl">
-          {title}
-        </h2>
+        <h2 className="text-2xl leading-tight text-balance type-display sm:text-3xl">{title}</h2>
         <p className="mt-2 max-w-[42ch] text-pretty text-muted-foreground">{line}</p>
       </div>
       <div className="min-w-0">{children}</div>
@@ -252,10 +225,10 @@ export function Proofs() {
   return (
     <>
       <Proof
-        title="One markup, any look"
-        line="A theme is plain JSON: style, palette, fonts, icons, motion. No component changes when it does."
+        title="It moves in character"
+        line="A style decides how a mark travels and what a tone is drawn with. Take another: it is two words of a JSON file, and no component changes."
       >
-        <Themes />
+        <Axes />
       </Proof>
       <Proof
         title="Your agent knows it"

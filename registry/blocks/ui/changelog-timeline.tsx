@@ -234,7 +234,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
       </div>
       <div className="min-w-0 space-y-6">
         <div className="space-y-2">
-          <h3 id={headingId} className="type-display text-xl font-semibold tracking-tight text-balance">
+          <h3 id={headingId} className="type-display text-xl tracking-tight text-balance">
             {release.title}
           </h3>
           {release.summary ? (
@@ -334,7 +334,7 @@ export function ChangelogTimeline({
     >
       <header className="space-y-5 pb-10">
         <div className="space-y-2">
-          <h2 className="type-display text-3xl font-semibold tracking-tight text-balance">{title}</h2>
+          <h2 className="type-display text-3xl tracking-tight text-balance">{title}</h2>
           {description ? <p className="max-w-prose text-pretty text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex flex-col gap-3 @lg/changelog:flex-row @lg/changelog:items-center @lg/changelog:justify-between">

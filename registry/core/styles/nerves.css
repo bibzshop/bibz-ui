@@ -207,38 +207,229 @@
   transform: translateX(calc(var(--nerve-push) * -1));
 }
 
+/* A row that scrolls sideways fades on the side where there is more of it. The mask lives in the
+   keyframes: a scroll timeline is inactive when nothing overflows, so a row that fits keeps its
+   shadow. A browser without scroll timelines shows no fade. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-start {
+  from {
+    --fade-start: 0px;
+  }
+  to {
+    --fade-start: 28px;
+  }
+}
+@keyframes scroll-fade-end {
+  from {
+    --fade-end: 28px;
+  }
+  to {
+    --fade-end: 0px;
+  }
+}
+@keyframes scroll-fade-mask {
+  from,
+  to {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start) calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+}
+@utility scroll-fade-x {
+  @supports (animation-timeline: scroll()) {
+    animation:
+      scroll-fade-start linear both,
+      scroll-fade-end linear both,
+      scroll-fade-mask linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 28px,
+      calc(100% - 28px) 100%,
+      normal;
+  }
+}
+
 /* Menus, popovers and dialogs that open from a trigger. An animation preset
-   (`data-animation`, engine.css) has its own poses and takes over. */
+   (`data-animation`, engine.css) has its own poses and takes over.
+
+   Opacity and scale are TRANSITIONS, from `@starting-style`: closed half-way through its
+   entrance, a pane turns back from where it is instead of jumping to full and leaving. Two
+   keyframes remain. `nerve-pop-in` is the step away from the trigger: its side is known only
+   once the pane is placed, and the primitives hold animations until then. `nerve-leave` keeps
+   the pane mounted while it goes, since they wait for an animation and not for a transition. */
+@keyframes nerve-pop-in {
+  from {
+    translate: var(--pop-x, 0px) var(--pop-y, 0px);
+  }
+}
+@keyframes nerve-dialog-in {
+  from {
+    translate: var(--tw-translate-x) calc(var(--tw-translate-y) + var(--nerve-pop-y));
+  }
+}
+@keyframes nerve-leave {
+  to {
+    visibility: visible;
+  }
+}
 [data-skin]:not([data-animation])
-  [data-slot$="-content"]:not([data-slot="sheet-content"], [data-slot="drawer-content"]):is(
+  :is([data-slot$="-content"], [data-slot="navigation-menu-viewport"], [data-slot="sidebar-flyout"]):is(
     [class*="animate-in"],
     [class*="animate-out"]
-  ) {
-  --tw-enter-scale: var(--nerve-pop-scale);
-  --tw-exit-scale: calc(1 - (1 - var(--nerve-pop-scale)) * 0.4);
-  &:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
-    animation-duration: var(--nerve-pop);
-    animation-timing-function: var(--nerve-ease-pop);
+  ):not([data-slot="sheet-content"], [data-slot="drawer-content"], [data-viewport="true"] [data-slot="navigation-menu-content"]) {
+  --pop-from: var(--nerve-pop-scale);
+  &:is([data-state="open"], [data-state="delayed-open"]) {
+    animation: nerve-pop-in var(--nerve-pop) var(--nerve-ease-pop) backwards;
+    transition:
+      opacity calc(var(--nerve-pop) * 0.6) var(--nerve-ease-pop),
+      scale var(--nerve-pop) var(--nerve-ease-pop);
+    @starting-style {
+      opacity: 0;
+      scale: var(--pop-from);
+    }
+  }
+  &[data-state="instant-open"] {
+    animation: none;
   }
   &[data-state="closed"] {
-    animation-duration: var(--nerve-pop-out);
-    animation-timing-function: var(--motion-ease-exit);
+    opacity: 0;
+    scale: calc(1 - (1 - var(--pop-from)) * 0.5);
+    animation: nerve-leave var(--nerve-pop-out) both;
+    transition:
+      opacity var(--nerve-pop-out) var(--motion-ease-exit),
+      scale var(--nerve-pop-out) var(--motion-ease-exit);
   }
   &[data-side="bottom"] {
-    --tw-enter-translate-y: calc(var(--nerve-pop-y) * -1);
+    --pop-y: calc(var(--nerve-pop-y) * -1);
   }
   &[data-side="top"] {
-    --tw-enter-translate-y: var(--nerve-pop-y);
+    --pop-y: var(--nerve-pop-y);
   }
   &[data-side="left"] {
-    --tw-enter-translate-x: var(--nerve-pop-y);
+    --pop-x: var(--nerve-pop-y);
   }
   &[data-side="right"] {
-    --tw-enter-translate-x: calc(var(--nerve-pop-y) * -1);
+    --pop-x: calc(var(--nerve-pop-y) * -1);
   }
-  /* A dialog is large: a third of the zoom of a menu. */
-  &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
-    --tw-enter-scale: calc(1 - (1 - var(--nerve-pop-scale)) * 0.35);
+  /* The panel of a rail grows out of the rail, which is on the side it is named after. */
+  &[data-slot="sidebar-flyout"] {
+    --pop-x: calc(var(--nerve-pop-y) * -1);
+    &[data-side="right"] {
+      --pop-x: var(--nerve-pop-y);
+    }
+  }
+  /* A dialog, whatever slot it wears, is centred by its own translate, and large: a third of the zoom of a menu. */
+  &[class*="translate-x-[-50%]"] {
+    --pop-from: calc(1 - (1 - var(--nerve-pop-scale)) * 0.35);
+    &[data-state="open"] {
+      animation-name: nerve-dialog-in;
+    }
+  }
+  /* Between two panels the pane is resized: it follows the mark of the menu. */
+  &[data-slot="navigation-menu-viewport"][data-state="open"] {
+    transition:
+      opacity calc(var(--nerve-pop) * 0.6) var(--nerve-ease-pop),
+      scale var(--nerve-pop) var(--nerve-ease-pop),
+      width var(--nerve-trail) var(--nerve-ease-lead),
+      height var(--nerve-trail) var(--nerve-ease-lead);
+  }
+}
+
+/* The scrim behind a modal, and a sheet from its edge: the same turn-back, at the tempo of the
+   page. A sheet never overshoots, it would show the page behind its edge. */
+[data-skin]:not([data-animation]) [data-slot$="-overlay"][class*="animate-in"] {
+  &[data-state="open"] {
+    animation: none;
+    transition: opacity var(--motion-duration-base) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* Radix has no scrim of its own around a panel kept in a container: that one leaves with its panel. */
+  &:is([data-state="closed"], [data-contained]:not(:has(+ [data-state="open"]))) {
+    opacity: 0;
+    animation: nerve-leave var(--motion-duration-fast) both;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-exit);
+  }
+}
+[data-skin]:not([data-animation]) [data-slot="sheet-content"][data-side] {
+  --sheet-from: 100% 0;
+  &[data-side="left"] {
+    --sheet-from: -100% 0;
+  }
+  &[data-side="top"] {
+    --sheet-from: 0 -100%;
+  }
+  &[data-side="bottom"] {
+    --sheet-from: 0 100%;
+  }
+  &[data-state="open"] {
+    animation: none;
+    translate: 0 0;
+    transition: translate var(--motion-duration-slow) var(--motion-ease-emphasized);
+    @starting-style {
+      translate: var(--sheet-from);
+    }
+  }
+  &[data-state="closed"] {
+    translate: var(--sheet-from);
+    animation: nerve-leave var(--motion-duration-base) both;
+    transition: translate var(--motion-duration-base) var(--motion-ease-exit);
+  }
+}
+
+/* One highlight for the rows of a menu or a command list: a plate that slides under the pointer
+   from row to row. No script, no render: the lit row names itself, the plate is anchored to it.
+   Without anchors, or on a row that says something of its own (a destructive one), the row lights
+   up by itself. In the recipes' layer and as light as can be, so a style may still paint the row. */
+@layer bibz-recipes {
+  @supports (anchor-scope: --a) {
+    :where([data-slot$="-content"][role="menu"], [data-slot="command-list"]) {
+      position: relative;
+      isolation: isolate;
+      anchor-scope: --lit-row;
+    }
+    :where([data-slot$="-content"][role="menu"], [data-slot="command-list"])::before {
+      content: "";
+      position: absolute;
+      position-anchor: --lit-row;
+      /* Between two rows there is an instant with none lit: the plate stays where it was, unseen. */
+      inset: anchor(top, 0px) anchor(right, 0px) anchor(bottom, 0px) anchor(left, 0px);
+      transition:
+        top 0s 9999s,
+        bottom 0s 9999s;
+      z-index: -1;
+      border-radius: max(0px, calc(var(--overlay-radius) - 4px));
+      background-color: var(--accent);
+      opacity: 0;
+      pointer-events: none;
+    }
+    :where([data-slot$="-content"][role="menu"], [data-slot="command-list"]):where(
+        :has(:is([data-highlighted], [data-slot="command-item"][data-selected="true"]):not([data-variant="destructive"]))
+      )::before {
+      opacity: 1;
+      transition:
+        top calc(var(--nerve-lead) * 0.6) var(--nerve-ease-lead),
+        bottom calc(var(--nerve-lead) * 0.6) var(--nerve-ease-lead);
+    }
+    :where([data-slot$="-content"][role="menu"] [data-highlighted], [data-slot="command-item"][data-selected="true"]):not(
+        :where([data-variant="destructive"])
+      ) {
+      anchor-name: --lit-row;
+      background-color: transparent;
+    }
   }
 }
 

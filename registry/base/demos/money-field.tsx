@@ -1,26 +1,38 @@
 import * as React from "react";
 
+import { Field, FieldDescription, FieldTitle } from "@/registry/base/ui/field";
 import { MoneyField } from "@/registry/base/ui/money-field";
 
 export default function MoneyFieldDemo() {
-  const [value, setValue] = React.useState(12.5);
+  const [value, setValue] = React.useState(1240);
   return (
-    <div className="grid w-full max-w-xs gap-2">
-      <span className="text-sm leading-none font-medium">Monthly budget</span>
-      <MoneyField label="Monthly budget" value={value} onValueChange={setValue} locale="en-US" />
-      <p className="text-sm text-muted-foreground">Arrow keys step by one cent.</p>
-    </div>
+    <Field className="w-60">
+      <FieldTitle>Monthly budget</FieldTitle>
+      <MoneyField label="Monthly budget" value={value} onValueChange={setValue} step={10} locale="en-US" />
+      <FieldDescription>We warn you at 80%. Arrow keys step by ten dollars.</FieldDescription>
+    </Field>
   );
 }
 
 export const variants = {
-  Euros: () => {
-    const [value, setValue] = React.useState(0.1);
-    return <MoneyField label="Price" value={value} onValueChange={setValue} currency="EUR" locale="fr-FR" />;
+  "Another currency": () => {
+    const [value, setValue] = React.useState(48.9);
+    return (
+      <Field className="w-60">
+        <FieldTitle>Prix de vente</FieldTitle>
+        <MoneyField label="Prix de vente" value={value} onValueChange={setValue} currency="EUR" locale="fr-FR" />
+      </Field>
+    );
   },
-  "Zero label": () => {
+  "Zero says something": () => {
     const [value, setValue] = React.useState(0);
-    return <MoneyField label="Spending cap" value={value} onValueChange={setValue} zeroLabel="No cap" locale="en-US" />;
+    return (
+      <Field className="w-60">
+        <FieldTitle>Spending cap</FieldTitle>
+        <MoneyField label="Spending cap" value={value} onValueChange={setValue} zeroLabel="No cap" locale="en-US" />
+        <FieldDescription>Zero lets every payment through.</FieldDescription>
+      </Field>
+    );
   },
 };
 

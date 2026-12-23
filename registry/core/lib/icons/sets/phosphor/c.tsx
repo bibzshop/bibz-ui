@@ -8,7 +8,6 @@ import { CalendarCheck as PCalendarCheck } from "@phosphor-icons/react/dist/csr/
 import { CalendarHeart as PCalendarHeart } from "@phosphor-icons/react/dist/csr/CalendarHeart";
 import { CalendarMinus as PCalendarMinus } from "@phosphor-icons/react/dist/csr/CalendarMinus";
 import { CalendarSlash as PCalendarSlash } from "@phosphor-icons/react/dist/csr/CalendarSlash";
-import { CalendarPlus as PCalendarPlus } from "@phosphor-icons/react/dist/csr/CalendarPlus";
 import { CalendarX as PCalendarX } from "@phosphor-icons/react/dist/csr/CalendarX";
 import { CameraSlash as PCameraSlash } from "@phosphor-icons/react/dist/csr/CameraSlash";
 import { CarBattery as PCarBattery } from "@phosphor-icons/react/dist/csr/CarBattery";
@@ -80,7 +79,6 @@ export const icons: Table = {
   CalendarHeart: PCalendarHeart,
   CalendarMinus: PCalendarMinus,
   CalendarOff: PCalendarSlash,
-  CalendarPlus: PCalendarPlus,
   CalendarX: PCalendarX,
   CalendarX2: PCalendarX,
   CameraOff: PCameraSlash,

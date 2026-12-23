@@ -234,7 +234,7 @@ function EditableTrigger({ className, children, ...props }: React.ComponentProps
       aria-label={label ? `Edit ${label}` : "Edit"}
       disabled={disabled}
       onClick={edit}
-      className={className}
+      className={cn("text-muted-foreground group-hover/editable:text-foreground", className)}
       {...props}
     >
       {children ?? <Pencil aria-hidden />}

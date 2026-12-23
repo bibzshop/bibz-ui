@@ -72,7 +72,12 @@ function ButtonGroupSeparator({
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
-      className={cn("relative m-0! self-stretch bg-input data-[orientation=vertical]:h-auto", className)}
+      className={cn(
+        "relative m-0! self-stretch bg-input data-[orientation=vertical]:h-auto",
+        // Between two filled buttons, a seam of the label's colour, not a grey line.
+        "[[data-variant=default]+&]:bg-[color-mix(in_oklab,var(--primary),var(--primary-foreground)_26%)] [[data-variant=destructive]+&]:bg-[color-mix(in_oklab,var(--fill-destructive),var(--destructive-foreground)_26%)] [[data-variant=inverse]+&]:bg-[color-mix(in_oklab,var(--surface-inverse),var(--text-inverse)_26%)]",
+        className,
+      )}
       {...props}
     />
   );

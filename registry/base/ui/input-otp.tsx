@@ -93,9 +93,9 @@ function InputOTPSlot({
       data-filled={Boolean(char) || undefined}
       {...effectProps(effect)}
       className={cn(
-        "relative -ml-px flex size-9 items-center justify-center border border-input bg-field text-sm tabular-nums shadow-(--field-shadow) transition-[border-color,box-shadow,background-color] duration-fast ease-standard outline-none first:ml-0 first:rounded-l-(--field-radius) last:rounded-r-(--field-radius) data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50 pointer-coarse:size-10",
-        "data-[status=error]:z-1 data-[status=error]:border-destructive data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
-        "data-[status=success]:z-1 data-[status=success]:border-success data-[status=success]:bg-success/5 data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
+        "relative -ml-px flex h-11 w-10 items-center justify-center border border-input bg-field text-lg font-medium tabular-nums shadow-(--field-shadow) transition-[border-color,box-shadow,background-color] duration-fast ease-standard outline-none first:ml-0 first:rounded-l-(--field-radius) last:rounded-r-(--field-radius) data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/50",
+        "data-[status=error]:z-1 data-[status=error]:border-destructive data-[status=error]:bg-[color-mix(in_oklab,var(--field-fill),var(--destructive)_5%)] data-[status=error]:data-[active=true]:border-destructive data-[status=error]:data-[active=true]:ring-destructive/20 dark:data-[status=error]:data-[active=true]:ring-destructive/40",
+        "data-[status=success]:z-1 data-[status=success]:border-success data-[status=success]:bg-[color-mix(in_oklab,var(--field-fill),var(--success)_8%)] data-[status=success]:data-[active=true]:border-success data-[status=success]:data-[active=true]:ring-success/25",
         effectClass(effect),
         className,
       )}
@@ -127,7 +127,7 @@ function InputOTPSlot({
       )}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-1000 motion-reduced:animate-none" />
+          <div className="h-5 w-[1.5px] animate-caret-blink rounded-full bg-[var(--primary-ink)] duration-1000 motion-reduced:animate-none" />
         </div>
       )}
     </div>

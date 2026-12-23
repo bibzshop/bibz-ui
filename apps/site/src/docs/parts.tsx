@@ -11,10 +11,7 @@ export function S({ id, children }: { id: string; children: ReactNode }) {
   const title = useContext(DocContext)?.sections.find((s) => s.id === id)?.title ?? id;
   return (
     <section aria-labelledby={id} className="mt-12 space-y-4">
-      <h2
-        id={id}
-        className="scroll-mt-20 text-xl font-semibold tracking-tight text-balance text-foreground type-display"
-      >
+      <h2 id={id} className="scroll-mt-20 text-xl text-balance text-foreground type-display">
         {title}
       </h2>
       {children}

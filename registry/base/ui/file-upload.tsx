@@ -304,7 +304,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
       className={cn(
         "group/dropzone flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-(--card-radius) border border-dashed border-line-strong bg-field/50 p-6 text-center text-sm transition-[background-color,border-color,box-shadow,scale] duration-base ease-enter outline-none motion-reduced:transition-none",
         "hover:border-line-strong hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "data-[dragging]:scale-[1.01] data-[dragging]:border-primary data-[dragging]:bg-primary/5 data-[dragging]:ring-4 data-[dragging]:ring-primary/15",
+        "data-[dragging]:scale-[1.015] data-[dragging]:border-solid data-[dragging]:border-primary data-[dragging]:bg-[color-mix(in_oklab,var(--primary)_8%,var(--surface-raised))] data-[dragging]:ring-4 data-[dragging]:ring-primary/15",
         "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         effectClass(root.effect),
         className,
@@ -313,7 +313,7 @@ function FileUploadDropzone({ className, children, ...props }: React.ComponentPr
     >
       {children ?? (
         <>
-          <span className="flex size-10 items-center justify-center rounded-(--field-radius) bg-muted text-muted-foreground transition-[translate,scale,background-color,color] duration-base ease-enter group-hover/dropzone:-translate-y-0.5 group-data-[dragging]/dropzone:-translate-y-1 group-data-[dragging]/dropzone:scale-105 group-data-[dragging]/dropzone:bg-primary/15 group-data-[dragging]/dropzone:text-primary motion-reduced:transition-none">
+          <span className="flex size-10 items-center justify-center rounded-(--field-radius) bg-muted text-muted-foreground transition-[translate,scale,background-color,color] duration-base ease-spring group-hover/dropzone:-translate-y-0.5 group-data-[dragging]/dropzone:-translate-y-1.5 group-data-[dragging]/dropzone:scale-110 group-data-[dragging]/dropzone:bg-primary group-data-[dragging]/dropzone:text-primary-foreground motion-reduced:transition-none">
             <Upload className="size-5" aria-hidden />
           </span>
           <span className="font-medium">
@@ -532,7 +532,7 @@ function FileUploadItem({
         data-slot="file-upload-item"
         data-status={status}
         className={cn(
-          "animate-enter flex items-center gap-3 rounded-(--card-radius) border bg-card surface-card p-2 pe-1 text-sm text-card-foreground transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
+          "animate-enter flex items-center gap-3 rounded-(--card-radius) border border-line bg-card surface-card p-2 pe-1.5 text-sm text-card-foreground shadow-(--card-shadow) transition-[border-color,background-color] duration-base ease-standard motion-reduced:transition-none",
           "data-[status=error]:border-destructive/50",
           className,
         )}
@@ -712,7 +712,8 @@ function FileUploadItemPreview({ className, children, ...props }: React.Componen
     <span
       data-slot="file-upload-item-preview"
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--field-radius) bg-muted text-muted-foreground",
+        // The corner of the row, less its padding.
+        "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[max(0px,calc(var(--card-radius)-0.5rem))] bg-muted text-muted-foreground",
         className,
       )}
       {...props}
@@ -732,13 +733,16 @@ function FileUploadItemMetadata({ className, children, ...props }: React.Compone
   const { props: root } = useFileUpload();
   const status = entry.status ?? "idle";
   return (
-    <div data-slot="file-upload-item-metadata" className={cn("grid min-w-0 flex-1 gap-1", className)} {...props}>
+    <div data-slot="file-upload-item-metadata" className={cn("grid min-w-0 flex-1 gap-0.5", className)} {...props}>
       {children ?? (
         <>
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate font-medium">{entry.file.name}</span>
             {status === "done" ? (
-              <CircleCheck className="size-3.5 shrink-0 text-success" aria-label="Uploaded" />
+              <CircleCheck
+                className="size-3.5 shrink-0 animate-in text-success duration-base ease-spring zoom-in-50 fade-in-0 motion-reduced:animate-none"
+                aria-label="Uploaded"
+              />
             ) : null}
             {status === "error" ? <CircleAlert className="size-3.5 shrink-0 text-destructive" aria-hidden /> : null}
           </span>
@@ -747,12 +751,17 @@ function FileUploadItemMetadata({ className, children, ...props }: React.Compone
               {entry.error ?? "Upload failed."}
             </span>
           ) : (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {formatBytes(entry.file.size, root.locale)}
-              {status === "uploading" ? ` · ${Math.round(entry.progress ?? 0)}%` : null}
+            // The bar sits on the line of the size, so a row keeps its height when it is done.
+            <span className="flex h-4 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+              <span className="shrink-0">{formatBytes(entry.file.size, root.locale)}</span>
+              {status === "uploading" ? (
+                <>
+                  <FileUploadItemProgress className="min-w-0 flex-1" />
+                  <span className="w-8 shrink-0 text-end">{Math.round(entry.progress ?? 0)}%</span>
+                </>
+              ) : null}
             </span>
           )}
-          {status === "uploading" ? <FileUploadItemProgress /> : null}
         </>
       )}
     </div>
@@ -766,7 +775,8 @@ function FileUploadItemProgress({ className, ...props }: React.ComponentProps<ty
       data-slot="file-upload-item-progress"
       value={entry.progress ?? 0}
       aria-label={`${entry.file.name} upload`}
-      className={cn("h-1", className)}
+      size="sm"
+      className={className}
       {...props}
     />
   );

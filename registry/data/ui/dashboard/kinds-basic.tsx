@@ -129,7 +129,7 @@ export function StatWidget({ data }: { readonly data: Served<StatData> }) {
               currency={item.currency}
               decimals={item.decimals}
               className={cn(
-                "type-display block truncate leading-none font-medium tracking-[-0.03em]",
+                "type-display block truncate leading-none tracking-[-0.03em]",
                 one ? "mt-2 text-4xl @xs/tile:text-5xl" : "mt-1 text-2xl @xs/tile:text-3xl",
                 TONE_TEXT[item.tone ?? "default"],
               )}
@@ -244,7 +244,7 @@ export function ProgressWidget({ data }: { readonly data: Served<ProgressData> }
                       format={item.format}
                       currency={item.currency}
                       decimals={item.decimals}
-                      className={cn("type-display text-lg font-medium tracking-[-0.02em]", TONE_TEXT[tone])}
+                      className={cn("type-display text-lg tracking-[-0.02em]", TONE_TEXT[tone])}
                     />{" "}
                     / {formatValue(item.max, item.format, item.currency, item.decimals)}
                   </span>
@@ -312,10 +312,7 @@ function ProgressRings({ data, mode }: { readonly data: Served<ProgressData>; re
           value={leadPct}
           suffix=" %"
           from={0}
-          className={cn(
-            "type-display text-2xl leading-none font-medium tracking-[-0.03em]",
-            TONE_TEXT[lead.tone ?? "default"],
-          )}
+          className={cn("type-display text-2xl leading-none tracking-[-0.03em]", TONE_TEXT[lead.tone ?? "default"])}
         />
       </DashRings>
       <ul className="flex min-w-0 flex-1 flex-col justify-center gap-2 self-stretch">
@@ -483,7 +480,7 @@ function DonutChart({ data }: { readonly data: Served<ChartData> }) {
           value={focus ? focus.value : total}
           format={data.format}
           currency={data.currency}
-          className="type-display text-lg leading-none font-medium tracking-[-0.03em]"
+          className="type-display text-lg leading-none tracking-[-0.03em]"
         />
         <span className="mt-0.5 max-w-[70%] truncate text-2xs text-muted-foreground">
           {focus ? focus.label : (data.series[0]?.label ?? "Total")}

@@ -14,6 +14,7 @@
 import { AnimatePresence, animate, MotionConfig, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { useControllableState } from "@/registry/base/hooks/use-controllable-state";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { MoreHorizontalIcon, PlusIcon } from "@/registry/core/lib/icons";
 import { useMotionPreset } from "@/registry/core/lib/motion";
 import { Slot } from "@/registry/core/lib/slot";
@@ -545,6 +546,7 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
               </svg>
             </>
           ) : null}
+          <MobileDockMark carved={hasWings} />
           {children}
         </div>
       </div>
@@ -559,11 +561,12 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
           ref={setRefs}
           data-slot="mobile-dock-bar"
           className={cn(
-            "pointer-events-auto relative flex h-12 items-center justify-center gap-1 rounded-full bg-foreground px-2 text-background shadow-[0_12px_28px_-8px_oklch(0_0_0/0.3)]",
+            "pointer-events-auto relative flex h-12 items-center justify-center gap-1 rounded-pill bg-inverse px-2 text-inverse-foreground shadow-overlay",
             className,
           )}
           {...props}
         >
+          <MobileDockMark />
           {children}
         </div>
       </div>
@@ -594,9 +597,10 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
       <div
         ref={setRefs}
         data-slot="mobile-dock-bar"
-        className={cn("flex h-13 items-stretch px-1", className)}
+        className={cn("relative flex h-13 items-stretch px-1", className)}
         {...props}
       >
+        <MobileDockMark />
         {children}
       </div>
     );
@@ -606,9 +610,10 @@ function MobileDockBar({ carved, className, children, ref, ...props }: MobileDoc
     <div
       ref={setRefs}
       data-slot="mobile-dock-bar"
-      className={cn("flex h-12 items-stretch px-1.5 pb-0.5", className)}
+      className={cn("relative flex h-12 items-stretch px-1.5 pb-0.5", className)}
       {...props}
     >
+      <MobileDockMark />
       {children}
     </div>
   );
@@ -622,6 +627,37 @@ export interface MobileDockItemProps extends React.ComponentProps<"button"> {
   /** Show visible text caption beneath the icon (always shown in `tab-bar` and drawer; optional in others). */
   captioned?: boolean;
   asChild?: boolean;
+}
+
+/** What the current page stands on. The travelling mark wears it; so does an item that has none, in the drawer. */
+const ITEM_PLATE = {
+  dock: "rounded-full bg-primary/14 ring-1 ring-primary/20",
+  floating: "rounded-pill bg-primary",
+  pill: "rounded-full bg-inverse-foreground",
+  "glass-island": "rounded-pill bg-primary",
+  "tab-bar": "",
+} as const;
+
+/** The mark of the bar: it travels from page to page with the style's nerves, without a render. */
+function MobileDockMark({ carved }: { carved?: boolean }) {
+  const { variant } = useMobileDock();
+  return (
+    <SelectionMark
+      data-slot="mobile-dock-active-pill"
+      active={
+        variant === "tab-bar"
+          ? '[data-slot="mobile-dock-item"][data-active]'
+          : '[data-slot="mobile-dock-item"][data-active] > [data-slot="mobile-dock-target"]'
+      }
+      follow={false}
+      className={cn(
+        ITEM_PLATE[variant],
+        carved && "rounded-full!",
+        variant === "tab-bar" &&
+          "before:absolute before:top-0 before:left-1/2 before:h-0.5 before:w-7 before:-translate-x-1/2 before:rounded-full before:bg-primary",
+      )}
+    />
+  );
 }
 
 function MobileDockItem({
@@ -668,7 +704,7 @@ function MobileDockItem({
           if (!e.defaultPrevented) closeAll();
         }}
         className={cn(
-          "group relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-medium outline-none transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring",
+          "group relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-pill px-2.5 text-xs font-medium outline-none transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring",
           active ? "px-3.5 text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           className,
         )}
@@ -683,7 +719,7 @@ function MobileDockItem({
                 aria-hidden
                 data-slot="mobile-dock-active-pill"
                 layoutId={`mobile-dock-pill-${id}`}
-                className="pointer-events-none absolute inset-0 z-0 rounded-full bg-primary shadow-xs"
+                className="pointer-events-none absolute inset-0 z-0 rounded-pill bg-primary"
                 transition={pillLayoutTransition}
               />
             ) : null}
@@ -719,72 +755,43 @@ function MobileDockItem({
 
   const content = (
     <>
-      {isTabBar && active && !captionedProp ? (
-        <motion.span
-          aria-hidden
-          data-slot="mobile-dock-active-pill"
-          layoutId={`mobile-dock-pill-${id}`}
-          className="pointer-events-none absolute top-0 left-1/2 h-[2px] w-7 -translate-x-1/2 rounded-full bg-primary"
-          transition={pillLayoutTransition}
-        />
-      ) : null}
       <span
+        data-slot="mobile-dock-target"
         className={cn(
           "relative grid place-items-center transition-transform duration-instant ease-standard group-active:scale-90 motion-reduced:group-active:scale-100",
           isPill ? "size-9" : variant === "floating" ? "h-8.5 w-11" : isTabBar ? "size-7" : "size-9",
+          // The plate is painted here only where no mark travels: in the drawer, or before the page is live.
+          active && [
+            ITEM_PLATE[variant],
+            "in-[[data-slot=mobile-dock-bar][data-indicator]]:bg-transparent in-[[data-slot=mobile-dock-bar][data-indicator]]:ring-0",
+          ],
         )}
       >
-        {active && !isTabBar ? (
-          <motion.span
-            aria-hidden
-            data-slot="mobile-dock-active-pill"
-            layoutId={`mobile-dock-pill-${id}`}
-            className={cn(
-              "pointer-events-none absolute inset-0 rounded-full",
-              isPill
-                ? "bg-background shadow-sm"
-                : variant === "floating"
-                  ? "bg-primary shadow-xs"
-                  : "bg-primary/14 ring-1 ring-primary/20",
-            )}
-            initial={m.reduced ? false : { scaleX: 1.18, scaleY: 0.88 }}
-            animate={
-              m.reduced ? { scaleX: 1, scaleY: 1 } : { scaleX: [1.18, 0.94, 1.03, 1], scaleY: [0.88, 1.06, 0.98, 1] }
-            }
-            transition={{
-              layout: pillLayoutTransition,
-              scaleX: { duration: 0.36, times: [0, 0.45, 0.78, 1] },
-              scaleY: { duration: 0.36, times: [0, 0.45, 0.78, 1] },
-            }}
-          />
-        ) : null}
-        <motion.span
+        <span
           className={cn(
-            "relative z-10 grid place-items-center [&_svg]:size-4.5 [&_svg]:shrink-0",
+            "relative z-10 grid place-items-center transition-colors duration-fast [&_svg]:size-4.5 [&_svg]:shrink-0",
             isPill
               ? active
-                ? "text-foreground"
-                : "text-background/65 group-hover:text-background"
+                ? "text-inverse"
+                : "text-inverse-foreground/70 group-hover:text-inverse-foreground"
               : active
                 ? variant === "floating"
                   ? "text-primary-foreground"
                   : "text-primary"
-                : "text-muted-foreground",
+                : "text-muted-foreground group-hover:text-foreground",
           )}
-          initial={false}
-          animate={
-            m.reduced ? undefined : active ? { scale: [1, 1.16, 1.05], y: captioned ? 0 : -0.5 } : { scale: 1, y: 0 }
-          }
-          transition={m.spring.snappy}
         >
           {icon ?? children}
-        </motion.span>
+        </span>
         {hasBadge ? (
           <span
             aria-hidden
             className={cn(
-              "absolute z-20 flex items-center justify-center rounded-full bg-primary text-2xs font-semibold text-primary-foreground ring-2",
-              isPill ? "ring-foreground" : "ring-background",
+              "absolute z-20 flex items-center justify-center rounded-(--badge-radius) text-2xs font-semibold ring-2",
+              // On the dark bar the accent may be the colour of the bar itself.
+              isPill
+                ? "bg-inverse-foreground text-inverse ring-inverse"
+                : "bg-primary text-primary-foreground ring-surface-overlay",
               typeof badge === "boolean"
                 ? "top-1 right-1.5 size-1.5"
                 : "top-0 right-0 h-3.5 min-w-3.5 px-1 tabular-nums",
@@ -817,13 +824,13 @@ function MobileDockItem({
         if (!e.defaultPrevented) closeAll();
       }}
       className={cn(
-        "group relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl outline-none transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-(--nav-radius) outline-none transition-colors duration-fast select-none focus-visible:ring-2 focus-visible:ring-ring",
         isPill && "flex-none px-0.5",
         captioned && "py-1",
         isPill
           ? active
-            ? "text-foreground"
-            : "text-background/70 hover:text-background"
+            ? "text-inverse-foreground"
+            : "text-inverse-foreground/70 hover:text-inverse-foreground"
           : active
             ? "text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -940,8 +947,8 @@ function MobileDockAction({ icon, label = "Quick actions", actions, onClick, cla
       ? `url(#${gooId}) drop-shadow(0 4px 10px color-mix(in oklab, var(--foreground) 16%, transparent))`
       : undefined;
 
-  const fillClass = isPill ? "bg-background" : "bg-primary";
-  const fgClass = isPill ? "text-foreground" : "text-primary-foreground";
+  const fillClass = isPill ? "bg-inverse-foreground" : "bg-primary";
+  const fgClass = isPill ? "text-inverse" : "text-primary-foreground";
 
   return (
     <div
@@ -1134,7 +1141,7 @@ function MobileDockDrawer({ heading, className, children, ...props }: MobileDock
               transition={m.spring.snappy}
               className={cn(
                 "pointer-events-auto w-full max-w-[332px] rounded-(--overlay-radius) border border-line bg-surface-overlay p-3 shadow-overlay surface-overlay",
-                variant === "pill" && "border-background/15 bg-foreground text-background",
+                variant === "pill" && "border-inverse-foreground/15 bg-inverse text-inverse-foreground",
                 className,
               )}
             >
@@ -1142,7 +1149,7 @@ function MobileDockDrawer({ heading, className, children, ...props }: MobileDock
                 <p
                   className={cn(
                     "mb-2 px-1 text-xs font-medium",
-                    variant === "pill" ? "text-background/60" : "text-muted-foreground",
+                    variant === "pill" ? "text-inverse-foreground/70" : "text-muted-foreground",
                   )}
                 >
                   {heading}

@@ -539,9 +539,7 @@ function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp })
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 className="type-display text-2xl font-semibold tracking-tight text-balance">
-            Good morning, {user.name.split(" ")[0]}
-          </h1>
+          <h1 className="type-display text-2xl tracking-tight text-balance">Good morning, {user.name.split(" ")[0]}</h1>
           <p className="text-sm text-muted-foreground">One thing is due today.</p>
         </div>
         <Button size="sm" className="shrink-0">
@@ -554,7 +552,7 @@ function HomePage({ user, effect }: { user: UserMenuUser; effect?: EffectProp })
         {FIGURES.map((figure) => (
           <div key={figure.label} className="min-w-0 px-3 py-4 first:ps-0 last:pe-0 @xl/home:px-6">
             <dt className="text-xs text-pretty text-muted-foreground @xl/home:text-sm">{figure.label}</dt>
-            <dd className="type-display mt-1.5 text-2xl font-semibold tracking-tight tabular-nums @xl/home:text-3xl">
+            <dd className="type-display mt-1.5 text-2xl tracking-tight tabular-nums @xl/home:text-3xl">
               {figure.value}
             </dd>
             <dd className="mt-0.5 text-xs text-muted-foreground tabular-nums">{figure.hint}</dd>

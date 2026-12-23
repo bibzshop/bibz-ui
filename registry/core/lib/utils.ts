@@ -42,20 +42,28 @@ export function effectProps(effect?: EffectProp): { "data-fx-effect"?: Component
   return { "data-fx-effect": effect };
 }
 
+/**
+ * The element whose theme the components below wear: `null` for the page, the box
+ * of a `ThemeScope` inside one. CSS follows by itself; this is for what JavaScript draws.
+ */
+export const ThemeRootContext = React.createContext<HTMLElement | null>(null);
+
 /* ── live global effect observer (`<html data-effect="...">`) ────────────── */
 
 let activeEffectSnapshot: ComponentEffect = "none";
 const effectListeners = new Set<() => void>();
 let stopEffectObserver: (() => void) | undefined;
 
-function readDocumentEffect(): ComponentEffect {
-  if (typeof document === "undefined") return "none";
-  const raw = document.documentElement.getAttribute("data-effect");
+function readEffect(root: Element): ComponentEffect {
+  const raw = root.getAttribute("data-effect");
   if (raw && EFFECT_SET.has(raw)) return raw as ComponentEffect;
   // A page rendered in dots or in dither renders its pictures the same way.
-  const render = document.documentElement.getAttribute("data-render");
+  const render = root.getAttribute("data-render");
   return render === "dot" || render === "dither" ? render : "none";
 }
+
+const readDocumentEffect = (): ComponentEffect =>
+  typeof document === "undefined" ? "none" : readEffect(document.documentElement);
 
 function subscribeEffect(listener: () => void): () => void {
   effectListeners.add(listener);
@@ -94,6 +102,7 @@ const getServerEffectSnapshot = (): ComponentEffect => "none";
  */
 export function useActiveEffect(explicit?: EffectProp): ComponentEffect {
   const globalEffect = React.useSyncExternalStore(subscribeEffect, getEffectSnapshot, getServerEffectSnapshot);
+  const scope = React.use(ThemeRootContext);
   if (explicit && explicit !== "inherit") return explicit;
-  return globalEffect;
+  return scope ? readEffect(scope) : globalEffect;
 }

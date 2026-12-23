@@ -34,13 +34,13 @@ function InputGroup({
         "group/input-group relative flex w-full min-w-0 items-center",
         fieldFrame,
         fieldHeight[size],
-        "has-[>textarea]:h-auto",
+        "has-[>textarea]:h-auto has-[>textarea]:rounded-[min(var(--field-radius),var(--card-radius),1.25rem)]",
 
         // Variants based on alignment.
         "has-[>[data-align=inline-start]]:[&>input]:pl-2",
         "has-[>[data-align=inline-end]]:[&>input]:pr-2",
-        "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3",
-        "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
+        "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:rounded-[min(var(--field-radius),var(--card-radius),1.25rem)] has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-start]]:[&>input]:pb-3",
+        "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:rounded-[min(var(--field-radius),var(--card-radius),1.25rem)] has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3",
 
         effectClass(effect),
         className,
@@ -50,16 +50,19 @@ function InputGroup({
   );
 }
 
+// A button keeps the same distance to the three sides of the frame it sits in, whatever the height.
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm text-muted-foreground select-none [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
-        "inline-start": "order-first pl-3 has-[>button]:-ml-1.5 has-[>kbd]:-ml-1.5",
-        "inline-end": "order-last pr-3 has-[>button]:-mr-1.5 has-[>kbd]:-mr-1.5",
+        "inline-start":
+          "order-first pl-3 has-[>button]:pl-[5px] has-[>kbd]:pl-1.5 group-data-[size=lg]/input-group:has-[>button]:pl-[7px] group-data-[size=sm]/input-group:has-[>button]:pl-[3px]",
+        "inline-end":
+          "order-last pr-3 has-[>button]:pr-[5px] has-[>kbd]:pr-1.5 group-data-[size=lg]/input-group:has-[>button]:pr-[7px] group-data-[size=sm]/input-group:has-[>button]:pr-[3px]",
         "block-start":
-          "order-first w-full justify-start px-3 pt-3 group-has-[>input]/input-group:pt-2.5 [.border-b]:pb-3",
-        "block-end": "order-last w-full justify-start px-3 pb-3 group-has-[>input]/input-group:pb-2.5 [.border-t]:pt-3",
+          "order-first w-full justify-start px-3 pt-2.5 has-[>button]:pr-2 group-has-[>input]/input-group:pt-2.5 [.border-b]:pb-3",
+        "block-end": "order-last w-full justify-start px-3 pt-0 pb-2 has-[>button]:pr-2 [.border-t]:pt-2",
       },
     },
     defaultVariants: {
@@ -93,9 +96,9 @@ function InputGroupAddon({
 const inputGroupButtonVariants = cva("flex items-center gap-2 text-sm shadow-none", {
   variants: {
     size: {
-      xs: "h-6 gap-1 rounded-[max(0px,calc(var(--field-radius)-5px))] px-2 has-[>svg]:px-2 [&>svg:not([class*='size-'])]:size-3.5",
-      sm: "h-8 gap-1.5 rounded-md px-2.5 has-[>svg]:px-2.5",
-      "icon-xs": "size-6 rounded-[max(0px,calc(var(--field-radius)-5px))] p-0 has-[>svg]:p-0",
+      xs: "h-6 gap-1 rounded-[min(var(--field-radius),max(3px,calc(var(--field-radius)-5px)))] px-2 has-[>svg]:px-2 [&>svg:not([class*='size-'])]:size-3.5",
+      sm: "h-8 gap-1.5 rounded-[min(var(--field-radius),max(3px,calc(var(--field-radius)-5px)))] px-2.5 has-[>svg]:px-2.5",
+      "icon-xs": "size-6 rounded-[min(var(--field-radius),max(3px,calc(var(--field-radius)-5px)))] p-0 has-[>svg]:p-0",
       "icon-sm": "size-8 p-0 has-[>svg]:p-0",
     },
   },

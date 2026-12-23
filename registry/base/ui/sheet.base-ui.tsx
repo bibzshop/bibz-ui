@@ -175,17 +175,27 @@ function SheetContent({
       />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
+        data-side={side}
         data-fx-surface=""
         initialFocus={focusHandler(onOpenAutoFocus)}
         finalFocus={focusHandler(onCloseAutoFocus)}
         {...effectProps(effect)}
-        className={cn(sheetPanel, sheetSide[side], contained && containedEdge, effectClass(effect), className)}
+        className={cn(
+          sheetPanel,
+          sheetSide[side],
+          side === "bottom" && "rounded-t-(--overlay-radius)",
+          side === "top" && "rounded-b-(--overlay-radius)",
+          (side === "left" || side === "right") && "w-[calc(100%-3rem)]",
+          contained && containedEdge,
+          effectClass(effect),
+          className,
+        )}
         render={renderPart("div", {}, openState)}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className={modalClose}>
+          <SheetPrimitive.Close className={cn(modalClose, "top-[1.0625rem] right-3.5")}>
             <XIcon />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
@@ -196,16 +206,16 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("flex shrink-0 flex-col gap-1.5 p-4", className)} {...props} />;
+  return <div data-slot="sheet-header" className={cn("flex shrink-0 flex-col gap-1 p-5", className)} {...props} />;
 }
 
 function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <ModalBody data-slot="sheet-body" className={cn("px-4 py-1", className)} {...props} />;
+  return <ModalBody data-slot="sheet-body" className={cn("px-5 py-1", className)} {...props} />;
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div data-slot="sheet-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4", className)} {...props} />
+    <div data-slot="sheet-footer" className={cn("mt-auto flex shrink-0 flex-col gap-2 p-5", className)} {...props} />
   );
 }
 
@@ -213,7 +223,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("type-display pr-6 leading-snug font-heading text-balance text-foreground", className)}
+      className={cn("type-display pr-8 text-base leading-snug font-heading text-balance text-foreground", className)}
       {...props}
     />
   );

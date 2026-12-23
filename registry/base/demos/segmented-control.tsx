@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { SegmentedControl } from "@/registry/base/ui/segmented-control";
-import { LayoutGrid, List, Rows3 } from "@/registry/core/lib/icons";
+import { SegmentedControl, type SegmentedControlVariant } from "@/registry/base/ui/segmented-control";
+import { LayoutGrid, List, Monitor, Moon, Rows3, Sun } from "@/registry/core/lib/icons";
 
 export default function SegmentedControlDemo() {
   const [view, setView] = React.useState<"day" | "week" | "month">("week");
@@ -13,48 +13,88 @@ export default function SegmentedControlDemo() {
       options={[
         { value: "day", label: "Day" },
         { value: "week", label: "Week" },
-        { value: "month", label: "Month", indicator: true },
+        { value: "month", label: "Month", indicator: true, title: "Two new events" },
+      ]}
+    />
+  );
+}
+
+function Framed({ variant }: { variant: SegmentedControlVariant }) {
+  const [theme, setTheme] = React.useState<"light" | "dark" | "system">("dark");
+  return (
+    <SegmentedControl
+      label={`Theme, ${variant}`}
+      variant={variant}
+      value={theme}
+      onValueChange={setTheme}
+      options={[
+        { value: "light", label: "Light", icon: <Sun /> },
+        { value: "dark", label: "Dark", icon: <Moon /> },
+        { value: "system", label: "System", icon: <Monitor /> },
       ]}
     />
   );
 }
 
 export const variants = {
+  Variants: () => (
+    <div className="flex flex-col items-start gap-3">
+      <Framed variant="default" />
+      <Framed variant="outline" />
+      <Framed variant="pills" />
+    </div>
+  ),
   "Icons only": () => {
     const [layout, setLayout] = React.useState<"grid" | "list" | "rows">("grid");
     return (
-      <SegmentedControl
-        label="Layout"
-        size="sm"
-        iconOnly
-        value={layout}
-        onValueChange={setLayout}
-        options={[
-          { value: "grid", label: "Grid", icon: <LayoutGrid /> },
-          { value: "list", label: "List", icon: <List /> },
-          { value: "rows", label: "Rows", icon: <Rows3 />, unavailable: "Not available on this plan" },
-        ]}
-      />
+      <div className="flex items-center gap-3">
+        {(["sm", "md"] as const).map((size) => (
+          <SegmentedControl
+            key={size}
+            label={`Layout, ${size}`}
+            size={size}
+            iconOnly
+            value={layout}
+            onValueChange={setLayout}
+            options={[
+              { value: "grid", label: "Grid", icon: <LayoutGrid /> },
+              { value: "list", label: "List", icon: <List />, indicator: true },
+              { value: "rows", label: "Rows", icon: <Rows3 />, unavailable: "Not available on this plan" },
+            ]}
+          />
+        ))}
+      </div>
     );
   },
   Stretch: () => {
-    const [plan, setPlan] = React.useState<"free" | "pro" | "team">("pro");
+    const [plan, setPlan] = React.useState<"month" | "year">("year");
     return (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <SegmentedControl
-          label="Plan"
+          label="Billing"
           stretch
           value={plan}
           onValueChange={setPlan}
           options={[
-            { value: "free", label: "Free" },
-            { value: "pro", label: "Pro" },
-            { value: "team", label: "Team" },
+            { value: "month", label: "Monthly" },
+            { value: "year", label: "Yearly, two months free" },
           ]}
         />
       </div>
     );
   },
+  Disabled: () => (
+    <SegmentedControl
+      label="Units"
+      disabled
+      value={"metric" as "metric" | "imperial"}
+      onValueChange={() => {}}
+      options={[
+        { value: "metric", label: "Metric" },
+        { value: "imperial", label: "Imperial" },
+      ]}
+    />
+  ),
 };
 
 export const props = [

@@ -457,73 +457,76 @@
 }
 
 @layer bibz-recipes {
-  /* A tinted drop keeps its colour: a finer rim, and its own light thrown on the page. */
-  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="default"], [data-variant="gradient"], [data-variant="destructive"], [data-variant="inverse"]) {
-    --liquid-tint: var(--primary);
-    --button-line: color-mix(in oklab, oklch(1 0 0) 16%, var(--liquid-tint));
-    --button-shadow: var(
-      --tweak-control-shadow,
-      inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.55),
-      inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.38),
-      inset 0 -4px 8px -4px color-mix(in oklab, var(--liquid-tint), white 42%),
-      0 0 0 0.5px color-mix(in oklab, var(--liquid-tint) 45%, transparent),
-      0 1px 2px 0 color-mix(in oklab, var(--shade) 16%, transparent),
-      0 9px 20px -8px color-mix(in oklab, var(--liquid-tint) 72%, transparent)
-    );
-    --button-shadow-active: var(
-      --tweak-control-shadow,
-      inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.75),
-      inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.6),
-      inset 0 0 14px 1px color-mix(in oklab, var(--liquid-tint), white 55%),
-      0 0 0 0.5px color-mix(in oklab, var(--liquid-tint), var(--shade) 45%),
-      0 14px 28px -10px color-mix(in oklab, var(--liquid-tint) 85%, transparent)
-    );
-  }
-  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="destructive"] {
-    --liquid-tint: var(--fill-destructive);
-  }
-  [data-skin="liquid"] :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="inverse"] {
-    --liquid-tint: var(--surface-inverse);
-  }
-  /* The two raised quiet variants are drops as well, not cards. */
-  [data-skin="liquid"] [data-slot="button"]:is([data-variant="elevated"], [data-variant="glass"]) {
-    --tw-shadow: var(--button-shadow);
-    border-color: transparent;
-  }
-  /* Joined buttons are one drop: the rim runs along the top and the foot, not around each. */
-  [data-skin="liquid"] [data-slot="button-group"] > [data-slot="button"][data-variant="outline"] {
-    --button-shadow: var(--tweak-control-shadow, var(--liquid-joined));
-    border-inline-color: var(--line);
-  }
-  /* A drop in motion clears: the words show through it while it runs, and it whitens as it
-     settles. The mark names its own travel inline (`SelectionMark`, two names so that it
-     restarts); this one runs beside it. The line variants have no body to clear. */
-  [data-skin="liquid"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-a"] {
-    animation-name: nerve-travel-a, liquid-clear-a !important;
-  }
-  [data-skin="liquid"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-b"] {
-    animation-name: nerve-travel-b, liquid-clear-b !important;
-  }
-  /* A sheet floats: a rim needs its four sides. */
-  [data-skin="liquid"] [data-slot="sheet-content"] {
-    margin: 8px;
-    border-width: 0;
-    border-radius: var(--card-radius);
-  }
-  /* A held handle turns into a clear lens: the track runs under it. */
-  [data-skin="liquid"] [data-slot="slider"][data-dragging] [data-slot="slider-thumb"]:is(:active, :focus-within),
-  [data-skin="liquid"] [data-slot="slider-thumb"]:active {
-    --slider-thumb-fill: var(--liquid-lens);
-    --slider-thumb-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), transparent 36%, transparent 66%, oklch(1 0 0 / 0.3));
-    --slider-thumb-shadow: var(--liquid-lens-shadow);
-    --tw-ring-color: transparent;
-    scale: var(--slider-thumb-press);
-  }
-  [data-skin="liquid"] [data-slot="switch"]:active:not(:disabled) [data-slot="switch-thumb"] {
-    --switch-thumb-fill: var(--liquid-lens);
-    --switch-thumb-fill-on: var(--liquid-lens);
-    --switch-thumb-shadow: var(--liquid-lens-shadow);
-    scale: 1.2;
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="liquid"]) to ([data-skin]:not([data-skin="liquid"])) {
+    /* A tinted drop keeps its colour: a finer rim, and its own light thrown on the page. */
+    :scope :is([data-slot="button"], [data-slot$="-trigger"]):is([data-variant="default"], [data-variant="gradient"], [data-variant="destructive"], [data-variant="inverse"]) {
+      --liquid-tint: var(--primary);
+      --button-line: color-mix(in oklab, oklch(1 0 0) 16%, var(--liquid-tint));
+      --button-shadow: var(
+        --tweak-control-shadow,
+        inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.55),
+        inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.38),
+        inset 0 -4px 8px -4px color-mix(in oklab, var(--liquid-tint), white 42%),
+        0 0 0 0.5px color-mix(in oklab, var(--liquid-tint) 45%, transparent),
+        0 1px 2px 0 color-mix(in oklab, var(--shade) 16%, transparent),
+        0 9px 20px -8px color-mix(in oklab, var(--liquid-tint) 72%, transparent)
+      );
+      --button-shadow-active: var(
+        --tweak-control-shadow,
+        inset 0.75px 1px 0.75px 0 oklch(1 0 0 / 0.75),
+        inset -0.75px -1px 0.75px 0 oklch(1 0 0 / 0.6),
+        inset 0 0 14px 1px color-mix(in oklab, var(--liquid-tint), white 55%),
+        0 0 0 0.5px color-mix(in oklab, var(--liquid-tint), var(--shade) 45%),
+        0 14px 28px -10px color-mix(in oklab, var(--liquid-tint) 85%, transparent)
+      );
+    }
+    :scope :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="destructive"] {
+      --liquid-tint: var(--fill-destructive);
+    }
+    :scope :is([data-slot="button"], [data-slot$="-trigger"])[data-variant="inverse"] {
+      --liquid-tint: var(--surface-inverse);
+    }
+    /* The two raised quiet variants are drops as well, not cards. */
+    :scope [data-slot="button"]:is([data-variant="elevated"], [data-variant="glass"]) {
+      --tw-shadow: var(--button-shadow);
+      border-color: transparent;
+    }
+    /* Joined buttons are one drop: the rim runs along the top and the foot, not around each. */
+    :scope [data-slot="button-group"] > [data-slot="button"][data-variant="outline"] {
+      --button-shadow: var(--tweak-control-shadow, var(--liquid-joined));
+      border-inline-color: var(--line);
+    }
+    /* A drop in motion clears: the words show through it while it runs, and it whitens as it
+       settles. The mark names its own travel inline (`SelectionMark`, two names so that it
+       restarts); this one runs beside it. The line variants have no body to clear. */
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-a"] {
+      animation-name: nerve-travel-a, liquid-clear-a !important;
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-indicator"], [data-slot="segmented-control-indicator"])[style*="nerve-travel-b"] {
+      animation-name: nerve-travel-b, liquid-clear-b !important;
+    }
+    /* A sheet floats: a rim needs its four sides. */
+    :scope [data-slot="sheet-content"] {
+      margin: 8px;
+      border-width: 0;
+      border-radius: var(--card-radius);
+    }
+    /* A held handle turns into a clear lens: the track runs under it. */
+    :scope [data-slot="slider"][data-dragging] [data-slot="slider-thumb"]:is(:active, :focus-within),
+    :scope [data-slot="slider-thumb"]:active {
+      --slider-thumb-fill: var(--liquid-lens);
+      --slider-thumb-sheen: linear-gradient(135deg, oklch(1 0 0 / 0.5), transparent 36%, transparent 66%, oklch(1 0 0 / 0.3));
+      --slider-thumb-shadow: var(--liquid-lens-shadow);
+      --tw-ring-color: transparent;
+      scale: var(--slider-thumb-press);
+    }
+    :scope [data-slot="switch"]:active:not(:disabled) [data-slot="switch-thumb"] {
+      --switch-thumb-fill: var(--liquid-lens);
+      --switch-thumb-fill-on: var(--liquid-lens);
+      --switch-thumb-shadow: var(--liquid-lens-shadow);
+      scale: 1.2;
+    }
   }
 }
 

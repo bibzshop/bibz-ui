@@ -143,10 +143,14 @@ function ActivityFeedGroup({
   ...props
 }: React.ComponentProps<"li"> & { label: React.ReactNode }) {
   return (
-    <li data-slot="activity-feed-group" className={cn("flex flex-col not-first:mt-4", className)} {...props}>
+    <li
+      data-slot="activity-feed-group"
+      className={cn("flex flex-col not-first:mt-7 group-data-[variant=compact]/feed:not-first:mt-4", className)}
+      {...props}
+    >
       <div
         data-slot="activity-feed-group-label"
-        className="mb-3 text-xs font-medium text-muted-foreground group-data-[variant=compact]/feed:mb-2"
+        className="mb-3 flex items-center gap-3 text-xs font-medium text-muted-foreground after:h-px after:flex-1 after:bg-line-subtle group-data-[variant=compact]/feed:mb-2"
       >
         {label}
       </div>
@@ -168,8 +172,8 @@ function ActivityFeedItem({
         "relative grid grid-cols-[var(--rail)_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0 group-data-[variant=compact]/feed:gap-x-2 group-data-[variant=compact]/feed:pb-3",
         // The connector: from under this item's mark to above the next one, a small gap at each end.
         // `--mark` is the mark's height: the whole rail for an icon or avatar, less for a dot.
-        "[--mark:var(--rail)] has-data-[indicator=dot]:[--mark:0.625rem]",
-        "before:absolute before:top-[calc(var(--rail)/2+var(--mark)/2+0.25rem)] before:bottom-[calc(0.25rem-(var(--rail)-var(--mark))/2)] before:left-[calc(var(--rail)/2)] before:w-px before:-translate-x-1/2 before:bg-line last:before:hidden",
+        "[--mark:var(--rail)] has-data-[indicator=dot]:[--mark:0.5rem]",
+        "before:absolute before:top-[calc(var(--rail)/2+var(--mark)/2+0.25rem)] before:bottom-[calc(0.25rem-(var(--rail)-var(--mark))/2)] before:left-[calc(var(--rail)/2)] before:w-px before:-translate-x-1/2 before:rounded-full before:bg-line last:before:hidden",
         className,
       )}
       {...props}
@@ -178,12 +182,12 @@ function ActivityFeedItem({
 }
 
 const TONE: Record<Tone, { dot: string; badge: string }> = {
-  default: { dot: "bg-muted-foreground", badge: "bg-muted text-muted-foreground" },
-  primary: { dot: "bg-primary", badge: "bg-primary text-primary-foreground" },
-  info: { dot: "bg-info", badge: "bg-info/10 text-info" },
-  success: { dot: "bg-success", badge: "bg-success/10 text-success" },
-  warning: { dot: "bg-warning", badge: "bg-warning/15 text-warning" },
-  danger: { dot: "bg-destructive", badge: "bg-destructive/10 text-destructive" },
+  default: { dot: "bg-muted-foreground/60", badge: "bg-surface-raised text-muted-foreground ring-line" },
+  primary: { dot: "bg-primary", badge: "bg-primary text-primary-foreground ring-transparent" },
+  info: { dot: "bg-info", badge: "bg-info/10 text-info ring-info/20" },
+  success: { dot: "bg-success", badge: "bg-success/10 text-success ring-success/20" },
+  warning: { dot: "bg-warning", badge: "bg-warning/15 text-warning ring-warning/25" },
+  danger: { dot: "bg-destructive", badge: "bg-destructive/10 text-destructive ring-destructive/20" },
 };
 
 /** The mark on the rail: a dot when empty, else the icon or avatar it holds, in a circle. */
@@ -204,11 +208,11 @@ function ActivityFeedIndicator({
       {...props}
     >
       {empty ? (
-        <span className={cn("size-2.5 rounded-full", TONE[tone].dot)} />
+        <span className={cn("size-2 rounded-full", TONE[tone].dot)} />
       ) : (
         <span
           className={cn(
-            "flex size-full items-center justify-center overflow-hidden rounded-full [&_svg:not([class*='size-'])]:size-4 group-data-[variant=compact]/feed:[&_svg:not([class*='size-'])]:size-3 *:data-[slot=avatar]:size-full",
+            "flex size-full items-center justify-center overflow-hidden rounded-full ring-1 ring-inset [&_svg:not([class*='size-'])]:size-4 group-data-[variant=compact]/feed:[&_svg:not([class*='size-'])]:size-3 *:data-[slot=avatar]:size-full",
             TONE[tone].badge,
           )}
         >

@@ -6,7 +6,7 @@ export default function TextRevealDemo() {
   return (
     <Replay>
       <div className="flex max-w-2xl flex-col items-center gap-4 text-center">
-        <TextReveal as="h2" by="words" className="text-4xl font-semibold text-balance type-display sm:text-6xl">
+        <TextReveal as="h2" by="words" className="text-4xl text-balance type-display sm:text-6xl">
           Work that ships itself on Friday
         </TextReveal>
         <TextReveal as="p" by="words" effect="blur" delay={280} className="text-lg text-pretty text-muted-foreground">

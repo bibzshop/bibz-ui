@@ -97,7 +97,7 @@ function Card({ look, hint }: { look: ReturnType<typeof useLook>; hint: string }
   const pad = look.density === "compact" ? "p-3" : look.density === "roomy" ? "p-6" : "p-4";
   return (
     <div
-      className={`w-64 border border-line bg-card shadow-(--card-shadow) transition-[padding,border-radius] duration-base ${pad}`}
+      className={`w-64 border border-line bg-card shadow-(--card-shadow) surface-card transition-[padding,border-radius] duration-base ${pad}`}
       style={{ borderRadius: look.radius }}
     >
       <div className="mb-3 h-1.5 w-14 rounded-full transition-colors duration-base" style={{ background: color }} />
@@ -159,7 +159,8 @@ function Stage({
           />
         </div>
       ) : null}
-      <div className="relative grid h-full place-items-center p-6">
+      {/* Away from the rings, which open from the bottom right. */}
+      <div className="relative grid h-full content-start justify-items-start p-4 sm:p-6">
         <Card look={look} hint={hint} />
       </div>
       <Dial strategy="absolute" {...dial}>

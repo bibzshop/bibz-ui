@@ -47,7 +47,7 @@ function MiniCalendarDayButton({ children, className, ...props }: React.Componen
     <CalendarDayButton
       data-slot="mini-calendar-day"
       data-busy={count > 0 || undefined}
-      className={cn("text-xs", className)}
+      className={cn("text-xs", count > 0 && marker === "dots" && "pb-1", className)}
       {...props}
     >
       {children}
@@ -55,10 +55,13 @@ function MiniCalendarDayButton({ children, className, ...props }: React.Componen
         <span
           aria-hidden
           data-slot="mini-calendar-dots"
-          className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2 gap-px"
+          className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-0.5"
         >
           {Array.from({ length: Math.min(count, maxDots) }, (_, i) => (
-            <span key={i} className="size-1 rounded-full bg-current" />
+            <span
+              key={i}
+              className={cn("size-[3px] rounded-pill", props.modifiers.selected ? "bg-current" : "bg-primary/80")}
+            />
           ))}
         </span>
       ) : null}

@@ -9,6 +9,7 @@
  * `themeScript()` runs in <head> (lib/theme-script).
  */
 import {
+  type ComponentProps,
   createContext,
   type ReactNode,
   use,
@@ -20,8 +21,9 @@ import {
 } from "react";
 import { type EngineRuntime, mountEngine, resolveMaterial, resolveReveal } from "./engine";
 import { type IconSet, type IconSetLoader, registerIconSets } from "./icons/store";
-import { applyTheme, parseTheme, type Theme } from "./theme";
+import { applyTheme, parseTheme, type Theme, withStyle } from "./theme";
 import { storedPaint, THEME_STORAGE_KEY } from "./theme-script";
+import { cn, ThemeRootContext } from "./utils";
 
 interface ThemeContextValue {
   readonly theme: Theme;
@@ -139,4 +141,42 @@ export function useTheme(): ThemeContextValue {
   const value = use(ThemeContext);
   if (!value) throw new Error("useTheme must be used inside <ThemeProvider>");
   return value;
+}
+
+export interface ThemeScopeProps extends ComponentProps<"div"> {
+  /**
+   * What differs from the page. A `skin` brings its own palette, faces, behaviour and
+   * render, as picking the style does; any other axis given here wins over it.
+   */
+  readonly theme: Partial<Theme>;
+}
+
+/**
+ * A region that wears its own theme: a style sample, a promoted card, one dark band.
+ * Charts and pictures below it follow too. Overlays open in the page's theme: they are
+ * drawn at the end of <body>.
+ */
+export function ThemeScope({ theme: patch, className, children, ...props }: ThemeScopeProps) {
+  const page = use(ThemeContext)?.theme;
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const key = JSON.stringify(patch);
+  const theme = useMemo(() => {
+    const own = JSON.parse(key) as Partial<Theme>;
+    const base = page ?? parseTheme(undefined);
+    return parseTheme({ ...(own.skin ? withStyle(base, own.skin) : base), ...own });
+  }, [page, key]);
+  useLayoutEffect(() => {
+    if (root) applyTheme(root, theme);
+  }, [root, theme]);
+  return (
+    <div
+      ref={setRoot}
+      data-slot="theme-scope"
+      data-skin={theme.skin}
+      className={cn("bg-background text-foreground", className)}
+      {...props}
+    >
+      <ThemeRootContext value={root}>{children}</ThemeRootContext>
+    </div>
+  );
 }

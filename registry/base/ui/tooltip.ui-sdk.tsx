@@ -128,7 +128,7 @@ function TooltipContent({
   style,
   side = "top",
   align = "center",
-  sideOffset = 0,
+  sideOffset = 2,
   alignOffset = 0,
   collisionPadding = 8,
   avoidCollisions: _avoidCollisions,
@@ -159,7 +159,7 @@ function TooltipContent({
       side={side}
       align={align}
       // Radix adds the arrow's height to the offset.
-      sideOffset={sideOffset + 10}
+      sideOffset={sideOffset + 5}
       alignOffset={alignOffset}
       collisionPadding={typeof collisionPadding === "number" ? collisionPadding : undefined}
       data-fx-no-clip=""
@@ -186,16 +186,15 @@ function TooltipContent({
     >
       {children}
       <TooltipArrowPrimitive className={ARROW}>
+        {/* The foot flares into the pane instead of meeting it at an angle. */}
         <svg
           aria-hidden
-          width={10}
+          width={14}
           height={5}
-          viewBox="0 0 30 10"
-          preserveAspectRatio="none"
-          style={{ display: "block" }}
-          className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-xs bg-inverse fill-inverse [[data-mat-fill]_&]:opacity-0"
+          viewBox="0 0 14 5"
+          className="z-50 block -translate-y-[0.5px] fill-inverse [[data-mat-fill]_&]:opacity-0"
         >
-          <polygon points="0,0 30,0 15,10" />
+          <path d="M0 0h14c-1.7 0-3 .7-4 1.9L8.2 4.4c-.6.8-1.8.8-2.4 0L4 1.9C3 .7 1.7 0 0 0z" />
         </svg>
       </TooltipArrowPrimitive>
     </TooltipContentPrimitive>

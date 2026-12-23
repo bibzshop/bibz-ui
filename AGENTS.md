@@ -88,18 +88,18 @@ Something a person would look for and install by name (like `sidebar`: many expo
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm gen` | Regenerates everything generated; CI runs it and fails on a diff. |
-| `pnpm registry:check` | Every item: files, targets, imports against declared dependencies; then every style against the contract. |
-| `pnpm style:check [id]` | One style or all against `docs/style-contract.md` (static). |
-| `pnpm style:audit <id>` | The style in a browser: contrast, one screenshot per shelf (needs `pnpm dev`). |
-| `pnpm registry:build` | The check, then `shadcn build` into `apps/site/public/r`. |
-| `pnpm llms` | `llms.txt` and `llms-full.txt` into `apps/site/public` (also run by the site build). |
-| `pnpm typecheck` | TypeScript: the library, its declarations (an exported type that cannot be named fails here, not in the build), the site. |
-| `pnpm test` / `pnpm lint` | Vitest (demos, recipes, icons, skill, MCP, package), Biome. |
-| `pnpm size` | Weight of usual imports against their budget, and that a light family reaches no optional peer. After a package build. |
-| `pnpm consume:check [vite\|next\|registry\|registry-base]` | The packed package and the built registry in new projects, in a browser. After `pnpm build`; network and Chrome. |
+| Command                                                    | What it does                                                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm gen`                                                 | Regenerates everything generated; CI runs it and fails on a diff.                                                         |
+| `pnpm registry:check`                                      | Every item: files, targets, imports against declared dependencies; then every style against the contract.                 |
+| `pnpm style:check [id]`                                    | One style or all against `docs/style-contract.md` (static).                                                               |
+| `pnpm style:audit <id>`                                    | The style in a browser: contrast, one screenshot per shelf (needs `pnpm dev`).                                            |
+| `pnpm registry:build`                                      | The check, then `shadcn build` into `apps/site/public/r`.                                                                 |
+| `pnpm llms`                                                | `llms.txt` and `llms-full.txt` into `apps/site/public` (also run by the site build).                                      |
+| `pnpm typecheck`                                           | TypeScript: the library, its declarations (an exported type that cannot be named fails here, not in the build), the site. |
+| `pnpm test` / `pnpm lint`                                  | Vitest (demos, recipes, icons, skill, MCP, package), Biome.                                                               |
+| `pnpm size`                                                | Weight of usual imports against their budget, and that a light family reaches no optional peer. After a package build.    |
+| `pnpm consume:check [vite\|next\|registry\|registry-base]` | The packed package and the built registry in new projects, in a browser. After `pnpm build`; network and Chrome.          |
 
 ## Release
 
@@ -107,5 +107,5 @@ Bump `packages/ui/package.json` and add the release on top of `apps/site/src/cha
 
 ## Styles and agents
 
-- A new design style: `docs/style-contract.md` and the `/new-style` skill (`.claude/skills/new-style/`). The 19 that exist are in `registry/core/styles/skins/`.
+- A new design style: `docs/style-contract.md` and the `/new-style` skill (`.claude/skills/new-style/`). The 20 that exist are in `registry/core/styles/skins/`.
 - `.claude/skills/new-style` is for working ON the library; `skills/bibz-ui` is shipped to projects that USE it. Keep `skills/bibz-ui/SKILL.md` short: an agent pays for every line.

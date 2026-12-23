@@ -75,7 +75,7 @@ function SegmentedControl<V extends string>({
       data-fx-surface=""
       {...effectProps(effect)}
       className={cn(
-        "group/segmented relative m-0 max-w-full min-w-0 shrink-0 items-center gap-(--tray-gap) overflow-x-auto [--tray-pad:2px] p-(--tray-pad) transition-[border-color,box-shadow,background-color] duration-fast ease-standard [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "group/segmented relative m-0 max-w-full min-w-0 shrink-0 items-center gap-(--tray-gap) overflow-x-auto p-[max(0px,calc(var(--tray-pad)-1px))] transition-[border-color,box-shadow,background-color] duration-fast ease-standard [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         variant === "default" &&
           "rounded-(--tray-radius) border border-(--tray-line) bg-(--tray-fill) shadow-(--tray-shadow)",
         variant === "outline" && "rounded-(--tray-radius) border border-line bg-transparent",
@@ -111,7 +111,7 @@ function SegmentedControl<V extends string>({
               if (!blocked && !active) onValueChange(option.value);
             }}
             className={cn(
-              "relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none font-medium outline-none",
+              "group/segment relative z-10 inline-flex h-full shrink-0 cursor-pointer items-center justify-center gap-1 border-0 bg-transparent leading-none font-medium outline-none",
               isPills ? "rounded-pill" : "rounded-(--mark-radius)",
               "text-muted-foreground transition-colors duration-fast ease-standard",
               "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -130,7 +130,11 @@ function SegmentedControl<V extends string>({
             {option.indicator === true ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute top-0.5 right-0.5 size-1.5 rounded-full bg-primary"
+                className={cn(
+                  "pointer-events-none size-1.5 shrink-0 rounded-full bg-primary transition-colors duration-fast group-aria-pressed/segment:bg-current",
+                  // Beside the text, it reads as part of it; alone, the icon wears it on its shoulder.
+                  iconOnly ? "absolute top-1/2 left-1/2 -mt-2.5 ml-1" : "ms-0.5",
+                )}
               />
             ) : null}
           </button>

@@ -421,7 +421,7 @@ function Overview({
                 locale={locale}
                 format={formatOptions(item.format, currency)}
                 trigger="mount"
-                className="type-display text-xl font-semibold tracking-tight tabular-nums @3xl/dash:text-2xl"
+                className="type-display text-xl tracking-tight tabular-nums @3xl/dash:text-2xl"
               />
               {item.delta === undefined ? null : (
                 <StatCardDelta value={item.delta} invert={item.lowerIsBetter ?? false} locale={locale} />

@@ -67,7 +67,6 @@ import TriangleIcon from "@hugeicons/core-free-icons/TriangleIcon";
 import TriangleDashedIcon from "@hugeicons/core-free-icons/TriangleDashedIcon";
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import TriangleRightIcon from "@hugeicons/core-free-icons/TriangleRightIcon";
-import TruckIcon from "@hugeicons/core-free-icons/TruckIcon";
 import TruckElectricIcon from "@hugeicons/core-free-icons/TruckElectricIcon";
 import TurkishLiraIcon from "@hugeicons/core-free-icons/TurkishLiraIcon";
 import TurntableIcon from "@hugeicons/core-free-icons/TurntableIcon";
@@ -240,7 +239,6 @@ export const icons: Table = {
   TriangleDashed: hi(TriangleDashedIcon),
   TriangleExclamationPoint: hi(AlertCircleIcon),
   TriangleRight: hi(TriangleRightIcon),
-  Truck: hi(TruckIcon),
   TruckElectric: hi(TruckElectricIcon),
   TurkishLira: hi(TurkishLiraIcon),
   Turntable: hi(TurntableIcon),
@@ -264,7 +262,6 @@ export const icons: Table = {
   UserKey: hi(UserKeyIcon),
   UserLock: hi(UserLock01Icon),
   UserPen: hi(UserPenIcon),
-  UserRound: hi(UserRoundIcon),
   UserRoundCheck: hi(UserRoundCheckIcon),
   UserRoundCog: hi(UserRoundCogIcon),
   UserRoundKey: hi(UserRoundKeyIcon),

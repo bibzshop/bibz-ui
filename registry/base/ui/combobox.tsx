@@ -25,6 +25,7 @@ import {
   fieldButton,
   fieldHeight,
   fieldList,
+  fieldListEdges,
   fieldListNote,
   fieldOption,
   fieldPane,
@@ -226,7 +227,14 @@ function ComboboxInput({
         data-size={size}
         data-field=""
         {...effectProps(effect)}
-        className={cn(fieldSearchFrame, fieldHeight[size], "gap-0.5 pe-2", effectClass(effect), className)}
+        className={cn(
+          "group/combobox",
+          fieldSearchFrame,
+          fieldHeight[size],
+          "gap-0.5 pe-2",
+          effectClass(effect),
+          className,
+        )}
         {...props}
       >
         <SearchFieldInput
@@ -270,7 +278,7 @@ function ComboboxInput({
           onClick={() => setOpen(!open)}
           className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none"
         >
-          <ChevronDown className="size-4" />
+          <ChevronDown className="size-4 transition-[rotate] duration-(--nerve-trail) ease-(--nerve-ease-trail) motion-reduced:transition-none group-data-[state=open]/combobox:rotate-180" />
         </button>
       </div>
     </PopoverAnchor>
@@ -279,6 +287,13 @@ function ComboboxInput({
 
 function ComboboxContent({ className, children, ...props }: React.ComponentProps<typeof PopoverContent>) {
   const { matches, value, select, anchor, list, effect } = useCombobox();
+  const listRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      list.current = node;
+      return fieldListEdges(node);
+    },
+    [list],
+  );
   return (
     <PopoverContent
       align="start"
@@ -290,7 +305,7 @@ function ComboboxContent({ className, children, ...props }: React.ComponentProps
       }}
       {...props}
     >
-      <CommandList ref={list} data-slot="combobox-content" className={fieldList}>
+      <CommandList ref={listRef} data-slot="combobox-content" className={fieldList}>
         {children ?? (
           <>
             <ComboboxLoading />

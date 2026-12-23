@@ -7,8 +7,8 @@
  * with one `<ConfirmHost />` mounted once near the root.
  *
  * Options (both shapes): `title`, `description`, `tone` (`default` | `danger`),
- * `confirmLabel` (a verb, not "OK"), `cancelLabel`, `icon` (a node, `false` for
- * none), `confirmationText` (the user must type it, e.g. "DELETE"),
+ * `confirmLabel` (a verb, not "OK"), `cancelLabel`, `icon` (a node; a `danger`
+ * confirmation has a warning unless `false`), `confirmationText` (the user must type it, e.g. "DELETE"),
  * `confirmationLabel`. `choose` takes `options: { value, label, description?,
  * tone?, disabled? }[]` and resolves the value, or `null` when cancelled.
  *
@@ -53,7 +53,7 @@ export interface ConfirmOptions {
   /** The verb: a button keeps the name of what it does. */
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Overrides the mark (a warning when `danger`, a question otherwise); `false` for none. */
+  /** The mark beside the title. Default: a warning when `danger`, none otherwise; `false` for none. */
   icon?: React.ReactNode | false;
   /** The user must type this text before confirming (e.g. "DELETE"). */
   confirmationText?: string;
@@ -89,7 +89,7 @@ function ConfirmDialogIcon({
     <AlertDialogMedia
       data-tone={tone}
       className={cn(
-        "size-10 rounded-(--badge-radius) *:[svg:not([class*='size-'])]:size-5",
+        "size-10 *:[svg:not([class*='size-'])]:size-5",
         tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
         className,
       )}
@@ -225,8 +225,10 @@ function ConfirmDialog({
         className={cn("sm:max-w-md", className)}
       >
         <AlertDialogHeader>
-          {icon === false ? null : <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>}
-          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {icon === false || (icon === undefined && tone === "default") ? null : (
+            <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>
+          )}
+          <AlertDialogTitle className={cn(!description && "sm:self-center")}>{title}</AlertDialogTitle>
           <AlertDialogDescription className={cn(!description && "sr-only")}>
             {description ?? title}
           </AlertDialogDescription>
@@ -283,14 +285,17 @@ function ChoiceDialogOption({
     <Button
       type="button"
       data-slot="choice-dialog-option"
-      variant={tone === "danger" ? "destructive" : "outline"}
-      className={cn("h-auto w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left whitespace-normal", className)}
+      variant="outline"
+      // The answers weigh the same; a destructive one says so in its colour, not by being the loudest.
+      className={cn(
+        "h-auto min-h-11 w-full flex-col items-start justify-center gap-0.5 px-4 py-2.5 text-left whitespace-normal",
+        tone === "danger" && "text-destructive hover:bg-destructive/10 hover:text-destructive",
+        className,
+      )}
       {...props}
     >
       <span className="font-medium">{children}</span>
-      {description ? (
-        <span className={cn("text-xs font-normal", tone === "default" && "text-muted-foreground")}>{description}</span>
-      ) : null}
+      {description ? <span className={"text-xs font-normal text-muted-foreground"}>{description}</span> : null}
     </Button>
   );
 }
@@ -331,7 +336,7 @@ function ChoiceDialog<V extends string = string>({
         className={cn("sm:max-w-md", className)}
       >
         <AlertDialogHeader>
-          {icon === false ? null : <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon>}
+          {icon ? <ConfirmDialogIcon tone={tone}>{icon}</ConfirmDialogIcon> : null}
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription className={cn(!description && "sr-only")}>
             {description ?? title}

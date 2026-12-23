@@ -137,7 +137,9 @@ function check(id) {
   const rootDark = `:is(.dark, .dark :not([data-light], [data-light] *))[data-skin="${id}"][data-skin]`;
   const privatePrefix = `--${id}-`;
 
-  function walk(rules, inRecipes) {
+  const recipeScope = `@scope (${scope}) to ([data-skin]:not(${scope}))`;
+
+  function walk(rules, inRecipes, scoped = false) {
     for (const rule of rules) {
       if (rule.prelude.startsWith("@layer")) {
         if (rule.prelude !== "@layer bibz-recipes") err(`${rule.prelude}: recipes go in "@layer bibz-recipes"`);
@@ -145,12 +147,19 @@ function check(id) {
         continue;
       }
       if (rule.prelude.startsWith("@keyframes")) continue;
+      if (rule.prelude.startsWith("@scope")) {
+        if (rule.prelude !== recipeScope) err(`${rule.prelude}: write "${recipeScope}"`);
+        walk(rule.children, inRecipes, true);
+        continue;
+      }
       if (rule.prelude.startsWith("@")) {
-        walk(rule.children, inRecipes);
+        walk(rule.children, inRecipes, scoped);
         continue;
       }
       for (const selector of topLevel(rule.prelude)) {
-        if (!selector.includes(scope)) err(`"${selector}" is not scoped to ${scope}`);
+        if (inRecipes && !scoped) err(`"${selector}" must be inside "${recipeScope}"`);
+        else if (!selector.includes(scoped ? ":scope" : scope))
+          err(`"${selector}" is not scoped to ${scoped ? ":scope" : scope}`);
         if (inRecipes && !selector.includes("[data-slot")) err(`recipe "${selector}" must target a part by data-slot`);
       }
       const isRoot = rule.prelude === rootLight || rule.prelude === rootDark;
@@ -178,7 +187,7 @@ function check(id) {
           if (ALIASES.has(ref[1])) err(`"${prop}" reads the alias ${ref[1]}; read the role behind it`);
         }
       }
-      walk(rule.children, inRecipes);
+      walk(rule.children, inRecipes, scoped);
     }
   }
   const inMediaOnly = () => false;

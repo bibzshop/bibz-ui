@@ -88,13 +88,15 @@ New: `themeScript()` paints the visitor's theme before the first paint. Give it 
 
 ### Names gone or moved
 
-| Before                              | Now                                                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `Billing` type (`/blocks`)          | `import type { Billing } from "@bibzshop/ui/pricing"`; in `/blocks` the name is the new billing page |
-| `CodeTheme`, `codeToTokens` (`/ai`) | gone: code colours follow the theme, use `CodeBlock`                                                 |
-| `StepDot` (`/ai`)                   | gone: `Run` and its parts draw the rail                                                              |
-| `INLINE_EDITOR` (`/data`)           | gone, internal                                                                                       |
-| `DashboardTab` (`/blocks`)          | gone with the dashboard's tabs: `DashboardView` names the views                                      |
+| Before                                    | Now                                                                                                  |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `Billing` type (`/blocks`)                | `import type { Billing } from "@bibzshop/ui/pricing"`; in `/blocks` the name is the new billing page |
+| `CodeTheme`, `codeToTokens` (`/ai`)       | gone: code colours follow the theme, use `CodeBlock`                                                 |
+| `StepDot` (`/ai`)                         | gone: `Run` and its parts draw the rail                                                              |
+| `INLINE_EDITOR` (`/data`)                 | gone, internal                                                                                       |
+| `effectFill`, `resolveFillMode` (`/data`) | gone: `fillMask` cuts an HTML bar into marks, `chartFill` fills a series                             |
+| `DashSparkline`, `DashDonut` (`/data`)    | gone: `Sparkline` and `Donut` of `micro-chart`                                                       |
+| `DashboardTab` (`/blocks`)                | gone with the dashboard's tabs: `DashboardView` names the views                                      |
 
 ### Props
 
@@ -107,6 +109,7 @@ New: `themeScript()` paints the visitor's theme before the first paint. Give it 
 | `TeamMembers`              | `animatedMeter` gone                                                                                                                                                                                                                      |
 | `TableTree`                | `onExport` receives the selected ids                                                                                                                                                                                                      |
 | `QuestionApproval`         | labels `single` and `keys` gone                                                                                                                                                                                                           |
+| `ChartPatternDefs`         | `dotRadius`, `dotSpacing`, `ditherPixel` and `washOpacity` do nothing: the marks sit on the page's lattice, the wash is the style's `--chart-wash`. Remove them, they go in the next major                                                |
 | `DataTable` internals      | `GridBody` takes `config` (required) and no `rowColor`; `GridCell` takes `rowId`, and its `onEdit` is `(id, field, value, row)`                                                                                                           |
 
 If you pass a **whole** labels object (a translation typed with the full type), new keys are required:
@@ -116,6 +119,8 @@ If you pass a **whole** labels object (a translation typed with the full type), 
 
 - `SelectContent` opens under its trigger (`position="popper"`, `align="start"`); `position="item-aligned"` brings the old one back.
 - Tooltips wait 300 ms (`TooltipProvider delayDuration={0}` for the old one), and work without a provider.
+- Charts, gauges and progress bars are drawn in the page's **render** (dots, pixels, dither, halftone, lines, grain), which the style proposes: Nothing, Bitmap, Brutalist and Myne have one, the others are plain. Turn it off with `"render": "plain"` in the theme, or for one chart with `mode="default"`.
+- A style no longer proposes an `effect`. A saved theme that says `"effect": "dot"` or `"dither"` keeps its drawing; in a new one write `"render": "dot"`.
 - `AgentCard`: `glow` and `interactive` are off by default.
 - `Spotlight` intensity 0.22 → 0.14; `TextTypewriter` speed 55 → 45 and delete speed 28 → 20.
 - `DiffViewer` wraps long lines in a narrow box when `wrap` is unset; `wrap={false}` never does, as before.
@@ -137,6 +142,8 @@ If you pass a **whole** labels object (a translation typed with the full type), 
 - `text-primary`, `text-success`, `text-warning`, `text-info`, `text-destructive` are now inks readable on the page, not the raw fill. For the fill itself use the variable (`var(--success)`). They follow a wrapper that restates `--primary`, and a `.dark` island.
 - CSS variables gone: `--clay-ink`, `--tonal-ground`, `--tonal-plane`.
 - `data-slot`s gone: `approval-card-wash`, `approval-card-progress`, `confirm-dialog-icon`, `pace-bar-pulse`.
+- The shape of the small parts (a slider's handle, a tray of tabs, a switch, a checkbox) comes from the style, through the form roles (`--slider-thumb-w`, `--tray-radius`, `--mark-fill`…). CSS of yours that resized one should set the role on it instead.
+- The mark of tabs, segmented controls and toggle groups is one element that travels, `[data-slot$="-indicator"]`: do not paint the chosen item itself.
 - Every style was redrawn: screenshot tests need new references.
 
 ## 6. Check

@@ -21,8 +21,8 @@ export default function NumberScrubberDemo() {
         step={10}
         unit="ms"
       />
-      <p className="text-xs text-muted-foreground">
-        Drag horizontally to scrub (Shift 10×, Alt 0.1×). Click the number to type.
+      <p className="text-xs text-pretty text-muted-foreground">
+        Drag sideways, Shift for tens, Alt for tenths. Click the number to type it.
       </p>
     </div>
   );
@@ -54,7 +54,7 @@ export const variants = {
   },
   WithPrefixAndUnits: () => (
     <div className="grid w-72 gap-2.5">
-      <NumberScrubber label="Budget" defaultValue={1250} min={0} max={5000} step={25} prefix="€" />
+      <NumberScrubber locale="en-US" label="Budget" defaultValue={1250} min={0} max={5000} step={25} prefix="€" />
       <NumberScrubber label="Scale" defaultValue={1.25} min={0.5} max={3} step={0.05} precision={2} suffix="×" />
       <NumberScrubber label="Rotation" defaultValue={15} min={-180} max={180} step={1} unit="deg" />
     </div>
@@ -62,7 +62,7 @@ export const variants = {
   Unbounded: () => (
     <div className="grid w-72 gap-2.5">
       <NumberScrubber label="Offset X" defaultValue={0} step={1} unit="px" />
-      <NumberScrubber label="Spring Mass" defaultValue={1.2} step={0.1} precision={1} />
+      <NumberScrubber label="Spring mass" defaultValue={1.2} step={0.1} precision={1} />
     </div>
   ),
   Disabled: () => (

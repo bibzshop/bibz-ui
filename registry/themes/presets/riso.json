@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "flat",
   "texture": 1,
+  "render": "halftone",
   "icons": {
     "set": "phosphor",
     "stroke": "bold",

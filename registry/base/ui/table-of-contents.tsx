@@ -13,6 +13,7 @@
  * "On this page", `null` for none), `updateHash` (default `true`), `onActiveChange`.
  */
 import * as React from "react";
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import { cn } from "@/registry/core/lib/utils";
 
 export interface TableOfContentsItem {
@@ -100,7 +101,6 @@ function TableOfContents({
   const nav = React.useRef<HTMLElement>(null);
   const list = React.useRef<HTMLUListElement>(null);
   const [active, setActive] = React.useState<string | null>(null);
-  const [marker, setMarker] = React.useState<{ y: number; h: number } | null>(null);
   /** While a click scrolls the page, the marker goes straight to its target instead of visiting every section. */
   const travelling = React.useRef(false);
 
@@ -153,30 +153,15 @@ function TableOfContents({
     if (active) notify(active);
   }, [active]);
 
+  // A list longer than its own box follows the reading, without ever moving the page.
   React.useLayoutEffect(() => {
-    const ul = list.current;
-    if (!ul) return;
-    const place = () => {
-      const link = active ? ul.querySelector<HTMLElement>("[aria-current]") : null;
-      setMarker((prev) => {
-        if (!link) return null;
-        const next = { y: link.offsetTop, h: link.offsetHeight };
-        return prev && prev.y === next.y && prev.h === next.h ? prev : next;
-      });
-      // A list longer than its own box follows too, without ever moving the page.
-      const box = nav.current;
-      if (link && box && box.scrollHeight > box.clientHeight) {
-        const row = link.getBoundingClientRect();
-        const view = box.getBoundingClientRect();
-        if (row.top < view.top) box.scrollTop -= view.top - row.top + 8;
-        else if (row.bottom > view.bottom) box.scrollTop += row.bottom - view.bottom + 8;
-      }
-    };
-    place();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(place);
-    observer.observe(ul);
-    return () => observer.disconnect();
+    const box = nav.current;
+    const link = active ? list.current?.querySelector<HTMLElement>("[aria-current]") : null;
+    if (!link || !box || box.scrollHeight <= box.clientHeight) return;
+    const row = link.getBoundingClientRect();
+    const view = box.getBoundingClientRect();
+    if (row.top < view.top) box.scrollTop -= view.top - row.top + 8;
+    else if (row.bottom > view.bottom) box.scrollTop += row.bottom - view.bottom + 8;
   }, [active]);
 
   const goTo = (event: React.MouseEvent, id: string) => {
@@ -208,35 +193,35 @@ function TableOfContents({
       {...props}
     >
       {title ? (
-        <p id={labelId} data-slot="table-of-contents-title" className="mb-2 font-medium text-foreground">
+        <p id={labelId} data-slot="table-of-contents-title" className="mb-3 font-medium text-foreground">
           {title}
         </p>
       ) : null}
-      <ul ref={list} data-slot="table-of-contents-list" className="relative flex flex-col border-l border-line">
-        {marker ? (
-          <li
-            aria-hidden
-            data-slot="table-of-contents-marker"
-            style={{ transform: `translateY(${marker.y}px) scaleY(${marker.h})` }}
-            className="pointer-events-none absolute top-0 -left-px h-px w-0.5 origin-top bg-primary transition-transform duration-base ease-standard motion-reduced:transition-none"
-          />
-        ) : null}
-        {items.map((item) => (
-          <li key={item.id}>
-            <a
-              href={`#${encodeURIComponent(item.id)}`}
-              data-slot="table-of-contents-link"
-              data-depth={item.depth ?? 0}
-              aria-current={active === item.id ? "location" : undefined}
-              onClick={(event) => goTo(event, item.id)}
-              style={{ paddingLeft: `${1 + (item.depth ?? 0) * 0.75}rem` }}
-              className="block rounded-r-(--nav-radius) py-1 pr-2 text-pretty text-muted-foreground outline-none transition-colors duration-fast ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-current:text-foreground pointer-coarse:py-2.5"
-            >
-              {item.title}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="relative shadow-[inset_1px_0_0_0_var(--line)]">
+        <SelectionMark
+          data-slot="table-of-contents-marker"
+          active="[aria-current]"
+          follow={false}
+          className="after:absolute after:inset-y-1 after:left-0 after:w-(--underline-size) after:rounded-(--underline-radius) after:bg-(--underline-fill)"
+        />
+        <ul ref={list} data-slot="table-of-contents-list" className="flex flex-col">
+          {items.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${encodeURIComponent(item.id)}`}
+                data-slot="table-of-contents-link"
+                data-depth={item.depth ?? 0}
+                aria-current={active === item.id ? "location" : undefined}
+                onClick={(event) => goTo(event, item.id)}
+                style={{ paddingLeft: `${1 + (item.depth ?? 0) * 0.75}rem` }}
+                className="relative block rounded-(--nav-radius) py-1 pr-2 leading-snug text-pretty text-muted-foreground outline-none transition-colors duration-fast ease-standard hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-current:text-foreground pointer-coarse:py-2.5"
+              >
+                {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }

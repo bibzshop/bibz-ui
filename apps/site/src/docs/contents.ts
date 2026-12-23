@@ -49,8 +49,17 @@ export const DOCS: readonly DocPage[] = [
     line: "A look is one JSON object, made of layers that change every component at once.",
     group: "Make it yours",
     sections: [
-      { id: "layers", title: "The layers", keywords: "style palette material animation atmosphere tweaks" },
+      {
+        id: "layers",
+        title: "The layers",
+        keywords: "style nerves behaviour render palette material animation atmosphere tweaks",
+      },
       { id: "switch", title: "Change it from code", keywords: "useTheme setTheme withStyle dark mode" },
+      {
+        id: "render",
+        title: "How much render",
+        keywords: "dots pixels dither halftone lines grain hero plain texture",
+      },
       { id: "json", title: "A theme as JSON", keywords: "export agent generate" },
       { id: "styles", title: "Styles", keywords: "skin glass brutalist brand install new style" },
       { id: "icons", title: "Icons", keywords: "lucide tabler phosphor hugeicons remix" },

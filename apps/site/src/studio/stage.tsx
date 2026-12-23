@@ -3,7 +3,7 @@
  * side. Its bar holds what acts on the whole: the screen, the history, the
  * "before" you hold, the mode, and the way out.
  */
-import { type ReactNode, useEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import { Button } from "@/registry/base/ui/button";
 import { IconButton } from "@/registry/base/ui/icon-button";
 import { Kbd } from "@/registry/base/ui/kbd";
@@ -22,12 +22,16 @@ import { LandingScene } from "./scenes/landing";
 import { SettingsScene } from "./scenes/settings";
 import { useStudioContext } from "./state";
 
+// It brings the charts: fetched when it is asked for.
+const Specimen = lazy(async () => ({ default: (await import("../pages/specimen")).Specimen }));
+
 export const SCENES = [
   { value: "dashboard", label: "Dashboard" },
   { value: "chat", label: "Chat" },
   { value: "settings", label: "Settings" },
   { value: "landing", label: "Landing" },
   { value: "forms", label: "Form" },
+  { value: "specimen", label: "Specimen" },
   { value: "kit", label: "Parts" },
 ] as const;
 export type SceneId = (typeof SCENES)[number]["value"];
@@ -42,6 +46,11 @@ const SCREENS: Record<SceneId, ReactNode> = {
   settings: screen(<SettingsScene />),
   landing: screen(<LandingScene />),
   forms: screen(<FormsScene />),
+  specimen: screen(
+    <Suspense fallback={null}>
+      <Specimen />
+    </Suspense>,
+  ),
   kit: screen(<KitScene />),
 };
 
@@ -148,7 +157,7 @@ export function Stage({
           data-tool-bar
           className="flex h-12 items-center gap-0.5 px-2 sm:gap-1 @3xl:px-3"
         >
-          <div className="hidden shrink-0 @3xl:block">
+          <div className="hidden shrink-0 @4xl:block">
             <SegmentedControl<SceneId>
               label="Screen"
               size="sm"
@@ -157,7 +166,7 @@ export function Stage({
               options={SCENES}
             />
           </div>
-          <div className="w-36 min-w-0 shrink @3xl:hidden">
+          <div className="w-36 min-w-0 shrink @4xl:hidden">
             <NativeSelect
               size="sm"
               aria-label="Screen"

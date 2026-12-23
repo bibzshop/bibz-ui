@@ -7,8 +7,9 @@ import { type ReactNode, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/registry/base/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/base/ui/dialog";
+import { NERVES, RENDERS } from "@/registry/core/lib/engine";
 import { BookOpen, Clock, CornerDownLeft, Moon, Package, Palette, Shapes, Sun } from "@/registry/core/lib/icons";
-import { useTheme, withStyle } from "@/registry/core/lib/theme";
+import { useTheme } from "@/registry/core/lib/theme";
 import { PALETTES, type PaletteId, SKINS } from "@/registry/core/lib/theme-options";
 import { type Entry, entry, PRIMITIVES, shelfOf } from "./catalog";
 import { DOCS } from "./docs/contents";
@@ -17,6 +18,7 @@ import { PRESETS } from "./presets";
 import { preload } from "./routes";
 import { closest, norm, search } from "./search";
 import { palette, primitives, recent, remember } from "./stores";
+import { pickStyle, withNerves, withRender } from "./studio/axis-ops";
 
 interface Row {
   readonly id: string;
@@ -101,7 +103,23 @@ export function CommandPalette() {
         label: `Style: ${s.name}`,
         icon: <Shapes />,
         keywords: `theme skin design ${s.kind} switch`,
-        run: () => setTheme((t) => withStyle(t, s.id)),
+        run: () => setTheme((t) => pickStyle(t, s.id)),
+      })),
+      ...NERVES.map((n) => ({
+        id: `nerves:${n.id}`,
+        label: `Behaviour: ${n.name}`,
+        hint: n.description,
+        icon: <Shapes />,
+        keywords: "theme nerves motion spring feel",
+        run: () => setTheme((t) => withNerves(t, n.id)),
+      })),
+      ...RENDERS.map((r) => ({
+        id: `render:${r.id}`,
+        label: `Render: ${r.name}`,
+        hint: r.description,
+        icon: <Shapes />,
+        keywords: "theme texture pattern dither",
+        run: () => setTheme((t) => withRender(t, r.id)),
       })),
       ...PALETTES.filter((p) => p.id !== "custom").map((p) => ({
         id: `palette:${p.id}`,

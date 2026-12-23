@@ -250,7 +250,7 @@ function FlowGroupNode({
             {icon}
           </span>
         ) : null}
-        <span className="flex-1 truncate text-2xs font-medium tracking-wide text-muted-foreground uppercase select-none type-display">
+        <span className="flex-1 truncate text-2xs tracking-wide text-muted-foreground uppercase select-none type-display">
           {label}
         </span>
         {badge !== undefined ? (

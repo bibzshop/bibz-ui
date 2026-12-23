@@ -27,7 +27,7 @@ export function LandingScene() {
   return (
     <div data-enter className="mx-auto w-full max-w-5xl px-5 pb-16 @3xl:px-10">
       <div className="flex h-16 items-center gap-6 text-sm">
-        <span className="text-lg font-semibold type-display">Wayfare</span>
+        <span className="text-lg type-display">Wayfare</span>
         <span className="ml-auto hidden text-muted-foreground @xl:inline">Product</span>
         <span className="hidden text-muted-foreground @xl:inline">Prices</span>
         <Button size="sm" variant="outline" className="max-@xl:ml-auto">
@@ -37,7 +37,7 @@ export function LandingScene() {
 
       <div className="flex flex-col items-center gap-6 py-14 text-center @3xl:py-20">
         <Badge variant="soft">New: night trains</Badge>
-        <h2 className="max-w-[14ch] text-[clamp(2.5rem,9cqw,5rem)] leading-[1.02] font-semibold tracking-tight text-balance type-display">
+        <h2 className="max-w-[14ch] text-[clamp(2.5rem,9cqw,5rem)] leading-[1.02] text-balance type-display">
           Trips that plan themselves
         </h2>
         <p className="max-w-[46ch] text-lg text-pretty text-muted-foreground">
@@ -85,7 +85,7 @@ export function LandingScene() {
                 {p.name} {p.main && <Badge>Popular</Badge>}
               </CardTitle>
               <CardDescription>
-                <span className="text-4xl font-semibold text-foreground type-display">{p.price}</span> {p.note}
+                <span className="text-4xl text-foreground type-display">{p.price}</span> {p.note}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-1">

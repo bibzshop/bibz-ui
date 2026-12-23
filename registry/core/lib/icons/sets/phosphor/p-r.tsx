@@ -39,7 +39,6 @@ import { Rabbit as PRabbit } from "@phosphor-icons/react/dist/csr/Rabbit";
 import { Radical as PRadical } from "@phosphor-icons/react/dist/csr/Radical";
 import { CellTower as PCellTower } from "@phosphor-icons/react/dist/csr/CellTower";
 import { Rainbow as PRainbow } from "@phosphor-icons/react/dist/csr/Rainbow";
-import { Receipt as PReceipt } from "@phosphor-icons/react/dist/csr/Receipt";
 import { Rectangle as PRectangle } from "@phosphor-icons/react/dist/csr/Rectangle";
 import { Recycle as PRecycle } from "@phosphor-icons/react/dist/csr/Recycle";
 import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
@@ -93,7 +92,6 @@ export const icons: Table = {
   Radical: PRadical,
   RadioTower: PCellTower,
   Rainbow: PRainbow,
-  Receipt: PReceipt,
   RectangleHorizontal: PRectangle,
   Recycle: PRecycle,
   RefreshCcw: PArrowClockwise,

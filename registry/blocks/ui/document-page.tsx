@@ -248,7 +248,7 @@ function DocumentPage({
             rows={1}
             placeholder="Untitled"
             aria-label="Title"
-            className="field-sizing-content resize-none bg-transparent type-display text-4xl max-sm:text-3xl leading-tight font-semibold outline-none placeholder:text-muted-foreground"
+            className="field-sizing-content resize-none bg-transparent type-display text-4xl max-sm:text-3xl leading-tight outline-none placeholder:text-muted-foreground"
           />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
             {doc.authors && (

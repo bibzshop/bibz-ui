@@ -88,5 +88,5 @@ export const props = [
     description: "On TooltipProvider: how long after one closes the next still opens at once.",
   },
   { name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"top"', description: "On TooltipContent." },
-  { name: "sideOffset", type: "number", default: "0", description: "On TooltipContent." },
+  { name: "sideOffset", type: "number", default: "2", description: "On TooltipContent." },
 ];

@@ -316,7 +316,7 @@ function DateTimePicker({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="shrink-0 justify-start font-normal"
+                  className="shrink-0 justify-start text-muted-foreground [font-weight:400] hover:text-foreground"
                   onClick={() => go(typeof preset.value === "function" ? preset.value() : preset.value)}
                 >
                   {preset.label}

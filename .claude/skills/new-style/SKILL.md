@@ -1,4 +1,5 @@
 ---
+
 name: new-style
 description: Create a new Bibz UI design style (a design language such as "Notion", "brutalist", "terminal") from a short description, check it and look at it. Use when asked for a new style, skin, look or design language for the library.
 ---

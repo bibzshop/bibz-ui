@@ -28,7 +28,7 @@ function ShelfSection({ shelf, alone }: { shelf: Shelf; alone: boolean }) {
   return (
     <section aria-labelledby={`shelf-${shelf.id}`}>
       <div className="mb-5 flex flex-wrap items-baseline gap-x-3">
-        <h2 id={`shelf-${shelf.id}`} className="text-lg font-semibold tracking-tight type-display">
+        <h2 id={`shelf-${shelf.id}`} className="text-lg type-display">
           {alone ? (
             shelf.name
           ) : (
@@ -126,7 +126,7 @@ export function ComponentsPage() {
           shelf ? shelf.blurb : `${LOOSE.length} React components, live, sorted by what you are looking for.`
         }
       />
-      <h1 className="text-3xl font-semibold tracking-tight type-display">Components</h1>
+      <h1 className="text-3xl type-display">Components</h1>
       <div className="sticky top-12 z-20 -mx-4 mt-2 mb-6 flex flex-wrap items-center gap-2 bg-background px-4 py-3 sm:-mx-2 sm:px-2">
         <div className="relative min-w-0 flex-1 basis-56 sm:max-w-md">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

@@ -135,7 +135,7 @@ function WorkspaceLogo({
       data-slot="workspace-logo"
       aria-hidden
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--button-radius) bg-primary text-xs font-semibold text-primary-foreground [&_svg]:size-4",
+        "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[min(var(--button-radius),30%)] bg-primary text-xs font-heading text-primary-foreground [&_svg]:size-4",
         className,
       )}
       {...props}
@@ -226,7 +226,7 @@ function WorkspaceSwitcher({
         data-slot="workspace-switcher-trigger"
         {...effectProps(effect)}
         className={cn(
-          "flex min-w-0 items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
+          "flex min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
           trigger === "row"
             ? "w-full p-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0"
             : "h-9 px-1.5",
@@ -248,7 +248,7 @@ function WorkspaceSwitcher({
           <span
             role="img"
             aria-label={`${invitations.length} ${l.invitations.toLowerCase()}`}
-            className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
+            className="flex h-4 min-w-4 items-center justify-center rounded-(--badge-radius) bg-primary px-1 text-2xs font-medium text-primary-foreground tabular-nums group-data-[collapsible=icon]:hidden"
           >
             {invitations.length}
           </span>
@@ -278,7 +278,7 @@ function WorkspaceSwitcher({
                 <span className="truncate text-xs text-muted-foreground">{kindLabel(w)}</span>
               </span>
               {w.id === current.id ? (
-                <Check aria-label={l.current} className="ml-auto" />
+                <Check aria-label={l.current} className="ml-auto text-foreground!" />
               ) : i < 9 ? (
                 <DropdownMenuShortcut>{shortcut(i + 1)}</DropdownMenuShortcut>
               ) : null}

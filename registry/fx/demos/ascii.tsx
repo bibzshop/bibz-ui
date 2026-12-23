@@ -7,7 +7,7 @@ export default function AsciiDemo() {
     <div className="relative flex h-full min-h-[inherit] flex-col items-center justify-center p-6 text-center">
       <Ascii cellSize={11} wave={0.6} opacity={0.85} shape="edges" />
       <div className="relative max-w-60 sm:max-w-md">
-        <h3 className="text-3xl font-semibold text-balance type-display sm:text-4xl">The terminal, for teams</h3>
+        <h3 className="text-3xl text-balance type-display sm:text-4xl">The terminal, for teams</h3>
         <p className="mt-3 text-pretty text-muted-foreground">
           Share a session, replay it, and pick up where they left off.
         </p>

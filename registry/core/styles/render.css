@@ -79,7 +79,7 @@
     --tx-size: 0.45;
   }
   /* Large, it has an end of its own past the label. */
-  &[data-size="lg"] {
+  &:is([data-size="lg"], [data-size="xl"]) {
     --tx-size: 1.2;
     &::before {
       -webkit-mask: var(--render-fade) right -44px top 0 / auto repeat-y;
@@ -125,16 +125,21 @@
    its own (lib/effect-fill, render-pattern), where a component knows its size: no
    part is ever masked twice.
    The fill becomes marks over a faint tint of itself (so its length stays exact),
-   and keeps a solid end: the value. */
-:where([data-render]:not([data-render="plain"]))
-  :is(
-    [data-slot="progress-indicator"],
-    [data-slot="meter-indicator"],
-    [data-slot="context-gauge-segment"]
-  ) {
+   and keeps a solid end: the value. It is uncovered by a clip, never moved, so the marks
+   stay on the lattice; `--progress-at` says where the end is. */
+:where([data-render]:not([data-render="plain"])) [data-slot="context-gauge-segment"] {
   --render-cap: linear-gradient(#000, #000) right / 2px 100% no-repeat;
   -webkit-mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
   mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
+}
+/* A style that cuts its own gauge (`--progress-mask`: blocks, ticks) has said how a fill is
+   drawn: the render stands aside. A browser without style queries stands aside too. */
+@container style(--progress-mask: none) {
+  :where([data-render]:not([data-render="plain"])) :is([data-slot="progress-indicator"], [data-slot="meter-indicator"]) {
+    --render-cap: linear-gradient(#000, #000) var(--progress-at, 100%) 0 / 2px 100% no-repeat;
+    -webkit-mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
+    mask: var(--render-cap), linear-gradient(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.3)), var(--render-fill);
+  }
 }
 
 /* A part, or a region, that stays plain. */

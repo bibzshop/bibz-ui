@@ -31,6 +31,7 @@ import {
   type FieldSize,
   fieldHeight,
   fieldList,
+  fieldListEdges,
   fieldListNote,
   fieldOption,
   fieldPane,
@@ -196,7 +197,7 @@ function AutocompleteContent({ className, style, children, ...props }: React.Com
           render={renderPart("div", {}, openState)}
           {...props}
         >
-          <AutocompletePrimitive.List data-slot="autocomplete-content" className={fieldList}>
+          <AutocompletePrimitive.List data-slot="autocomplete-content" ref={fieldListEdges} className={fieldList}>
             {children ?? (
               <>
                 <AutocompleteEmpty />

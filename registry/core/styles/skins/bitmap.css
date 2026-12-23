@@ -150,7 +150,7 @@
   --progress-radius: 0px;
   --progress-line: var(--bitmap-ink);
   --progress-line-width: 1px;
-  --progress-sheen: repeating-linear-gradient(to left, transparent 0 8px, var(--bitmap-paper) 8px 10px);
+  --progress-mask: repeating-linear-gradient(to right, #000 0 8px, transparent 8px 10px);
 
   --badge-weight: 600;
   --badge-line: var(--bitmap-ink);
@@ -256,72 +256,76 @@
 }
 
 @layer bibz-recipes {
-  /* The notch, on every part whose corner is a role: a circle stays a circle. */
-  [data-skin="bitmap"] [data-slot]:not([class*="rounded-full"]) {
-    corner-shape: notch;
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="bitmap"]) to ([data-skin]:not([data-skin="bitmap"])) {
+    /* The notch, on every part whose corner is a role: a circle stays a circle. */
+    :scope [data-slot]:not([class*="rounded-full"]) {
+      corner-shape: notch;
+    }
 
-  /* Filled parts are drawn with a line like the others, and no variant brings a blur or a gradient. */
-  [data-skin="bitmap"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"], [data-variant="secondary"]) {
-    border-color: var(--line-strong);
-    background-image: none;
-    --tw-shadow: var(--button-shadow);
-  }
-  [data-skin="bitmap"] [data-slot="button"]:is([data-variant="glass"], [data-variant="keycap"]) {
-    background-color: var(--surface-raised);
-    backdrop-filter: none;
-  }
-  [data-skin="bitmap"] [data-slot="button"]:is([data-variant="elevated"], [data-variant="keycap"]) {
-    --button-shadow: var(--tweak-control-shadow, var(--surface-overlay-shadow));
-  }
+    /* Filled parts are drawn with a line like the others, and no variant brings a blur or a gradient. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"], [data-variant="secondary"]) {
+      border-color: var(--line-strong);
+      background-image: none;
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="glass"], [data-variant="keycap"]) {
+      background-color: var(--surface-raised);
+      backdrop-filter: none;
+    }
+    :scope [data-slot="button"]:is([data-variant="elevated"], [data-variant="keycap"]) {
+      --button-shadow: var(--tweak-control-shadow, var(--surface-overlay-shadow));
+    }
 
-  /* Pressed is inverse video. */
-  [data-skin="bitmap"] [data-slot="button"]:not([data-variant="link"], :disabled):active {
-    background-color: var(--text);
-    color: var(--surface-page);
-  }
-  [data-skin="bitmap"] [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled):active {
-    background-color: var(--surface-page);
-    color: var(--text);
-  }
+    /* Pressed is inverse video. */
+    :scope [data-slot="button"]:not([data-variant="link"], :disabled):active {
+      background-color: var(--text);
+      color: var(--surface-page);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled):active {
+      background-color: var(--surface-page);
+      color: var(--text);
+    }
 
-  /* Soft variants: ink on the secondary fill, not an accent tint on a tinted ground. */
-  [data-skin="bitmap"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
-    background-color: var(--fill-secondary);
-    color: var(--text);
-    border-color: var(--line-strong);
-  }
-  [data-skin="bitmap"] [data-slot="badge"] {
-    border-color: currentColor;
-  }
+    /* Soft variants: ink on the secondary fill, not an accent tint on a tinted ground. */
+    :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+      background-color: var(--fill-secondary);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+    :scope [data-slot="badge"] {
+      border-color: currentColor;
+    }
 
-  /* Greys are checkers: what a gauge has left, and the page behind a modal. The blocks are
-     the style's own cut, so they win over the render's marks (an unlayered rule). */
-  [data-skin="bitmap"] [data-slot="progress"] {
-    background: var(--bitmap-sparse) var(--surface-raised);
-  }
-  [data-skin="bitmap"] [data-slot="progress-indicator"] {
-    mask: none !important;
-  }
-  [data-skin="bitmap"] :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"], [data-slot="drawer-overlay"]) {
-    background: var(--bitmap-checker) var(--scrim);
-  }
+    /* Greys are checkers: what a gauge has left, and the page behind a modal. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      background: var(--bitmap-sparse) var(--surface-raised);
+    }
+    :scope :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"], [data-slot="drawer-overlay"]) {
+      background: var(--bitmap-checker) var(--scrim);
+    }
 
-  /* The tick is drawn with a square pen. */
-  [data-skin="bitmap"] [data-slot="checkbox-indicator"] svg {
-    stroke-linecap: square;
-    stroke-linejoin: miter;
-  }
+    /* The tick is drawn with a square pen. */
+    :scope [data-slot="checkbox-indicator"] svg {
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
 
-  /* The line of a menu under the pointer is inverse video, all of it: shortcut and icon too. */
-  [data-skin="bitmap"] :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]),
-  [data-skin="bitmap"] :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]) * {
-    background-color: var(--fill-selected);
-    color: var(--fill-selected-text);
-  }
+    /* The line of a menu under the pointer is inverse video, all of it: shortcut and icon too. */
+    :scope :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]),
+    :scope :is([data-slot$="-item"], [data-slot$="-sub-trigger"]):is([role^="menuitem"], [role="option"]):is([data-highlighted], [data-selected="true"]) * {
+      background-color: var(--fill-selected);
+      color: var(--fill-selected-text);
+    }
 
-  /* Inverse-video rows: muted cells flip with the row instead of keeping the light grey. */
-  [data-skin="bitmap"] [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
-    color: inherit;
+    /* Inverse-video rows: muted cells flip with the row instead of keeping the light grey. */
+    :scope [data-slot="table-row"][data-state="selected"] [data-slot="table-cell"] {
+      color: inherit;
+    }
+
+    /* A see-through badge there would put its colour on the accent: it brings its own paper. */
+    :scope [data-slot="table-row"][data-state="selected"] :is([data-slot="badge"]:is([data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="danger"], [data-variant="outline"], [data-variant="soft"]), [data-slot="data-cell-badge"], [data-slot="data-cell-tag"], [data-slot="data-cell-tags-more"], [data-slot="data-cell-delta"]) {
+      background: var(--bitmap-paper);
+    }
   }
 }

@@ -1,4 +1,4 @@
-/** How things arrive, open and press: pick one, feel it here, then change its numbers. */
+/** How the parts answer a hand, then how things arrive: pick one, feel it here, then change its numbers. */
 
 import { useEffect, useRef } from "react";
 import { Button } from "@/registry/base/ui/button";
@@ -22,10 +22,12 @@ import {
 import { ChevronDown, Play } from "@/registry/core/lib/icons";
 import type { Theme } from "@/registry/core/lib/theme";
 import { useReducedMotion } from "../../hooks";
+import { NervesPick } from "../axes";
 import { replayFrames } from "../live";
 import { modelFromSpec, useStyleMotion } from "../motion-model";
 import { EasingCurve, MotionThumb } from "../motion-parts";
 import { useStudioContext } from "../state";
+import { withNerves } from "../theme-ops";
 import { Fold, Folds, Hint, Pick, ResetAction, Section, SectionAction, SliderRow } from "../ui";
 
 const MODELS = ANIMATIONS.map((a) => ({ id: a.id, model: modelFromSpec(a) }));
@@ -181,8 +183,32 @@ export function MotionPanel() {
           Motion is off in this theme.
         </Hint>
       )}
+      <Section title="Behaviour">
+        <NervesPick theme={theme} onPick={(nerves) => edit((t) => withNerves(t, nerves))} />
+      </Section>
+
+      <Section title="Feel it">
+        <div className="flex gap-2">
+          <Button type="button" className="flex-1">
+            Press me
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" className="flex-1">
+                Open me <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+              <DropdownMenuItem>Share</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </Section>
+
       <Section
-        title="Motion"
+        title="How things arrive"
         action={
           <SectionAction onClick={replayFrames}>
             <Play /> Play
@@ -206,26 +232,6 @@ export function MotionPanel() {
               <MotionThumb model={model} />
             </Pick>
           ))}
-        </div>
-      </Section>
-
-      <Section title="Feel it">
-        <div className="flex gap-2">
-          <Button type="button" className="flex-1">
-            Press me
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" className="flex-1">
-                Open me <ChevronDown />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem>Duplicate</DropdownMenuItem>
-              <DropdownMenuItem>Rename</DropdownMenuItem>
-              <DropdownMenuItem>Share</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </Section>
 

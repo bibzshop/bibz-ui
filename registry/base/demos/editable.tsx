@@ -1,5 +1,4 @@
 import * as React from "react";
-
 import {
   Editable,
   EditableCancel,
@@ -9,23 +8,25 @@ import {
   EditableSubmit,
   EditableTrigger,
 } from "@/registry/base/ui/editable";
+import { Field, FieldDescription, FieldTitle } from "@/registry/base/ui/field";
 import { Textarea } from "@/registry/base/ui/textarea";
 
 export default function EditableDemo() {
   const [title, setTitle] = React.useState("Quarterly roadmap");
   return (
-    <div className="grid w-full max-w-72 gap-2">
-      <span className="text-sm leading-none font-medium">Document title</span>
-      <Editable label="Title" value={title} onValueChange={setTitle} />
-      <p className="text-sm text-muted-foreground">Click or press Enter to rename. Escape cancels.</p>
-    </div>
+    <Field className="w-full max-w-72 gap-1">
+      <FieldTitle>Document title</FieldTitle>
+      {/* Its text stands under its name; the frame only shows on hover, in the margin. */}
+      <Editable label="Title" value={title} onValueChange={setTitle} className="-mx-[13px]" />
+      <FieldDescription>Click or press Enter to rename, Escape to give up.</FieldDescription>
+    </Field>
   );
 }
 
 export const variants = {
   "With buttons": () => (
     <div className="w-full max-w-80">
-      <Editable label="Project name" defaultValue="Bibz UI" submitOnBlur={false}>
+      <Editable label="Project name" defaultValue="Lisbon spring collection" submitOnBlur={false}>
         <EditablePreview />
         <EditableInput />
         <EditableTrigger />
@@ -38,8 +39,12 @@ export const variants = {
   ),
   Multiline: () => (
     <div className="w-full max-w-80">
-      <Editable label="Description" defaultValue="Press Mod+Enter to save, Escape to cancel." className="items-start">
-        <EditablePreview className="h-auto min-h-9 py-2 whitespace-normal" />
+      <Editable
+        label="Description"
+        defaultValue="Hand-thrown bowls, fired twice, in the green of the river. Mod+Enter saves."
+        className="items-start"
+      >
+        <EditablePreview className="h-auto min-h-9 py-[7px] *:overflow-visible *:whitespace-normal" />
         <EditableInput asChild>
           <Textarea rows={3} />
         </EditableInput>
@@ -47,9 +52,9 @@ export const variants = {
     </div>
   ),
   Heading: () => (
-    <Editable label="Page title" defaultValue="Untitled page">
-      <EditablePreview className="h-auto px-1 text-2xl font-semibold md:text-2xl" />
-      <EditableInput className="h-auto px-1 py-0.5 text-2xl font-semibold md:text-2xl" />
+    <Editable label="Page title" defaultValue="Notes from the kiln">
+      <EditablePreview className="h-auto type-display px-2 text-2xl md:text-2xl" />
+      <EditableInput className="h-auto type-display px-2 py-0.5 text-2xl md:text-2xl" />
     </Editable>
   ),
   Empty: () => (

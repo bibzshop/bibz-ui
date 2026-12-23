@@ -281,8 +281,11 @@ function NumberScrubber({
           data-slot="number-scrubber-fill"
           style={{ "--fill": `${(progressRatio * 100).toFixed(2)}%` } as React.CSSProperties}
           className={cn(
-            "pointer-events-none absolute inset-0 -z-10 -translate-x-[calc(100%-var(--fill))] border-e border-primary/40 bg-primary/10 ease-enter rtl:translate-x-[calc(100%-var(--fill))]",
-            scrubbing ? "bg-primary/15" : "transition-[translate] duration-base motion-reduced:transition-none",
+            // A wash with its level drawn along the foot: no edge ever crosses the label or the number.
+            "pointer-events-none absolute inset-0 -z-10 -translate-x-[calc(100%-var(--fill))] bg-primary/6 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary/40 after:transition-[background-color] after:duration-fast group-hover/scrubber:after:bg-primary/70 rtl:translate-x-[calc(100%-var(--fill))]",
+            scrubbing
+              ? "bg-primary/12 after:bg-primary!"
+              : "transition-[translate,background-color] duration-(--nerve-trail) ease-(--nerve-ease-lead) motion-reduced:transition-none",
           )}
         />
       ) : null}
@@ -291,7 +294,7 @@ function NumberScrubber({
         data-slot="number-scrubber-handle"
         className="flex min-w-0 items-center gap-1.5 text-muted-foreground transition-colors duration-fast group-hover/scrubber:text-foreground"
       >
-        <MoveHorizontal className="size-4 shrink-0" aria-hidden />
+        <MoveHorizontal className="size-3.5 shrink-0" aria-hidden />
         {label ? <span className="truncate">{label}</span> : null}
       </div>
 

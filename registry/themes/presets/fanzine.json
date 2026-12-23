@@ -5,6 +5,7 @@
   "chroma": 1,
   "skin": "brutalist",
   "texture": 1,
+  "render": "halftone",
   "icons": {
     "set": "tabler",
     "stroke": "bold",
@@ -25,17 +26,7 @@
   },
   "atmosphere": {
     "backdrop": "shapes",
-    "colors": ["#ff3b30", "#1d3fd6", "#000000"],
-    "targets": {
-      "primary": {
-        "texture": "halftone",
-        "amount": 0.35
-      },
-      "data": {
-        "texture": "halftone",
-        "amount": 0.6
-      }
-    }
+    "colors": ["#ff3b30", "#1d3fd6", "#000000"]
   },
   "tweaks": {
     "radius": 0,

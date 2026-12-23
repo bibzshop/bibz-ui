@@ -1,7 +1,8 @@
 /**
  * The screen under the headline: a roastery's back office, made of library components and of
  * nothing else. It works (periods, rows to tick, an agent waiting for an answer), because what a
- * style changes is easier to judge on something you can use.
+ * style changes is easier to judge on something you can use. Its state lives outside (`useRoastery`):
+ * several copies of it, each in a style, are one and the same screen (`home/seams`).
  */
 import { type ReactNode, useState } from "react";
 import { Run, RunContent, RunRow, RunStep } from "@/registry/ai/ui/run";
@@ -25,7 +26,7 @@ import {
   Users,
 } from "@/registry/core/lib/icons";
 import { cn } from "@/registry/core/lib/utils";
-import { DeltaChip, Sparkline } from "@/registry/data/ui/micro-chart";
+import { DeltaChip, Sparkline, type SparklineProps } from "@/registry/data/ui/micro-chart";
 
 const PLACES = [
   { name: "Orders", icon: <Inbox />, count: 6 },
@@ -77,11 +78,22 @@ const ORDERS = [
   { id: "2180", who: "Pension Rosa", mark: "PR", what: "Decaf, 6 kg", state: "Packed", total: "€141.00" },
 ] as const;
 
-function Places() {
+/** What the visitor did to the screen, shared by every copy of it. */
+export function useRoastery() {
   const [at, setAt] = useState("Orders");
+  const [period, setPeriod] = useState<Period>("7d");
+  const [picked, setPicked] = useState<readonly string[]>(["2183"]);
+  const [answer, setAnswer] = useState<"allowed" | "refused" | null>(null);
+  const [notes, setNotes] = useState<readonly string[]>([]);
+  const [draft, setDraft] = useState("");
+  return { at, setAt, period, setPeriod, picked, setPicked, answer, setAnswer, notes, setNotes, draft, setDraft };
+}
+type Roastery = ReturnType<typeof useRoastery>;
+
+function Places({ s: { at, setAt } }: { s: Roastery }) {
   return (
     <nav aria-label="Roastery" className="hidden w-44 shrink-0 flex-col gap-0.5 border-r border-line p-3 xl:flex">
-      <p className="px-2 pt-1 pb-3 text-sm font-semibold type-display">Northbeam</p>
+      <p className="px-2 pt-1 pb-3 text-sm type-display">Northbeam</p>
       {PLACES.map((p) => (
         <Button
           key={p.name}
@@ -107,20 +119,24 @@ function Places() {
   );
 }
 
-function Figures({ period }: { period: Period }) {
+function Figures({ period, mode }: { period: Period; mode: Marks }) {
   return (
     <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
       {FIGURES[period].map((f) => (
         <div key={f.label} className="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
           <dt className="truncate text-xs text-muted-foreground">{f.label}</dt>
           <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-lg font-semibold tracking-tight whitespace-nowrap tabular-nums type-display sm:text-2xl">
-              {f.value}
-            </span>
+            <span className="text-lg whitespace-nowrap tabular-nums type-display sm:text-2xl">{f.value}</span>
             <DeltaChip value={f.delta} {...(f.invert ? { invert: true } : {})} variant="text" />
           </dd>
           <dd className="mt-2 max-sm:hidden">
-            <Sparkline values={f.points} variant="area" label={`${f.label} over ${period}`} className="h-9 w-full" />
+            <Sparkline
+              values={f.points}
+              variant="area"
+              mode={mode}
+              label={`${f.label} over ${period}`}
+              className="h-9 w-full"
+            />
           </dd>
         </div>
       ))}
@@ -128,8 +144,7 @@ function Figures({ period }: { period: Period }) {
   );
 }
 
-function Orders() {
-  const [picked, setPicked] = useState<readonly string[]>([]);
+function Orders({ s: { picked, setPicked } }: { s: Roastery }) {
   const toggle = (id: string, on: boolean) => setPicked((l) => (on ? [...l, id] : l.filter((x) => x !== id)));
   return (
     <Table>
@@ -174,10 +189,7 @@ function Orders() {
   );
 }
 
-function Agent() {
-  const [answer, setAnswer] = useState<"allowed" | "refused" | null>(null);
-  const [notes, setNotes] = useState<readonly string[]>([]);
-  const [draft, setDraft] = useState("");
+function Agent({ s: { answer, setAnswer, notes, setNotes, draft, setDraft } }: { s: Roastery }) {
   const end: ReactNode =
     answer === "allowed"
       ? "Ordered. It arrives Thursday, before the next Huila roast."
@@ -189,7 +201,7 @@ function Agent() {
       aria-label="Agent"
       className="flex min-w-0 flex-col border-line p-4 max-lg:border-t sm:p-5 lg:w-80 lg:shrink-0 lg:border-l"
     >
-      <h3 className="flex items-center gap-2 text-sm font-semibold type-display">
+      <h3 className="flex items-center gap-2 text-sm type-display">
         <Bot className="size-4 text-muted-foreground" />
         Stock agent
       </h3>
@@ -259,25 +271,34 @@ function Agent() {
   );
 }
 
-export function Screen() {
-  const [period, setPeriod] = useState<Period>("7d");
+type Marks = NonNullable<SparklineProps["mode"]>;
+
+export function Screen({
+  s,
+  marks,
+}: {
+  s: Roastery;
+  /** What the curves are filled with: a chart asks the page, and a copy in another style is not the page. */
+  marks: Marks;
+}) {
+  const { period, setPeriod } = s;
   return (
-    <div className="flex min-h-[34rem] overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-md">
-      <Places />
+    <div className="flex min-h-[34rem] lg:h-[34rem] overflow-hidden rounded-(--card-radius) border border-line bg-card text-card-foreground shadow-md">
+      <Places s={s} />
       <div className="flex min-w-0 flex-1 flex-col lg:flex-row">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
-            <h2 className="mr-auto text-lg font-semibold tracking-tight type-display">Orders</h2>
+            <h2 className="mr-auto text-lg type-display">Orders</h2>
             <SegmentedControl label="Period" size="sm" options={PERIODS} value={period} onValueChange={setPeriod} />
             <Button size="sm" className="max-sm:hidden">
               <Send />
               Send invoices
             </Button>
           </div>
-          <Figures period={period} />
-          <Orders />
+          <Figures period={period} mode={marks} />
+          <Orders s={s} />
         </div>
-        <Agent />
+        <Agent s={s} />
       </div>
     </div>
   );

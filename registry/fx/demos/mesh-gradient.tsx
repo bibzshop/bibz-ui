@@ -8,7 +8,7 @@ export default function MeshGradientDemo() {
     <div className="relative flex h-full min-h-[inherit] items-center justify-center p-4">
       <MeshGradient opacity={0.85} />
       <div className="relative w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-raised p-6 shadow-(--card-shadow)">
-        <h3 className="text-xl font-semibold type-display">You’re invited to Northwind</h3>
+        <h3 className="text-xl type-display">You’re invited to Northwind</h3>
         <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
           Mara Olsen added you to the Design workspace. 12 people are already there.
         </p>

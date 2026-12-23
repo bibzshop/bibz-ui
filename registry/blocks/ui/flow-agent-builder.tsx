@@ -119,7 +119,7 @@ function Header({
         <Bot />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-sm font-medium type-display">{name}</h2>
+        <h2 className="truncate text-sm type-display">{name}</h2>
         <p className="truncate text-xs text-muted-foreground">Answers refunds and questions</p>
       </div>
       <Badge variant={published && !dirty ? "default" : "outline"} className="max-sm:hidden">

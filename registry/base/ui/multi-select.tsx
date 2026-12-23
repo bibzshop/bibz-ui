@@ -19,7 +19,9 @@ import * as React from "react";
 
 import {
   type FieldSize,
+  fieldBlockRadius,
   fieldList,
+  fieldListEdges,
   fieldListNote,
   fieldMinHeight,
   fieldOption,
@@ -93,11 +95,11 @@ export const filterOptions = <T extends MultiSelectOption>(options: readonly T[]
 };
 
 /** The field frame of the search modes (multi-select, combobox, tags-input): an input's look around chips and a search. */
-export const searchFieldFrameClassName = cn(fieldSearchFrame, "min-h-9 flex-wrap py-1");
+export const searchFieldFrameClassName = cn(fieldSearchFrame, fieldBlockRadius, "min-h-9 flex-wrap py-1");
 
 /** The cross of a chip: 20 px to the eye, 24 to the pointer, more to the finger. Shared with TagsInput. */
 export const chipRemoveClassName =
-  "relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(var(--badge-radius)-2px))] text-current outline-none transition-colors duration-fast after:absolute after:-inset-0.5 hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-1.5";
+  "relative inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[max(0px,calc(min(var(--badge-radius),max(3px,var(--field-radius)-5px))-2px))] text-current opacity-60 outline-none transition-[background-color,opacity] duration-fast after:absolute after:-inset-0.5 hover:bg-foreground/10 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-1.5";
 
 /** A removable value chip inside a search field. Shared with TagsInput. */
 function MultiSelectChip({
@@ -112,7 +114,7 @@ function MultiSelectChip({
     <span
       data-slot="multi-select-chip"
       className={cn(
-        "inline-flex h-6 max-w-full items-center gap-1 rounded-(--badge-radius) bg-selected ps-2 pe-0.5 text-xs text-selected-foreground",
+        "inline-flex h-6 max-w-full items-center gap-0.5 rounded-[min(var(--badge-radius),max(3px,calc(var(--field-radius)-5px)))] bg-selected ps-2 pe-0.5 text-xs font-medium text-selected-foreground",
         className,
       )}
       {...props}
@@ -253,6 +255,10 @@ function ComboboxMultiSelect({
 }: MultiSelectProps) {
   const anchor = React.useRef<HTMLDivElement>(null);
   const list = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useCallback((node: HTMLDivElement | null) => {
+    list.current = node;
+    return fieldListEdges(node);
+  }, []);
   const [highlight, setHighlight] = React.useState("");
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -360,7 +366,7 @@ function ComboboxMultiSelect({
             if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
           }}
         >
-          <CommandList ref={list} className={fieldList} aria-label={label}>
+          <CommandList ref={listRef} className={fieldList} aria-label={label}>
             <CommandEmpty className={fieldListNote}>
               {allowCustom && typed !== "" ? addLabel(typed) : emptyLabel}
             </CommandEmpty>

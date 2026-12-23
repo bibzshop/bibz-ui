@@ -13,7 +13,7 @@ export default function MarqueeDemo() {
     <div className="flex h-full min-h-[inherit] flex-col justify-center gap-10 overflow-hidden py-8">
       <Marquee gap="gap-14" speed={36}>
         {brands.map((b) => (
-          <MarqueeItem key={b} className="text-xl font-semibold tracking-tight text-muted-foreground type-display">
+          <MarqueeItem key={b} className="text-xl tracking-tight text-muted-foreground type-display">
             {b}
           </MarqueeItem>
         ))}

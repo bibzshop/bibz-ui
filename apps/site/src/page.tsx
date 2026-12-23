@@ -49,9 +49,7 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-4", className)}>
       <div className="min-w-0">
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance type-display sm:text-4xl">
-          {title}
-        </h1>
+        <h1 className="text-3xl leading-tight text-balance type-display sm:text-4xl">{title}</h1>
         {lead && <p className="mt-1.5 max-w-[60ch] text-pretty text-muted-foreground">{lead}</p>}
       </div>
       {children && <div className="min-w-0 max-w-full">{children}</div>}

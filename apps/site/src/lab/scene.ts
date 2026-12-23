@@ -1,9 +1,10 @@
 /** What the lab shows, and how a link says it. Everything a scene needs is in the address. */
+import { isNerves, isRender } from "@/registry/core/lib/engine";
 import { DEFAULT_THEME, EFFECT_STYLES, type Theme, type ThemeEffect, withStyle } from "@/registry/core/lib/theme";
 import { PALETTES, type PaletteId, SKINS, type SkinId } from "@/registry/core/lib/theme-options";
 import type { EffectSurfaceKind } from "@/registry/fx/ui/effect-surface";
 import { COMPONENTS, type Entry, entry, PRIMITIVES, type PrimitivesId } from "../catalog";
-import { decodeTheme, encodeTheme, same } from "../studio/theme-ops";
+import { decodeTheme, encodeTheme, same, withNerves, withRender } from "../studio/theme-ops";
 
 export const LAB_ITEMS: readonly Entry[] = COMPONENTS.filter((e) => e.hasDemo);
 
@@ -72,11 +73,15 @@ export const readLib = (p: URLSearchParams): PrimitivesId | undefined =>
 export function readTheme(p: URLSearchParams, current: Theme): Theme {
   const whole = decodeTheme(p.get("t"));
   if (whole) return whole;
-  const [skin, palette, mode, effect] = ["skin", "palette", "mode", "effect"].map((k) => p.get(k));
+  const [skin, palette, mode, effect, nerves, render] = ["skin", "palette", "mode", "effect", "nerves", "render"].map(
+    (k) => p.get(k),
+  );
   let next = isSkin(skin) ? withStyle(DEFAULT_THEME, skin) : current;
   if (isSkin(skin)) next = { ...next, name: current.name, mode: current.mode };
   if (PALETTES.some((x) => x.id === palette)) next = { ...next, palette: palette as PaletteId };
   if (EFFECT_STYLES.some((x) => x.id === effect)) next = { ...next, effect: effect as ThemeEffect };
+  if (isNerves(nerves)) next = withNerves(next, nerves);
+  if (isRender(render)) next = withRender(next, render);
   if (mode === "light" || mode === "dark" || mode === "system") next = { ...next, mode };
   return next;
 }
@@ -93,12 +98,16 @@ export function writeScene(s: Scene, worn: Theme, lib: PrimitivesId): URLSearchP
   // `view` is the audit's: the site frame reads it to tell a page that scrolls from an app that does not.
   if (s.view === "audit") p.set("view", "audit");
   if (s.view === "audit" && s.shelf) p.set("shelf", s.shelf);
-  const plain = { ...withStyle(DEFAULT_THEME, theme.skin), palette: theme.palette, effect: theme.effect };
+  const { nerves, render } = theme;
+  const own = { ...withStyle(DEFAULT_THEME, theme.skin), palette: theme.palette, effect: theme.effect, nerves };
+  const plain = render === "auto" ? own : withRender(own, render);
   if (same({ ...plain, name: "", mode: "light" }, { ...theme, name: "", mode: "light" })) {
     p.set("skin", theme.skin);
     p.set("palette", theme.palette);
     p.set("mode", theme.mode);
     if (theme.effect !== "auto") p.set("effect", theme.effect);
+    if (nerves !== "auto") p.set("nerves", nerves);
+    if (render !== "auto") p.set("render", render);
   } else p.set("t", encodeTheme(theme));
   if (s.w) p.set("w", String(s.w));
   if (s.zoom) p.set("zoom", String(s.zoom));

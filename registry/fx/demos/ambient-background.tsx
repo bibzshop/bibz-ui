@@ -24,7 +24,7 @@ export default function AmbientBackgroundDemo() {
         ref={main}
         className="relative flex w-full max-w-60 flex-col items-center gap-3 sm:max-w-sm sm:px-6 text-center"
       >
-        <h3 className="text-2xl font-semibold text-balance type-display">{COPY[state].title}</h3>
+        <h3 className="text-2xl text-balance type-display">{COPY[state].title}</h3>
         <p className="min-h-10 text-sm text-pretty text-muted-foreground">{COPY[state].body}</p>
         <SegmentedControl
           label="Session state"

@@ -230,64 +230,67 @@
 }
 
 @layer bibz-recipes {
-  /* Planes have no outline. */
-  [data-skin="tonal"] :is([data-slot$="card"], [data-slot][data-field]) {
-    border-color: transparent;
-  }
-  /* A filled field stands on its rule: square at the foot. */
-  [data-skin="tonal"] [data-slot][data-field] {
-    border-radius: var(--field-radius) var(--field-radius) 0 0;
-  }
-  /* Pressed, a pill squares up; let go, it springs round again. */
-  [data-skin="tonal"] [data-slot="button"] {
-    transition-property: color, background-color, border-color, box-shadow, border-radius, scale;
-    transition-duration: var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--nerve-release), var(--nerve-release);
-    transition-timing-function: var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-enter), var(--nerve-ease-release);
-  }
-  [data-skin="tonal"] [data-slot="button"]:active:not(:disabled) {
-    border-radius: calc(var(--button-radius) * 0.45);
-    transition-duration: var(--nerve-press);
-  }
-  /* A connected group: every choice is a plane of its own, square inside, round at the two
-     ends. The planes are drawn under the mark, so the round one is seen all the way. */
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"], [data-slot="segmented-control"]:not([data-variant="outline"])) {
-    --tray-fill: transparent;
-    isolation: isolate;
-  }
-  [data-skin="tonal"] [data-slot="segmented-control"]:not([data-variant="outline"]) > button {
-    z-index: auto;
-  }
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button)::before {
-    content: "";
-    position: absolute;
-    inset: var(--tonal-inset, 0px);
-    z-index: -1;
-    border-radius: var(--shape-sm);
-    background-color: var(--tonal-plane);
-    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
-  }
-  /* A tab carries a transparent 1px border; its plane covers it, as the mark does. */
-  [data-skin="tonal"] [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"] {
-    --tonal-inset: -1px;
-  }
-  /* The chosen plane gives way to the mark that has come to rest on it. */
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):is([aria-selected="true"], [aria-pressed="true"])::before {
-    opacity: 0;
-  }
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):hover::before {
-    background-color: var(--fill-secondary);
-  }
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):nth-child(2)::before {
-    border-start-start-radius: var(--tray-radius);
-    border-end-start-radius: var(--tray-radius);
-  }
-  [data-skin="tonal"] :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):last-child::before {
-    border-start-end-radius: var(--tray-radius);
-    border-end-end-radius: var(--tray-radius);
-  }
-  /* On, a switch has no outline and its thumb carries the accent's container. */
-  [data-skin="tonal"] [data-slot="switch"][data-state="checked"] {
-    --switch-line: transparent;
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="tonal"]) to ([data-skin]:not([data-skin="tonal"])) {
+    /* Planes have no outline. */
+    :scope :is([data-slot$="card"], [data-slot][data-field]) {
+      border-color: transparent;
+    }
+    /* A filled field stands on its rule: square at the foot. */
+    :scope [data-slot][data-field] {
+      border-radius: var(--field-radius) var(--field-radius) 0 0;
+    }
+    /* Pressed, a pill squares up; let go, it springs round again. */
+    :scope [data-slot="button"] {
+      transition-property: color, background-color, border-color, box-shadow, border-radius, scale;
+      transition-duration: var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--motion-duration-fast), var(--nerve-release), var(--nerve-release);
+      transition-timing-function: var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-standard), var(--motion-ease-enter), var(--nerve-ease-release);
+    }
+    :scope [data-slot="button"]:active:not(:disabled) {
+      border-radius: calc(var(--button-radius) * 0.45);
+      transition-duration: var(--nerve-press);
+    }
+    /* A connected group: every choice is a plane of its own, square inside, round at the two
+       ends. The planes are drawn under the mark, so the round one is seen all the way. */
+    :scope :is([data-slot="tabs-list"][data-variant="default"], [data-slot="segmented-control"]:not([data-variant="outline"])) {
+      --tray-fill: transparent;
+      isolation: isolate;
+    }
+    :scope [data-slot="segmented-control"]:not([data-variant="outline"]) > button {
+      z-index: auto;
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button)::before {
+      content: "";
+      position: absolute;
+      inset: var(--tonal-inset, 0px);
+      z-index: -1;
+      border-radius: var(--shape-sm);
+      background-color: var(--tonal-plane);
+      transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+    }
+    /* A tab carries a transparent 1px border; its plane covers it, as the mark does. */
+    :scope [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"] {
+      --tonal-inset: -1px;
+    }
+    /* The chosen plane gives way to the mark that has come to rest on it. */
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):is([aria-selected="true"], [aria-pressed="true"])::before {
+      opacity: 0;
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):hover::before {
+      background-color: var(--fill-secondary);
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):nth-child(2)::before {
+      border-start-start-radius: var(--tray-radius);
+      border-end-start-radius: var(--tray-radius);
+    }
+    :scope :is([data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"], [data-slot="segmented-control"]:not([data-variant="outline"]) > button):last-child::before {
+      border-start-end-radius: var(--tray-radius);
+      border-end-end-radius: var(--tray-radius);
+    }
+    /* On, a switch has no outline and its thumb carries the accent's container. */
+    :scope [data-slot="switch"][data-state="checked"] {
+      --switch-line: transparent;
+    }
   }
 }
 

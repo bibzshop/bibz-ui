@@ -239,75 +239,74 @@
 }
 
 @layer bibz-recipes {
-  /* Labels and controls speak in small capitals of the mono face. */
-  [data-skin="nothing"] :is([data-slot="button"], [data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
-    font-family: var(--type-code);
-    font-size: 0.75rem;
-  }
-  [data-skin="nothing"] :is([data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
-    font-weight: 400;
-    letter-spacing: var(--nothing-label);
-    text-transform: uppercase;
-  }
-  [data-skin="nothing"] [data-slot="button"]:is([data-size="xs"], [data-size="sm"]),
-  [data-skin="nothing"] [data-slot="segmented-control"] > button {
-    font-size: 0.6875rem;
-  }
-  [data-skin="nothing"] [data-slot="badge"] {
-    font-family: var(--type-code);
-    font-size: 0.625rem;
-    line-height: 1rem;
-  }
-  /* The name of a field, not the sentence beside a box to tick. */
-  [data-skin="nothing"] :is([data-slot="label"], [data-slot="field-label"], [data-slot="form-label"]):not(:has(button, input), button + *, [role] + *) {
-    font-family: var(--type-code);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: var(--nothing-label);
-    text-transform: uppercase;
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="nothing"]) to ([data-skin]:not([data-skin="nothing"])) {
+    /* Labels and controls speak in small capitals of the mono face. */
+    :scope :is([data-slot="button"], [data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
+      font-family: var(--type-code);
+      font-size: 0.75rem;
+    }
+    :scope :is([data-slot="tabs-trigger"], [data-slot="toggle-group-item"], [data-slot="segmented-control"] > button) {
+      font-weight: 400;
+      letter-spacing: var(--nothing-label);
+      text-transform: uppercase;
+    }
+    :scope [data-slot="button"]:is([data-size="xs"], [data-size="sm"]),
+    :scope [data-slot="segmented-control"] > button {
+      font-size: 0.6875rem;
+    }
+    :scope [data-slot="badge"] {
+      font-family: var(--type-code);
+      font-size: 0.625rem;
+      line-height: 1rem;
+    }
+    /* The name of a field, not the sentence beside a box to tick. */
+    :scope :is([data-slot="label"], [data-slot="field-label"], [data-slot="form-label"]):not(:has(button, input), button + *, [role] + *) {
+      font-family: var(--type-code);
+      font-size: 0.6875rem;
+      font-weight: 400;
+      letter-spacing: var(--nothing-label);
+      text-transform: uppercase;
+    }
 
-  /* A choice is a full pill, in a toggle group as in a tray. */
-  [data-skin="nothing"] [data-slot="toggle-group-item"][data-state="on"] {
-    background-color: var(--mark-fill);
-    color: var(--mark-text);
-  }
+    /* A choice is a full pill, in a toggle group as in a tray. */
+    :scope [data-slot="toggle-group-item"][data-state="on"] {
+      background-color: var(--mark-fill);
+      color: var(--mark-text);
+    }
 
-  /* The matrix face is thin at the size of a title: its dots swell. */
-  [data-skin="nothing"] :is([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) {
-    -webkit-text-stroke: 0.35px currentColor;
-    font-size: 1.125rem;
-  }
+    /* The matrix face is thin at the size of a title: its dots swell. */
+    :scope :is([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) {
+      -webkit-text-stroke: 0.35px currentColor;
+      font-size: 1.125rem;
+    }
 
-  /* No variant brings a shadow or a gradient. */
-  [data-skin="nothing"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
-    background-image: none;
-    backdrop-filter: none;
-    --tw-shadow: var(--button-shadow);
-  }
-  [data-skin="nothing"] :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
-    background-color: var(--fill-hover);
-    color: var(--text);
-  }
+    /* No variant brings a shadow or a gradient. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+      background-image: none;
+      backdrop-filter: none;
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope :is([data-slot="button"], [data-slot="badge"])[data-variant="soft"] {
+      background-color: var(--fill-hover);
+      color: var(--text);
+    }
 
-  /* "You are here" is red, on the variant that takes the accent too. */
-  [data-skin="nothing"] [data-slot="tabs-list"][data-variant="underline"] [data-slot="tabs-indicator"]::after {
-    background: var(--underline-fill);
-  }
+    /* "You are here" is red, on the variant that takes the accent too. */
+    :scope [data-slot="tabs-list"][data-variant="underline"] [data-slot="tabs-indicator"]::after {
+      background: var(--underline-fill);
+    }
 
-  /* The scale: a tick every 6px. */
-  [data-skin="nothing"] [data-slot="slider-track"] {
-    mask: repeating-linear-gradient(to right, #000 0 1.5px, transparent 1.5px 6px);
-  }
-  [data-skin="nothing"] [data-slot="slider-track"][data-orientation="vertical"] {
-    mask: repeating-linear-gradient(to top, #000 0 1.5px, transparent 1.5px 6px);
-  }
-  /* The gauge is cut as a whole, and its lit part is plain: the render's dots would be a
-     second pattern inside the squares (an unlayered rule, hence the weight). */
-  [data-skin="nothing"] [data-slot="progress"] {
-    mask: var(--progress-mask);
-  }
-  [data-skin="nothing"] [data-slot="progress-indicator"] {
-    mask: none !important;
+    /* The scale: a tick every 6px. */
+    :scope [data-slot="slider-track"] {
+      mask: repeating-linear-gradient(to right, #000 0 1.5px, transparent 1.5px 6px);
+    }
+    :scope [data-slot="slider-track"][data-orientation="vertical"] {
+      mask: repeating-linear-gradient(to top, #000 0 1.5px, transparent 1.5px 6px);
+    }
+    /* The gauge is cut as a whole: what is left is squares too. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      mask: var(--progress-mask);
+    }
   }
 }

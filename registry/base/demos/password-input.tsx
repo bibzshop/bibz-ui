@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Field, FieldDescription, FieldLabel } from "@/registry/base/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/base/ui/field";
 import { PasswordInput, PasswordRequirements, PasswordStrength } from "@/registry/base/ui/password-input";
 
 export default function PasswordInputDemo() {
@@ -25,13 +25,15 @@ export const variants = {
     <Field className="w-72">
       <FieldLabel htmlFor="password-current">Password</FieldLabel>
       <PasswordInput id="password-current" placeholder="Your password" />
-      <FieldDescription>The eye shows what you typed.</FieldDescription>
+      <FieldDescription>Caps lock is off.</FieldDescription>
     </Field>
   ),
   Invalid: () => (
-    <div className="w-72">
-      <PasswordInput aria-label="Password" aria-invalid defaultValue="hunter2" />
-    </div>
+    <Field className="w-72" data-invalid>
+      <FieldLabel htmlFor="password-wrong">Password</FieldLabel>
+      <PasswordInput id="password-wrong" aria-invalid aria-describedby="password-wrong-error" defaultValue="hunter2" />
+      <FieldError id="password-wrong-error">That is not it. Two tries left.</FieldError>
+    </Field>
   ),
   "Strength levels": () => (
     <div className="grid w-72 gap-2">

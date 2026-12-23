@@ -171,12 +171,28 @@ const SPREAD = 32;
 const shadowMask = (position: SelectNotchPosition): React.CSSProperties => {
   const at = SPREAD + c;
   const x = position === "top-right" ? `calc(100% - ${at}px)` : `${at}px`;
+  // The card itself is taken out as two bands and four rounded corners: a plain rectangle would
+  // leave the shadow with square corners behind round ones.
+  const near = `calc(${SPREAD}px + var(--card-radius))`;
+  const far = `calc(100% - ${SPREAD}px - var(--card-radius))`;
+  const inset = `calc(100% - ${2 * SPREAD}px)`;
+  const between = `calc(100% - ${2 * SPREAD}px - 2 * var(--card-radius))`;
+  const corners = [
+    [near, near],
+    [far, near],
+    [near, far],
+    [far, far],
+  ].map(
+    ([left, top]) =>
+      `radial-gradient(circle at ${left} ${top}, black calc(var(--card-radius) - 0.5px), transparent calc(var(--card-radius) + 0.5px))`,
+  );
+  const notch = `radial-gradient(circle at ${x} ${at}px, black ${R + FILLET + 2}px, transparent ${R + FILLET + 4}px)`;
   return {
-    maskImage: `${SOLID}, ${SOLID}, radial-gradient(circle at ${x} ${at}px, black ${R + FILLET + 2}px, transparent ${R + FILLET + 4}px)`,
-    maskPosition: `0 0, ${SPREAD}px ${SPREAD}px, 0 0`,
-    maskSize: `100% 100%, calc(100% - ${2 * SPREAD}px) calc(100% - ${2 * SPREAD}px), 100% 100%`,
+    maskImage: [SOLID, SOLID, SOLID, ...corners, notch].join(", "),
+    maskPosition: `0 0, ${SPREAD}px ${near}, ${near} ${SPREAD}px, 0 0, 0 0, 0 0, 0 0, 0 0`,
+    maskSize: `100% 100%, ${inset} ${between}, ${between} ${inset}, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%`,
     maskRepeat: "no-repeat",
-    maskComposite: "subtract, add",
+    maskComposite: "subtract, add, add, add, add, add, add, add",
   };
 };
 const SHADOW_MASKS: Record<SelectNotchPosition, React.CSSProperties> = {

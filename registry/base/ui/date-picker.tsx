@@ -394,7 +394,7 @@ function DatePickerPresets({
             size="sm"
             aria-pressed={active}
             className={cn(
-              "shrink-0 justify-start font-normal",
+              "shrink-0 justify-start text-muted-foreground [font-weight:400] hover:text-foreground",
               active &&
                 "bg-selected text-selected-foreground hover:bg-selected hover:text-selected-foreground dark:hover:bg-selected",
             )}

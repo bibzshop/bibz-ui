@@ -238,22 +238,25 @@
 }
 
 @layer bibz-recipes {
-  /* The hairline is half a pixel, in the shadow: a 1px border would double it. */
-  [data-skin="apple"] [data-slot$="card"]:not([data-variant="outline"], [data-variant="ghost"]) {
-    border-color: transparent;
-  }
-  [data-skin="apple"] [data-slot="button"][data-variant="outline"] {
-    border-color: transparent;
-  }
-  /* Grey on grey: a secondary button is a fill, with no edge of its own. */
-  [data-skin="apple"] [data-slot="button"][data-variant="secondary"] {
-    --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
-  }
-  /* A sheet floats: clear of the edges, its four corners round. The shadow keeps its edge. */
-  [data-skin="apple"] [data-slot="sheet-content"] {
-    margin: 8px;
-    border-width: 0;
-    border-radius: var(--shape-2xl);
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="apple"]) to ([data-skin]:not([data-skin="apple"])) {
+    /* The hairline is half a pixel, in the shadow: a 1px border would double it. */
+    :scope [data-slot$="card"]:not([data-variant="outline"], [data-variant="ghost"]) {
+      border-color: transparent;
+    }
+    :scope [data-slot="button"][data-variant="outline"] {
+      border-color: transparent;
+    }
+    /* Grey on grey: a secondary button is a fill, with no edge of its own. */
+    :scope [data-slot="button"][data-variant="secondary"] {
+      --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
+    }
+    /* A sheet floats: clear of the edges, its four corners round. The shadow keeps its edge. */
+    :scope [data-slot="sheet-content"] {
+      margin: 8px;
+      border-width: 0;
+      border-radius: var(--shape-2xl);
+    }
   }
 }
 

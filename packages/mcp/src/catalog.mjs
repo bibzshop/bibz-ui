@@ -345,7 +345,10 @@ export function loadCatalog(root) {
   /** `@/registry/base/ui/button` → `@/components/ui/button`, as the shadcn CLI rewrites it on install. */
   const rewriteImports = (code) =>
     code.replace(/(["'])(@\/registry\/[^"']+)\1/g, (all, q, spec) => {
-      const to = importPaths.get(spec.replace(/\.tsx?$/, "")) ?? importPaths.get(spec);
+      // The pictures of the demos are not installed: the reader has their own.
+      const to = /\/demos\/shared\//.test(spec)
+        ? `@/assets/${spec.split("/").at(-1)}`
+        : (importPaths.get(spec.replace(/\.tsx?$/, "")) ?? importPaths.get(spec));
       return to ? `${q}${to}${q}` : all;
     });
 

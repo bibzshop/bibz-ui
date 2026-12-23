@@ -117,9 +117,10 @@ function ScrollBar({
         "data-state": type === "always" ? undefined : visible ? "visible" : "hidden",
       }))}
       className={cn(
-        "flex touch-none p-px transition-colors select-none",
-        orientation === "vertical" && "h-full w-2.5 border-l border-l-transparent",
-        orientation === "horizontal" && "h-2.5 flex-col border-t border-t-transparent",
+        "group/bar flex touch-none p-0.5 select-none",
+        // Kept mounted with `always`: nothing to scroll that way, nothing to show.
+        orientation === "vertical" && "h-full w-2.5 not-data-has-overflow-y:hidden",
+        orientation === "horizontal" && "h-2.5 flex-col not-data-has-overflow-x:hidden",
         className,
       )}
       style={visible ? style : { ...style, ...HIDDEN }}
@@ -135,7 +136,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-thumb transition-colors duration-fast before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-6 before:min-w-4 before:-translate-1/2 hover:bg-subtle-foreground active:bg-muted-foreground"
+        className="relative flex-1 rounded-pill bg-foreground/22 transition-colors duration-fast before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-6 before:min-w-4 before:-translate-1/2 hover:bg-foreground/40 active:bg-foreground/55"
       />
     </ScrollAreaPrimitive.Scrollbar>
   );

@@ -487,7 +487,7 @@ function StepHeader({
       <h1
         ref={ref}
         tabIndex={-1}
-        className="type-display text-3xl leading-tight font-semibold tracking-tight text-balance outline-none @md/onboarding:text-4xl"
+        className="type-display text-3xl leading-tight tracking-tight text-balance outline-none @md/onboarding:text-4xl"
       >
         {title}
       </h1>

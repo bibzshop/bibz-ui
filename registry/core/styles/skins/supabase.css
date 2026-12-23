@@ -227,60 +227,63 @@
 }
 
 @layer bibz-recipes {
-  /* The main button is a tint in a brand line, with a text label. By class: a button that is
-     a trigger or a dialog's close carries that part's `data-slot`. */
-  [data-skin="supabase"] [data-slot][class~="group/button"][data-variant="default"] {
-    background-color: var(--supabase-tint);
-    border-color: var(--supabase-line);
-    color: var(--text);
-  }
-  [data-skin="supabase"] [data-slot][class~="group/button"][data-variant="default"]:hover {
-    background-color: var(--supabase-tint-hover);
-    border-color: var(--primary);
-  }
-  [data-skin="supabase"] [data-slot="badge"][data-variant="default"] {
-    background-color: var(--supabase-tint);
-    border-color: var(--supabase-line);
-    color: var(--text);
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="supabase"]) to ([data-skin]:not([data-skin="supabase"])) {
+    /* The main button is a tint in a brand line, with a text label. By class: a button that is
+       a trigger or a dialog's close carries that part's `data-slot`. */
+    :scope [data-slot][class~="group/button"][data-variant="default"] {
+      background-color: var(--supabase-tint);
+      border-color: var(--supabase-line);
+      color: var(--text);
+    }
+    :scope [data-slot][class~="group/button"][data-variant="default"]:hover {
+      background-color: var(--supabase-tint-hover);
+      border-color: var(--primary);
+    }
+    :scope [data-slot="badge"][data-variant="default"] {
+      background-color: var(--supabase-tint);
+      border-color: var(--supabase-line);
+      color: var(--text);
+    }
 
-  /* Console type: 13px in a control (no role holds a control's text size). */
-  [data-skin="supabase"] :is([data-slot][class~="group/button"][data-size="default"], [data-slot="tabs-trigger"]) {
-    font-size: 0.8125rem;
-  }
+    /* Console type: 13px in a control (no role holds a control's text size). */
+    :scope :is([data-slot][class~="group/button"][data-size="default"], [data-slot="tabs-trigger"]) {
+      font-size: 0.8125rem;
+    }
 
-  /* The default tabs are words on a rule; the mark is the trigger's bottom edge. */
-  [data-skin="supabase"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-fill: transparent;
-    --tray-line: transparent;
-    --tray-radius: 0px;
-    --tray-pad: 0px;
-    --tray-gap: 12px;
-    --tray-shadow: inset 0 -1px 0 0 var(--line);
-    --mark-fill: transparent;
-    --mark-radius: 0px;
-    --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  [data-skin="supabase"] [data-slot="tabs-list"][data-variant="default"],
-  [data-skin="supabase"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-indicator"] {
-    border-width: 0;
-  }
-  [data-skin="supabase"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
-    height: 100%;
-    padding-inline: 4px;
-  }
-  /* The list clips what leaves it: the focus ring is drawn inside the trigger. */
-  [data-skin="supabase"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:focus-visible {
-    --tw-ring-shadow: 0 0 0 0 transparent;
-    border-radius: var(--shape-sm);
-    outline-offset: -2px;
-  }
-  [data-skin="supabase"] [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-gap: 4px;
-    --tray-shadow: inset -1px 0 0 0 var(--line);
-    --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  [data-skin="supabase"] [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
-    padding-inline: 4px 12px;
+    /* The default tabs are words on a rule; the mark is the trigger's bottom edge. */
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-fill: transparent;
+      --tray-line: transparent;
+      --tray-radius: 0px;
+      --tray-pad: 0px;
+      --tray-gap: 12px;
+      --tray-shadow: inset 0 -1px 0 0 var(--line);
+      --mark-fill: transparent;
+      --mark-radius: 0px;
+      --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"],
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-indicator"] {
+      border-width: 0;
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      height: 100%;
+      padding-inline: 4px;
+    }
+    /* The list clips what leaves it: the focus ring is drawn inside the trigger. */
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:focus-visible {
+      --tw-ring-shadow: 0 0 0 0 transparent;
+      border-radius: var(--shape-sm);
+      outline-offset: -2px;
+    }
+    :scope [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] {
+      --tray-gap: 4px;
+      --tray-shadow: inset -1px 0 0 0 var(--line);
+      --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      padding-inline: 4px 12px;
+    }
   }
 }

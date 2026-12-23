@@ -6,7 +6,7 @@
  */
 import * as React from "react";
 
-import { fieldStates, fieldSurface } from "@/registry/base/lib/field-styles";
+import { fieldBlockRadius, fieldStates, fieldSurface } from "@/registry/base/lib/field-styles";
 import { cn, type EffectProp, effectClass, effectProps } from "@/registry/core/lib/utils";
 
 export type TextareaSize = "sm" | "md" | "lg";
@@ -90,6 +90,7 @@ function Textarea({
         "flex w-full placeholder:text-muted-foreground",
         fieldSurface,
         fieldStates,
+        fieldBlockRadius,
         autoResize && "field-sizing-content resize-none",
         TEXTAREA_SIZE_CLASS[size],
         effectClass(effect),

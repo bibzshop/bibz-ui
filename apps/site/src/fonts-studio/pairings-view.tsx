@@ -188,7 +188,7 @@ export function PairingsView({
       {/* 1. Curated Pairings Deck */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold tracking-tight type-display">Pairings</h2>
+          <h2 className="text-lg type-display">Pairings</h2>
           <Button type="button" size="xs" variant="outline" onClick={shufflePairing}>
             <Shuffle className="size-3" />
             Shuffle
@@ -218,9 +218,7 @@ export function PairingsView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold tracking-tight type-display">
-                {activePreset ? activePreset.name : "Your own"}
-              </h2>
+              <h2 className="text-lg type-display">{activePreset ? activePreset.name : "Your own"}</h2>
               <Badge variant={activePreset ? "soft" : "outline"} size="sm">
                 {activePreset ? activePreset.vibe : "Custom"}
               </Badge>
@@ -294,7 +292,7 @@ export function PairingsView({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight type-display">On real screens</h2>
+            <h2 className="text-lg type-display">On real screens</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
               Four real-world compositions combining{" "}
               <strong className="font-medium text-foreground">{displayFont.name}</strong>,{" "}

@@ -240,84 +240,87 @@
    A recipe that sets a depth at rest reads `--tweak-*` first, so a theme's shadow tweak
    still reaches every control. */
 @layer bibz-recipes {
-  /* The rim starts at the very edge: a transparent border would push it a pixel in. */
-  [data-skin="neumorph"]
-    :is(
-      [data-slot="card"],
-      [data-slot="button"]:not([data-variant="outline"]),
-      [data-slot="badge"]:not([data-variant="outline"]),
-      [data-slot="tabs-list"][data-variant="default"],
-      [data-slot="segmented-control"],
-      [data-slot="tabs-indicator"],
-      [data-slot="segmented-control-indicator"]
-    ) {
-    border-width: 0;
-  }
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="neumorph"]) to ([data-skin]:not([data-skin="neumorph"])) {
+    /* The rim starts at the very edge: a transparent border would push it a pixel in. */
+    :scope
+      :is(
+        [data-slot="card"],
+        [data-slot="button"]:not([data-variant="outline"]),
+        [data-slot="badge"]:not([data-variant="outline"]),
+        [data-slot="tabs-list"][data-variant="default"],
+        [data-slot="segmented-control"],
+        [data-slot="tabs-indicator"],
+        [data-slot="segmented-control-indicator"]
+      ) {
+      border-width: 0;
+    }
 
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
-    background-color: var(--surface-raised);
-    background-image: var(--neumorph-convex);
-    --tw-shadow: var(--button-shadow);
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):hover {
-    background-color: var(--control-fill-outline-hover);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="gradient"]:not(:active) {
-    --tw-shadow: var(--button-shadow);
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled) {
-    --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-ink));
-    --button-shadow-active: var(--neumorph-in-ink);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:not([aria-invalid="true"]) {
-    border-color: var(--line-strong);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:not(:active) {
-    --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="outline"]:hover:not(:active) {
-    --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-sm));
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="soft"] {
-    background-color: color-mix(in oklab, var(--primary) 13%, var(--neumorph-well));
-    color: color-mix(in oklab, var(--primary) 62%, var(--text));
-    --control-shadow-quiet: var(--neumorph-in-sm);
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="soft"]:hover {
-    background-color: color-mix(in oklab, var(--primary) 20%, var(--neumorph-well));
-  }
-  [data-skin="neumorph"] [data-slot="button"][data-variant="ghost"]:hover {
-    background-color: var(--surface-raised);
-    --control-shadow-quiet: var(--neumorph-out-sm);
-  }
-  /* Pressed: the same key, turned inside out. */
-  [data-skin="neumorph"] [data-slot="button"]:not([data-variant="link"]):active {
-    background-image: var(--neumorph-concave);
-    --tw-shadow: var(--button-shadow-active);
-  }
-  [data-skin="neumorph"] [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):active {
-    background-image: none;
-  }
-  /* Disabled: sunk back into the slab, no relief. */
-  [data-skin="neumorph"] [data-slot="button"]:disabled {
-    background-image: none;
-    --button-shadow: 0 0 0 0 transparent;
-    --control-shadow-quiet: 0 0 0 0 transparent;
-  }
+    :scope [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]) {
+      background-color: var(--surface-raised);
+      background-image: var(--neumorph-convex);
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="secondary"], [data-variant="elevated"], [data-variant="keycap"], [data-variant="glass"]):hover {
+      background-color: var(--control-fill-outline-hover);
+    }
+    :scope [data-slot="button"][data-variant="gradient"]:not(:active) {
+      --tw-shadow: var(--button-shadow);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):not(:disabled) {
+      --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-ink));
+      --button-shadow-active: var(--neumorph-in-ink);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:not([aria-invalid="true"]) {
+      border-color: var(--line-strong);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:not(:active) {
+      --button-shadow: var(--tweak-control-shadow, 0 0 0 0 transparent);
+    }
+    :scope [data-slot="button"][data-variant="outline"]:hover:not(:active) {
+      --button-shadow: var(--tweak-control-shadow, var(--neumorph-out-sm));
+    }
+    :scope [data-slot="button"][data-variant="soft"] {
+      background-color: color-mix(in oklab, var(--primary) 13%, var(--neumorph-well));
+      color: color-mix(in oklab, var(--primary) 62%, var(--text));
+      --control-shadow-quiet: var(--neumorph-in-sm);
+    }
+    :scope [data-slot="button"][data-variant="soft"]:hover {
+      background-color: color-mix(in oklab, var(--primary) 20%, var(--neumorph-well));
+    }
+    :scope [data-slot="button"][data-variant="ghost"]:hover {
+      background-color: var(--surface-raised);
+      --control-shadow-quiet: var(--neumorph-out-sm);
+    }
+    /* Pressed: the same key, turned inside out. */
+    :scope [data-slot="button"]:not([data-variant="link"]):active {
+      background-image: var(--neumorph-concave);
+      --tw-shadow: var(--button-shadow-active);
+    }
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"], [data-variant="inverse"], [data-variant="destructive"]):active {
+      background-image: none;
+    }
+    /* Disabled: sunk back into the slab, no relief. */
+    :scope [data-slot="button"]:disabled {
+      background-image: none;
+      --button-shadow: 0 0 0 0 transparent;
+      --control-shadow-quiet: 0 0 0 0 transparent;
+    }
 
-  /* A neutral badge is stamped in, a filled one is a small raised chip, a tinted one lies
-     flat (an inset on a colour reads as a dirty rim). */
-  [data-skin="neumorph"] [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]) {
-    background-image: var(--button-sheen);
-    --badge-shadow: var(--tweak-badge-shadow, 1px 1px 3px var(--neumorph-lo), -1px -1px 2px var(--neumorph-hi));
-  }
-  [data-skin="neumorph"] [data-slot="badge"]:is([data-variant="soft"], [data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"]) {
-    --badge-shadow: var(--tweak-badge-shadow, 0 0 0 0 transparent);
-  }
+    /* A neutral badge is stamped in, a filled one is a small raised chip, a tinted one lies
+       flat (an inset on a colour reads as a dirty rim). */
+    :scope [data-slot="badge"]:is([data-variant="default"], [data-variant="destructive"]) {
+      background-image: var(--button-sheen);
+      --badge-shadow: var(--tweak-badge-shadow, 1px 1px 3px var(--neumorph-lo), -1px -1px 2px var(--neumorph-hi));
+    }
+    :scope [data-slot="badge"]:is([data-variant="soft"], [data-variant="success"], [data-variant="warning"], [data-variant="info"], [data-variant="outline"]) {
+      --badge-shadow: var(--tweak-badge-shadow, 0 0 0 0 transparent);
+    }
 
-  /* A gauge is a groove in the slab, not a tint of its own colour. */
-  [data-skin="neumorph"] [data-slot="progress"] {
-    background-color: var(--neumorph-well);
+    /* A gauge is a groove in the slab, not a tint of its own colour. */
+    :scope :is([data-slot="progress"], [data-slot="meter-track"]) {
+      background-color: var(--neumorph-well);
+    }
   }
 }
 

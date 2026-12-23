@@ -2,7 +2,7 @@ import { TextRotate } from "@/registry/motion/ui/text-rotate";
 
 export default function TextRotateDemo() {
   return (
-    <h2 className="text-center text-4xl font-semibold text-balance type-display sm:text-6xl">
+    <h2 className="text-center text-4xl text-balance type-display sm:text-6xl">
       Built for <TextRotate className="text-primary" words={["designers", "founders", "nurses", "everyone"]} />
     </h2>
   );

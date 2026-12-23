@@ -2,7 +2,7 @@
 
 /**
  * Lightbox — an image viewer on `dialog`: opens from a thumbnail, previous / next (buttons, arrow
- * keys, swipe), zoom (buttons, double click, + / − / 0, drag to pan), a caption, a counter and a
+ * keys, swipe), zoom (buttons, a click on the picture, + / − / 0, drag to pan), a caption, a counter and a
  * strip of thumbnails. Gallery is a grid of thumbnails that opens it.
  * Props on Lightbox: `images` (`{ src, alt, caption?, thumbnail? }[]`), `index` / `defaultIndex` /
  * `onIndexChange`, `open` / `defaultOpen` / `onOpenChange`, `loop`.
@@ -10,7 +10,7 @@
  * Gallery (`images`, `columns`: a ready-made grid + lightbox).
  */
 import * as React from "react";
-
+import { SelectionMark } from "@/registry/base/lib/selection-mark";
 import {
   Dialog,
   DialogClose,
@@ -157,18 +157,20 @@ function LightboxContent({
     backdrop: boolean;
   } | null>(null);
   const [dragging, setDragging] = React.useState(false);
-  const strip = React.useRef<HTMLDivElement>(null);
   const picture = React.useRef<HTMLImageElement>(null);
   const scale = ZOOMS[zoom] ?? 1;
+  // Which way the next picture comes from: the side it sits on in the strip.
+  const last = React.useRef(index);
+  const from = index - last.current;
+  React.useEffect(() => {
+    last.current = index;
+  }, [index]);
 
-  // A new image starts unzoomed, and its thumbnail scrolls into view.
+  // A new image starts unzoomed.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset whenever the image changes.
   React.useEffect(() => {
     setZoom(0);
     setPan({ x: 0, y: 0 });
-    strip.current
-      ?.querySelector<HTMLElement>('[aria-current="true"]')
-      ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [index]);
 
   React.useEffect(() => {
@@ -198,10 +200,10 @@ function LightboxContent({
       data-slot="lightbox-content"
       showCloseButton={false}
       aria-describedby={undefined}
-      // A denser backdrop than a dialog's: the page should not compete with the image.
-      overlayClassName={cn("bg-background/95", overlayClassName)}
+      // No page behind: nothing competes with the image.
+      overlayClassName={cn("bg-background", overlayClassName)}
       className={cn(
-        "flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none",
+        "flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none max-sm:top-0 max-sm:bottom-0 max-sm:max-w-none sm:max-w-none",
         className,
       )}
       onKeyDown={(event) => {
@@ -229,13 +231,13 @@ function LightboxContent({
       <DialogDescription className="sr-only">{count > 0 ? `Image ${index + 1} of ${count}` : ""}</DialogDescription>
 
       <div data-slot="lightbox-toolbar" className="flex items-center justify-between gap-2 p-3">
-        <span className="rounded-(--badge-radius) bg-surface-floating px-2 py-1 text-xs font-medium tabular-nums text-foreground shadow-floating surface-floating">
+        <span className="px-1.5 text-sm font-medium text-muted-foreground tabular-nums">
           {count > 0 ? `${index + 1} / ${count}` : null}
         </span>
         <div className="flex items-center gap-1">
           <IconButton
             label={t.zoomOut}
-            variant="secondary"
+            variant="ghost"
             size="sm"
             disabled={zoom === 0}
             onClick={() => zoomTo(zoom - 1)}
@@ -244,7 +246,7 @@ function LightboxContent({
           </IconButton>
           <IconButton
             label={t.zoomIn}
-            variant="secondary"
+            variant="ghost"
             size="sm"
             disabled={zoom === ZOOMS.length - 1}
             onClick={() => zoomTo(zoom + 1)}
@@ -289,7 +291,10 @@ function LightboxContent({
           drag.current = null;
           setDragging(false);
           if (picture.current) picture.current.style.translate = "";
-          if (!d || scale > 1) return;
+          if (!d) return;
+          // A click on the picture does what its cursor says: closer, then back.
+          if (!d.moved && !d.backdrop) return zoomTo(scale > 1 ? 0 : 1);
+          if (scale > 1) return;
           const dx = event.clientX - d.x;
           const dy = event.clientY - d.y;
           // A swipe when not zoomed: sideways to change, down to close; a plain click beside the image closes too.
@@ -312,11 +317,14 @@ function LightboxContent({
             draggable={false}
             data-zoomed={scale > 1 || undefined}
             data-dragging={dragging || undefined}
-            className="max-h-full max-w-full animate-in cursor-zoom-in object-contain transition-[transform,translate] duration-base ease-enter select-none fade-in-0 motion-reduced:animate-none motion-reduced:transition-none data-dragging:transition-none data-zoomed:cursor-grab data-zoomed:data-dragging:cursor-grabbing"
+            className={cn(
+              "max-h-full max-w-full animate-in cursor-zoom-in rounded-[min(var(--card-radius),1rem)] object-contain transition-[transform,translate] duration-base ease-emphasized select-none fade-in-0 motion-reduced:animate-none motion-reduced:transition-none data-dragging:transition-none data-zoomed:cursor-grab data-zoomed:data-dragging:cursor-grabbing",
+              from > 0 && "slide-in-from-right-8",
+              from < 0 && "slide-in-from-left-8",
+            )}
             style={{
               transform: `scale(${scale}) translate(${pan.x}px, ${pan.y}px)`,
             }}
-            onDoubleClick={() => zoomTo(zoom === 0 ? 1 : 0)}
           />
         ) : null}
         {count > 1 ? (
@@ -345,21 +353,22 @@ function LightboxContent({
 
       <div data-slot="lightbox-footer" className="flex flex-col items-center gap-3 p-3">
         {image?.caption ? (
-          <p
-            data-slot="lightbox-caption"
-            className="max-w-prose rounded-(--overlay-radius) bg-surface-floating px-3 py-1.5 text-center text-sm text-foreground shadow-floating surface-floating"
-          >
+          <p data-slot="lightbox-caption" className="max-w-prose px-3 text-center text-sm text-pretty text-foreground">
             {image.caption}
           </p>
         ) : null}
         {thumbnails && count > 1 ? (
           <div
-            ref={strip}
             data-slot="lightbox-thumbnails"
             role="group"
             aria-label={t.thumbnails}
-            className="flex max-w-full gap-2 overflow-x-auto rounded-(--overlay-radius) bg-surface-floating p-1.5 shadow-floating surface-floating"
+            className="relative flex max-w-full scroll-fade-x gap-1.5 overflow-x-auto p-1.5 [scrollbar-width:none]"
           >
+            <SelectionMark
+              data-slot="lightbox-indicator"
+              active='[aria-current="true"]'
+              className="z-10 rounded-(--nav-radius) ring-2 ring-primary ring-offset-2 ring-offset-background"
+            />
             {images.map((img, i) => (
               <button
                 key={img.src}
@@ -367,7 +376,7 @@ function LightboxContent({
                 aria-label={img.alt}
                 aria-current={i === index}
                 onClick={() => setIndex(i)}
-                className="size-12 shrink-0 overflow-hidden rounded-[max(4px,calc(var(--overlay-radius)-0.375rem))] opacity-60 outline-none transition-opacity duration-fast hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-primary"
+                className="size-12 shrink-0 overflow-hidden rounded-(--nav-radius) opacity-55 outline-none transition-opacity duration-fast hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-[current=true]:opacity-100"
               >
                 <img src={img.thumbnail ?? img.src} alt="" className="size-full object-cover" draggable={false} />
               </button>
@@ -382,7 +391,7 @@ function LightboxContent({
 function LightboxClose({ label = "Close" }: { label?: string }) {
   return (
     <DialogClose asChild>
-      <IconButton label={label} variant="secondary" size="sm">
+      <IconButton label={label} variant="ghost" size="sm">
         <XIcon />
       </IconButton>
     </DialogClose>
@@ -424,14 +433,14 @@ function Gallery({
             key={image.src}
             index={i}
             aria-label={image.alt}
-            className="group/thumb overflow-hidden rounded-(--card-radius) bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group/thumb cursor-zoom-in overflow-hidden rounded-(--card-radius) bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <img
               src={image.thumbnail ?? image.src}
               alt=""
               loading="lazy"
               className={cn(
-                "size-full object-cover transition-transform duration-slow ease-standard group-hover/thumb:scale-105 motion-reduced:transition-none",
+                "size-full object-cover transition-transform duration-slow ease-standard group-hover/thumb:scale-103 motion-reduced:transition-none",
                 aspect === "square" && "aspect-square",
                 aspect === "video" && "aspect-video",
               )}

@@ -48,7 +48,7 @@ export default function TreeDemo() {
       defaultIcons
       defaultExpanded={["src", "components"]}
       defaultSelected={["tree.tsx"]}
-      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+      className="w-72 rounded-(--card-radius) border bg-card p-1.5 shadow-(--card-shadow) surface-card"
     />
   );
 }
@@ -99,8 +99,8 @@ function CheckboxesDemo() {
 }
 
 const ROOTS: TreeNode[] = [
-  { id: "r1", label: "Remote folder A", hasChildren: true },
-  { id: "r2", label: "Remote folder B", hasChildren: true },
+  { id: "r1", label: "Photos 2025", hasChildren: true },
+  { id: "r2", label: "Contracts", hasChildren: true },
 ];
 
 const fakeLoad = (node: TreeNode) =>
@@ -108,8 +108,8 @@ const fakeLoad = (node: TreeNode) =>
     setTimeout(
       () =>
         resolve([
-          { id: `${node.id}/1`, label: "First child" },
-          { id: `${node.id}/2`, label: "Nested folder", hasChildren: true },
+          { id: `${node.id}/1`, label: "Index.pdf" },
+          { id: `${node.id}/2`, label: "Archive", hasChildren: true },
         ]),
       800,
     ),
@@ -124,7 +124,7 @@ export const variants = {
       defaultIcons
       defaultExpanded={["src", "lib"]}
       defaultSelected={["utils.ts", "icons.ts"]}
-      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+      className="w-72 rounded-(--card-radius) border bg-card p-1.5 shadow-(--card-shadow) surface-card"
     />
   ),
   Checkboxes: CheckboxesDemo,
@@ -134,7 +134,7 @@ export const variants = {
       data={ROOTS}
       loadChildren={fakeLoad}
       defaultIcons
-      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+      className="w-72 rounded-(--card-radius) border bg-card p-1.5 shadow-(--card-shadow) surface-card"
     />
   ),
   Composed: () => (
@@ -142,7 +142,7 @@ export const variants = {
       aria-label="Settings"
       guides={false}
       defaultExpanded={["docs"]}
-      className="w-72 rounded-(--card-radius) border border-line bg-card p-2"
+      className="w-72 rounded-(--card-radius) border bg-card p-1.5 shadow-(--card-shadow) surface-card"
     >
       <TreeItem id="docs" label="Documents" icon={<FileTextIcon />}>
         <TreeItem id="spec" label="Spec.md" icon={<FileCodeIcon />} />

@@ -38,6 +38,7 @@ import { Bug as PBug } from "@phosphor-icons/react/dist/csr/Bug";
 import { Bank as PBank } from "@phosphor-icons/react/dist/csr/Bank";
 import { Calendar as PCalendar } from "@phosphor-icons/react/dist/csr/Calendar";
 import { CalendarDots as PCalendarDots } from "@phosphor-icons/react/dist/csr/CalendarDots";
+import { CalendarPlus as PCalendarPlus } from "@phosphor-icons/react/dist/csr/CalendarPlus";
 import { Camera as PCamera } from "@phosphor-icons/react/dist/csr/Camera";
 import { TextT as PTextT } from "@phosphor-icons/react/dist/csr/TextT";
 import { Car as PCar } from "@phosphor-icons/react/dist/csr/Car";
@@ -190,6 +191,7 @@ import { Power as PPower } from "@phosphor-icons/react/dist/csr/Power";
 import { PuzzlePiece as PPuzzlePiece } from "@phosphor-icons/react/dist/csr/PuzzlePiece";
 import { Quotes as PQuotes } from "@phosphor-icons/react/dist/csr/Quotes";
 import { Radio as PRadio } from "@phosphor-icons/react/dist/csr/Radio";
+import { Receipt as PReceipt } from "@phosphor-icons/react/dist/csr/Receipt";
 import { ArrowUUpRight as PArrowUUpRight } from "@phosphor-icons/react/dist/csr/ArrowUUpRight";
 import { ArrowsClockwise as PArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { Repeat as PRepeat } from "@phosphor-icons/react/dist/csr/Repeat";
@@ -201,6 +203,7 @@ import { ArrowClockwise as PArrowClockwise } from "@phosphor-icons/react/dist/cs
 import { Path as PPath } from "@phosphor-icons/react/dist/csr/Path";
 import { Rows as PRows } from "@phosphor-icons/react/dist/csr/Rows";
 import { Ruler as PRuler } from "@phosphor-icons/react/dist/csr/Ruler";
+import { Sailboat as PSailboat } from "@phosphor-icons/react/dist/csr/Sailboat";
 import { Scan as PScan } from "@phosphor-icons/react/dist/csr/Scan";
 import { Scissors as PScissors } from "@phosphor-icons/react/dist/csr/Scissors";
 import { PaperPlaneRight as PPaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
@@ -219,6 +222,7 @@ import { Smiley as PSmiley } from "@phosphor-icons/react/dist/csr/Smiley";
 import { Sparkle as PSparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { ArrowsSplit as PArrowsSplit } from "@phosphor-icons/react/dist/csr/ArrowsSplit";
 import { Square as PSquare } from "@phosphor-icons/react/dist/csr/Square";
+import { CheckSquare as PCheckSquare } from "@phosphor-icons/react/dist/csr/CheckSquare";
 import { NotePencil as PNotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { PlayCircle as PPlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { TerminalWindow as PTerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
@@ -242,6 +246,7 @@ import { Trash as PTrash } from "@phosphor-icons/react/dist/csr/Trash";
 import { TrendDown as PTrendDown } from "@phosphor-icons/react/dist/csr/TrendDown";
 import { TrendUp as PTrendUp } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { Trophy as PTrophy } from "@phosphor-icons/react/dist/csr/Trophy";
+import { Truck as PTruck } from "@phosphor-icons/react/dist/csr/Truck";
 import { TextUnderline as PTextUnderline } from "@phosphor-icons/react/dist/csr/TextUnderline";
 import { ArrowUUpLeft as PArrowUUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUUpLeft";
 import { LinkBreak as PLinkBreak } from "@phosphor-icons/react/dist/csr/LinkBreak";
@@ -264,8 +269,8 @@ import { ArrowUDownLeft as PArrowUDownLeft } from "@phosphor-icons/react/dist/cs
 import { Wrench as PWrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { X as PX } from "@phosphor-icons/react/dist/csr/X";
 import { Lightning as PLightning } from "@phosphor-icons/react/dist/csr/Lightning";
-import { MagnifyingGlassMinus as PMagnifyingGlassMinus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassMinus";
 import { MagnifyingGlassPlus as PMagnifyingGlassPlus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
+import { MagnifyingGlassMinus as PMagnifyingGlassMinus } from "@phosphor-icons/react/dist/csr/MagnifyingGlassMinus";
 
 export const icons: Table = {
   Activity: PPulse,
@@ -307,6 +312,7 @@ export const icons: Table = {
   Calendar: PCalendar,
   CalendarClock: PCalendarDots,
   CalendarDays: PCalendarDots,
+  CalendarPlus: PCalendarPlus,
   Camera: PCamera,
   Captions: PTextT,
   Car: PCar,
@@ -480,6 +486,7 @@ export const icons: Table = {
   Puzzle: PPuzzlePiece,
   Quote: PQuotes,
   Radio: PRadio,
+  Receipt: PReceipt,
   Redo2: PArrowUUpRight,
   RefreshCw: PArrowsClockwise,
   Repeat: PRepeat,
@@ -492,6 +499,7 @@ export const icons: Table = {
   Rows2: PRows,
   Rows3: PRows,
   Ruler: PRuler,
+  Sailboat: PSailboat,
   Scan: PScan,
   ScanSearch: PScan,
   Scissors: PScissors,
@@ -516,6 +524,7 @@ export const icons: Table = {
   Sparkles: PSparkle,
   Split: PArrowsSplit,
   Square: PSquare,
+  SquareCheck: PCheckSquare,
   SquarePen: PNotePencil,
   SquarePlay: PPlayCircle,
   SquareTerminal: PTerminalWindow,
@@ -541,6 +550,7 @@ export const icons: Table = {
   TrendingUp: PTrendUp,
   TriangleAlert: PWarning,
   Trophy: PTrophy,
+  Truck: PTruck,
   Underline: PTextUnderline,
   Undo2: PArrowUUpLeft,
   Unlink: PLinkBreak,
@@ -549,6 +559,7 @@ export const icons: Table = {
   UserCheck: PUserCheck,
   UserMinus: PUserMinus,
   UserPlus: PUserPlus,
+  UserRound: PUser,
   Users: PUsers,
   Utensils: PForkKnife,
   Video: PVideo,
@@ -563,6 +574,6 @@ export const icons: Table = {
   Wrench: PWrench,
   X: PX,
   Zap: PLightning,
-  ZoomIn: PMagnifyingGlassMinus,
-  ZoomOut: PMagnifyingGlassPlus,
+  ZoomIn: PMagnifyingGlassPlus,
+  ZoomOut: PMagnifyingGlassMinus,
 };

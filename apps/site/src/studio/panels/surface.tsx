@@ -1,4 +1,4 @@
-/** What things are made of and what they lie on: a material, a backdrop, and how loud both are. */
+/** What a tone is drawn with and how strong, then what things are made of and what they lie on. */
 import { Label } from "@/registry/base/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/registry/base/ui/native-select";
 import { SegmentedControl } from "@/registry/base/ui/segmented-control";
@@ -17,35 +17,28 @@ import {
   type TextureId,
 } from "@/registry/core/lib/engine";
 import { Plus, X } from "@/registry/core/lib/icons";
-import { DEFAULT_THEME, EFFECT_STYLES, TEXTURE_RANGE, type Theme, type ThemeEffect } from "@/registry/core/lib/theme";
+import { EFFECT_STYLES, TEXTURE_RANGE, type Theme, type ThemeEffect } from "@/registry/core/lib/theme";
 import { COMPONENT_EFFECTS } from "@/registry/core/lib/utils";
+import { useMedia } from "../../hooks";
+import { plainTheme, RenderPick } from "../axes";
 import { effectName } from "../describe";
 import { ThemeFrame } from "../live";
 import { useStudioContext } from "../state";
+import { isRenderEffect, renderChoice, withEffect, withRender } from "../theme-ops";
 import { ColorDot, Fold, Folds, Hint, Pick, ResetAction, Section, SliderRow, Stamp } from "../ui";
 
 type MaterialId = Theme["material"]["id"];
 const MATERIAL_IDS = ["auto", ...MATERIALS.map((m) => m.id)] as MaterialId[];
+/** Light, not marks: dots, dither and plain are renders, picked above for the whole page. */
 const EFFECTS: readonly ThemeEffect[] = [
   ...EFFECT_STYLES.map((e) => e.id),
   ...COMPONENT_EFFECTS.filter((id) => !EFFECT_STYLES.some((e) => e.id === id)),
-];
-
-/** The theme's colours and corners under another surface, without what would hide it. */
-const base = (theme: Theme): Theme => ({
-  ...DEFAULT_THEME,
-  skin: theme.skin,
-  mode: theme.mode,
-  palette: theme.palette,
-  hue: theme.hue,
-  chroma: theme.chroma,
-  tweaks: theme.tweaks,
-});
+].filter((id) => !isRenderEffect(id));
 
 const materialTheme = (theme: Theme, id: MaterialId): Theme => {
   const def = materialDef(id === "auto" ? resolveMaterial({ ...theme.material, id }) : id);
   return {
-    ...base(theme),
+    ...plainTheme(theme),
     material: { id, params: {}, reveal: "auto" },
     // A clear material needs something behind it to be told from a solid one.
     atmosphere: def.backdrop
@@ -157,6 +150,9 @@ function Finishes() {
 export function SurfacePanel() {
   const { theme, edit } = useStudioContext();
   const { material, atmosphere, texture } = theme;
+  const systemDark = useMedia("(prefers-color-scheme: dark)");
+  const dark = theme.mode === "dark" || (theme.mode === "system" && systemDark);
+  const effect = isRenderEffect(theme.effect) ? "auto" : theme.effect;
   const def = materialDef(resolveMaterial(material));
   const plain = atmosphere.backdrop === "style" || atmosphere.backdrop === "plain";
   const coloured = !plain && atmosphere.backdrop !== "grid";
@@ -164,6 +160,24 @@ export function SurfacePanel() {
   const percent = (v: number) => (v ? `${Math.round(v * 100)}%` : "off");
   return (
     <>
+      <Section title="Render">
+        <RenderPick theme={theme} dark={dark} onPick={(render) => edit((t) => withRender(t, render))} />
+        {texture === 0 && renderChoice(theme) !== "auto" && renderChoice(theme) !== "plain" && (
+          <Hint action="Turn up" onAction={() => edit((t) => ({ ...t, texture: 1 }))}>
+            The strength is at zero: nothing of it shows.
+          </Hint>
+        )}
+        <SliderRow
+          label="Strength"
+          value={texture}
+          min={TEXTURE_RANGE.min}
+          max={TEXTURE_RANGE.max}
+          step={TEXTURE_RANGE.step}
+          format={(v) => (v ? `${v.toFixed(2)}×` : "off")}
+          update={(t, v) => ({ ...t, texture: v })}
+        />
+      </Section>
+
       <Section
         title="Material"
         action={
@@ -229,7 +243,7 @@ export function SurfacePanel() {
               onSelect={() => edit((t) => withAtmosphere(t, { backdrop: b.id as BackdropId }))}
             >
               <ThemeFrame
-                theme={withAtmosphere(base(theme), { backdrop: b.id, colors: atmosphere.colors })}
+                theme={withAtmosphere(plainTheme(theme), { backdrop: b.id, colors: atmosphere.colors })}
                 className="h-10"
               />
             </Pick>
@@ -237,16 +251,6 @@ export function SurfacePanel() {
         </div>
         {coloured && <BackdropColours />}
       </Section>
-
-      <SliderRow
-        label="Strength of the effects"
-        value={texture}
-        min={TEXTURE_RANGE.min}
-        max={TEXTURE_RANGE.max}
-        step={TEXTURE_RANGE.step}
-        format={(v) => (v ? `${v.toFixed(2)}×` : "off")}
-        update={(t, v) => ({ ...t, texture: v })}
-      />
 
       <Folds>
         <Fold title="Texture of each part" summary={finished ? `${finished} on` : "plain"}>
@@ -293,21 +297,21 @@ export function SurfacePanel() {
             </NativeSelect>
           </Label>
         </Fold>
-        <Fold title="Images, charts and edges" summary={theme.effect === "auto" ? undefined : effectName(theme.effect)}>
+        <Fold title="Light on edges and images" summary={effect === "auto" ? undefined : effectName(effect)}>
           <Label className="leading-normal font-normal grid grid-cols-[minmax(0,1fr)_11rem] items-center gap-3 text-[13px]">
             Effect
             <NativeSelect
               size="sm"
               className="w-full"
-              value={theme.effect}
+              value={effect}
               onChange={(e) => {
-                const effect = e.target.value as ThemeEffect;
-                edit((t) => ({ ...t, effect }));
+                const next = e.target.value as ThemeEffect;
+                edit((t) => withEffect(t, next));
               }}
             >
               {EFFECTS.map((id) => (
                 <NativeSelectOption key={id} value={id}>
-                  {id === "auto" ? "Style's own" : effectName(id)}
+                  {id === "auto" ? "None" : effectName(id)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>

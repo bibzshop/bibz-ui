@@ -15,7 +15,7 @@ export default function DitherFieldDemo() {
     <div className="relative flex h-full min-h-[inherit] flex-col items-center p-6 pt-[12%] text-center">
       <DitherField mode="embers" cell={6} className="absolute inset-x-0 bottom-0 h-3/5" />
       <div className="relative max-w-md">
-        <h3 className="text-3xl font-semibold text-balance type-display sm:text-4xl">Good evening, Noor</h3>
+        <h3 className="text-3xl text-balance type-display sm:text-4xl">Good evening, Noor</h3>
         <p className="mt-3 text-muted-foreground">Three builds finished while you were away.</p>
       </div>
     </div>

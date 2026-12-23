@@ -218,13 +218,16 @@
 }
 
 @layer bibz-recipes {
-  /* Chips start on the text's edge. */
-  [data-skin="linear"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-pad: 0px;
-  }
-  /* The chips that are not chosen keep their hairline: no role says how an unchosen tab looks. */
-  [data-skin="linear"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
-    height: 1.75rem;
-    border-color: var(--line-subtle);
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="linear"]) to ([data-skin]:not([data-skin="linear"])) {
+    /* Chips start on the text's edge. */
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-pad: 0px;
+    }
+    /* The chips that are not chosen keep their hairline: no role says how an unchosen tab looks. */
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      height: 1.75rem;
+      border-color: var(--line-subtle);
+    }
   }
 }

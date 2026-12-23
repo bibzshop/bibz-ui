@@ -9,7 +9,7 @@ const later = () => new Promise<void>((resolve) => setTimeout(resolve, 2200));
 /** The transform keeps the toasts of the demo inside its frame. */
 function Stage({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <div className="relative flex h-96 w-full max-w-lg translate-0 justify-center overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken/40 p-5">
+    <div className="relative flex h-96 w-full max-w-lg translate-0 justify-center overflow-hidden rounded-(--card-radius) border border-line bg-surface-sunken p-5">
       <div className="flex h-fit flex-wrap justify-center gap-2">{children}</div>
       <Toaster id={id} position="bottom-center" />
     </div>
@@ -29,7 +29,12 @@ export default function SonnerDemo() {
       success: () => toast.success("Invoice INV-2048 sent to Acme Corp", { toasterId }),
       warning: () =>
         toast.warning("Storage is 92% full", { toasterId, description: "Free up space or upgrade your plan." }),
-      error: () => toast.error("Payment failed", { toasterId, description: "Your card was declined." }),
+      error: () =>
+        toast.error("Payment failed", {
+          toasterId,
+          description: "The card ending in 4242 was declined.",
+          action: { label: "Try again", onClick: () => {} },
+        }),
       promise: () =>
         toast.promise(later, {
           toasterId,
@@ -60,7 +65,7 @@ export default function SonnerDemo() {
   return (
     <Stage id={toasterId}>
       <Button variant="outline" size="sm" onClick={show.default}>
-        Default
+        With an action
       </Button>
       <Button variant="outline" size="sm" onClick={show.success}>
         Success

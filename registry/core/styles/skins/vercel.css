@@ -198,39 +198,42 @@
 }
 
 @layer bibz-recipes {
-  /* The default tabs stand on a rule. The mark is the trigger's box, drawn as its bottom
-     edge, so it still travels with the nerves. */
-  [data-skin="vercel"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-fill: transparent;
-    --tray-line: transparent;
-    --tray-radius: 0px;
-    --tray-pad: 0px;
-    --tray-gap: 4px;
-    --tray-shadow: inset 0 -1px 0 0 var(--line);
-    --mark-fill: transparent;
-    --mark-radius: 0px;
-    --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  [data-skin="vercel"] [data-slot="tabs-list"][data-variant="default"],
-  [data-skin="vercel"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-indicator"] {
-    border-width: 0;
-  }
-  [data-skin="vercel"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
-    height: 100%;
-  }
-  /* The list clips what leaves it: the focus ring is drawn inside the trigger. */
-  [data-skin="vercel"] [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:focus-visible {
-    --tw-ring-shadow: 0 0 0 0 transparent;
-    border-radius: var(--shape-sm);
-    outline-offset: -2px;
-  }
-  [data-skin="vercel"] [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] {
-    --tray-shadow: inset -1px 0 0 0 var(--line);
-    --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
-  }
-  /* The same slide at twice the speed. Another personality, chosen by hand, keeps its own. */
-  [data-skin="vercel"]:not([data-nerves]) :is([data-slot="tabs-list"], [data-slot="segmented-control"], [data-slot="toggle-group"]) {
-    --nerve-lead: 90ms;
-    --nerve-trail: 130ms;
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="vercel"]) to ([data-skin]:not([data-skin="vercel"])) {
+    /* The default tabs stand on a rule. The mark is the trigger's box, drawn as its bottom
+       edge, so it still travels with the nerves. */
+    :scope [data-slot="tabs-list"][data-variant="default"] {
+      --tray-fill: transparent;
+      --tray-line: transparent;
+      --tray-radius: 0px;
+      --tray-pad: 0px;
+      --tray-gap: 4px;
+      --tray-shadow: inset 0 -1px 0 0 var(--line);
+      --mark-fill: transparent;
+      --mark-radius: 0px;
+      --mark-sheen: linear-gradient(to top, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"],
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-indicator"] {
+      border-width: 0;
+    }
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"] {
+      height: 100%;
+    }
+    /* The list clips what leaves it: the focus ring is drawn inside the trigger. */
+    :scope [data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"]:focus-visible {
+      --tw-ring-shadow: 0 0 0 0 transparent;
+      border-radius: var(--shape-sm);
+      outline-offset: -2px;
+    }
+    :scope [data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-list"][data-variant="default"] {
+      --tray-shadow: inset -1px 0 0 0 var(--line);
+      --mark-sheen: linear-gradient(to left, var(--underline-fill) var(--underline-size), transparent var(--underline-size));
+    }
+    /* The same slide at twice the speed. Another personality, chosen by hand, keeps its own. */
+    :scope:not([data-nerves]) :is([data-slot="tabs-list"], [data-slot="segmented-control"], [data-slot="toggle-group"]) {
+      --nerve-lead: 90ms;
+      --nerve-trail: 130ms;
+    }
   }
 }

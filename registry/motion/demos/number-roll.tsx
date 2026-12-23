@@ -12,7 +12,7 @@ export default function NumberRollDemo() {
         from={0}
         format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
         locale="en-US"
-        className="text-6xl font-semibold tracking-tight type-display"
+        className="text-6xl tracking-tight type-display"
       />
       <div className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => setValue((v) => Math.max(0, v - 1_234))}>

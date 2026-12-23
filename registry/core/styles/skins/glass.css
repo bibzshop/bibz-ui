@@ -72,7 +72,7 @@
   --surface-floating-sheen: linear-gradient(168deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0) 40%);
   --surface-floating-backdrop: blur(20px) saturate(160%);
   --scrim: color-mix(in oklab, var(--shade) 26%, transparent);
-  --scrim-backdrop: blur(4px);
+  --scrim-backdrop: none;
 
   --text: oklch(0.21 0.02 265);
   --text-muted: oklch(0.385 0.024 262);

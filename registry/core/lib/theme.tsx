@@ -30,9 +30,9 @@ import {
   ENGINE_ATTRS,
   type EngineOutput,
   engineOutput,
-  MATERIALS,
   isNerves,
   isRender,
+  MATERIALS,
   type MaterialChoice,
   type NervesChoice,
   parseAnimation,
@@ -49,7 +49,7 @@ import { type IconSet, type IconStroke, setIconAppearance } from "./icons/store"
 import { PALETTES, type PaletteId, SKINS, type SkinId, type StyleDefaults } from "./theme-options";
 import { COMPONENT_EFFECTS, type ComponentEffect } from "./utils";
 
-export { ThemeProvider, type ThemeProviderProps, useTheme } from "./theme-provider";
+export { ThemeProvider, type ThemeProviderProps, ThemeScope, type ThemeScopeProps, useTheme } from "./theme-provider";
 export { type ThemeScriptOptions, themeScript } from "./theme-script";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -66,12 +66,6 @@ export interface EffectStyleOption {
 export const EFFECT_STYLES: readonly EffectStyleOption[] = [
   { id: "auto", name: "Auto (style)", description: "The style as it is drawn, with the render it proposes." },
   { id: "none", name: "Clean", description: "Pure design style with no effect overrides." },
-  {
-    id: "dither",
-    name: "Dither",
-    description: "Bayer 8×8 dithering on images, dither reveals and dither chart fills.",
-  },
-  { id: "dot", name: "Dot matrix", description: "Dot-matrix charts, gauges and mosaic dissolve image reveals." },
   { id: "glass", name: "Glass", description: "Reeded glass image reveals and frosted floating media HUDs." },
   {
     id: "afterglow",
@@ -324,13 +318,15 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
 export function withStyle(
   theme: Theme,
   skin: SkinId,
-  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect")[] = [],
+  keep: readonly ("palette" | "icons" | "fonts" | "texture" | "effect" | "nerves" | "render")[] = [],
 ): Theme {
   const d: StyleDefaults = SKINS.find((s) => s.id === skin)?.defaults ?? {};
   return parseTheme({
     ...theme,
     skin,
     effect: keep.includes("effect") ? theme.effect : "auto",
+    nerves: keep.includes("nerves") ? theme.nerves : "auto",
+    render: keep.includes("render") ? theme.render : "auto",
     palette: keep.includes("palette") ? theme.palette : (d.palette ?? "default"),
     icons: keep.includes("icons") ? theme.icons : { ...DEFAULT_THEME.icons, ...d.icons },
     fonts: keep.includes("fonts") ? theme.fonts : { ...DEFAULT_THEME.fonts, ...d.fonts },

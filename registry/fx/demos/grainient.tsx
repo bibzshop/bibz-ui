@@ -21,7 +21,7 @@ export default function GrainientDemo() {
       <div className="flex h-full min-h-[inherit] items-end p-4 sm:p-8">
         <div className="w-full max-w-sm rounded-(--card-radius) border border-line bg-surface-raised p-5 shadow-(--card-shadow)">
           <div className="text-xs text-muted-foreground">Now playing</div>
-          <h3 className="mt-1 text-xl font-semibold type-display">Slow Weather</h3>
+          <h3 className="mt-1 text-xl type-display">Slow Weather</h3>
           <p className="text-sm text-muted-foreground">Ines Carrow · 4:12</p>
           <Button size="sm" variant="outline" className="mt-4" onClick={() => setFrozen((v) => !v)}>
             {frozen ? <Play /> : <Pause />}

@@ -38,7 +38,7 @@ export default function ParallaxDemo() {
           <Scenery />
         </Parallax>
         <Parallax container={scroller} offset={-90} className="absolute inset-x-0 top-24 px-6 text-center">
-          <h3 className="text-5xl font-semibold tracking-tight type-display sm:text-7xl">Lofoten</h3>
+          <h3 className="text-5xl tracking-tight type-display sm:text-7xl">Lofoten</h3>
           <p className="mt-2 text-foreground">Six days above the Arctic Circle</p>
         </Parallax>
       </div>

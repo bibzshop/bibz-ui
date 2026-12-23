@@ -6,15 +6,14 @@ export const layout = "center";
 
 export default function EmptyDemo() {
   return (
-    <Empty className="mx-auto max-w-xl border" data-enter>
+    <Empty variant="dashed" className="mx-auto max-w-xl" data-enter>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <FolderOpen />
         </EmptyMedia>
         <EmptyTitle>No projects yet</EmptyTitle>
         <EmptyDescription>
-          Projects group your files, tasks and teammates in one place. Create the first one, or import a folder you
-          already have.
+          A project keeps its files, tasks and people in one place. Start one, or bring in a folder you already have.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
@@ -49,12 +48,12 @@ export const variants = {
     </Empty>
   ),
   "Inbox zero": () => (
-    <Empty variant="dashed" className="mx-auto max-w-md">
+    <Empty className="mx-auto max-w-md">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Inbox />
         </EmptyMedia>
-        <EmptyTitle>You're all caught up</EmptyTitle>
+        <EmptyTitle>You are all caught up</EmptyTitle>
         <EmptyDescription>New mentions and replies will show up here as they arrive.</EmptyDescription>
       </EmptyHeader>
     </Empty>

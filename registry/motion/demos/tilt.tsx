@@ -13,7 +13,7 @@ export default function TiltDemo() {
       </div>
       <div className="flex items-end justify-between gap-4 p-5">
         <div>
-          <h3 className="text-lg font-semibold type-display">Cabin in Reine</h3>
+          <h3 className="text-lg type-display">Cabin in Reine</h3>
           <p className="text-sm text-muted-foreground">2 guests · 3 nights</p>
         </div>
         <div className="text-lg font-semibold tabular-nums">$249</div>

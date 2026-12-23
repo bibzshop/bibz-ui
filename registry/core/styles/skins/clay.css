@@ -316,54 +316,57 @@
 
 /* Recipes: what no role can say. */
 @layer bibz-recipes {
-  /* A volume has no outline: its shade starts at the very edge, where a border, even a
-     transparent one, would leave a hard rim of unshaded colour. */
-  [data-skin="clay"]
-    :is(
-      [data-slot="card"],
-      [data-slot="button"]:not([data-slot="button-group"] > *),
-      [data-slot="badge"],
-      [data-slot="tabs-list"][data-variant="default"],
-      [data-slot="segmented-control"],
-      [data-slot="tabs-indicator"],
-      [data-slot="segmented-control-indicator"]
-    ) {
-    border-width: 0;
-  }
-  [data-skin="clay"] [data-slot="button-group"] > [data-slot="button"] {
-    border-color: var(--line);
-  }
-  /* Corners that swell. A browser without `corner-shape` keeps the plain arc. */
-  [data-skin="clay"]
-    :is(
-      [data-slot="card"],
-      [data-slot="button"],
-      [data-slot="input"],
-      [data-slot="textarea"],
-      [data-slot="select-trigger"],
-      [data-slot="checkbox"],
-      [data-slot="tabs-list"],
-      [data-slot="tabs-indicator"],
-      [data-slot="segmented-control"],
-      [data-slot="segmented-control-indicator"],
-      [data-slot="dialog-content"],
-      [data-slot="alert-dialog-content"],
-      [data-slot="popover-content"],
-      [data-slot="dropdown-menu-content"],
-      [data-slot="select-content"]
-    ) {
-    corner-shape: superellipse(1.4);
-  }
-  /* A lump throws its own colour. */
-  [data-skin="clay"] [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"]) {
-    --button-shadow: var(--tweak-control-shadow, var(--clay-lump), 0 2px 3px 0 color-mix(in oklab, var(--clay-shade) 20%, transparent), 0 10px 18px -5px color-mix(in oklab, var(--primary) 62%, transparent));
-  }
-  [data-skin="clay"] [data-slot="button"][data-variant="destructive"] {
-    --button-shadow: var(--tweak-control-shadow, var(--clay-lump), 0 2px 3px 0 color-mix(in oklab, var(--clay-shade) 20%, transparent), 0 10px 18px -5px color-mix(in oklab, var(--destructive) 62%, transparent));
-  }
-  /* The variants that bring a shadow of their own take the clay's. */
-  [data-skin="clay"] [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"]):not(:active) {
-    --tw-shadow: var(--button-shadow);
+  /* Down to the next style: a page in one style may hold a sample of another. */
+  @scope ([data-skin="clay"]) to ([data-skin]:not([data-skin="clay"])) {
+    /* A volume has no outline: its shade starts at the very edge, where a border, even a
+       transparent one, would leave a hard rim of unshaded colour. */
+    :scope
+      :is(
+        [data-slot="card"],
+        [data-slot="button"]:not([data-slot="button-group"] > *),
+        [data-slot="badge"],
+        [data-slot="tabs-list"][data-variant="default"],
+        [data-slot="segmented-control"],
+        [data-slot="tabs-indicator"],
+        [data-slot="segmented-control-indicator"]
+      ) {
+      border-width: 0;
+    }
+    :scope [data-slot="button-group"] > [data-slot="button"] {
+      border-color: var(--line);
+    }
+    /* Corners that swell. A browser without `corner-shape` keeps the plain arc. */
+    :scope
+      :is(
+        [data-slot="card"],
+        [data-slot="button"],
+        [data-slot="input"],
+        [data-slot="textarea"],
+        [data-slot="select-trigger"],
+        [data-slot="checkbox"],
+        [data-slot="tabs-list"],
+        [data-slot="tabs-indicator"],
+        [data-slot="segmented-control"],
+        [data-slot="segmented-control-indicator"],
+        [data-slot="dialog-content"],
+        [data-slot="alert-dialog-content"],
+        [data-slot="popover-content"],
+        [data-slot="dropdown-menu-content"],
+        [data-slot="select-content"]
+      ) {
+      corner-shape: superellipse(1.4);
+    }
+    /* A lump throws its own colour. */
+    :scope [data-slot="button"]:is([data-variant="default"], [data-variant="gradient"]) {
+      --button-shadow: var(--tweak-control-shadow, var(--clay-lump), 0 2px 3px 0 color-mix(in oklab, var(--clay-shade) 20%, transparent), 0 10px 18px -5px color-mix(in oklab, var(--primary) 62%, transparent));
+    }
+    :scope [data-slot="button"][data-variant="destructive"] {
+      --button-shadow: var(--tweak-control-shadow, var(--clay-lump), 0 2px 3px 0 color-mix(in oklab, var(--clay-shade) 20%, transparent), 0 10px 18px -5px color-mix(in oklab, var(--destructive) 62%, transparent));
+    }
+    /* The variants that bring a shadow of their own take the clay's. */
+    :scope [data-slot="button"]:is([data-variant="gradient"], [data-variant="elevated"], [data-variant="keycap"]):not(:active) {
+      --tw-shadow: var(--button-shadow);
+    }
   }
 }
 
