@@ -266,8 +266,8 @@ export const RELEASES: readonly ChangelogRelease[] = [
         ref: "button",
       },
       {
-        id: "300-theme-scope",
-        category: "feature",
+        id: "300-43",
+        category: "added",
         title:
           "ThemeScope: a region wears a style of its own, charts and pictures included, and the page's style stops at its edge",
         ref: "theme",
