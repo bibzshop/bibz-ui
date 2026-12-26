@@ -8,7 +8,7 @@
  *   <ChangelogTimeline releases={releases} />
  *
  * Props: `releases` (newest first; an ISO `date` is written in `locale`), `title`, `description`,
- * `defaultCategory`, `searchable`, `loading`, `locale`. A release takes `media` (a picture, a small
+ * `defaultCategory`, `searchable`, `loading`, `locale`, `labels` (the block's own words). A release takes `media` (a picture, a small
  * demo), `changes` and `technicalNotes` (folded under "Upgrade notes").
  */
 import { AnimatePresence, motion } from "motion/react";
@@ -53,6 +53,39 @@ export interface ChangelogRelease {
   readonly technicalNotes?: readonly string[];
 }
 
+/** The words the block writes itself, to show it in another language. */
+export interface ChangelogLabels extends Record<ChangelogCategory, string> {
+  readonly latest: string;
+  readonly kinds: string;
+  readonly search: string;
+  readonly searchLabel: string;
+  readonly loading: string;
+  readonly emptyTitle: string;
+  readonly emptyDescription: string;
+  readonly noMatchTitle: string;
+  readonly noMatchDescription: string;
+  readonly showAll: string;
+  readonly technicalNotes: string;
+}
+
+const DEFAULT_LABELS: ChangelogLabels = {
+  breaking: "Breaking",
+  added: "New",
+  improved: "Better",
+  fixed: "Fixed",
+  latest: "Latest",
+  kinds: "Kind of change",
+  search: "Search",
+  searchLabel: "Search the releases",
+  loading: "Loading the releases",
+  emptyTitle: "Nothing released yet",
+  emptyDescription: "The first release will show here.",
+  noMatchTitle: "No change matches",
+  noMatchDescription: "Try another word or another kind.",
+  showAll: "Show everything",
+  technicalNotes: "Upgrade notes",
+};
+
 export interface ChangelogTimelineProps extends Omit<React.ComponentProps<"section">, "title"> {
   /** Material effect modifier. Default `"inherit"`. */
   effect?: EffectProp;
@@ -67,14 +100,16 @@ export interface ChangelogTimelineProps extends Omit<React.ComponentProps<"secti
   readonly loading?: boolean;
   /** Language of the dates. Default `"en-US"`. */
   readonly locale?: string;
+  /** Replaces the block's own words, one by one. Default: English. */
+  readonly labels?: Partial<ChangelogLabels>;
 }
 
 /** Breaking changes come first: they are the ones that cost something. */
-const CATEGORIES: readonly { readonly id: ChangelogCategory; readonly label: string; readonly dot: string }[] = [
-  { id: "breaking", label: "Breaking", dot: "bg-destructive" },
-  { id: "added", label: "New", dot: "bg-success" },
-  { id: "improved", label: "Better", dot: "bg-info" },
-  { id: "fixed", label: "Fixed", dot: "bg-muted-foreground" },
+const CATEGORIES: readonly { readonly id: ChangelogCategory; readonly dot: string }[] = [
+  { id: "breaking", dot: "bg-destructive" },
+  { id: "added", dot: "bg-success" },
+  { id: "improved", dot: "bg-info" },
+  { id: "fixed", dot: "bg-muted-foreground" },
 ];
 
 export const DEFAULT_RELEASES: readonly ChangelogRelease[] = [
@@ -209,7 +244,15 @@ function Change({ change }: { change: ChangelogChange }) {
   );
 }
 
-function Release({ release, locale }: { release: ChangelogRelease; locale: string }) {
+function Release({
+  release,
+  locale,
+  labels,
+}: {
+  release: ChangelogRelease;
+  locale: string;
+  labels: ChangelogLabels;
+}) {
   const headingId = React.useId();
   return (
     <article
@@ -223,7 +266,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
             {release.version}
             {release.latest ? (
               <Badge variant="soft" size="sm">
-                Latest
+                {labels.latest}
               </Badge>
             ) : null}
           </span>
@@ -254,7 +297,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
               >
                 <h4 className="flex items-center gap-2 self-start py-1.5 text-sm font-medium text-muted-foreground">
                   <span aria-hidden className={cn("size-1.5 rounded-pill", category.dot)} />
-                  {category.label}
+                  {labels[category.id]}
                 </h4>
                 <ul>
                   {changes.map((change) => (
@@ -269,7 +312,7 @@ function Release({ release, locale }: { release: ChangelogRelease; locale: strin
           <Collapsible>
             <CollapsibleTrigger asChild>
               <Button type="button" variant="outline" size="sm" className="group/notes">
-                Upgrade notes
+                {labels.technicalNotes}
                 <ChevronDown
                   aria-hidden
                   className="transition-transform duration-fast ease-standard group-data-[state=open]/notes:rotate-180 motion-reduced:transition-none"
@@ -298,11 +341,13 @@ export function ChangelogTimeline({
   searchable = true,
   loading = false,
   locale = "en-US",
+  labels: ownLabels,
   effect = "inherit",
   className,
   ...props
 }: ChangelogTimelineProps) {
   const m = useMotionPreset();
+  const labels = { ...DEFAULT_LABELS, ...ownLabels };
   const [category, setCategory] = React.useState<ChangelogFilter>(defaultCategory);
   const [query, setQuery] = React.useState("");
 
@@ -338,7 +383,7 @@ export function ChangelogTimeline({
           {description ? <p className="max-w-prose text-pretty text-muted-foreground">{description}</p> : null}
         </div>
         <div className="flex flex-col gap-3 @lg/changelog:flex-row @lg/changelog:items-center @lg/changelog:justify-between">
-          <div role="group" aria-label="Kind of change" className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label={labels.kinds} className="flex flex-wrap gap-1.5">
             {present.map((item) => (
               <ToggleChip
                 key={item.id}
@@ -346,14 +391,14 @@ export function ChangelogTimeline({
                 pressed={category === item.id}
                 onClick={() => setCategory(category === item.id ? "all" : item.id)}
               >
-                {item.label}
+                {labels[item.id]}
               </ToggleChip>
             ))}
           </div>
           {searchable ? (
             <SearchInput
-              aria-label="Search the releases"
-              placeholder="Search"
+              aria-label={labels.searchLabel}
+              placeholder={labels.search}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="@lg/changelog:w-56"
@@ -364,7 +409,7 @@ export function ChangelogTimeline({
 
       {loading ? (
         <div role="status" className="space-y-12">
-          <span className="sr-only">Loading the releases</span>
+          <span className="sr-only">{labels.loading}</span>
           {[0, 1].map((index) => (
             <div key={index} className="grid gap-x-10 gap-y-4 @3xl/changelog:grid-cols-[9rem_minmax(0,1fr)]">
               <Skeleton className="h-4 w-20" />
@@ -379,9 +424,9 @@ export function ChangelogTimeline({
       ) : shown.length === 0 ? (
         <Empty className="border-t border-line py-16">
           <EmptyHeader>
-            <EmptyTitle>{releases.length === 0 ? "Nothing released yet" : "No change matches"}</EmptyTitle>
+            <EmptyTitle>{releases.length === 0 ? labels.emptyTitle : labels.noMatchTitle}</EmptyTitle>
             <EmptyDescription>
-              {releases.length === 0 ? "The first release will show here." : "Try another word or another kind."}
+              {releases.length === 0 ? labels.emptyDescription : labels.noMatchDescription}
             </EmptyDescription>
           </EmptyHeader>
           {releases.length > 0 ? (
@@ -395,7 +440,7 @@ export function ChangelogTimeline({
                   setQuery("");
                 }}
               >
-                Show everything
+                {labels.showAll}
               </Button>
             </EmptyContent>
           ) : null}
@@ -412,7 +457,7 @@ export function ChangelogTimeline({
               transition={m.transition.base}
               className="border-t border-line py-10"
             >
-              <Release release={release} locale={locale} />
+              <Release release={release} locale={locale} labels={labels} />
             </motion.div>
           ))}
         </AnimatePresence>
