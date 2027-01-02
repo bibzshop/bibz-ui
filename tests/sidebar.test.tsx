@@ -526,3 +526,18 @@ describe("Sidebar folded to icons", () => {
     expect(link.className).toContain("[&>*:not(:first-child)]:sr-only");
   });
 });
+
+describe("Sidebar fixed beside the page", () => {
+  it("takes its height from the top and bottom of the window, not from a viewport unit", () => {
+    const { container } = render(
+      <SidebarProvider disableShortcut>
+        <Sidebar variant="floating" collapsible="icon">
+          <OwnMenu />
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    const bar = container.querySelector('[data-slot="sidebar-container"]');
+    expect(bar?.className.split(" ")).toContain("inset-y-0");
+    expect(bar?.className).not.toMatch(/\bh-[sdl]vh\b|\bh-screen\b/);
+  });
+});
