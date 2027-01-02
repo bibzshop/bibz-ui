@@ -762,7 +762,8 @@ function Sidebar({
         isResizing
           ? "transition-none"
           : "transition-[left,right,width,transform,opacity] duration-base ease-emphasized motion-reduced:transition-none",
-        isInFlow ? "absolute inset-y-0 h-full" : "fixed inset-y-0 h-svh",
+        // Fixed: top and bottom give the height. A `svh` height can fall short of the window (the page does not).
+        isInFlow ? "absolute inset-y-0 h-full" : "fixed inset-y-0",
         side === "left" ? "left-0" : "right-0",
         isOffcanvasCollapsed &&
           (side === "left"
