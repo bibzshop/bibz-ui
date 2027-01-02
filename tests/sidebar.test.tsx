@@ -501,3 +501,28 @@ describe("MobileDock standalone", () => {
     expect(group?.querySelector('[data-slot="separator"]')).toBeTruthy();
   });
 });
+
+describe("Sidebar folded to icons", () => {
+  it("keeps only the icon of a link row, whose name stays for screen readers", () => {
+    render(
+      <SidebarProvider defaultOpen={false} disableShortcut>
+        <Sidebar collapsible="icon">
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Inbox">
+                  <a href="/inbox">
+                    <Inbox aria-hidden />
+                    <span>Inbox</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    const link = screen.getByRole("link", { name: "Inbox" });
+    expect(link.className).toContain("[&>*:not(:first-child)]:sr-only");
+  });
+});
