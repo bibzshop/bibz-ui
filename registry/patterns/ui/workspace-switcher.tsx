@@ -224,6 +224,8 @@ function WorkspaceSwitcher({
       <button
         type="button"
         data-slot="workspace-switcher-trigger"
+        // Folded to its logo in an icon sidebar, the row still says which space it is.
+        title={current.name}
         {...effectProps(effect)}
         className={cn(
           "flex min-w-0 cursor-pointer items-center gap-2.5 rounded-(--nav-radius) text-start text-sm outline-none transition-colors duration-fast ease-standard hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",

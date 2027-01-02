@@ -558,7 +558,9 @@ function SidebarMenuButton({
       className={cn(
         sidebarMenuButtonVariants({ variant, size }),
         designClasses,
-        isCollapsedIcon && !asChild && "[&>*:not(:first-child)]:hidden",
+        // Folded to icons, a row shows its first child (the icon) alone, a link (`asChild`) too. What follows stays
+        // in the page for screen readers: `hidden` would leave the link without a name.
+        isCollapsedIcon && "[&>*:not(:first-child)]:sr-only",
         className,
       )}
       {...props}
